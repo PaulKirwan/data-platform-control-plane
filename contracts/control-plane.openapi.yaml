@@ -18,6 +18,7 @@ tags:
   - name: projects
   - name: workspaces
   - name: assets
+  - name: catalog
   - name: deployments
   - name: git
 paths:
@@ -154,6 +155,83 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/ValidationError"
+  /api/v1/catalog/assets:
+    get:
+      tags: [catalog]
+      operationId: searchCatalogAssets
+      summary: Search the user-facing product catalog and trust cards
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: owner
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: lifecycleStatus
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, published, deprecated, retired]
+        - name: freshnessStatus
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [fresh, stale, unknown]
+        - name: healthStatus
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [healthy, degraded, unhealthy, unknown]
+      responses:
+        "200":
+          description: Product trust cards visible to the caller's project profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductTrustCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/catalog/assets/{assetId}:
+    parameters:
+      - name: assetId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    get:
+      tags: [catalog]
+      operationId: getCatalogAsset
+      summary: Get a product trust card
+      responses:
+        "200":
+          description: Product trust card with freshness, quality, health, lineage/provenance, compatibility and access scope
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductTrustCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/v1/workspaces/{workspaceId}/deployments:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -478,6 +556,7 @@ components:
         - contract
         - projectProfile
         - servicePrincipal
+        - trust
       properties:
         id:
           type: string
@@ -507,6 +586,217 @@ components:
           type: string
         configuration:
           type: object
+        trust:
+          $ref: "#/components/schemas/AssetTrust"
+    AssetTrust:
+      type: object
+      additionalProperties: false
+      required: [status, discoverability, quality, lineage, compatibility, observability, support]
+      properties:
+        status:
+          type: string
+          enum: [draft, published, deprecated, retired]
+        discoverability:
+          type: string
+          enum: [catalog, project, private]
+        quality:
+          type: object
+          additionalProperties: false
+          required: [checks, quarantineTarget, deploymentGate]
+          properties:
+            checks:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, description, severity]
+                properties:
+                  id:
+                    type: string
+                  description:
+                    type: string
+                  severity:
+                    type: string
+                    enum: [error, warn]
+                  threshold:
+                    type: string
+            quarantineTarget:
+              type: string
+            deploymentGate:
+              type: string
+              enum: [block-publish, block-deploy, warn-only]
+        lineage:
+          type: object
+          additionalProperties: false
+          required: [mode, sourceSystem]
+          properties:
+            mode:
+              type: string
+              enum: [declared-links, runtime-lineage, both]
+            sourceSystem:
+              type: string
+            provenanceFields:
+              type: array
+              items:
+                type: string
+        compatibility:
+          type: object
+          additionalProperties: false
+          required: [schemaCompatibility, deprecationPolicy, breakingChangeApproval]
+          properties:
+            schemaCompatibility:
+              type: string
+              enum: [backward, full, none]
+            deprecationPolicy:
+              type: string
+            breakingChangeApproval:
+              type: string
+              enum: [project-owner, platform-approver, project-owner-and-platform-approver]
+        observability:
+          type: object
+          additionalProperties: false
+          required: [healthChecks, freshnessMetric, alertRoute]
+          properties:
+            healthChecks:
+              type: array
+              minItems: 1
+              items:
+                type: string
+            freshnessMetric:
+              type: string
+            alertRoute:
+              type: string
+            lineageEventStream:
+              type: string
+        support:
+          type: object
+          additionalProperties: false
+          required: [contact, runbook]
+          properties:
+            contact:
+              type: string
+            runbook:
+              type: string
+    ProductTrustCard:
+      type: object
+      additionalProperties: false
+      required:
+        - assetId
+        - projectId
+        - workspaceId
+        - name
+        - kind
+        - owner
+        - lifecycleStatus
+        - discoverability
+        - classification
+        - contract
+        - schemaVersion
+        - freshnessSla
+        - freshnessStatus
+        - lastSuccessfulRun
+        - qualityStatus
+        - healthStatus
+        - trustStatus
+        - lineage
+        - provenance
+        - access
+        - compatibility
+      properties:
+        assetId:
+          type: string
+        projectId:
+          type: string
+        workspaceId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        kind:
+          type: string
+          enum: [database, stream, logging, report, web_interface, pipeline, component, agent_tool]
+        owner:
+          type: string
+        lifecycleStatus:
+          type: string
+          enum: [draft, published, deprecated, retired]
+        discoverability:
+          type: string
+          enum: [catalog, project, private]
+        classification:
+          type: string
+          enum: [public, internal, confidential, restricted]
+        contract:
+          type: string
+        schemaVersion:
+          type: string
+        freshnessSla:
+          type: string
+        freshnessStatus:
+          type: string
+          enum: [fresh, stale, unknown]
+        lastSuccessfulRun:
+          type: ["string", "null"]
+          format: date-time
+        qualityStatus:
+          type: string
+          enum: [passing, failing, unknown]
+        healthStatus:
+          type: string
+          enum: [healthy, degraded, unhealthy, unknown]
+        trustStatus:
+          type: string
+          enum: [trusted, trusted-with-warnings, untrusted, draft]
+        lineage:
+          type: object
+          additionalProperties: false
+          properties:
+            declaredLinks:
+              type: array
+              items:
+                type: string
+            runtimeUpstream:
+              type: array
+              items:
+                type: string
+            provenanceFields:
+              type: array
+              items:
+                type: string
+        provenance:
+          type: object
+          additionalProperties: false
+          properties:
+            provider:
+              type: string
+            repository:
+              type: string
+            manifestPath:
+              type: string
+            commitSha:
+              type: string
+            deploymentId:
+              type: string
+        access:
+          type: object
+          additionalProperties: false
+          properties:
+            projectProfile:
+              type: string
+            discoverability:
+              type: string
+        compatibility:
+          type: object
+          additionalProperties: false
+          properties:
+            schemaCompatibility:
+              type: string
+            deprecationPolicy:
+              type: string
+            breakingChangeApproval:
+              type: string
     DeploymentRequest:
       type: object
       additionalProperties: false

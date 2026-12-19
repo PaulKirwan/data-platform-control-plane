@@ -34,6 +34,12 @@ signed webhooks or polls configured repositories, imports declarative project
 manifests at a pinned commit SHA and can open reviewable pull requests for
 canvas-authored changes.
 
+`CNT-API.CMP-TRUST` builds the user-facing product trust cards and catalog
+search, combining asset definitions, contracts, declared links, runtime
+lineage/provenance, freshness/quality/health observations and project-profile
+access scope. `CNT-CANVAS.CMP-CATALOGVIEW` renders that catalog and trust-card
+view and exposes publish/deploy gate status.
+
 ## Multi-product model
 
 The control plane manages many products in one service:
@@ -74,13 +80,38 @@ versioned project profile (collection of permissions)
 API/deployer permission check → allow or 403 + audit
 ```
 
+## Product trust: solving "I don't trust this data"
+
+The most common data-platform complaint is uncertainty: who owns an asset, is
+it fresh, is it correct, what broke, where did it come from, who is allowed to
+use it? Every asset therefore carries `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`
+(`contracts/product-trust.schema.json`) and the API exposes a searchable product
+catalog and trust card (`CNT-API.CMP-TRUST`, `CNT-CANVAS.CMP-CATALOGVIEW`) with:
+
+- owner/team, contract ID + schema version, classification and lifecycle
+  (`draft`/`published`/`deprecated`/`retired`);
+- freshness SLA, last successful run, freshness status and health status;
+- quality checks, quarantine target, quality status and deployment gate
+  (`block-publish`/`block-deploy`/`warn-only`);
+- declared and runtime lineage plus provenance fields;
+- provider/repository/manifest path/commit SHA/deployment ID provenance;
+- discoverability and required project profile;
+- schema compatibility, deprecation policy and breaking-change approver;
+- support contact/runbook and observability health checks, freshness metric and
+  alert route.
+
+Missing or failing required trust data is shown explicitly as unverified/
+`untrusted`/`draft`, and publish/deploy gates fail closed rather than implying
+false confidence.
+
 ## Deployment lifecycle
 
-1. The builder assembles assets and links in a workspace; the API validates
-   contracts, graph integrity and permissions before persisting.
+1. The builder assembles assets and links in a workspace (directly or via a
+   Git manifest); the API validates contracts, product trust declarations,
+   graph integrity and permissions before persisting.
 2. A deployment request creates a durable job. The deployer plans a
-   deterministic desired-vs-observed diff, policy checks it and stores the
-   plan hash.
+   deterministic desired-vs-observed diff, policy checks it, evaluates trust/
+   quality/SLA/compatibility gates and stores the plan hash.
 3. Required approvals are recorded with approver identity.
 4. Approved plans are applied idempotently in dependency order under the
    product service principal, with rollback checkpoints.

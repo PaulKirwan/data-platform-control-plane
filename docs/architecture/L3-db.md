@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=e6286e34b4960b83447f13498d3b53fd575b63e430a6f7f2a509c8017a40d0f6 sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=c8f14cc0b3a52fdb5a7eb545ba55fdf1506730fb953f8bc7b418e241e37bd6b1 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -37,7 +37,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine (planned)</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
-  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
 ```
 
@@ -61,5 +61,5 @@ flowchart TD
 
 | Relationship IDs | From | To | Action | Protocol | Sync | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `[REL-API-DB-01, REL-API-DB-02, REL-API-DB-03, REL-API-DB-04]` | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins | PostgreSQL wire protocol / TLS | sync | planned |
+| `[REL-API-DB-01, REL-API-DB-02, REL-API-DB-03, REL-API-DB-04, REL-API-DB-05]` | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance | PostgreSQL wire protocol / TLS | sync | planned |
 | `[REL-DEPLOYER-DB-01, REL-DEPLOYER-DB-02]` | [SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans | PostgreSQL wire protocol / TLS | sync | planned |

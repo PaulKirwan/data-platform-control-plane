@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=c554f9f313064e2832dac1a26f9741d4ab3fbaa681ef80da38c4e6aef718ce31 sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=e1a6da79ae2483aff01360f718057d32ac1307cf7dab9ab2915692381b535452 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -13,8 +13,8 @@ This component view focuses on **Control Plane Canvas UI**. It shows the contain
 
 - **System:** Data Platform Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 9 — 2 containers, 4 components, 1 external, 2 persons
-- **Relationships:** 7; **boundary crossings:** 1
+- **Nodes:** 10 — 2 containers, 5 components, 1 external, 2 persons
+- **Relationships:** 8; **boundary crossings:** 1
 
 ## Diagram
 
@@ -34,6 +34,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]</code><br/><b>Project Profile and Group View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]</code><br/><b>Typed Control-Plane API Client (planned)</b><br/><i>[Component: library; TypeScript, OpenAPI Generator]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas (planned)</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Preview and Audit View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
   end
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
@@ -49,6 +50,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-IDP-01]<br/>🔒 Authenticate users with OIDC<br/>Authorization Code + PKCE (OIDC /…"| EXT_IDP
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW -->|"[REL-CANVAS-API-02]<br/>Request plans, apply/rollback and<br/>inspect deployment audit history…"| SYS_CONTROL_PLANE_CNT_API
 ```
 
@@ -64,6 +66,7 @@ flowchart TD
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]` | Project Profile and Group View | Component | module; React, TypeScript | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]` | Typed Control-Plane API Client | Component | library; TypeScript, OpenAPI Generator | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]` | Drag-and-Drop Workspace Canvas | Component | module; React, TypeScript, React Flow | planned | — |
+| `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]` | Product Catalog and Trust Card View | Component | module; React, TypeScript | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]` | Deployment Preview and Audit View | Component | module; React, TypeScript | planned | — |
 
 ### Node notes
@@ -76,6 +79,7 @@ flowchart TD
 - **[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW] Project Profile and Group View** — Displays the effective project profile, OIDC security-group mapping and product service principals for a project without exposing credentials. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT] Typed Control-Plane API Client** — OpenAPI-typed client with OIDC bearer-token handling that never persists service-principal secrets in the browser. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS] Drag-and-Drop Workspace Canvas** — Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW] Product Catalog and Trust Card View** — User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW] Deployment Preview and Audit View** — Shows deterministic plan/apply/rollback previews, deployment history and the audit timeline for a workspace. Owner: data-platform-team
 
 ## Relationships
@@ -88,6 +92,7 @@ flowchart TD
 | `[REL-CANVAS-API-04]` | [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT] Typed Control-Plane API Client | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | Send typed authenticated requests and map API responses | HTTPS / JSON | sync | planned |
 | `[REL-CANVAS-IDP-01]` | [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS] Drag-and-Drop Workspace Canvas | [EXT-IDP] Platform OIDC Identity Provider | Authenticate users with OIDC Authorization Code + PKCE | OIDC / HTTPS | sync | planned |
 | `[REL-CANVAS-API-01]` | [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS] Drag-and-Drop Workspace Canvas | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | Edit projects, workspaces, assets and source/destination links | HTTPS / JSON | sync | planned |
+| `[REL-CANVAS-API-05]` | [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW] Product Catalog and Trust Card View | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | Browse products and trust cards with freshness, lineage, compatibility and access scope | HTTPS / JSON | sync | planned |
 | `[REL-CANVAS-API-02]` | [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW] Deployment Preview and Audit View | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | Request plans, apply/rollback and inspect deployment audit history | HTTPS / JSON | sync | planned |
 
 ## Boundary crossings

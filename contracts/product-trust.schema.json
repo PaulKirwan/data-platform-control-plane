@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/product-trust.schema.json",
+  "title": "Control Plane Product Trust Contract",
+  "description": "Required product-trust declaration for every control-plane asset. It drives the user-facing product trust card and the publish/deploy gates: lifecycle status, discoverability, data-quality checks and gate, lineage/provenance mode, schema compatibility and deprecation policy, observability/freshness signals and support contacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "discoverability",
+    "quality",
+    "lineage",
+    "compatibility",
+    "observability",
+    "support"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["draft", "published", "deprecated", "retired"]
+    },
+    "discoverability": {
+      "type": "string",
+      "enum": ["catalog", "project", "private"],
+      "description": "catalog = discoverable through the product catalog subject to project profile; project = discoverable within the owning project; private = restricted to explicitly bound profiles."
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks", "quarantineTarget", "deploymentGate"],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "description", "severity"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,62}$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "type": "string",
+                "enum": ["error", "warn"]
+              },
+              "threshold": {
+                "type": "string",
+                "description": "Optional quality threshold expression understood by the asset adapter/check runner."
+              }
+            }
+          }
+        },
+        "quarantineTarget": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where rejected or malformed records are written."
+        },
+        "deploymentGate": {
+          "type": "string",
+          "enum": ["block-publish", "block-deploy", "warn-only"],
+          "description": "Whether failing quality checks block publication or deployment, or only warn."
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "sourceSystem"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["declared-links", "runtime-lineage", "both"],
+          "description": "Lineage source shown on the trust card: canvas source/destination links, runtime OpenLineage, or both."
+        },
+        "sourceSystem": {
+          "type": "string",
+          "minLength": 1,
+          "description": "System or job family that produces runtime lineage."
+        },
+        "provenanceFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields used to trace a record back to its source/producer."
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaCompatibility", "deprecationPolicy", "breakingChangeApproval"],
+      "properties": {
+        "schemaCompatibility": {
+          "type": "string",
+          "enum": ["backward", "full", "none"],
+          "description": "Required compatibility mode for schema changes; backward is the minimum for published products."
+        },
+        "deprecationPolicy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Notice period, consumer communication and cleanup policy for deprecation."
+        },
+        "breakingChangeApproval": {
+          "type": "string",
+          "enum": [
+            "project-owner",
+            "platform-approver",
+            "project-owner-and-platform-approver"
+          ]
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["healthChecks", "freshnessMetric", "alertRoute"],
+      "properties": {
+        "healthChecks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "freshnessMetric": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Metric/emitter used to calculate freshness status against the asset SLA."
+        },
+        "alertRoute": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Alert routing target (for example the platform alerts topic or contact route)."
+        },
+        "lineageEventStream": {
+          "type": "string",
+          "description": "Optional OpenLineage/event stream for runtime lineage events."
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contact", "runbook"],
+      "properties": {
+        "contact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runbook": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

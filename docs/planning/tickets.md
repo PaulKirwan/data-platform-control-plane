@@ -69,12 +69,12 @@
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-93F24FF2` with the tracker ticket ID in `plan_refs` when filed.
 
-## D4-T-E701C7C7 — [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Implement Project, Workspace and Asset Catalog
+## D4-T-E701C7C7 — [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Implement Project, Workspace and Product Catalog
 **Ticket ID:** `D4-T-E701C7C7`
 **Type:** Story
 **Status:** planned
 **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`
-**Description:** Maintains the versioned project/workspace/asset graph, source/destination links, environment definitions and deployment-target records.
+**Description:** Maintains the versioned project/workspace/asset graph, source/destination links, environment/deployment-target records and searchable product catalog metadata exposed to the trust card view.
 **Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`
 **Acceptance criteria:**
 - [ ] Implement the behaviour described above.
@@ -82,12 +82,12 @@
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-E701C7C7` with the tracker ticket ID in `plan_refs` when filed.
 
-## D4-T-6FE79C2A — [SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS] Implement Asset Contract Validator
+## D4-T-6FE79C2A — [SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS] Implement Asset and Product Trust Contract Validator
 **Ticket ID:** `D4-T-6FE79C2A`
 **Type:** Story
 **Status:** planned
 **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`
-**Description:** Validates every asset definition against its kind schema: owner, classification, data contract, freshness SLA, schema version, source/destination links and required identities.
+**Description:** Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes.
 **Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`
 **Acceptance criteria:**
 - [ ] Implement the behaviour described above.
@@ -147,6 +147,19 @@
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-434A5776` with the tracker ticket ID in `plan_refs` when filed.
 
+## D4-T-405873A8 — [SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Implement Product Trust and Health Service
+**Ticket ID:** `D4-T-405873A8`
+**Type:** Story
+**Status:** planned
+**Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-TRUST`
+**Description:** Builds user-facing product trust cards and catalog search by combining contract/compatibility metadata, declared source/destination links, runtime lineage/provenance, freshness/quality/health observations and project-profile access scope; evaluates publish/deploy trust gates.
+**Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST` to the implementation.
+- [ ] Add a test referencing the ID.
+- [ ] Replace `D4-T-405873A8` with the tracker ticket ID in `plan_refs` when filed.
+
 ## D4-T-E10807D3 — [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW] Implement Project Profile and Group View
 **Ticket ID:** `D4-T-E10807D3`
 **Type:** Story
@@ -185,6 +198,19 @@
 - [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` to the implementation.
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-6884789D` with the tracker ticket ID in `plan_refs` when filed.
+
+## D4-T-E9DB699A — [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW] Implement Product Catalog and Trust Card View
+**Ticket ID:** `D4-T-E9DB699A`
+**Type:** Story
+**Status:** planned
+**Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW`
+**Description:** User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy.
+**Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW` to the implementation.
+- [ ] Add a test referencing the ID.
+- [ ] Replace `D4-T-E9DB699A` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-397F8D18 — [SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW] Implement Deployment Preview and Audit View
 **Ticket ID:** `D4-T-397F8D18`
@@ -347,6 +373,20 @@
 - [ ] Add a contract/integration test named `Test_REL_API_API_05_Behaviour`.
 - [ ] Replace `D4-T-07FBE972` with the tracker ticket ID in `plan_refs` when filed.
 
+## D4-T-9120ABB5 — [REL-API-API-06] Implement Read asset definitions, links, contracts and deployment provenance for trust cards
+**Ticket ID:** `D4-T-9120ABB5`
+**Type:** Integration Task
+**Status:** planned
+**Traceability:** `REL-API-API-06`
+**Description:** Read asset definitions, links, contracts and deployment provenance for trust cards from SYS-CONTROL-PLANE.CNT-API.CMP-TRUST to SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG; via In-process; synchronous; classification: internal: product metadata
+**Required annotation:** `@arch-rel: REL-API-API-06`
+**Required test name:** `Test_REL_API_API_06_Behaviour`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-rel: REL-API-API-06` to the implementation.
+- [ ] Add a contract/integration test named `Test_REL_API_API_06_Behaviour`.
+- [ ] Replace `D4-T-9120ABB5` with the tracker ticket ID in `plan_refs` when filed.
+
 ## D4-T-30383729 — [REL-API-DATAPLATFORM-01] Implement Emit OTLP logs, metrics, traces and audit events
 **Ticket ID:** `D4-T-30383729`
 **Type:** Integration Task
@@ -360,6 +400,20 @@
 - [ ] Add `@arch-rel: REL-API-DATAPLATFORM-01` to the implementation.
 - [ ] Add a contract/integration test named `Test_REL_API_DATAPLATFORM_01_Behaviour`.
 - [ ] Replace `D4-T-30383729` with the tracker ticket ID in `plan_refs` when filed.
+
+## D4-T-E5F2EAAD — [REL-API-DATAPLATFORM-02] Implement Observe runtime freshness, quality, health and OpenLineage provenance signals
+**Ticket ID:** `D4-T-E5F2EAAD`
+**Type:** Integration Task
+**Status:** planned
+**Traceability:** `REL-API-DATAPLATFORM-02`
+**Description:** Observe runtime freshness, quality, health and OpenLineage provenance signals from SYS-CONTROL-PLANE.CNT-API.CMP-TRUST to EXT-DATA-PLATFORM; via HTTPS / JSON; OpenLineage / OTLP; synchronous; classification: internal: product trust and health signals; resilience: Use last-known status with explicit stale indicator; publish/deploy gates fail closed on unavailable required checks
+**Required annotation:** `@arch-rel: REL-API-DATAPLATFORM-02`
+**Required test name:** `Test_REL_API_DATAPLATFORM_02_Behaviour`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-rel: REL-API-DATAPLATFORM-02` to the implementation.
+- [ ] Add a contract/integration test named `Test_REL_API_DATAPLATFORM_02_Behaviour`.
+- [ ] Replace `D4-T-E5F2EAAD` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-BC47063E — [REL-API-DB-01] Implement Persist and query projects, workspaces, assets, links and deployment targets
 **Ticket ID:** `D4-T-BC47063E`
@@ -416,6 +470,20 @@
 - [ ] Add `@arch-rel: REL-API-DB-04` to the implementation.
 - [ ] Add a contract/integration test named `Test_REL_API_DB_04_Behaviour`.
 - [ ] Replace `D4-T-6D01A31E` with the tracker ticket ID in `plan_refs` when filed.
+
+## D4-T-791510FA — [REL-API-DB-05] Implement Persist trust snapshots, freshness and health status and lineage provenance
+**Ticket ID:** `D4-T-791510FA`
+**Type:** Integration Task
+**Status:** planned
+**Traceability:** `REL-API-DB-05`
+**Description:** Persist trust snapshots, freshness and health status and lineage provenance from SYS-CONTROL-PLANE.CNT-API.CMP-TRUST to SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA; via PostgreSQL wire protocol / TLS; synchronous; classification: internal: product trust and health snapshots
+**Required annotation:** `@arch-rel: REL-API-DB-05`
+**Required test name:** `Test_REL_API_DB_05_Behaviour`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-rel: REL-API-DB-05` to the implementation.
+- [ ] Add a contract/integration test named `Test_REL_API_DB_05_Behaviour`.
+- [ ] Replace `D4-T-791510FA` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-6978A1EE — [REL-API-GIT-01] Implement Fetch project manifests at a pinned commit and open reviewable canvas pull requests
 **Ticket ID:** `D4-T-6978A1EE`
@@ -528,6 +596,20 @@
 - [ ] Add `@arch-rel: REL-CANVAS-API-04` to the implementation.
 - [ ] Add a contract/integration test named `Test_REL_CANVAS_API_04_Behaviour`.
 - [ ] Replace `D4-T-98C7C277` with the tracker ticket ID in `plan_refs` when filed.
+
+## D4-T-1AE4DA1A — [REL-CANVAS-API-05] Implement Browse products and trust cards with freshness, lineage, compatibility and access scope
+**Ticket ID:** `D4-T-1AE4DA1A`
+**Type:** Integration Task
+**Status:** planned
+**Traceability:** `REL-CANVAS-API-05`
+**Description:** Browse products and trust cards with freshness, lineage, compatibility and access scope from SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW to SYS-CONTROL-PLANE.CNT-API.CMP-TRUST; via HTTPS / JSON; synchronous; classification: internal: catalog and product trust metadata
+**Required annotation:** `@arch-rel: REL-CANVAS-API-05`
+**Required test name:** `Test_REL_CANVAS_API_05_Behaviour`
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-rel: REL-CANVAS-API-05` to the implementation.
+- [ ] Add a contract/integration test named `Test_REL_CANVAS_API_05_Behaviour`.
+- [ ] Replace `D4-T-1AE4DA1A` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-F60EE42B — [REL-CANVAS-IDP-01] Implement Authenticate users with OIDC Authorization Code + PKCE
 **Ticket ID:** `D4-T-F60EE42B`

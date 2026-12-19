@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=f39f78f81033c8c442e62105aa37e92671ed950f820b3273e4f8e7df7eeb80c5 sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=1ccef99d4f10c914099bb00f4588bf714db4aa5d9a9eb04b1c265acc2b006816 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE] Data Platform Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)
@@ -29,7 +29,7 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE
-  SYS_CONTROL_PLANE -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>🔒 Plan and apply database assets<br/>through Unity Catalog and Iceberg…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
   linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE -.->|"[REL-API-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces…"| EXT_DATA_PLATFORM
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626

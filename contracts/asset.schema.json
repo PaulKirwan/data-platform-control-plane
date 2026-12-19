@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/asset.schema.json",
   "title": "Control Plane Asset Definition",
-  "description": "Common contract for assets authored in a control-plane workspace. Asset-kind-specific adapters extend this shape in later stages; every asset must declare ownership, classification, freshness, schema version, plan/profile policy and product identity bindings.",
+  "description": "Common contract for assets authored in a control-plane workspace. Asset-kind-specific adapters extend this shape in later stages; every asset must declare ownership, classification, freshness, schema version, plan/profile policy, product identity bindings and the required product trust contract.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,8 @@
     "schemaVersion",
     "contract",
     "projectProfile",
-    "servicePrincipal"
+    "servicePrincipal",
+    "trust"
   ],
   "properties": {
     "id": {
@@ -92,21 +93,8 @@
         "$ref": "#/$defs/link"
       }
     },
-    "quality": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "checks": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "quarantine": {
-          "type": "string",
-          "description": "Target for rejected or malformed records."
-        }
-      }
+    "trust": {
+      "$ref": "product-trust.schema.json"
     }
   },
   "$defs": {

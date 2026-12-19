@@ -51,6 +51,13 @@ first API call.
 - **Governed deployment:** deterministic plan/apply/rollback; contracts and
   policy validation run before plans are persisted; the first adapter targets
   databases through Unity Catalog / Iceberg REST.
+- **Trusted products (solving "I don't trust this data"):** every asset must
+  satisfy `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST` and exposes a searchable
+  product trust card with owner, contract/version, classification, lifecycle,
+  freshness last-run/status, quality and gate status, health, lineage/
+  provenance, Git/deployment provenance, access scope, compatibility/
+  deprecation policy and support/runbook links. Publish/deploy gates fail
+  closed when required trust data is missing or failing.
 - **Built-in observability and audit:** OTLP logs, metrics and traces plus
   immutable audit events for every mutation and deployment step.
 - **D4 architecture:** own `SYS-CONTROL-PLANE` sidecar; existing platform
@@ -63,7 +70,7 @@ first API call.
 | `system.arch.yaml` | D4 sidecar — source of truth for the control-plane model |
 | `docs/architecture/` | Generated D4 views and hand-written architecture overview |
 | `docs/planning/` | Multi-stage plan and generated D4 tickets |
-| `contracts/` | Baseline asset/project-manifest JSON Schemas and control-plane OpenAPI contract |
+| `contracts/` | Baseline asset/product-trust/project-manifest JSON Schemas and control-plane OpenAPI contract |
 | `d4.policy.yaml` | D4 governance policy and risk-tier assignment (`high`) |
 | `d4.contracts.yaml` | D4 contract references |
 | `d4.agents.yaml` | Declarative governed-agent profile and approval rules |

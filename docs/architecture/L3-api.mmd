@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=92065e6877d80f599bd76ebd42bcb84d35ae3a2cbfb7616ff1ea7b12b62f830b sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=mermaid generator=d4-compiler/2.6.0
+%% d4-generated: model-sha256=d97749734e10b9b51ef41fadf2cfa6357601c780f2d480206c10fae932b88173 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=mermaid generator=d4-compiler/2.6.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -12,12 +12,13 @@ flowchart TD
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_API["[SYS-CONTROL-PLANE.CNT-API] Control Plane API"]
     SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code><br/><b>Audit and Telemetry Emitter (planned)</b><br/><i>[Component: library; Python 3.12, OpenTelemetry SDK]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]</code><br/><b>Project, Workspace and Asset Catalog (planned)</b><br/><i>[Component: module; Python 3.12, Pydantic]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset Contract Validator (planned)</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]</code><br/><b>Project, Workspace and Product Catalog (planned)</b><br/><i>[Component: module; Python 3.12, Pydantic]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset and Product Trust Contract Validator (planned)</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code><br/><b>Deployment and Approval API (planned)</b><br/><i>[Component: module; Python 3.12, FastAPI]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code><br/><b>Git Project Manifest Sync (planned)</b><br/><i>[Component: module; Python 3.12, Git provider REST API, HMAC webhook verification]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine (planned)</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_TRUST["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code><br/><b>Product Trust and Health Service (planned)</b><br/><i>[Component: module; Python 3.12, OpenLineage, OpenTelemetry]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
@@ -43,6 +44,11 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-DB-04]<br/>Store Git connection metadata,<br/>webhook delivery receipts and synce…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_API_CMP_RBAC -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
   linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DATAPLATFORM-02]<br/>🔒 Observe runtime freshness,<br/>quality, health and OpenLineage…"| EXT_DATA_PLATFORM
+  linkStyle 13 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-API-06]<br/>Read asset definitions, links,<br/>contracts and deployment provenance…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
+  SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DB-05]<br/>Persist trust snapshots, freshness<br/>and health status and lineage…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-04]<br/>Request plans, apply/rollback and…"| SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-03]<br/>Read effective project profiles,<br/>group mappings and principal…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API_CMP_TRUST

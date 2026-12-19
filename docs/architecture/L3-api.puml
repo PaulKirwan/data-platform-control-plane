@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=c3421a5d2ad21a147d0741611d70f2753e3aba92ed412f52792fe70aebd2142e sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.6.0
+' d4-generated: model-sha256=155ce5dc258f6f562060c7f6d8e42e08bcbf78950e836fc7fb86d5d123fc467c sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.6.0
 @startuml
 !include <C4/C4_Component>
 
@@ -23,12 +23,13 @@ hide stereotype
 
 Container_Boundary(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API] Control Plane API", $tags="d4_system") {
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT, "[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]\n**Audit and Telemetry Emitter (planned)**\n//Component: library; Python 3.12, OpenTelemetry SDK//", "", $tags="d4_component")
-  Component(SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]\n**Project, Workspace and Asset Catalog (planned)**\n//Component: module; Python 3.12, Pydantic//", "", $tags="d4_component")
-  Component(SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS, "[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]\n**Asset Contract Validator (planned)**\n//Component: module; Python 3.12, JSON Schema 2020-12//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]\n**Project, Workspace and Product Catalog (planned)**\n//Component: module; Python 3.12, Pydantic//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS, "[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]\n**Asset and Product Trust Contract Validator (planned)**\n//Component: module; Python 3.12, JSON Schema 2020-12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, "[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]\n**Deployment and Approval API (planned)**\n//Component: module; Python 3.12, FastAPI//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, "[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]\n**Git Project Manifest Sync (planned)**\n//Component: module; Python 3.12, Git provider REST API, HMAC webhook verification//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_POLICY, "[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]\n**Deployment Policy and Approval Engine (planned)**\n//Component: module; Python 3.12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]\n**Security Group and Project Profile Engine (planned)**\n//Component: module; Python 3.12, OIDC / JWKS//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, "[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]\n**Product Trust and Health Service (planned)**\n//Component: module; Python 3.12, OpenLineage, OpenTelemetry//", "", $tags="d4_component")
 }
 System_Ext(EXT_DATA_PLATFORM, "[EXT-DATA-PLATFORM]\n**Open Standards Data Platform**\n//External System//\n🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka", "", $tags="d4_ext")
 System_Ext(EXT_GIT, "[EXT-GIT]\n**Git Provider (GitHub or similar)**\n//External System//\n🏷️ Standards: Git, GitHub App / signed webhooks, OIDC", "", $tags="d4_ext")
@@ -49,7 +50,11 @@ Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetc
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-API-API-05]\nImport validated project manifests\ninto the catalog at a pinned commit…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-04]\nStore Git connection metadata,\nwebhook delivery receipts and synce…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n🔒 Observe runtime freshness,\nquality, health and OpenLineage…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-API-API-06]\nRead asset definitions, links,\ncontracts and deployment provenance…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-05]\nPersist trust snapshots, freshness\nand health status and lineage…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-CANVAS-API-01]\nEdit projects, workspaces, assets\nand source/destination links (HTTPS…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, "[REL-CANVAS-API-02]\n[REL-CANVAS-API-04]\nRequest plans, apply/rollback and…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[REL-CANVAS-API-03]\nRead effective project profiles,\ngroup mappings and principal…", "HTTPS / JSON")
+Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, "[REL-CANVAS-API-05]\nBrowse products and trust cards with\nfreshness, lineage, compatibility…", "HTTPS / JSON")
 @enduml

@@ -119,3 +119,28 @@
 - **Traceability:** `EXT-GIT`, `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
   `REL-GIT-API-01`, `REL-API-GIT-01`,
   `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`.
+
+## DEC-CP-009 — Product trust contract, trust card and publish/deploy gates
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The most common data-platform user complaint is not lacking
+  features but not trusting the data: ownership, freshness, quality, lineage,
+  health and change impact are unclear. A privileged asset control plane must
+  make trust a product feature and a deployment gate from the start.
+- **Decision:** Require every asset to satisfy
+  `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST` (`contracts/product-trust.schema.json`)
+  covering lifecycle/discoverability, data-quality checks and deployment gate,
+  lineage/provenance, compatibility/deprecation policy, health/freshness
+  observability and support. Expose a searchable product catalog and trust card
+  (`CNT-API.CMP-TRUST`, `CNT-CANVAS.CMP-CATALOGVIEW`) with explicit
+  fresh/stale/unknown and trust statuses; fail closed on missing or failing
+  required gates before publish/deploy.
+- **Consequences:** Users can judge whether a product is safe to use; stale or
+  incomplete trust signals are visible rather than hidden; extra metadata and
+  runtime observation work is required in Stages 2–4.
+- **Traceability:** `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-TRUST`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW`,
+  `REL-CANVAS-API-05`, `REL-API-API-06`, `REL-API-DB-05`,
+  `REL-API-DATAPLATFORM-02`.

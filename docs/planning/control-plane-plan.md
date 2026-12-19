@@ -31,11 +31,42 @@ into the foundation rather than added after the UI.
 | Governance / observability | Embedded from Stage 0. | No deployment path, canvas write or identity operation bypasses contracts, policy, audit or telemetry. |
 | Project source and deployment | Projects are deployable from GitHub or a similar Git provider via declarative project manifests, signed webhooks/polling and commit-pinned deployments; canvas edits can open reviewable pull requests. | Git provides review, history, repeatability and CI integration; deployments carry repository/commit provenance; no secrets in manifests. |
 
+## 2.1 User outcome: solve the "I don't trust this data" complaint
+
+The most common complaint in data platforms is not missing features — it is
+"I don't know whether this data is owned, fresh, healthy, correct, traceable or
+safe to use." The plan therefore treats every asset as a **contract-backed,
+observable data product** from Stage 2 onward, not just a deployment target.
+
+Every asset must satisfy `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`
+(`contracts/product-trust.schema.json`) and surfaces a user-facing **product
+trust card** with:
+
+- owner/team, contract ID and schema version, classification and lifecycle
+  status (`draft`/`published`/`deprecated`/`retired`);
+- freshness SLA, last successful run, freshness status and health status;
+- data-quality checks, quarantine target, quality status and deployment gate
+  (`block-publish`, `block-deploy` or `warn-only`);
+- declared source/destination lineage plus runtime lineage/provenance fields;
+- Git/deployment provenance (provider, repository, manifest path, commit SHA,
+  deployment ID);
+- project profile/access scope and discoverability;
+- schema compatibility mode, deprecation policy and breaking-change approver;
+- support contact and runbook, plus observability health checks, freshness
+  metric and alert route.
+
+A product with missing, failing or unverifiable required trust signals is
+shown as untrusted/draft, and publish/deploy gates fail closed rather than
+presenting false confidence.
+
 ## 3. Scope
 
 ### In Scope
 
 - Multi-product project/workspace/asset/link model with versioned state.
+- User-facing searchable product catalog and product trust cards covering
+  ownership, contracts, freshness/health, quality, lineage/provenance,
+  compatibility/deprecation and access scope.
 - Git-deployable project manifests from GitHub or similar Git providers
   (signed webhooks/polling, pinned commit, reviewable canvas pull requests).
 - OIDC identity, security-group mapping and project-profile authorization.
@@ -62,7 +93,7 @@ into the foundation rather than added after the UI.
 | Dependency | Type | Status | Blocker? |
 | :--- | :--- | :--- | :--- |
 | `SYS-CONTROL-PLANE` D4 sidecar and generated architecture views | repo architecture | done in Stage 0 foundation | no |
-| `CONTRACT-CONTROL-PLANE-ASSET` and `CONTRACT-CONTROL-PLANE-API` baseline contracts | contract | draft 0.1.0 present | no |
+| `CONTRACT-CONTROL-PLANE-ASSET`, `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST` and `CONTRACT-CONTROL-PLANE-API` baseline contracts | contract | draft 0.1.0 present | no |
 | `d4.policy.yaml` (`SYS-CONTROL-PLANE` high tier) | governance | present | no |
 | `AGENT-CONTROL-PLANE-BUILDER` declarative agent profile | governance | present | no |
 | Design-baseline `runtime.yaml` | assurance | present (empty observation) | no |
@@ -86,6 +117,9 @@ into the foundation rather than added after the UI.
     similar Git provider hosting project manifests);
   - `CNT-API.CMP-GITSYNC` (Git project manifest sync: signed webhooks,
     polling, pinned-commit import and canvas pull requests);
+  - `CNT-API.CMP-TRUST` (product trust and health service: trust cards,
+    freshness/quality/health aggregation and publish/deploy gate status) and
+    `CNT-CANVAS.CMP-CATALOGVIEW` (catalog search and trust card UI);
   - `PER-BUILDER` and `PER-APPROVER` human roles.
 - All control-plane containers/components/relationships are `planned` until
   implementation begins; D4 identifies them for tickets and code/test
@@ -94,8 +128,10 @@ into the foundation rather than added after the UI.
   `index.md`, `L1.*`, `L2.*`, and `L3-{api,canvas,deployer,db}.*` in Mermaid,
   Draw.io, PlantUML, Structurizr and Markdown.
 - Contracts: `contracts/asset.schema.json` (asset definition baseline),
+  `contracts/product-trust.schema.json` (required product trust contract),
   `contracts/project-manifest.schema.json` (Git-hosted project manifest) and
-  `contracts/control-plane.openapi.yaml` (API baseline).
+  `contracts/control-plane.openapi.yaml` (API baseline, including catalog/trust
+  card endpoints).
 - `docs/decisions.md` records the architecture decisions behind the plan.
 
 ## 6. Phases
@@ -110,6 +146,7 @@ foundation must make the safe path the default path.
 
 - D4 v2.6 project scaffold, own `SYS-CONTROL-PLANE` sidecar and diagrams.
 - Baseline contracts (`CONTRACT-CONTROL-PLANE-ASSET`,
+  `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
   (`d4.agents.yaml`) and design runtime snapshot (`runtime.yaml`).
 - Write threat model and observability/audit contract (Stage 0 remaining).
@@ -118,14 +155,15 @@ foundation must make the safe path the default path.
 - CI gates for compile drift, ticket freshness, contracts, agent profiles,
   runtime validation and boundary-aware lint.
 
-**D4 sidecar impact:** `SYS-CONTROL-PLANE` containers, components, externals,
-persons and 24 planned relationships; 31 render targets.
+**D4 sidecar impact:** `SYS-CONTROL-PLANE` 28 nodes (4 containers, 19
+components, 3 externals, 2 persons) and 32 planned relationships; 31 render
+targets.
 
 **Verification / gate:**
 
-- `d4_doctor` clean; `compile-all --check` clean; determinism 33 targets
+- `d4_doctor` clean; `compile-all --check` clean; determinism 31 targets
   byte-identical; linter 0 errors; policy/contracts/agents/runtime validate;
-  tickets fresh; cross-boundary flows (6) reviewed and recorded.
+  tickets fresh; cross-boundary flows (9) reviewed and recorded.
 - Stage 0 complete when EWP/evidence/execution baseline, threat model and
   observability contract are present and conformance gate is active.
 
@@ -185,20 +223,29 @@ be safe or testable.
   commit; expose sync/webhook endpoints from the OpenAPI contract.
 - API for CRUD, graph validation and deployment plan preview, aligned with
   `contracts/control-plane.openapi.yaml`.
+- Product catalog and trust-card read model (`CMP-TRUST`): search/filter
+  products/assets visible to the caller's project profiles, with owner,
+  contract/version, classification, lifecycle, freshness/health, quality gate,
+  lineage/provenance, Git/deployment provenance, access and compatibility.
+- Persist trust snapshots and gate results with source timestamps; surface a
+  stale/unknown indicator instead of inventing health.
 - Define workspace/environment model: project → workspace → environment →
   deployment target (logical now; physical target reference later).
 - Add optimistic concurrency/versioning for assets and workspaces.
 - Seed a reference workspace and asset graph in tests.
 
-**D4 sidecar impact:** `CNT-API.CMP-CATALOG`, `CMP-CONTRACTS`, `CMP-GITSYNC`,
-`CMP-DEPLOYAPI`, `CNT-DB.CMP-SCHEMA` become implementation-bearing; relationships
-`REL-API-GIT-01`, `REL-GIT-API-01`, `REL-CANVAS-API-*`, `REL-API-API-*`,
-`REL-API-DB-*`.
+**D4 sidecar impact:** `CNT-API.CMP-CATALOG`, `CMP-CONTRACTS`, `CMP-TRUST`,
+`CMP-GITSYNC`, `CMP-DEPLOYAPI`, `CNT-DB.CMP-SCHEMA` and
+`CNT-CANVAS.CMP-CATALOGVIEW` become implementation-bearing; relationships
+`REL-API-GIT-01`, `REL-GIT-API-01`, `REL-CANVAS-API-05`,
+`REL-API-API-06`, `REL-API-DB-05`, `REL-API-DATAPLATFORM-02`,
+`REL-CANVAS-API-*`, `REL-API-API-*`, `REL-API-DB-*`.
 
 **Verification / gate:** migrations apply cleanly; API contract tests; graph
-validation tests; manifest import round-trip at a pinned commit; audit/telemetry
-coverage on mutations; D4 annotations and tests; `compile-all --check` and
-linter green.
+validation tests; manifest import round-trip at a pinned commit; catalog search
+returns only profile-visible assets; trust card renders required fields and
+marks stale/unknown status; audit/telemetry coverage on mutations; D4
+annotations and tests; `compile-all --check` and linter green.
 
 ### Stage 3 — Asset contracts and validation
 
@@ -212,15 +259,23 @@ planned or deployed.
 - Enforce naming/ownership/classification/freshness SLA/schema version/
   contract ID/project profile/service-principal binding; reject dangling
   source/destination links and missing DQ/quarantine paths where required.
+- Enforce `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`: quality checks and deployment
+  gate, lineage/provenance mode and source system, schema compatibility and
+  deprecation policy, breaking-change approver, health/freshness observability,
+  support contact/runbook and discoverability.
 - Publish validation errors with machine-readable field paths and audit the
   rejection; policy checks run before any plan is persisted.
-- Add contract tests and example valid/invalid fixtures.
+- Add contract tests and example valid/invalid fixtures, including a
+  trust-card/publish-gate acceptance test for missing/stale/failing trust
+  data.
 
-**D4 sidecar impact:** `CNT-API.CMP-CONTRACTS`, `CMP-POLICY`; contracts in
-`d4.contracts.yaml` and `docs/planning/*.ewp.yaml`.
+**D4 sidecar impact:** `CNT-API.CMP-CONTRACTS`, `CMP-POLICY`, `CMP-TRUST`;
+contracts in `d4.contracts.yaml` and `docs/planning/*.ewp.yaml`.
 
 **Verification / gate:** valid fixtures accepted; every invalid fixture
-rejected with the right error; contract validation and evidence recorded.
+rejected with the right error; quality/SLA/compatibility gates block publish
+or deploy per `deploymentGate`; trust card shows `untrusted`/`draft` for
+missing required trust data; contract validation and evidence recorded.
 
 ### Stage 4 — Deployment engine and database adapter
 
@@ -235,6 +290,9 @@ idempotently and reversibly.
   dependency graph, policy check, plan hash and human-reviewable summary.
 - Approval flow: plan statuses, separation of duties, approver identity,
   immutable approval record.
+- Trust gate in plan/apply: block plan/apply when required freshness, quality
+  or compatibility checks fail (respecting `deploymentGate`), show trust-card
+  warnings, and record the gate result in the plan/audit record.
 - Apply/rollback executor: idempotent step execution, progress recording,
   rollback to prior revision, audit and telemetry per step.
 - Product service-principal broker obtains scoped client-credentials tokens
@@ -268,6 +326,10 @@ governance.
   deployment-target selector.
 - Deployment preview: ordered plan, policy checks, required approvals, rollback
   point, source repository/commit and audit/telemetry links.
+- Product catalog and trust card view: searchable products, owner/contract/
+  classification, freshness/last-successful-run, quality and health status,
+  lineage/provenance, Git/deployment provenance, access scope, compatibility/
+  deprecation and support/runbook links.
 - Git workflow: export the current project/workspace manifest and open a
   reviewable pull request against the configured Git provider connection (or
   switch to direct/manual mode where no Git connection is configured); browser
@@ -278,8 +340,8 @@ governance.
   UI updates with server validation errors surfaced.
 - Accessibility and usability baseline; browser tests for core flows.
 
-**D4 sidecar impact:** `CNT-CANVAS` components become active; UI tests and
-annotations added.
+**D4 sidecar impact:** `CNT-CANVAS` components including
+`CNT-CANVAS.CMP-CATALOGVIEW` become active; UI tests and annotations added.
 
 **Verification / gate:** UI tests for drag/drop/link/edit/plan/apply/rollback
 preview; RBAC UI tests; accessibility checks; no client-side permission bypass;
@@ -392,6 +454,10 @@ Product task / system action
   changes to `EXT-*` relationships.
 - **Governance:** contracts/policy/evidence checked in CI; `d4 policy`,
   `d4 conformance`, `d4 assure`, and drift checks are release gates.
+- **Product trust:** trust cards must show explicit `fresh`/`stale`/`unknown`
+  freshness and `healthy`/`degraded`/`unhealthy`/`unknown` health with source
+  timestamps; missing or failing required quality/compatibility/SLA gates are
+  shown and block publish/deploy according to `deploymentGate`.
 
 ## 9. Work breakdown
 
@@ -408,8 +474,8 @@ relationship, external and person; filter by stage when filing.
 - [ ] Stage 0 completion: threat model, observability contract, EWP/evidence/
       execution baseline, assurance + conformance gate.
 - [ ] Stage 1 identity/audit/telemetry acceptance tests green.
-- [ ] Stage 2/3 API, DB, contract tests, Git manifest import and D4
-      annotations green.
+- [ ] Stage 2/3 API, DB, contract tests, Git manifest import, product trust
+      cards/search/publish gates and D4 annotations green.
 - [ ] Stage 4 database adapter plan/apply/rollback evidence and
       Git-commit-pinned deployment test.
 - [ ] Stage 5 canvas UI acceptance, accessibility and RBAC tests.
@@ -430,6 +496,8 @@ relationship, external and person; filter by stage when filing.
 | IdP outage blocks all operations | Fail-closed behavior documented; token/JWKS caching; operational runbook/SLO in Stage 8. |
 | Spoofed/replayed Git webhooks or secret leakage in Git manifests | HMAC/signature verification, replay window, pinned commit SHA, provider credential references only; secret scanning/required checks in Git provider; no secrets in manifests. |
 | Git provider outage blocks deployment sync | Retry/backoff, polling fallback, cached last-known manifests; deployments reference already-pinned commits; operational runbook. |
+| Trust card shows stale/misleading health or false confidence | Store source timestamps and explicit `unknown`/`stale` states; fail closed on unavailable required gates; tests for missing/failing trust data. |
+| Breaking schema/contract change breaks consumers | Compatibility mode and breaking-change approval enforced before publish/deploy; deprecation policy and contract compatibility checks in Stage 3. |
 
 ## 12. Stage 0 checklist and next actions
 
@@ -438,8 +506,10 @@ relationship, external and person; filter by stage when filing.
       externals/persons/relationships and render targets.
 - [x] Generated architecture views (Mermaid/Draw.io/PlantUML/Structurizr/
       Markdown/index) and tickets under `docs/`.
-- [x] Baseline asset, project-manifest and API contracts; policy high-tier
-      assignment; agent profile; design runtime snapshot.
+- [x] Baseline asset, product-trust, project-manifest and API contracts;
+      policy high-tier assignment; agent profile; design runtime snapshot.
+- [x] Product trust card/health service and catalog view modelled in the D4
+      sidecar with trust snapshot and runtime-observation flows.
 - [x] `EXT-GIT` and `CNT-API.CMP-GITSYNC` modelled in the D4 sidecar with
       signed-webhook and manifest-sync flows.
 - [x] README, MIT license, architecture overview and decision log.

@@ -30,6 +30,9 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.6.0).
 - All mutations and deployments must be auditable (`initiator` vs
   `executed_as`) and emit OTLP logs, metrics and traces without blocking core
   operations on telemetry failures.
+- Every asset must satisfy the product trust contract, expose a truthful
+  user-facing trust card (missing/stale/failing signals must be visible) and
+  enforce publish/deploy trust gates fail-closed.
 - Keep IDs, statuses, types, and annotations consistent with the D4
   specification. Planned entities are exempt from code/test annotations until
   implementation begins; active entities require annotations and tests.
