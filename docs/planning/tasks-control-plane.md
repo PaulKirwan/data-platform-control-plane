@@ -313,10 +313,14 @@
 
 ### [CP-T-107] App shell, DIKW rail and command palette (P1)
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `CMP-THEME`
 - **Depends on:** CP-T-106
-- **Acceptance:** top bar with breadcrumbs, left nav rail, contextual action rail, context header with the 4-stage rail, `Cmd+K` palette with keyboard navigation; tests for shell state, rail states and palette behaviour.
+- **Acceptance:**
+  - [x] Top bar with breadcrumb switchers, palette trigger, environment, task bell and identity; left nav rail grouped Author / Operate with the theme menu
+  - [x] Contextual action rail with the insight callout, one primary action and facts; context header with the 4-stage distillation rail
+  - [x] `Cmd+K` palette (navigation, datasets, actions, themes) and `g` shortcuts; dialogs for project, workspace and asset creation
+  - [x] Tests for the shell, rail, rail stages, palette, dialogs, stage mapping and insight text; App integration tests
 
 ### [CP-T-108] Workspace and Catalog views (P2)
 
@@ -344,9 +348,9 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 31 |
-| Done | 24 |
+| Done | 25 |
 | In progress | 0 |
-| Todo | 6 |
+| Todo | 4 |
 | Blocked | 0 |
 
 ## Done definition

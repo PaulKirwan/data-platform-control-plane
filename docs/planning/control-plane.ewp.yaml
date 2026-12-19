@@ -1036,3 +1036,100 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T22:12:35Z"
+  - id: EWP-CONTROL-PLANE-10
+    title: "DIKW application shell, DIKW rail and command palette (P1)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Replace the single-page layout with the DIKW application shell:
+      top bar with breadcrumbs and context switchers, left navigation rail,
+      contextual action rail with one primary action, context header with the
+      4-stage distillation rail, dialogs for creation forms and the Cmd+K
+      command palette."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+      relationships:
+        - REL-CANVAS-SHELL-01
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "The shell is presentation only: authorization stays server-side and the UI remains a projection."
+      - "One primary action per context; permission-denied actions stay visible but disabled."
+      - "The distillation rail never marks a stage complete without a signal from the API; insight text states missing signals instead of guessing."
+      - "Strict TDD: failing tests first for the shell, rail, palette, dialogs, stage mapping and insight text."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Shell components and styles"
+        status: done
+        acceptance: "AppShell, TopBar, NavRail, ActionRail, ContextHeader, DikwRail, Dialog and LoginScreen render with the design tokens and responsive rules."
+      - id: T-02
+        title: "Stage mapping and insight text"
+        status: done
+        acceptance: "dikw.ts derives asset and deployment stages from API facts; insight.ts produces sentences that name missing signals."
+      - id: T-03
+        title: "Command palette"
+        status: done
+        acceptance: "Cmd+K opens the palette with navigation, datasets, actions and themes; arrow keys, Enter and Esc work."
+      - id: T-04
+        title: "Application integration"
+        status: done
+        acceptance: "App renders the shell, switches sections from the rail and the palette, and moves project and workspace creation into dialogs; existing behaviour and tests stay green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The shell renders the five sections with breadcrumbs, a context header and an action rail in all three themes."
+        verification: test
+      - id: AC-02
+        text: "The palette navigates, switches themes and triggers actions from the keyboard."
+        verification: test
+      - id: AC-03
+        text: "No stage or insight claims a signal the API did not return."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the shell, rail, palette, dialogs, stage mapping and insight text; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the shell and the palette"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:12:29Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:29:37Z"

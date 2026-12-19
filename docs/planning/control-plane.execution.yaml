@@ -262,3 +262,30 @@ requests:
     started_at: "2026-12-19T21:12:35Z"
     completed_at: "2026-12-19T22:12:35Z"
     notes: "P0 token and theme-layer migration under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."
+  - id: RUN-CONTROL-PLANE-09
+    ewp: EWP-CONTROL-PLANE-10
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added the shell components, the distillation and insight model, the command palette, dialogs and the login screen; rewired App to the shell; recorded DEC-CP-016 and the planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "83 UI Vitest tests passed (model, shell, palette and App integration suites); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-11
+    started_at: "2026-12-19T20:59:37Z"
+    completed_at: "2026-12-19T22:29:37Z"
+    notes: "P1 shell under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."

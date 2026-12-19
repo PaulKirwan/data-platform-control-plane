@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=82de9d7c9598e1e5d3566433e1d7e37d625d14df10ef8011301d71fdaab34e4a sidecar-sha256=5051e76bbdddee58a51084f97b3f58e6b5a73e461b009212f7f08ee6ec942af9 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=832758a303c686880046b1ecf469077774c053f62d79ce9e18b0922233803057 sidecar-sha256=2aeedea498fa3c114818368615672f4c2a523aabd91afb6d9e9626aae1717cf6 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS` · **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -13,8 +13,8 @@ This component view focuses on **Control Plane Canvas UI**. It shows the contain
 
 - **System:** Alembic Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 11 — 2 containers, 6 components, 1 external, 2 persons
-- **Relationships:** 9; **boundary crossings:** 1
+- **Nodes:** 12 — 2 containers, 7 components, 1 external, 2 persons
+- **Relationships:** 10; **boundary crossings:** 1
 
 ## Diagram
 
@@ -36,6 +36,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Preview and Audit View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code><br/><b>Application Shell, Navigation and Command Palette</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]</code><br/><b>Design System Theme Layer</b><br/><i>[Component: module; React, TypeScript, CSS custom properties]</i>"]:::component
   end
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
@@ -53,6 +54,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW -->|"[REL-CANVAS-API-02]<br/>Request plans, apply/rollback and<br/>inspect deployment audit history…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL -->|"[REL-CANVAS-SHELL-01]<br/>Host the canvas views with<br/>navigation, context header, action…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME -->|"[REL-CANVAS-THEME-01]<br/>Apply design-system tokens and the<br/>selected theme to the canvas views…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
 ```
 
@@ -144,6 +146,13 @@ flowchart TD
       <td class="d4-std"></td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code></td>
+      <td>Application Shell, Navigation and Command Palette</td>
+      <td>Component · module</td>
+      <td>React, TypeScript</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]</code></td>
       <td>Design System Theme Layer</td>
       <td>Component · module</td>
@@ -166,6 +175,7 @@ flowchart TD
 - **Drag-and-Drop Workspace Canvas** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]` · owner: data-platform-team — Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments.
 - **Product Catalog and Trust Card View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]` · owner: data-platform-team — User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy.
 - **Deployment Preview and Audit View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]` · owner: data-platform-team — Shows deterministic plan/apply/rollback previews, deployment history and the audit timeline for a workspace.
+- **Application Shell, Navigation and Command Palette** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]` · owner: data-platform-team — DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette.
 - **Design System Theme Layer** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]` · owner: data-platform-team — Alembic design-system tokens for the three end-user themes (optical-prism, mission-control, architectural-atelier), theme persistence in localStorage and the theme switch used by every canvas view.
 
 ## Relationships
@@ -231,6 +241,13 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Request plans, apply/rollback and inspect deployment audit history</td>
       <td>HTTPS / JSON</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-CANVAS-SHELL-01]</code></td>
+      <td>Application Shell, Navigation and Command Palette<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code></span></td>
+      <td>Drag-and-Drop Workspace Canvas<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code></span></td>
+      <td>Host the canvas views with navigation, context header, action rail, dialogs and the command palette</td>
+      <td>React component composition</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-THEME-01]</code></td>

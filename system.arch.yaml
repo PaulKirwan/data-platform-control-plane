@@ -229,6 +229,19 @@ system:
             - "src/ui/src/theme.ts"
             - "src/ui/src/components/ThemeSwitcher.tsx"
             - "src/ui/src/styles/themes.css"
+        - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+          name: "Application Shell, Navigation and Command Palette"
+          description: "DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette."
+          type: "module"
+          tech_stack: ["React", "TypeScript"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-107"]
+          code_refs:
+            - "src/ui/src/components/AppShell.tsx"
+            - "src/ui/src/components/CommandPalette.tsx"
+            - "src/ui/src/components/ActionRail.tsx"
+            - "src/ui/src/model/dikw.ts"
 
     - id: SYS-CONTROL-PLANE.CNT-API
       name: "Control Plane API"
@@ -591,6 +604,15 @@ system:
       data_classification: "public: presentation only"
       status: active
       plan_refs: ["CP-T-100"]
+    - id: REL-CANVAS-SHELL-01
+      source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+      target: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      label: "Host the canvas views with navigation, context header, action rail, dialogs and the command palette"
+      protocol: "React component composition"
+      sync: true
+      data_classification: "public: presentation only"
+      status: active
+      plan_refs: ["CP-T-107"]
     - id: REL-GIT-API-01
       source: EXT-GIT
       target: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC

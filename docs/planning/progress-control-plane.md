@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — DIKW application shell, distillation rail and command palette (P1)
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-107` (D4-first) — Modelled `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL` and `REL-CANVAS-SHELL-01` in the sidecar, recorded `DEC-CP-016`, opened `EWP-CONTROL-PLANE-10` and recompiled before the UI change.
+- [x] Shell components: `AppShell`, `TopBar` (breadcrumb switchers, palette trigger, environment, task bell, identity), `NavRail` (Author / Operate groups, task badge, theme menu), `ActionRail` (insight, one primary action, facts), `ContextHeader` with `DikwRail`, `Dialog` and `LoginScreen`.
+- [x] Distillation and insight model: `model/dikw.ts` derives asset and deployment stages only from API facts (no signal means pending, never complete); `model/insight.ts` writes plain-English summaries that name weak or missing signals and never invent a confidence value; `model/status.ts` maps status words to tones.
+- [x] `CommandPalette` (`Cmd+K` / `Ctrl+K`): navigation with `g` shortcuts, datasets from the workspace, actions and themes; arrow keys, Enter and Escape.
+- [x] Application integration: the selector panel and inline creation forms are gone; project, workspace and asset creation moved into dialogs; the rail carries the contextual actions.
+- [x] Verification: 83 UI Vitest tests (including an App integration suite with a mocked API and OIDC client), the TypeScript/Vite build and 135 pytest tests pass; three-theme visual check of the shell, palette and dialogs (`docs/evidence/ui-theme/p1-*.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. `CP-T-108` Workspace and Catalog views (asset selection, distillation rail on the asset header, trust card with the status matrix and insight).
+2. `CP-T-109` Deployments, Tasks and Access views.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-11`: shell, palette and dialog tests, build, backend suite and the three-theme visual check.
+
 ## 2026-12-19 — Token and theme-layer migration to the revised design system (P0)
 
 **Status after session:** on-track

@@ -344,3 +344,36 @@ owner:
 - The theme module exposes `ALEMBIC_THEMES`, `getTheme()` and `setTheme()` as
   the specification names them.
 
+## DEC-CP-016 — DIKW application shell, command palette and contextual action rail
+
+**Date:** 2026-12-19
+
+**Context:** The canvas UI is a single page with top tabs, an always-visible
+selector panel and inline creation forms. The UX design
+(`docs/planning/alembic-ux-design.md`) requires the DIKW layout: quiet data,
+bordered information, elevated insight and one decisive action per context,
+plus keyboard-first navigation.
+
+**Decision:**
+
+- The application shell (`SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`) owns the top
+  bar (brand, breadcrumbs, project/workspace switchers, palette trigger,
+  environment, task bell, identity), the left navigation rail grouped
+  Author / Operate, the main region and the contextual action rail.
+- The action rail carries the insight callout, the actions for the current
+  context and a few facts. Exactly one action is primary; permission-denied
+  actions stay visible but disabled with the reason.
+- The 4-stage distillation rail (`RAW → CURATED → DERIVED → ACTIONED`) is
+  derived from data the API already returns; a stage with no signal renders as
+  pending, never as complete. For deployments the rail maps to
+  `PLANNED → GATED → APPROVED → APPLIED`.
+- Insight text is generated from trust and deployment facts; missing or stale
+  signals are stated, never guessed, and no confidence value is invented.
+- Project, workspace, asset, principal and teardown forms move into dialogs.
+- `Cmd+K` / `Ctrl+K` opens the command palette (navigation, datasets, actions,
+  themes); `g` then `w c d t a` jumps between sections.
+
+**Consequences:** Views become components inside the shell; the existing
+API client, authorization model and server-side enforcement are unchanged. The
+UI stays a projection: the rail shows what the API permits.
+
