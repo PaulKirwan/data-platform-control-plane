@@ -7,8 +7,24 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.6.0).
 - [Implementation plan](docs/planning/control-plane-plan.md)
 - [Architecture overview](docs/architecture/overview.md)
 - [Architecture decisions](docs/decisions.md)
+- [Agent engineering and coding standards](docs/standards/agent-coding-standards.md)
 - [D4 skill](https://github.com/PaulKirwan/d4-docs/blob/main/skills/d4/SKILL.md)
 - [`system.arch.yaml`](system.arch.yaml)
+
+## Mandatory TDD and engineering standards
+
+- **Strict TDD red → green → refactor is mandatory** for every behavioral
+  change, bug fix, API change, migration, adapter and UI component: write and
+  run the focused failing test first, implement the minimal fix to pass, then
+  refactor with tests green. Never weaken, delete or skip tests to pass.
+- Use the repository `src/` tree for application code; keep code typed,
+  cohesive and dependency-light. Follow the detailed stack rules in
+  [`docs/standards/agent-coding-standards.md`](docs/standards/agent-coding-standards.md)
+  (Python/FastAPI, PostgreSQL migrations, Flowable/BPMN, React/TypeScript,
+  OpenAPI/JSON Schema, OTLP/audit, Docker/IaC and D4 governance).
+- Security tests for anonymous 401, wrong-profile 403, disallowed JWT
+  algorithm/issuer/audience/expiry, service-principal isolation, redaction and
+  fail-closed paths are required alongside positive tests.
 
 ## Rules
 

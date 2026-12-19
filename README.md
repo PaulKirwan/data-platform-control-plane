@@ -25,6 +25,9 @@ first API call.
 - [Architecture decisions](docs/decisions.md) — why the control plane is a
   separate repository/sidecar, React/TypeScript, database-adapter first, and
   how user and service-principal identity are separated.
+- [Agent engineering and coding standards](docs/standards/agent-coding-standards.md)
+  — strict red→green→refactor TDD and stack-specific coding, security, D4 and
+  review standards.
 - [Generated tickets](docs/planning/tickets.md) — D4 work breakdown derived from
   the planned sidecar entities.
 - [`system.arch.yaml`](system.arch.yaml) — D4 architecture source of truth.
