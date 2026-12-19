@@ -233,16 +233,19 @@ system:
             - "src/ui/src/styles/themes.css"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
           name: "Application Shell, Navigation and Command Palette"
-          description: "DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette."
+          description: "DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette. Under 900 px the rail becomes a bottom sheet, the palette and dialogs trap focus, and reduced motion is honoured."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-107"]
+          plan_refs: ["CP-T-107", "CP-T-110"]
           code_refs:
             - "src/ui/src/components/AppShell.tsx"
             - "src/ui/src/components/CommandPalette.tsx"
             - "src/ui/src/components/ActionRail.tsx"
+            - "src/ui/src/components/Skeleton.tsx"
+            - "src/ui/src/components/Notice.tsx"
+            - "src/ui/src/hooks/useMediaQuery.ts"
             - "src/ui/src/model/dikw.ts"
 
     - id: SYS-CONTROL-PLANE.CNT-API

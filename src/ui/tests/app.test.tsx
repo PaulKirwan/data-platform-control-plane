@@ -201,8 +201,8 @@ describe("App shell", () => {
     expect(within(crumbs).getByLabelText("Project")).toHaveDisplayValue("retail (team)");
     expect(within(crumbs).getByLabelText("Workspace")).toHaveDisplayValue("production · production");
     expect(within(crumbs).getByText("Workspace")).toBeInTheDocument();
-    expect(screen.getByLabelText("Project")).toHaveValue("p1");
-    expect(screen.getByLabelText("Workspace")).toHaveValue("w1");
+    expect(within(crumbs).getByLabelText("Project")).toHaveValue("p1");
+    expect(within(crumbs).getByLabelText("Workspace")).toHaveValue("w1");
     expect(screen.getByRole("complementary", { name: /insight and actions/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: /production/i })).toBeInTheDocument();
   });
@@ -327,6 +327,8 @@ describe("App shell", () => {
         rationale: "looks good",
       }),
     );
+    // The decision trail reads the largest audit window the API allows.
+    expect(api.listAuditEvents).toHaveBeenCalledWith(200);
   });
 
   it("registers a principal and deletes a project from dialogs", async () => {

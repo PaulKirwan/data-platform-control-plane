@@ -1,6 +1,8 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
 // @arch-rel: REL-CANVAS-API-05
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { SkeletonRows } from "../components/Skeleton";
 import type { ReactElement } from "react";
 
 import { statusTone } from "../model/status";
@@ -45,6 +47,24 @@ export function CatalogView({
 }: CatalogViewProps) {
   const [search, setSearch] = useState("");
   const [internalId, setInternalId] = useState<string | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  // `/` focuses the table search when focus is not already in a control.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) {
+        return;
+      }
+      event.preventDefault();
+      searchInput.current?.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -99,8 +119,11 @@ export function CatalogView({
             </p>
           </div>
           <label className="cp-field">
-            <span>Search products</span>
+            <span>
+              Search products <kbd className="kbd">/</kbd>
+            </span>
             <input
+              ref={searchInput}
               type="search"
               aria-label="Search products"
               value={search}
@@ -110,11 +133,7 @@ export function CatalogView({
           </label>
         </header>
 
-        {loading ? (
-          <p role="status" className="cp-muted">
-            Loading catalog…
-          </p>
-        ) : null}
+        {loading ? <SkeletonRows label="Loading catalog" rows={4} /> : null}
 
         {error ? (
           <div role="alert" className="cp-alert cp-alert-row">

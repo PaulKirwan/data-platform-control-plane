@@ -230,9 +230,11 @@ theme menu, so the theme can be chosen before signing in.
 - Notices and errors use `role="status"` / `role="alert"`.
 - Colour is never the only signal: pills carry text, the rail carries labels.
 - Honour `prefers-reduced-motion` for the theme transition and the palette.
-- Targets at least 32 px high; text contrast from the tokens (status colours
-  on their 12 % backgrounds stay above 4.5:1 in all three themes — verify in
-  the build).
+- Targets at least 32 px high; text contrast from the tokens. Coloured text on
+  a tinted background uses a derived foreground mixed with the text token so
+  that status, insight, data, action and muted text stay above 4.5:1 in all
+  three themes; a test computes the contrast in the build (`DEC-CP-018`).
+- `/` focuses the search field of a table; the palette and dialogs trap Tab.
 
 ## 9. Responsive rules
 
@@ -240,7 +242,7 @@ theme menu, so the theme can be chosen before signing in.
 | :--- | :--- |
 | ≥ 1180 px | full shell (rail 216 / main / action rail 320) |
 | 900–1180 px | nav collapses to icons, action rail 280 px |
-| < 900 px | no action rail; actions in a bottom sheet; tables scroll horizontally with a sticky first column |
+| < 900 px | no side rail; the rail becomes a bottom sheet that keeps the primary action visible and a toggle for the insight and the other actions; tables scroll horizontally with a sticky first column |
 
 ## 10. Token and theme-layer migration
 

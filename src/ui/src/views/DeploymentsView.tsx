@@ -2,6 +2,7 @@
 // @arch-rel: REL-CANVAS-API-02
 // @arch-rel: REL-APPROVER-CANVAS-01
 import { ContextHeader } from "../components/ContextHeader";
+import { SkeletonRows } from "../components/Skeleton";
 import { deploymentStages } from "../model/dikw";
 import { hasPermission, PERMISSIONS } from "../model/permissions";
 import { statusTone } from "../model/status";
@@ -126,11 +127,7 @@ export function DeploymentsView({
           </div>
         </header>
 
-        {loading ? (
-          <p role="status" className="cp-muted">
-            Loading deployments…
-          </p>
-        ) : null}
+        {loading ? <SkeletonRows label="Loading deployments" rows={3} /> : null}
 
         {!loading && deployments.length === 0 ? (
           <p className="cp-empty">No deployments for this workspace yet.</p>
@@ -306,7 +303,9 @@ export function DeploymentsView({
               ))}
             </ul>
           ) : (
-            <p className="cp-muted">No approval decisions are recorded for this deployment.</p>
+            <p className="cp-muted">
+              No approval decision for this deployment appears in the latest audit events.
+            </p>
           )
         ) : (
           <p className="cp-muted">Decision history needs the audit.read permission.</p>

@@ -8,6 +8,37 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Responsive rules, keyboard shortcuts and state polish (P4)
+
+**Status after session:** on-track — the DIKW redesign (P0–P4) is complete
+
+### Completed
+
+- [x] `CP-T-110` (D4-first) — Recorded `DEC-CP-018`, aligned the UX design §8–§9, extended `CMP-SHELL` in the sidecar, opened `EWP-CONTROL-PLANE-13` and recompiled before the UI change.
+- [x] Responsive shell: the rail becomes a bottom sheet under 900 px (one rail instance, primary action always visible, toggle for the insight and the other actions), navigation collapses to glyphs with accessible names, tables keep a sticky first column, and the project/workspace switchers stay reachable; the top bar no longer widens the layout.
+- [x] Keyboard and focus: `/` focuses the table search, the palette and dialogs trap Tab, dialogs return focus to the trigger and no longer steal focus when the parent re-renders.
+- [x] States: skeleton rows with a screen-reader status while loading, an auto-dismissed success notice, dimmed canvas while loading; `prefers-reduced-motion` disables transitions and animations (verified in the browser).
+- [x] Contrast: a test computes the WCAG ratio of every coloured text pair in the three themes. The specification tokens stay verbatim; status, insight, data, action and muted text use derived foregrounds and the primary button an 80 % action mix, which lifts the default theme from 2.8–4.0:1 to at least 4.6:1.
+- [x] Decision trail: the operate views read the largest audit window the API allows (200 events) and say so, so approvals do not fall out of view as the audit tail grows.
+- [x] Verification: 128 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests pass; visual check at 1440, 1024 and 820 px and with reduced motion (`docs/evidence/ui-theme/p4-*.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. The design guide's layout and component sections beyond §5 are still unwritten; the layout follows `docs/planning/alembic-ux-design.md` (`DEC-CP-016`).
+
+### Next Session
+
+1. Rebuild and redeploy the `control-plane-ui` container when a deploy window is agreed; the running container still serves the previous build.
+2. Stage 6 adapters, or a design-guide update for the layout and component sections.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-14`: polish tests, contrast computation, build, backend suite and the three-width visual check.
+
 ## 2026-12-19 — Deployments, Tasks and Access views (P3)
 
 **Status after session:** on-track

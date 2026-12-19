@@ -33,13 +33,13 @@ records:
     description: Observability and audit contract with event fields, metrics, SLOs,
       retention and fail-closed rules
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
     description: EWP packages and acceptance criteria baseline
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
     description: Agent execution request baseline
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with active Stage 0-2 entities
   - path: ../../config/project_profiles.yaml
     sha256: ef0772957ca8c56876946bc45feff37fa2bb2e9b3e84a9ffc841d3172dac1f21
@@ -95,13 +95,13 @@ records:
     sha256: afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6
     description: Observability and audit contract implemented by Stage 2 surfaces
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
     description: Stage 2 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
     description: Agent execution request for bounded control-plane delivery
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with active Stage 2 substrate entities and code refs
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
@@ -123,7 +123,7 @@ records:
     sha256: b84c0fe637fed74be6c2f624300770f0227f86e6b36e1a7c4ec5251662e7b8ca
     description: D4 contract index including OpenAPI 0.2.0
   - path: ../../docs/planning/control-plane-plan.md
-    sha256: 655f76a8fb8f1cfd84e28f30a34580602e4ff49591d5b3a8f7269feedf318f7a
+    sha256: 316e9b5d46de0b9ae3ac1fe328aa6bd112dd4eb2c35900526fb56d5b7afaca05
     description: Multi-stage plan with Stage 0-2 status updates
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
@@ -180,13 +180,13 @@ records:
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
     description: Architecture overview Stages 0-4 and secret broker layout
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
     description: Stage 3-4 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
     description: Execution requests for bounded builder runs
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with active Stage 3-4 deployer/policy entities and annotations
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
@@ -216,7 +216,7 @@ records:
     sha256: b84c0fe637fed74be6c2f624300770f0227f86e6b36e1a7c4ec5251662e7b8ca
     description: D4 contract index with asset v0.2.0, 8 kind contracts and API v0.3.0
   - path: ../../docs/decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
     description: Decision log including DEC-CP-012 keyvault broker boundary
   notes: D4-first sidecar/docs/contracts updated, compiled views/tickets/runtime and
     assurance/conformance/linter verified in final gate; live Flowable container smoke
@@ -304,7 +304,7 @@ records:
     sha256: 9055e6223500dcb2655e71ed01667ffc8bf3371a83ddea4ecbdbff550643cf3e
     description: External-task deployment status preservation (applied vs rolled_back)
   - path: ../../src/ui/src/App.tsx
-    sha256: c7580496e8c790f4e16ae2974a191f533ad62ab8cb747d3784d23179ac1a2ee5
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
     description: React/TypeScript control-plane app shell for authoring, deployment,
       approval, trust and access views
   - path: ../../src/ui/Dockerfile
@@ -319,13 +319,13 @@ records:
     description: Repeatable live create-plan-approve-apply-verify-rollback-teardown
       drill
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with active Stage 5/base-reference entities and relationships
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
     description: Completed EWP package for base working local reference
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
     description: Completed bounded agent execution request
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
@@ -409,19 +409,19 @@ records:
     description: README v0.4.1 status and browser token backchannel/CORS quick-start
       note
   - path: ../../docs/decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
     description: DEC-CP-014 CORS allowlist and OIDC public-client token backchannel
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
     description: Architecture overview updated for API token backchannel/CORS
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with CP-T-091 plan_refs on API client
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
     description: Completed EWP package for browser login CORS/backchannel fix
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
     description: Completed execution request RUN-CONTROL-PLANE-04
   notes: Backchannel accepts only public PKCE code/verifier/redirectUri; no client
     secret/service credential or verifier/token is logged or audited. Production rate
@@ -465,7 +465,7 @@ records:
   - path: ../../d4.config.yaml
     sha256: 4f06f117c77570beac6f208a3195b6899675043d86a762dc815cdc70bf43c023
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
   - path: ../../tools/d4_compile.py
     sha256: 02d7a2d76cf0b39fb2ccb6ead25030cf57c7e4b1b98ee4ef820b7937b076df46
   - path: ../../d4_linter.py
@@ -473,17 +473,17 @@ records:
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
   - path: ../architecture/L1.md
-    sha256: 4f985737e3b45a862f1caf36519d18dfd36fb17738ac294b2ca77f4f44c6430d
+    sha256: bc2c92a3e75c7e5d9410b36ba16fbd00c80cd767e5fe0269a9d8684553ed6b1e
   - path: control-plane-plan.md
-    sha256: 655f76a8fb8f1cfd84e28f30a34580602e4ff49591d5b3a8f7269feedf318f7a
+    sha256: 316e9b5d46de0b9ae3ac1fe328aa6bd112dd4eb2c35900526fb56d5b7afaca05
   - path: tasks-control-plane.md
-    sha256: 64347fceedc02d760172d764ed026ecc22b7c20d7a06c63755b540ba0d2276a2
+    sha256: c2bdf31c49aa332e19b1724a813ef879a0963813da75422e19d144233e9608ee
   - path: progress-control-plane.md
-    sha256: 46cfd8d4fc4f75ec1be3edb4a2608e7d213e021bd3841fbe1ab9f394140c4270
+    sha256: c25cc13620ef22ea9ea8604edd9c1fef4272edef26a9e4fe2eb52861c20dc0ed
   - path: control-plane.ewp.yaml
-    sha256: d38ddb45f2cb510f551c0d98f737f2d61240966e7dc4a89ce0d640d059b12498
+    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
   - path: control-plane.execution.yaml
-    sha256: 91574f0e76b33f5db1453b022f28a570f8477758c9dc85f3f537fdbaef27fd6f
+    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
   notes: D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption
     (EWP-CONTROL-PLANE-06).
 - id: EVD-CONTROL-PLANE-07
@@ -524,15 +524,15 @@ records:
   - path: ../../src/ui/src/components/AssetNode.tsx
     sha256: 03babe1b3f816a0fd086bfc26d5052f5962b92ad965f71802f289445b6a1d6dd
   - path: ../../src/ui/src/components/WorkspaceCanvas.tsx
-    sha256: 37eb73e21bc27b24edba5507beaf4c0bdaa58430f041dc3f77424de502221e62
+    sha256: c5a8e0f10171a93f2c9aaf47c021404df3947ccc05d363522ff9444a58592d12
   - path: ../../src/ui/src/styles/themes.css
     sha256: c89bf65f8434750ebc87f86ff72e023b78649c4c3b335a763fca1d9019c62e5e
   - path: ../../src/ui/src/styles.css
-    sha256: 465760a31b2f8d2b888941481aaaf75e6f4332a0a663fdac1d6bcf92f5f85303
+    sha256: 8c874088a61efa33290c6fb81795d7b90ddf47c7af6fb9eda6c7407fe352dc26
   - path: ../../src/ui/src/main.tsx
     sha256: 0040e17ce7f990bee5aa65ec6f19c7e532d49d69b7bb08936d7a2586c7518868
   - path: ../../src/ui/src/App.tsx
-    sha256: c7580496e8c790f4e16ae2974a191f533ad62ab8cb747d3784d23179ac1a2ee5
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
   - path: ../../src/ui/tests/theme.test.tsx
     sha256: abcf24576d7e5fe133297921603de168147e1385645d971cd0957639383686f0
   - path: ../../src/ui/tests/components.test.tsx
@@ -540,9 +540,9 @@ records:
   - path: ../../src/ui/package.json
     sha256: afa95bb95b20ba1adb3551770d055781ff5e99115d03490989bb422502173465
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
   - path: ../decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
   notes: Theme layer, token-only restyle and asset node (EWP-CONTROL-PLANE-07).
 - id: EVD-CONTROL-PLANE-08
   type: manual
@@ -619,7 +619,7 @@ records:
     capture with Chromium at 1440x900 in the three themes
   artifacts:
   - path: alembic-ux-design.md
-    sha256: fd15ebdd54d8c8a3c03743d9e81c6cfe0836bcd79dd43894b01b62239f0b00fc
+    sha256: 71fead0e8e6938b5799d41cffe42162e79851318f2cb8bb8fe100f7eec4ba51a
   - path: ux-prototype/index.html
     sha256: 0b5fb71e1328515b140eed1d18669896eba034816b57965ff38db691e8fae0b1
   - path: ux-prototype/optical-prism-workspace.jpg
@@ -664,13 +664,13 @@ records:
   - path: ../../src/ui/src/styles/themes.css
     sha256: c89bf65f8434750ebc87f86ff72e023b78649c4c3b335a763fca1d9019c62e5e
   - path: ../../src/ui/src/styles.css
-    sha256: 465760a31b2f8d2b888941481aaaf75e6f4332a0a663fdac1d6bcf92f5f85303
+    sha256: 8c874088a61efa33290c6fb81795d7b90ddf47c7af6fb9eda6c7407fe352dc26
   - path: ../../src/ui/src/theme.ts
     sha256: 89cfef9a9d4a7faecd0372c201df5f61a10d9f9affdb3e73887cd89010f173ce
   - path: ../../src/ui/src/components/ThemeSwitcher.tsx
     sha256: 8765618aad3e64e7288d82371113087d1081f614eb35f036e1b15b6482abd408
   - path: ../../src/ui/src/components/WorkspaceCanvas.tsx
-    sha256: 37eb73e21bc27b24edba5507beaf4c0bdaa58430f041dc3f77424de502221e62
+    sha256: c5a8e0f10171a93f2c9aaf47c021404df3947ccc05d363522ff9444a58592d12
   - path: ../../src/ui/src/model/workspaceModel.ts
     sha256: a71148fbf760eb6f647c9d83fe9ce8cbc9e638b696cf3549b71bf72d926ef52d
   - path: ../../src/ui/index.html
@@ -682,7 +682,7 @@ records:
   - path: ../../src/ui/package.json
     sha256: afa95bb95b20ba1adb3551770d055781ff5e99115d03490989bb422502173465
   - path: ../decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
   - path: alembic-design-system-theme-specification.md
     sha256: 768f51a7b114a15bc1961380f158628c063e02da79913eca0c98647bbeb51fd6
   - path: ../evidence/ui-theme/p0-canvas-optical-prism.jpg
@@ -722,23 +722,23 @@ records:
     themes
   artifacts:
   - path: ../../src/ui/src/App.tsx
-    sha256: c7580496e8c790f4e16ae2974a191f533ad62ab8cb747d3784d23179ac1a2ee5
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
   - path: ../../src/ui/src/components/AppShell.tsx
-    sha256: 84c2f3d58b9a35c7b6d22427ed13de234a6bb3dd4def1266ebb086273b186e1b
+    sha256: 11882db9d51edc1d6820ad82b1d1ff6510e510bf6904812dbe666ba0a1340141
   - path: ../../src/ui/src/components/TopBar.tsx
     sha256: a7f1c0b2e1433e3af88fcbb81000f9a8f154600dc762113226437addd9b5cf4b
   - path: ../../src/ui/src/components/NavRail.tsx
-    sha256: 3d230747e3450a6537f6829c96c6c614862af4085fee3cc955e4136265aa9dc3
+    sha256: 6df31bb9f6bb5cd81ebdd0aa6ad7dc41e326a143ec6060793bfa2ee45072d772
   - path: ../../src/ui/src/components/ActionRail.tsx
-    sha256: c37fdd6b72db422758bc5cc321f036b3cda1ac8fa8d2f2559eb3728234199e41
+    sha256: d102685f7726a7d863ff865dc9279dc07bb03fb8aa216d28503b8f5187b2d43a
   - path: ../../src/ui/src/components/ContextHeader.tsx
     sha256: 8f9afd849b9b3973c90bf4dc2772e3257bc47161eed52c001671752d61c73337
   - path: ../../src/ui/src/components/DikwRail.tsx
     sha256: da52001d0b30b952c745aeb3494fb73df205e1403ffe5a97b7f725996e563932
   - path: ../../src/ui/src/components/CommandPalette.tsx
-    sha256: 8d99880155fe440dea060d13459bc703069db0461146485295c17c68ecde427a
+    sha256: d211fc0d63b824f70dbe2791825876d826ca654ac2637aa053237bc5ae637eec
   - path: ../../src/ui/src/components/Dialog.tsx
-    sha256: 820cb3399a25d821b89bf913a0984c1ff15ed73c442843ab6d6b833b9108b186
+    sha256: 695b226c55aae4a0a48023802f2f27985511fec798e04039458af3bcfde5dffa
   - path: ../../src/ui/src/components/LoginScreen.tsx
     sha256: 49b25ab0c0c3c598c3048aba156f35ae38c2f559b5c5c8baf99c53f8fd85d16b
   - path: ../../src/ui/src/model/dikw.ts
@@ -748,7 +748,7 @@ records:
   - path: ../../src/ui/src/model/status.ts
     sha256: a28181497c5732ee8f5b2ad1397e5f6560f35686673dcd773d0141ad45367699
   - path: ../../src/ui/tests/app.test.tsx
-    sha256: 74ca54a86c38e101030e3d62239652ec1402c4e29380542f63f2908b12985428
+    sha256: 6a680add92a41847b0d03170777fcfaac8895b26acffa2da76eb56917acf886b
   - path: ../../src/ui/tests/shell.test.tsx
     sha256: ac218e07ddcdc432c2c0f861fce26e9bb268c2845d6ca1be40fc0c24a6852964
   - path: ../../src/ui/tests/palette.test.tsx
@@ -756,9 +756,9 @@ records:
   - path: ../../src/ui/tests/model.test.ts
     sha256: 550ebbf29e7ab37246b7179314b60e83f14fb1f71118f02e9bfb16c7f93ef4f6
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
   - path: ../decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
   - path: ../evidence/ui-theme/p1-shell-optical-prism.jpg
     sha256: d2d8c36334ec93482c2476422b0fc591ac77409c6cba8bd8961d72a11bdbefae
   - path: ../evidence/ui-theme/p1-shell-mission-control.jpg
@@ -804,21 +804,21 @@ records:
   - path: ../../src/ui/src/views/WorkspaceView.tsx
     sha256: 1a8e17c4623de9cd93a3add2d2a4c80e9e84f772cbdff19c7c4b73dc9322f840
   - path: ../../src/ui/src/views/CatalogView.tsx
-    sha256: 4b1290a60b317f2235048db0a3a24c5bd33db184c561a0994c2ec4b7f79e5f6e
+    sha256: 75469ed4414b467282e9d6c5400e79228402a4d3f57ef5eef02006fd9031b87d
   - path: ../../src/ui/src/components/WorkspaceCanvas.tsx
-    sha256: 37eb73e21bc27b24edba5507beaf4c0bdaa58430f041dc3f77424de502221e62
+    sha256: c5a8e0f10171a93f2c9aaf47c021404df3947ccc05d363522ff9444a58592d12
   - path: ../../src/ui/src/model/insight.ts
     sha256: fd41af2ef1b6fe4a4e0cfde1461ff7e66da9d65506e67a918ade0dc6cbfb3f73
   - path: ../../src/ui/src/App.tsx
-    sha256: c7580496e8c790f4e16ae2974a191f533ad62ab8cb747d3784d23179ac1a2ee5
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
   - path: ../../src/ui/src/styles.css
-    sha256: 465760a31b2f8d2b888941481aaaf75e6f4332a0a663fdac1d6bcf92f5f85303
+    sha256: 8c874088a61efa33290c6fb81795d7b90ddf47c7af6fb9eda6c7407fe352dc26
   - path: ../../src/ui/tests/views.test.tsx
     sha256: 0dbcf4baaa4f25cc24cc27599337d74b39cbe888f2dc69d5dd3f750b83f1e3bc
   - path: ../../src/ui/tests/components.test.tsx
     sha256: 6ff9708f92c3f985d71a8182b3995a82e5851e20d5f0894e72711950b7440f3e
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
   - path: ../evidence/ui-theme/p2-workspace-optical-prism.jpg
     sha256: 10575e72078f4513e745bc16cc43dcc607367c6960af623a7472fd21788f4321
   - path: ../evidence/ui-theme/p2-workspace-mission-control.jpg
@@ -866,11 +866,11 @@ records:
     in the three themes for the approver, deployer and builder personas
   artifacts:
   - path: ../../src/ui/src/views/DeploymentsView.tsx
-    sha256: fb24351a1a27ee723c2cee73f7b7f07d3d6bb007909b57db5796d40180a5fce4
+    sha256: e89f6f56d20e955cf35498c07da6ac9105e2c16f4665ec1c5369345e1fbdeff6
   - path: ../../src/ui/src/views/TasksView.tsx
-    sha256: e5967c4577a585374862f41e2fa80832d13841abe56da99c92e8fd6e20614745
+    sha256: bef428c4f35ea4a7ac2b823941c6f93dc24d1487acf229c3683ffee9edbdb55a
   - path: ../../src/ui/src/views/AccessView.tsx
-    sha256: 73a8f3b9bd5d42015c51dc1b4f8313b47d33c8f33d0fd2f181419f9563b2d49a
+    sha256: 178f621c39560b7a3ad707ebc414e056280f698a774b9a341d335e206cd5c5ce
   - path: ../../src/ui/src/model/insight.ts
     sha256: fd41af2ef1b6fe4a4e0cfde1461ff7e66da9d65506e67a918ade0dc6cbfb3f73
   - path: ../../src/ui/src/model/dikw.ts
@@ -878,21 +878,21 @@ records:
   - path: ../../src/ui/src/types.ts
     sha256: ed8925305094e29a42dd476b8529ec9a3a8de7ac6cbe4ec68a71bb0fb8659f6e
   - path: ../../src/ui/src/App.tsx
-    sha256: c7580496e8c790f4e16ae2974a191f533ad62ab8cb747d3784d23179ac1a2ee5
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
   - path: ../../src/ui/src/styles.css
-    sha256: 465760a31b2f8d2b888941481aaaf75e6f4332a0a663fdac1d6bcf92f5f85303
+    sha256: 8c874088a61efa33290c6fb81795d7b90ddf47c7af6fb9eda6c7407fe352dc26
   - path: ../../src/ui/tests/operate.test.tsx
     sha256: 8409e52d9204f9a786b0d65e8b806bfed910c291dae4f21bba473be5e8c9a5a4
   - path: ../../src/ui/tests/model.test.ts
     sha256: 550ebbf29e7ab37246b7179314b60e83f14fb1f71118f02e9bfb16c7f93ef4f6
   - path: ../../src/ui/tests/app.test.tsx
-    sha256: 74ca54a86c38e101030e3d62239652ec1402c4e29380542f63f2908b12985428
+    sha256: 6a680add92a41847b0d03170777fcfaac8895b26acffa2da76eb56917acf886b
   - path: ../../system.arch.yaml
-    sha256: 990dcf407229e1dcbe0620eb6ed65cfbbd0755f7eea39a85756a70844198e9ed
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
   - path: ../decisions.md
-    sha256: 390eaafb20a014f1fb772644a2892a84dd86e7585332c58c13c7d51f174d0219
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
   - path: alembic-ux-design.md
-    sha256: fd15ebdd54d8c8a3c03743d9e81c6cfe0836bcd79dd43894b01b62239f0b00fc
+    sha256: 71fead0e8e6938b5799d41cffe42162e79851318f2cb8bb8fe100f7eec4ba51a
   - path: ../evidence/ui-theme/p3-deployments-approver-optical-prism.jpg
     sha256: 5f442b2832942daa0df1f6332a300dcdf100320d690a773c8ff5294b6a84131e
   - path: ../evidence/ui-theme/p3-deployments-approver-mission-control.jpg
@@ -914,3 +914,88 @@ records:
   - path: ../evidence/ui-theme/p3-dialog-delete-project.jpg
     sha256: c5a6a2668be49ca527c73846600eb4c40fe1a96b5de7314f257334d057b63683
   notes: P3 deployments, tasks and access views (EWP-CONTROL-PLANE-12).
+- id: EVD-CONTROL-PLANE-14
+  type: test
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-CANVAS
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+    ewp:
+    - EWP-CONTROL-PLANE-13
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+  result: '128 UI Vitest tests passed: contrast of every coloured text pair computed
+    for the three themes (at least 4.5:1), derived foregrounds used for coloured text,
+    32 px targets, breakpoint and reduced-motion CSS contract, bottom sheet with the
+    primary action and a toggle, viewport change handling, navigation names and glyphs,
+    palette and dialog focus traps, dialog focus stability, skeleton rows, auto-dismissed
+    notice and the slash shortcut. TypeScript/Vite production build succeeded; 135
+    control-plane pytest tests passed; the browser check confirmed the sheet, the
+    collapsed navigation, the sticky table column and that transitions and animations
+    are off under reduced motion.'
+  provenance:
+    tool: vitest + tsc/vite + pytest + playwright
+    tool_version: vitest 5.1.2 / vite 8.4.4 / pytest 9.2.0 / playwright 1.66.1
+    generated_at: '2026-12-19T23:08:14Z'
+    sidecar_sha256: 4082494e6dc9250b8ca61dea8135b7cbf04b1402890beb50b3fa1a63173ea5ce
+  command: npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m
+    pytest -q && local preview capture at 1440, 1024 and 820 px and with reduced motion
+  artifacts:
+  - path: ../../src/ui/src/components/AppShell.tsx
+    sha256: 11882db9d51edc1d6820ad82b1d1ff6510e510bf6904812dbe666ba0a1340141
+  - path: ../../src/ui/src/components/ActionRail.tsx
+    sha256: d102685f7726a7d863ff865dc9279dc07bb03fb8aa216d28503b8f5187b2d43a
+  - path: ../../src/ui/src/components/NavRail.tsx
+    sha256: 6df31bb9f6bb5cd81ebdd0aa6ad7dc41e326a143ec6060793bfa2ee45072d772
+  - path: ../../src/ui/src/components/CommandPalette.tsx
+    sha256: d211fc0d63b824f70dbe2791825876d826ca654ac2637aa053237bc5ae637eec
+  - path: ../../src/ui/src/components/Dialog.tsx
+    sha256: 695b226c55aae4a0a48023802f2f27985511fec798e04039458af3bcfde5dffa
+  - path: ../../src/ui/src/components/Skeleton.tsx
+    sha256: 4010ef356362c5322b6f824cbf5d2cf0b40d797024edd39e58b4975b63786192
+  - path: ../../src/ui/src/components/Notice.tsx
+    sha256: 1bd88d0c00493135b46a4954b998f148b38409f5e7f3a18458d962b00353d8ac
+  - path: ../../src/ui/src/components/railContext.ts
+    sha256: d03d791a4a0d24277ddfc1a2b7020589e25c24f2753b95f78118aba0f8875b9f
+  - path: ../../src/ui/src/hooks/useMediaQuery.ts
+    sha256: 160e9ba14199580df345b7ccb1d9d8f56ec28733b7fd06a35d39c68b982231a9
+  - path: ../../src/ui/src/views/CatalogView.tsx
+    sha256: 75469ed4414b467282e9d6c5400e79228402a4d3f57ef5eef02006fd9031b87d
+  - path: ../../src/ui/src/views/DeploymentsView.tsx
+    sha256: e89f6f56d20e955cf35498c07da6ac9105e2c16f4665ec1c5369345e1fbdeff6
+  - path: ../../src/ui/src/views/TasksView.tsx
+    sha256: bef428c4f35ea4a7ac2b823941c6f93dc24d1487acf229c3683ffee9edbdb55a
+  - path: ../../src/ui/src/views/AccessView.tsx
+    sha256: 178f621c39560b7a3ad707ebc414e056280f698a774b9a341d335e206cd5c5ce
+  - path: ../../src/ui/src/App.tsx
+    sha256: d4322c589380cdbedbff2bca18f2aef79107dead13c305e5981d45c96b1090a3
+  - path: ../../src/ui/src/styles.css
+    sha256: 8c874088a61efa33290c6fb81795d7b90ddf47c7af6fb9eda6c7407fe352dc26
+  - path: ../../src/ui/tests/polish.test.tsx
+    sha256: b1433dae2194deb56337ab12ca252781045f93b35e55d694febee69a24114f86
+  - path: ../../src/ui/tests/app.test.tsx
+    sha256: 6a680add92a41847b0d03170777fcfaac8895b26acffa2da76eb56917acf886b
+  - path: ../../system.arch.yaml
+    sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
+  - path: ../decisions.md
+    sha256: 67c2b9a15693f482f3adb0ae1a41b10bb450321c5bd71c51268cefc175d6977b
+  - path: alembic-ux-design.md
+    sha256: 71fead0e8e6938b5799d41cffe42162e79851318f2cb8bb8fe100f7eec4ba51a
+  - path: control-plane-plan.md
+    sha256: 316e9b5d46de0b9ae3ac1fe328aa6bd112dd4eb2c35900526fb56d5b7afaca05
+  - path: ../evidence/ui-theme/p4-workspace-1440.jpg
+    sha256: 85c6368892ee569ad10b2f91471761774290d110a7d378382c631d36f95f08ba
+  - path: ../evidence/ui-theme/p4-workspace-1024.jpg
+    sha256: e789ac6fdb20693581de75e15a8d5859784d8c9e593c4e40219fac151ccdf047
+  - path: ../evidence/ui-theme/p4-workspace-820-sheet-collapsed.jpg
+    sha256: 18ee3b0d49f33b862bd69099dfafe1f6c50517cd01641de6cf798eee2b4c4f0c
+  - path: ../evidence/ui-theme/p4-workspace-820-sheet-expanded.jpg
+    sha256: 5f261bbb7954bbcd829111e7d63ee34e3911c1713935b0303e538d12b9eb1938
+  - path: ../evidence/ui-theme/p4-deployments-820.jpg
+    sha256: e10c1bf2e04b7fcfddce8ddca22070f49e22552c012cf1ba397c14d80586b121
+  - path: ../evidence/ui-theme/p4-reduced-motion-palette.jpg
+    sha256: 81b5a6beec096566665e52228b3d5e13fedcfc3b5f8ff55c66c8264f490d5ed3
+  notes: P4 responsive rules, keyboard shortcuts, state polish and AA contrast (EWP-CONTROL-PLANE-13).

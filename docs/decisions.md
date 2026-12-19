@@ -423,3 +423,44 @@ rationale and the deployment id in the event metadata.
 **Consequences:** The operate sections read as projections of API facts. The UI
 type for audit events gains the optional `metadata` object the API already
 returns; no API or authorization change is needed.
+
+## DEC-CP-018 — Responsive shell, keyboard polish and AA contrast for coloured text
+
+**Date:** 2026-12-19
+
+**Context:** The shell was built for wide screens only: under 900 px the action
+rail was hidden, which removed the actions and the insight, and the collapsed
+navigation lost its labels from the accessibility tree. The design asks for
+skeleton loading rows, an auto-dismissed success notice, a `/` shortcut for
+table search, focus traps and reduced motion. A contrast check of the three
+themes found that the specification tokens, used as text on their own tinted
+backgrounds, fall below 4.5:1 in the default theme (status pills 2.8–4.0:1,
+primary button 3.6:1, insight on its background 3.6:1) and that muted text is
+3.7:1 in the dark theme.
+
+**Decision:**
+
+- Under 900 px the action rail becomes a bottom sheet driven by `matchMedia`,
+  with the primary action always visible and a toggle for the insight and the
+  remaining actions. There is one rail instance in the DOM. Tables scroll
+  horizontally with a sticky first column, and the collapsed navigation shows a
+  glyph with an `aria-label` and a title.
+- `/` focuses the search field of a table view when focus is not in a control.
+  The palette and the dialogs keep Tab inside; dialogs return focus to the
+  trigger.
+- Loading uses skeleton rows with a visually hidden status text, so there is no
+  layout shift; the success notice is announced in a live region and dismissed
+  after six seconds.
+- `prefers-reduced-motion` disables transitions and animations for the theme
+  switch, overlays, the rail and the canvas.
+- The specification tokens stay verbatim. Text that sits on a tinted background
+  uses a derived foreground mixed with the text token
+  (`--status-*-text`, `--dikw-data-text`, `--dikw-insight-text`,
+  `--dikw-action-text`, `--text-muted-aa`), the primary button uses an 80 %
+  action mix, and a test computes the WCAG contrast of every pair in all three
+  themes.
+
+**Consequences:** The default theme keeps its hue but reads darker on pills,
+the active navigation item and the primary button. No token in
+`themes.css` changes, so the design-system specification remains the source for
+the palette.

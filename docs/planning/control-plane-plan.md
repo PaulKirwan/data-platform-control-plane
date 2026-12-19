@@ -422,7 +422,7 @@ expressed.
   `EWP-CONTROL-PLANE-07` and the three-theme visual evidence under
   `docs/evidence/ui-theme/`.
 
-### Stage 5.2 — DIKW UX redesign (design delivered — CP-T-105)
+### Stage 5.2 — DIKW UX redesign (delivered — CP-T-105 to CP-T-110)
 
 **Problem:** The canvas UI has a token layer but a single-page layout: top tabs,
 an always-visible selector panel with inline creation forms, no contextual
@@ -430,18 +430,26 @@ actions and no keyboard navigation. The revised design-system specification
 requires the DIKW layout, the 4-stage rail, one action accent, compact raw
 layers and a command palette.
 
-**Changes (planned, test-first):**
+**Changes (delivered, test-first):**
 
 - P0 token and theme-layer migration to the revised specification; zero-flash
-  theme script; font and status-token decisions.
+  theme script; font and status-token decisions (`CP-T-106`).
 - P1 app shell: top bar with breadcrumbs, left nav rail, contextual action
-  rail, context header with the DIKW rail, command palette.
-- P2 Workspace and Catalog views; P3 Deployments, Tasks and Access views;
-  P4 responsive rules, keyboard shortcuts and state polish.
+  rail, context header with the DIKW rail, command palette (`CP-T-107`).
+- P2 Workspace and Catalog views (`CP-T-108`); P3 Deployments, Tasks and
+  Access views (`CP-T-109`); P4 responsive rules, keyboard shortcuts, state
+  polish and AA contrast (`CP-T-110`).
 - **Verification:** design review of `docs/planning/alembic-ux-design.md` and
-  the prototype; per-phase Vitest coverage; three-theme visual checks; D4 gates.
+  the prototype; per-phase Vitest coverage (128 UI tests); three-theme and
+  three-width visual checks; D4 gates green after every phase.
 - **Delivered:** the guide review, the UX design document and the static
-  prototype with screenshots (`docs/planning/ux-prototype/`).
+  prototype with screenshots (`docs/planning/ux-prototype/`); the shell, the
+  five DIKW views, the command palette, dialogs, the bottom sheet and the
+  derived AA foregrounds; `DEC-CP-016`, `DEC-CP-017` and `DEC-CP-018`;
+  `EWP-CONTROL-PLANE-10` to `EWP-CONTROL-PLANE-13`; visual evidence under
+  `docs/evidence/ui-theme/`.
+- **Open:** the design guide's layout and component sections beyond §5 are
+  still unwritten; the layout follows `docs/planning/alembic-ux-design.md`.
 
 ### Stage 6 — Additional asset adapters
 

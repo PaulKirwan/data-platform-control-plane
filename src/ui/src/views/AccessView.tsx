@@ -1,5 +1,6 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
 // @arch-rel: REL-CANVAS-API-03
+import { SkeletonRows } from "../components/Skeleton";
 import type { AuditEvent, PermissionSummary } from "../types";
 
 export interface ServicePrincipalSummary {
@@ -47,11 +48,7 @@ export function AccessView({
           {!canWrite ? <span className="cp-badge cp-badge-muted">Read-only</span> : null}
         </header>
 
-        {loading ? (
-          <p role="status" className="cp-muted">
-            Loading access summary…
-          </p>
-        ) : null}
+        {loading ? <SkeletonRows label="Loading access summary" rows={3} /> : null}
 
         {error ? (
           <p role="alert" className="cp-alert">
@@ -172,6 +169,7 @@ export function AccessView({
       {canAudit ? (
         <section className="cp-panel" aria-label="Audit tail">
           <h2>Audit tail</h2>
+          <p className="cp-muted">The latest {auditEvents.length} audit events for this platform.</p>
           {auditEvents.length === 0 ? (
             <p className="cp-muted">No audit events loaded.</p>
           ) : (

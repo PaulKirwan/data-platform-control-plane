@@ -66,6 +66,10 @@ export function CommandPalette({ open, items, onClose }: CommandPaletteProps) {
       } else if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+      } else if (event.key === "Tab") {
+        // The palette has a single focusable control: keep Tab inside it.
+        event.preventDefault();
+        input.current?.focus();
       }
     }
     document.addEventListener("keydown", onKey);

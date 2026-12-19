@@ -1311,3 +1311,96 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T22:53:55Z"
+  - id: EWP-CONTROL-PLANE-13
+    title: "Responsive rules, keyboard shortcuts and state polish (P4)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Make the shell work at every width and for every input method:
+      the rail becomes a bottom sheet under 900 px, tables keep their first
+      column, shortcuts and focus traps are complete, loading and success
+      states follow the design, reduced motion is honoured and coloured text
+      meets WCAG AA in all three themes."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+      relationships:
+        - REL-CANVAS-SHELL-01
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "One rail instance in the DOM at every width; actions stay reachable under 900 px."
+      - "Specification tokens stay verbatim; contrast is reached with derived foregrounds."
+      - "Strict TDD: failing tests first for the sheet, focus traps, shortcuts, states and contrast."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Responsive shell"
+        status: done
+        acceptance: "Bottom sheet for the rail under 900 px with the primary action visible, sticky first column in tables, collapsed navigation keeps accessible names."
+      - id: T-02
+        title: "Keyboard and focus"
+        status: done
+        acceptance: "Slash focuses the table search, palette and dialogs trap Tab, dialogs return focus."
+      - id: T-03
+        title: "Loading, success and reduced motion"
+        status: done
+        acceptance: "Skeleton rows while loading, auto-dismissed success notice, reduced-motion rules for transitions and animations."
+      - id: T-04
+        title: "Contrast"
+        status: done
+        acceptance: "Derived foregrounds for status, insight, data, action and muted text reach 4.5:1 in all three themes; a test computes the ratios."
+    acceptance_criteria:
+      - id: AC-01
+        text: "At 820 px the primary action and the insight are reachable from the bottom sheet."
+        verification: test
+      - id: AC-02
+        text: "Every coloured text pair in the three themes has a contrast ratio of at least 4.5:1."
+        verification: test
+      - id: AC-03
+        text: "Tab stays inside the palette and the dialogs."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the sheet, focus traps, shortcuts, states, CSS contract and contrast; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Visual check at 1440, 1024 and 820 px and with reduced motion"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:54:03Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:08:14Z"

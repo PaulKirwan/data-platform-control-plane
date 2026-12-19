@@ -34,9 +34,12 @@ export function NavRail({ items, active, onSelect, children }: NavRailProps) {
                 type="button"
                 className={`nav-item${item.id === active ? " is-active" : ""}`}
                 aria-current={item.id === active ? "page" : undefined}
+                title={item.label}
                 onClick={() => onSelect(item.id)}
               >
-                <span className="nav-dot" aria-hidden="true" />
+                <span className="nav-glyph" aria-hidden="true">
+                  {item.label.charAt(0).toUpperCase()}
+                </span>
                 <span className="nav-label">{item.label}</span>
                 {item.badge ? <span className="nav-badge">{item.badge}</span> : null}
               </button>

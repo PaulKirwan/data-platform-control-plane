@@ -347,19 +347,23 @@
 
 ### [CP-T-110] Responsive rules, keyboard shortcuts and state polish (P4)
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
 - **Depends on:** CP-T-109
-- **Acceptance:** breakpoints per the design, section shortcuts, reduced motion, skeleton/empty/error/success states, accessibility checks.
+- **Acceptance:**
+  - [x] Breakpoints per the design: collapsed navigation at 1180 px, bottom sheet for the rail under 900 px with the primary action visible, sticky first column in tables, switchers stay reachable
+  - [x] Keyboard: `Cmd/Ctrl+K`, `g` shortcuts, `/` focuses the table search, palette and dialogs trap Tab, dialogs return focus and keep it while the parent re-renders
+  - [x] States: skeleton rows while loading, auto-dismissed success notice, inline errors with retry, read-only badges; reduced motion disables transitions and animations
+  - [x] Accessibility: derived foregrounds reach 4.5:1 in all three themes (computed in a test), targets at least 32 px, navigation keeps accessible names when collapsed
 
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 31 |
-| Done | 27 |
+| Done | 28 |
 | In progress | 0 |
-| Todo | 1 |
+| Todo | 0 |
 | Blocked | 0 |
 
 ## Done definition

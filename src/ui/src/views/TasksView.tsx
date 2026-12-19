@@ -3,6 +3,7 @@
 // @arch-rel: REL-APPROVER-CANVAS-01
 import { useState } from "react";
 
+import { SkeletonRows } from "../components/Skeleton";
 import { statusTone } from "../model/status";
 import type { AuditEvent, WorkflowTask } from "../types";
 
@@ -130,11 +131,7 @@ export function TasksView({
             </div>
           </header>
 
-          {loading ? (
-            <p role="status" className="cp-muted">
-              Loading tasks…
-            </p>
-          ) : null}
+          {loading ? <SkeletonRows label="Loading tasks" rows={3} /> : null}
 
           {error ? (
             <p role="alert" className="cp-alert">
@@ -246,8 +243,11 @@ export function TasksView({
 
       <section className="cp-panel" aria-label="Recent decisions">
         <h2>Recent decisions</h2>
+        <p className="cp-muted">
+          Decisions read from the latest audit events; older decisions stay in the audit store.
+        </p>
         {decisions.length === 0 ? (
-          <p className="cp-muted">No decisions are recorded yet.</p>
+          <p className="cp-muted">No decisions appear in the latest audit events.</p>
         ) : (
           <ul className="cp-list">
             {decisions.map((event) => (

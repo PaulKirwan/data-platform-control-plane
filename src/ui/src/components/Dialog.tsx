@@ -18,6 +18,9 @@ export function Dialog({ open, title, onClose, children, footer }: DialogProps) 
   const panel = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
+  const close = useRef(onClose);
+  close.current = onClose;
+
   useEffect(() => {
     if (!open) {
       return;
@@ -30,15 +33,35 @@ export function Dialog({ open, title, onClose, children, footer }: DialogProps) 
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        close.current();
+        return;
       }
+      if (event.key !== "Tab" || !panel.current) {
+        return;
+      }
+      const focusable = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (element) => !element.hasAttribute("disabled"),
+      );
+      if (focusable.length === 0) {
+        return;
+      }
+      const index = focusable.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey
+        ? index <= 0
+          ? focusable.length - 1
+          : index - 1
+        : index === focusable.length - 1
+          ? 0
+          : index + 1;
+      event.preventDefault();
+      focusable[next].focus();
     }
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       returnFocus.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) {
     return null;

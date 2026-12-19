@@ -10,6 +10,7 @@ import { ContextHeader } from "./components/ContextHeader";
 import { Dialog } from "./components/Dialog";
 import { LoginScreen } from "./components/LoginScreen";
 import { NavRail } from "./components/NavRail";
+import { Notice } from "./components/Notice";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { TopBar } from "./components/TopBar";
 import { loadConfig } from "./config";
@@ -51,6 +52,8 @@ type DeploymentAction = "plan" | "apply" | "rollback";
 
 const IN_FLIGHT = ["queued", "planning", "awaiting_approval", "applying"];
 const TASK_DECISION = "workflow.task.completed";
+/** Audit events requested for the decision trail; the API allows at most 200. */
+const AUDIT_WINDOW = 200;
 
 const ASSET_KINDS: AssetKind[] = [
   "database",
@@ -295,7 +298,7 @@ export default function App() {
       return;
     }
     try {
-      const payload = await api.listAuditEvents(25);
+      const payload = await api.listAuditEvents(AUDIT_WINDOW);
       setAuditEvents(payload.events);
     } catch {
       setAuditEvents([]);
@@ -1026,11 +1029,7 @@ export default function App() {
             {actionError}
           </p>
         ) : null}
-        {notice ? (
-          <p role="status" className="cp-notice">
-            {notice}
-          </p>
-        ) : null}
+        <Notice message={notice} onDismiss={() => setNotice(null)} />
 
         {section === "workspace" ? (
           <WorkspaceView
