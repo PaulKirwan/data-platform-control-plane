@@ -1,0 +1,89 @@
+# Reference local compose stack for the Data Platform Control Plane.
+#
+# Secrets are supplied through environment variables or a production secret
+# store; never commit real credentials here. Services bind to loopback only
+# unless a topology decision changes that. D4 ArchID comments link services to
+# active architecture entities for runtime snapshots and scan drift checks.
+name: data-platform-control-plane
+
+services:
+  postgres:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DB"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA"
+    image: postgres:16.9
+    environment:
+      POSTGRES_DB: "${CONTROL_PLANE_DB_NAME:-control_plane}"
+      POSTGRES_USER: "${CONTROL_PLANE_DB_USER:-control_plane}"
+      POSTGRES_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:${CONTROL_PLANE_DB_PORT:-55432}:5432"
+    volumes:
+      - control-plane-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  flowable:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-WORKFLOW"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE"
+    image: flowable/flowable-rest:8.0.0
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      SPRING_DATASOURCE_USERNAME: "${CONTROL_PLANE_DB_USER:-control_plane}"
+      SPRING_DATASOURCE_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      FLOWABLE_DATABASE_SCHEMA_UPDATE: "true"
+      SERVER_PORT: "8080"
+      FLOWABLE_REST_APP_ADMIN_USER_ID: "${FLOWABLE_USERNAME:-control-plane}"
+      FLOWABLE_REST_APP_ADMIN_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FLOWABLE_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  api:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-RBAC"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-POLICY"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-TRUST"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT"
+    build:
+      context: ..
+    environment:
+      CONTROL_PLANE_SERVICE_NAME: "control-plane-api"
+      CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
+      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      OIDC_ISSUER: "${OIDC_ISSUER:?set OIDC_ISSUER}"
+      OIDC_AUDIENCE: "${OIDC_AUDIENCE:-control-plane}"
+      OIDC_JWKS_URL: "${OIDC_JWKS_URL:?set OIDC_JWKS_URL}"
+      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/process-api"
+      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/external-job-api"
+      FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
+      FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
+      GIT_WEBHOOK_SECRET: "${GIT_WEBHOOK_SECRET:?set GIT_WEBHOOK_SECRET}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flowable:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${CONTROL_PLANE_API_PORT:-8100}:8100"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2).read()\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  control-plane-pgdata:

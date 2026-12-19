@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=ddbad58894b518a60117fd3404ad931526b6b4b27778c02b62a014bfcfc761a5 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=plantuml generator=d4-compiler/2.6.0
+' d4-generated: model-sha256=94290cf114dcbe1e4941d5b8d20a9c477e1b2c3a075ff1b6c0284bb7ba0c8a75 sidecar-sha256=2a3df7e20d5c134a41ee40fbeeb0dee000d28980057d7d95b551c63586fe8ee4 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=plantuml generator=d4-compiler/2.6.0
 @startuml
 !include <C4/C4_Component>
 
@@ -22,10 +22,10 @@ skinparam backgroundColor #F8FAFC
 hide stereotype
 
 Container_Boundary(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine", $tags="d4_system") {
-  Component(SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE, "[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]\n**Flowable BPMN Process Engine (planned)**\n//Component: service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE, "[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]\n**Flowable BPMN Process Engine**\n//Component: service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17//", "", $tags="d4_component")
 }
 Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
-Container(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane Metadata Store (planned)**\n//Container: database; PostgreSQL 16, SQL migrations//\n🏷️ Standards: PostgreSQL 16, ACID", "", $tags="d4_db")
+Container(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane Metadata Store**\n//Container: database; PostgreSQL 16, SQL migrations//\n🏷️ Standards: PostgreSQL 16, ACID", "", $tags="d4_db")
 
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE, "[REL-API-WORKFLOW-01]\nStart and advance BPMN\napproval/lifecycle workflows and…", "REST / HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE, SYS_CONTROL_PLANE_CNT_DB, "[REL-WORKFLOW-DB-01]\nPersist process definitions, runtime\nexecutions, human tasks and histor…", "PostgreSQL wire protocol / TLS")

@@ -1,28 +1,113 @@
-# Design-baseline runtime snapshot (runtime_version 1.0).
-#
-# All control-plane containers and components are planned until Stage 1+ code
-# is implemented. This empty observation records the initial design baseline for
-# drift/dashboards; replace it with a real collector snapshot when services run.
-runtime_version: "1.0"
+runtime_version: '1.0'
 system: SYS-CONTROL-PLANE
-environment: design
-collected_at: "2026-12-19T12:00:00Z"
+environment: reference
+collected_at: '2026-12-19T15:24:08Z'
 source:
-  tool: d4-init
-  version: "2.6.0"
-  notes: "Initial design baseline; all declared control-plane components are planned and not yet deployed."
-components: []
-dependencies: []
+  tool: scripts/collect-runtime.py
+  version: 1.0.0
+  notes: Compose inventory and declared active non-person edges; inventory mode=compose.
+    Technology omitted until a deployment collector maps images to declared tech_stack.
+components:
+- id: SYS-CONTROL-PLANE.CNT-API
+  name: Control Plane API
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+  name: Audit and Telemetry Emitter
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  name: Project, Workspace and Product Catalog
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+  name: Asset and Product Trust Contract Validator
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  name: Deployment and Approval API
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+  name: Git Project Manifest Sync
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+  name: Security Group and Project Profile Engine
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+  name: Product Trust and Health Service
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DB
+  name: Control-Plane Metadata Store
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  name: Versioned Control-Plane Schema
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-WORKFLOW
+  name: Workflow Engine
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+  name: Flowable BPMN Process Engine
+  status: running
+  instances: 1
+dependencies:
+- source: EXT-GIT
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+  protocol: HTTPS / JSON / HMAC SHA-256
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+  target: EXT-DATA-PLATFORM
+  protocol: OTLP/HTTP
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  target: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+  protocol: REST / HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+  target: EXT-GIT
+  protocol: Git provider REST API / HTTPS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+  target: EXT-IDP
+  protocol: OIDC / HTTPS / JWKS
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
 contracts:
-  - id: CONTRACT-CONTROL-PLANE-ASSET
-    version: "0.1.0"
-    observed_at: "2026-12-19T12:00:00Z"
-  - id: CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
-    version: "0.1.0"
-    observed_at: "2026-12-19T12:00:00Z"
-  - id: CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
-    version: "0.1.0"
-    observed_at: "2026-12-19T12:00:00Z"
-  - id: CONTRACT-CONTROL-PLANE-API
-    version: "0.1.0"
-    observed_at: "2026-12-19T12:00:00Z"
+- id: CONTRACT-CONTROL-PLANE-API
+  version: 0.2.0
+- id: CONTRACT-CONTROL-PLANE-ASSET
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+  version: 0.1.0

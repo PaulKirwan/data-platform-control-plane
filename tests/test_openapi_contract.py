@@ -1,0 +1,34 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+OPENAPI_PATH = Path(__file__).resolve().parents[1] / "contracts" / "control-plane.openapi.yaml"
+
+
+def test_openapi_contract_covers_stage2_routes_and_webhook_security():
+    document = yaml.safe_load(OPENAPI_PATH.read_text(encoding="utf-8"))
+    assert document["openapi"] == "3.1.0"
+    assert document["info"]["version"] == "0.2.0"
+    paths = document["paths"]
+    assert "/api/v1/trust/snapshots" in paths
+    assert "post" in paths["/api/v1/trust/snapshots"]
+    assert "put" in paths["/api/v1/assets/{assetId}"]
+    assert "get" in paths["/api/v1/assets/{assetId}"]
+    assert "post" in paths["/api/v1/workflows/definitions"]
+    assert paths["/api/v1/git/webhooks/{provider}"]["post"]["security"] == []
+    schemas = document["components"]["schemas"]
+    assert {"version", "createdAt", "updatedAt"} <= set(schemas["Project"]["properties"])
+    assert {"version", "createdAt", "updatedAt"} <= set(schemas["Workspace"]["properties"])
+    assert {"version", "projectId", "provenance", "links", "createdAt", "updatedAt"} <= set(
+        schemas["Asset"]["properties"]
+    )
+    assert "TrustSnapshot" in schemas
+    assert "TrustSnapshotCreate" in schemas
+    assert "WorkflowDefinition" in schemas
+    assert "BpmnDefinitionDeployment" in schemas
+    task_props = schemas["WorkflowTask"]["properties"]
+    assert {"candidateProfiles", "deploymentId", "workspaceId", "rationaleRequired"} <= set(task_props)
+    assert "ref" in schemas["ProjectSync"]["properties"]
+    assert "updatedAt" in schemas["ProjectSync"]["properties"]

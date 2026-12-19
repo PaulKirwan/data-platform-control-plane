@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from .identity import AuthError, Principal
+from .oidc import AuthError, Principal
 from .profiles import ProjectProfile, ProfileRegistry
 
 

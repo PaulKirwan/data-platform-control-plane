@@ -199,7 +199,10 @@ adapter and UI component.
 - Read the relevant files and tests before editing; preserve existing user work
   and unrelated changes.
 - Use the repository `src/` tree for application code and keep changes scoped to
-  the task. Do not create parallel implementations or duplicate configuration.
+  the task; keep modules in focused subpackages (`api/`, `core/`, `identity/`,
+  `observability/`, `contracts/`, `domain/`, `persistence/`, `workflow/`,
+  `git/`) rather than a flat package. Do not create parallel implementations or
+  duplicate configuration.
 - Follow red → green → refactor for every code change; report exact commands and
   results, including any remaining warnings or follow-ups.
 - Ask before destructive operations, production actions, credentials changes or

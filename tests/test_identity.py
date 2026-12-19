@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from control_plane.identity import AuthError, OIDCVerifier, Principal, extract_bearer
+from control_plane.identity.oidc import AuthError, OIDCVerifier, Principal, extract_bearer
 
 
 @pytest.fixture()

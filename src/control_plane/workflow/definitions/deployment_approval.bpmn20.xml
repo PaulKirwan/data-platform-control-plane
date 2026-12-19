@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://data-platform.example/control-plane/workflows">
+  <process id="deployment-approval" name="Deployment approval" isExecutable="true">
+    <documentation>Human approval task followed by an external apply task executed by the deployer under the product service principal.</documentation>
+    <startEvent id="start" name="Deployment requested"/>
+    <sequenceFlow id="flow-start-approve" sourceRef="start" targetRef="approveDeployment"/>
+    <userTask id="approveDeployment" name="Approve deployment"
+              flowable:candidateGroups="approver"/>
+    <sequenceFlow id="flow-approve-decision" sourceRef="approveDeployment" targetRef="approvalDecision"/>
+    <exclusiveGateway id="approvalDecision" name="Approved?"/>
+    <sequenceFlow id="flow-approved" sourceRef="approvalDecision" targetRef="applyDeployment">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-rejected" sourceRef="approvalDecision" targetRef="rejectedEnd">
+      <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="applyDeployment" name="Apply approved deployment"
+                 flowable:type="external" flowable:topic="deployment-apply"/>
+    <sequenceFlow id="flow-apply-end" sourceRef="applyDeployment" targetRef="approvedEnd"/>
+    <endEvent id="approvedEnd" name="Deployment approved and applied"/>
+    <endEvent id="rejectedEnd" name="Deployment rejected"/>
+  </process>
+</definitions>

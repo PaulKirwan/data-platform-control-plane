@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=103896b18bd9d1dd49c5677dc02264ba0f5d8443a22d2ebbf104da5708ec93e4 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=103896b18bd9d1dd49c5677dc02264ba0f5d8443a22d2ebbf104da5708ec93e4 sidecar-sha256=2a3df7e20d5c134a41ee40fbeeb0dee000d28980057d7d95b551c63586fe8ee4 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS`

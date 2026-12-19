@@ -1,0 +1,45 @@
+execution_version: "1.0"
+
+requests:
+  - id: RUN-CONTROL-PLANE-01
+    ewp: EWP-CONTROL-PLANE-01
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/control_plane/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.policy.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Stage 0 governance baseline, Stage 1 identity/audit/telemetry and Stage 2 substrate implemented under src/control_plane subpackages; D4 sidecar/docs/evidence updated."
+      - type: run-tests
+        command: "python3 -m pytest -q"
+        status: done
+        result: "Passing pytest suite including PostgreSQL, Flowable stub, Git sync, trust/contracts and API security/concurrency tests."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor ok; strict linter 0 errors; governance/assurance/conformance checks green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-01
+      - EVD-CONTROL-PLANE-02
+    started_at: "2026-12-19T12:30:00Z"
+    completed_at: "2026-12-19T16:10:00Z"
+    notes: "Bounded control-plane delivery run under the declarative builder agent profile; no deploy/delete/network actions were requested or performed."

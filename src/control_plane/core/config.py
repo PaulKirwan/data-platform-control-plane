@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_PROFILES_PATH = (
-    Path(__file__).resolve().parents[2] / "config" / "project_profiles.yaml"
+    Path(__file__).resolve().parents[3] / "config" / "project_profiles.yaml"
 )
 
 
@@ -34,6 +34,18 @@ class Settings:
     otel_endpoint: str = "http://otel-collector:4318"
     otel_timeout_seconds: float = 1.0
 
+    database_url: str = ""
+    flowable_process_api_url: str = "http://flowable:8080/process-api"
+    flowable_external_api_url: str = "http://flowable:8080/external-job-api"
+    flowable_username: str = ""
+    flowable_password: str = ""
+    flowable_timeout_seconds: float = 5.0
+    git_webhook_secret: str = ""
+    git_provider_timeout_seconds: float = 10.0
+    git_github_api_url: str = "https://api.github.com"
+    git_gitlab_api_url: str = "https://gitlab.com/api/v4"
+    git_generic_api_url: str = ""
+
     @classmethod
     def from_env(cls) -> "Settings":
         def env(name: str, default: str) -> str:
@@ -53,6 +65,14 @@ class Settings:
             otel_timeout = float(env("OTEL_EXPORTER_OTLP_TIMEOUT", "1.0"))
         except ValueError:
             otel_timeout = 1.0
+        try:
+            flowable_timeout = float(env("FLOWABLE_TIMEOUT_SECONDS", "5.0"))
+        except ValueError:
+            flowable_timeout = 5.0
+        try:
+            git_timeout = float(env("GIT_PROVIDER_TIMEOUT_SECONDS", "10.0"))
+        except ValueError:
+            git_timeout = 10.0
         return cls(
             service_name=env("CONTROL_PLANE_SERVICE_NAME", "control-plane-api"),
             environment=env("CONTROL_PLANE_ENVIRONMENT", "development"),
@@ -68,4 +88,23 @@ class Settings:
             audit_log_path=env("AUDIT_LOG_PATH", ""),
             otel_endpoint=env("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-collector:4318"),
             otel_timeout_seconds=otel_timeout,
+            database_url=env("DATABASE_URL", ""),
+            flowable_process_api_url=env(
+                "FLOWABLE_PROCESS_API_URL", "http://flowable:8080/process-api"
+            ),
+            flowable_external_api_url=env(
+                "FLOWABLE_EXTERNAL_API_URL", "http://flowable:8080/external-job-api"
+            ),
+            flowable_username=env("FLOWABLE_USERNAME", ""),
+            flowable_password=env("FLOWABLE_PASSWORD", ""),
+            flowable_timeout_seconds=flowable_timeout,
+            git_webhook_secret=env("GIT_WEBHOOK_SECRET", ""),
+            git_provider_timeout_seconds=git_timeout,
+            git_github_api_url=env(
+                "GIT_GITHUB_API_URL", "https://api.github.com"
+            ),
+            git_gitlab_api_url=env(
+                "GIT_GITLAB_API_URL", "https://gitlab.com/api/v4"
+            ),
+            git_generic_api_url=env("GIT_GENERIC_API_URL", ""),
         )

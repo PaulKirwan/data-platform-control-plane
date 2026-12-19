@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from control_plane.config import DEFAULT_PROFILES_PATH
-from control_plane.identity import Principal
-from control_plane.profiles import ProfileConfigError, load_profile_registry
-from control_plane.rbac import Authorizer, PermissionDenied
+from control_plane.core.config import DEFAULT_PROFILES_PATH
+from control_plane.identity.oidc import Principal
+from control_plane.identity.profiles import ProfileConfigError, load_profile_registry
+from control_plane.identity.rbac import Authorizer, PermissionDenied
 
 
 def principal(groups, kind="user", subject="user-1") -> Principal:

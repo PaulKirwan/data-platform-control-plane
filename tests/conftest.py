@@ -64,3 +64,26 @@ def token_factory(signing_key):
         )
 
     return make_token
+
+
+@pytest.fixture()
+def pg_url():
+    import psycopg
+    from psycopg.rows import dict_row
+    from control_plane.persistence.migrations import apply_migrations, rollback_all
+    from tests.pg_helpers import require_database
+
+    url = require_database()
+    with psycopg.connect(url) as conn:
+        rollback_all(conn)
+        conn.commit()
+    with psycopg.connect(url, row_factory=dict_row) as conn:
+        apply_migrations(conn)
+    return url
+
+
+@pytest.fixture()
+def repo(pg_url):
+    from control_plane.persistence.repository import PostgresRepository
+
+    return PostgresRepository(pg_url)

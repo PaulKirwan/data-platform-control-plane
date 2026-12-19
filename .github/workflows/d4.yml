@@ -14,6 +14,20 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.9
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,13 +62,52 @@ jobs:
             --contracts d4.contracts.yaml --arch system.arch.yaml --check-content
           python3 tools/d4.py agents validate \
             --agents d4.agents.yaml --strict
+          mkdir -p build/d4
+          python3 scripts/collect-runtime.py \
+            --arch system.arch.yaml --compose iac/compose.yaml \
+            --contracts d4.contracts.yaml --inventory compose \
+            --out build/d4/runtime.yaml
           python3 tools/d4.py runtime validate \
-            --runtime runtime.yaml --arch system.arch.yaml \
+            --runtime build/d4/runtime.yaml --arch system.arch.yaml \
             --contracts d4.contracts.yaml
+      - name: EWP, evidence and execution governance
+        run: |
+          python3 tools/d4.py ewp validate \
+            --ewp docs/planning/control-plane.ewp.yaml \
+            --arch system.arch.yaml --contracts d4.contracts.yaml \
+            --evidence docs/planning/control-plane.evidence.yaml --strict
+          python3 tools/d4.py evidence validate \
+            --evidence docs/planning/control-plane.evidence.yaml \
+            --arch system.arch.yaml --ewp docs/planning/control-plane.ewp.yaml \
+            --contracts d4.contracts.yaml --strict
+          python3 tools/d4.py execute validate \
+            --execution docs/planning/control-plane.execution.yaml \
+            --agents d4.agents.yaml --ewp docs/planning/control-plane.ewp.yaml \
+            --evidence docs/planning/control-plane.evidence.yaml --strict
+          python3 tools/d4.py execute check \
+            --execution docs/planning/control-plane.execution.yaml \
+            --agents d4.agents.yaml --ewp docs/planning/control-plane.ewp.yaml \
+            --evidence docs/planning/control-plane.evidence.yaml
+      - name: Assurance and conformance gate
+        run: |
+          python3 tools/d4.py assure --arch system.arch.yaml \
+            --src src --tests tests --iac iac \
+            --contracts d4.contracts.yaml \
+            --ewp docs/planning/control-plane.ewp.yaml \
+            --evidence docs/planning/control-plane.evidence.yaml \
+            --agents d4.agents.yaml \
+            --execution docs/planning/control-plane.execution.yaml \
+            --snapshot build/d4/runtime.yaml --max-age-hours 24 \
+            --out build/d4/assure.json --json >/dev/null
+          python3 tools/d4.py conformance --policy d4.policy.yaml \
+            --assurance build/d4/assure.json \
+            --out build/d4/conformance.json --json >/dev/null
       - name: Run control-plane tests
         run: |
           pip install -r requirements-dev.txt
           python3 -m pytest -q
+        env:
+          CONTROL_PLANE_TEST_DATABASE_URL: postgresql://test:test@127.0.0.1:5432/test
       - name: Lint the model (pull request boundary audit)
         if: github.event_name == 'pull_request'
         run: |

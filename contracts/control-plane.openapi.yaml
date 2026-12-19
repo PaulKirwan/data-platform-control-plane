@@ -1,410 +1,548 @@
 openapi: 3.1.0
 info:
   title: Open Standards Data Platform Control Plane API
-  version: 0.1.0
-  description: >-
-    Design contract for the multi-product control plane. Human users
-    authenticate with OIDC user tokens; system tasks execute under
-    product-aligned service principals. Authorisation is derived from OIDC
-    security groups mapped to versioned project profiles. This contract is a
-    baseline for Stage 1-2 implementation.
+  version: 0.2.0
+  description: Contract for the multi-product control plane. Human users authenticate
+    with OIDC user tokens; system tasks execute under product-aligned service principals.
+    Authorisation is derived from OIDC security groups mapped to versioned project
+    profiles. Stage 2 implements projects/workspaces/assets, catalog/trust cards,
+    Git manifest sync with signed webhooks, and Flowable approval/task endpoints.
 servers:
-  - url: http://127.0.0.1:8100
-    description: Loopback reference endpoint (planned)
+- url: http://127.0.0.1:8100
+  description: Loopback reference endpoint (planned)
 security:
-  - oidcBearer: []
+- oidcBearer: []
 tags:
-  - name: health
-  - name: projects
-  - name: workspaces
-  - name: assets
-  - name: catalog
-  - name: deployments
-  - name: workflows
-  - name: git
+- name: health
+- name: projects
+- name: workspaces
+- name: assets
+- name: catalog
+- name: deployments
+- name: workflows
+- name: git
+- name: trust
 paths:
   /health:
     get:
-      tags: [health]
+      tags:
+      - health
       operationId: getHealth
       security: []
       responses:
-        "200":
+        '200':
           description: Service health
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Health"
+                $ref: '#/components/schemas/Health'
   /api/v1/projects:
     get:
-      tags: [projects]
+      tags:
+      - projects
       operationId: listProjects
       responses:
-        "200":
+        '200':
           description: Projects visible to the caller
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Project"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+                  $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
-      tags: [projects]
+      tags:
+      - projects
       operationId: createProject
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectCreate"
+              $ref: '#/components/schemas/ProjectCreate'
       responses:
-        "201":
+        '201':
           description: Project created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Project"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "409":
-          $ref: "#/components/responses/Conflict"
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/projects/{projectId}/workspaces:
     parameters:
-      - $ref: "#/components/parameters/ProjectId"
+    - $ref: '#/components/parameters/ProjectId'
     get:
-      tags: [workspaces]
+      tags:
+      - workspaces
       operationId: listWorkspaces
       responses:
-        "200":
+        '200':
           description: Workspaces in the project
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Workspace"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+                  $ref: '#/components/schemas/Workspace'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
-      tags: [workspaces]
+      tags:
+      - workspaces
       operationId: createWorkspace
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/WorkspaceCreate"
+              $ref: '#/components/schemas/WorkspaceCreate'
       responses:
-        "201":
+        '201':
           description: Workspace created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Workspace"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "409":
-          $ref: "#/components/responses/Conflict"
+                $ref: '#/components/schemas/Workspace'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/workspaces/{workspaceId}/assets:
     parameters:
-      - $ref: "#/components/parameters/WorkspaceId"
+    - $ref: '#/components/parameters/WorkspaceId'
     get:
-      tags: [assets]
+      tags:
+      - assets
       operationId: listAssets
       responses:
-        "200":
+        '200':
           description: Assets in the workspace
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Asset"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+                  $ref: '#/components/schemas/Asset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
-      tags: [assets]
+      tags:
+      - assets
       operationId: createAsset
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Asset"
+              $ref: '#/components/schemas/Asset'
       responses:
-        "201":
+        '201':
           description: Asset definition created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/Asset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/catalog/assets:
     get:
-      tags: [catalog]
+      tags:
+      - catalog
       operationId: searchCatalogAssets
       summary: Search the user-facing product catalog and trust cards
       parameters:
-        - name: q
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: kind
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: owner
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: lifecycleStatus
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [draft, published, deprecated, retired]
-        - name: freshnessStatus
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [fresh, stale, unknown]
-        - name: healthStatus
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [healthy, degraded, unhealthy, unknown]
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: owner
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lifecycleStatus
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - draft
+          - published
+          - deprecated
+          - retired
+      - name: freshnessStatus
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - fresh
+          - stale
+          - unknown
+      - name: healthStatus
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - healthy
+          - degraded
+          - unhealthy
+          - unknown
       responses:
-        "200":
+        '200':
           description: Product trust cards visible to the caller's project profiles
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ProductTrustCard"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+                  $ref: '#/components/schemas/ProductTrustCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/v1/catalog/assets/{assetId}:
     parameters:
-      - name: assetId
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 1
+    - name: assetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     get:
-      tags: [catalog]
+      tags:
+      - catalog
       operationId: getCatalogAsset
       summary: Get a product trust card
       responses:
-        "200":
-          description: Product trust card with freshness, quality, health, lineage/provenance, compatibility and access scope
+        '200':
+          description: Product trust card with freshness, quality, health, lineage/provenance,
+            compatibility and access scope
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductTrustCard"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                $ref: '#/components/schemas/ProductTrustCard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/v1/workspaces/{workspaceId}/deployments:
     parameters:
-      - $ref: "#/components/parameters/WorkspaceId"
+    - $ref: '#/components/parameters/WorkspaceId'
     post:
-      tags: [deployments]
+      tags:
+      - deployments
       operationId: requestDeployment
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DeploymentRequest"
+              $ref: '#/components/schemas/DeploymentRequest'
       responses:
-        "202":
-          description: Deployment request accepted for deterministic planning and optional apply
+        '202':
+          description: Deployment request accepted for deterministic planning and
+            optional apply
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Deployment"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/Deployment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/deployments/{deploymentId}:
     parameters:
-      - name: deploymentId
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 1
+    - name: deploymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     get:
-      tags: [deployments]
+      tags:
+      - deployments
       operationId: getDeployment
       responses:
-        "200":
+        '200':
           description: Deployment plan, status and audit metadata
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Deployment"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                $ref: '#/components/schemas/Deployment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/v1/workflows/tasks:
     get:
-      tags: [workflows]
+      tags:
+      - workflows
       operationId: listWorkflowTasks
       summary: List Flowable human tasks visible to the caller's project profiles
       parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [open, claimed, completed]
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - open
+          - claimed
+          - completed
       responses:
-        "200":
+        '200':
           description: Human workflow tasks
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/WorkflowTask"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+                  $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/v1/workflows/tasks/{taskId}/complete:
     parameters:
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 1
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
     post:
-      tags: [workflows]
+      tags:
+      - workflows
       operationId: completeWorkflowTask
-      summary: Complete a Flowable human approval/lifecycle task as the authenticated user
+      summary: Complete a Flowable human approval/lifecycle task as the authenticated
+        user
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TaskCompletion"
+              $ref: '#/components/schemas/TaskCompletion'
       responses:
-        "200":
+        '200':
           description: Task completed and workflow advanced
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WorkflowTask"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/v1/project-syncs:
     post:
-      tags: [git]
+      tags:
+      - git
       operationId: syncProjectFromGit
-      description: >-
-        Import a declarative project manifest from GitHub or a similar Git
-        provider at a pinned ref/commit and optionally request a plan or apply.
-        Git provider credentials and webhook secrets are referenced through
-        configured connections, never stored in project manifests.
+      description: Import a declarative project manifest from GitHub or a similar
+        Git provider at a pinned ref/commit and optionally request a plan or apply.
+        Git provider credentials and webhook secrets are referenced through configured
+        connections, never stored in project manifests.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectSyncRequest"
+              $ref: '#/components/schemas/ProjectSyncRequest'
       responses:
-        "202":
+        '202':
           description: Git project sync accepted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProjectSync"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/ProjectSync'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/git/webhooks/{provider}:
     parameters:
-      - name: provider
-        in: path
-        required: true
-        schema:
-          type: string
-          enum: [github, gitlab, generic]
-      - name: X-Hub-Signature-256
-        in: header
-        required: false
-        description: HMAC signature header used by GitHub-compatible providers.
-        schema:
-          type: string
+    - name: provider
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - github
+        - gitlab
+        - generic
+    - name: X-Hub-Signature-256
+      in: header
+      required: false
+      description: HMAC signature header used by GitHub-compatible providers.
+      schema:
+        type: string
     post:
-      tags: [git]
+      tags:
+      - git
       operationId: receiveGitWebhook
       security: []
-      description: >-
-        Receive a signed push or pull-request webhook from a Git provider.
-        Signature verification; unsigned or replayed events are rejected. The
-        endpoint only enqueues a commit-pinned sync or plan request.
+      description: Receive a signed push or pull-request webhook from a Git provider.
+        HMAC-SHA256 signature verification is mandatory; unsigned, malformed or replayed
+        delivery IDs are rejected. The endpoint only enqueues a commit-pinned sync
+        for a registered repository connection.
       responses:
-        "202":
+        '202':
           description: Webhook accepted for commit-pinned sync
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/trust/snapshots:
+    post:
+      tags:
+      - trust
+      operationId: ingestTrustSnapshot
+      summary: Record a product trust observation snapshot for an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustSnapshotCreate'
+      responses:
+        '201':
+          description: Trust snapshot recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/assets/{assetId}:
+    parameters:
+    - $ref: '#/components/parameters/AssetId'
+    get:
+      tags:
+      - assets
+      operationId: getAsset
+      responses:
+        '200':
+          description: Asset definition
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - assets
+      operationId: updateAsset
+      summary: Update an asset using optimistic concurrency via If-Match
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        description: Expected integer asset version, for example "1".
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Asset'
+      responses:
+        '200':
+          description: Asset updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/workflows/definitions:
+    post:
+      tags:
+      - workflows
+      operationId: deployWorkflowDefinition
+      summary: Validate and deploy a versioned BPMN process definition to Flowable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BpmnDefinitionDeployment'
+      responses:
+        '201':
+          description: Process definition deployed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDefinition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 components:
   securitySchemes:
     oidcBearer:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: >-
-        OIDC access token for a human user or a product service principal.
-        Group and audience claims are mapped to project profiles; mutations
-        record both initiator and executed-as identities.
+      description: OIDC access token for a human user or a product service principal.
+        Group and audience claims are mapped to project profiles; mutations record
+        both initiator and executed-as identities.
   parameters:
     ProjectId:
       name: projectId
@@ -420,52 +558,71 @@ components:
       schema:
         type: string
         minLength: 1
+    AssetId:
+      name: assetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
   responses:
     Unauthorized:
       description: Missing or invalid bearer token
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
     Forbidden:
       description: Security group or project profile does not permit the action
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
     NotFound:
       description: Resource not found
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
     Conflict:
       description: Resource already exists
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
     ValidationError:
       description: Contract or policy validation failed
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
   schemas:
     Health:
       type: object
       additionalProperties: false
-      required: [status]
+      required:
+      - status
       properties:
         status:
           type: string
-          enum: [ok, degraded]
+          enum:
+          - ok
+          - degraded
         version:
           type: string
     Error:
       type: object
       additionalProperties: false
-      required: [code, message]
+      required:
+      - code
+      - message
       properties:
         code:
           type: string
@@ -476,7 +633,11 @@ components:
     Project:
       type: object
       additionalProperties: false
-      required: [id, name, owner, projectProfile]
+      required:
+      - id
+      - name
+      - owner
+      - projectProfile
       properties:
         id:
           type: string
@@ -491,15 +652,32 @@ components:
           items:
             type: string
         source:
-          $ref: "#/components/schemas/ProjectSource"
+          $ref: '#/components/schemas/ProjectSource'
+        description:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ProjectSource:
       type: object
       additionalProperties: false
-      required: [provider, repository, manifestPath]
+      required:
+      - provider
+      - repository
+      - manifestPath
       properties:
         provider:
           type: string
-          enum: [github, gitlab, generic]
+          enum:
+          - github
+          - gitlab
+          - generic
         repository:
           type: string
         manifestPath:
@@ -511,27 +689,46 @@ components:
     ProjectSyncRequest:
       type: object
       additionalProperties: false
-      required: [provider, repository, ref, manifestPath, action]
+      required:
+      - provider
+      - repository
+      - ref
+      - manifestPath
+      - action
       properties:
         provider:
           type: string
-          enum: [github, gitlab, generic]
+          enum:
+          - github
+          - gitlab
+          - generic
         repository:
           type: string
         ref:
           type: string
-          description: Branch, tag or commit SHA; the resolved commit SHA is pinned for deployment.
+          description: Branch, tag or commit SHA; the resolved commit SHA is pinned
+            for deployment.
         manifestPath:
           type: string
         action:
           type: string
-          enum: [sync, plan, apply]
+          enum:
+          - sync
+          - plan
+          - apply
         rationale:
           type: string
     ProjectSync:
       type: object
       additionalProperties: false
-      required: [id, provider, repository, commitSha, action, status, createdAt]
+      required:
+      - id
+      - provider
+      - repository
+      - commitSha
+      - action
+      - status
+      - createdAt
       properties:
         id:
           type: string
@@ -539,7 +736,10 @@ components:
           type: string
         provider:
           type: string
-          enum: [github, gitlab, generic]
+          enum:
+          - github
+          - gitlab
+          - generic
         repository:
           type: string
         commitSha:
@@ -548,19 +748,45 @@ components:
           type: string
         action:
           type: string
-          enum: [sync, plan, apply]
+          enum:
+          - sync
+          - plan
+          - apply
         status:
           type: string
-          enum: [queued, syncing, synced, planned, applied, failed]
+          enum:
+          - queued
+          - syncing
+          - synced
+          - planned
+          - applied
+          - failed
         createdAt:
           type: string
           format: date-time
         deploymentId:
           type: string
+        ref:
+          type: string
+        requestedBy:
+          type: string
+        rationale:
+          type: string
+        error:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        updatedAt:
+          type: string
+          format: date-time
     ProjectCreate:
       type: object
       additionalProperties: false
-      required: [name, owner, projectProfile]
+      required:
+      - name
+      - owner
+      - projectProfile
       properties:
         name:
           type: string
@@ -568,10 +794,17 @@ components:
           type: string
         projectProfile:
           type: string
+        description:
+          type: string
     Workspace:
       type: object
       additionalProperties: false
-      required: [id, projectId, name, environment, logicalIsolation]
+      required:
+      - id
+      - projectId
+      - name
+      - environment
+      - logicalIsolation
       properties:
         id:
           type: string
@@ -585,10 +818,22 @@ components:
           type: boolean
         deploymentTargetId:
           type: string
+        version:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     WorkspaceCreate:
       type: object
       additionalProperties: false
-      required: [name, environment, logicalIsolation]
+      required:
+      - name
+      - environment
+      - logicalIsolation
       properties:
         name:
           type: string
@@ -602,18 +847,18 @@ components:
       type: object
       additionalProperties: false
       required:
-        - id
-        - name
-        - kind
-        - workspaceId
-        - owner
-        - classification
-        - freshnessSla
-        - schemaVersion
-        - contract
-        - projectProfile
-        - servicePrincipal
-        - trust
+      - id
+      - name
+      - kind
+      - workspaceId
+      - owner
+      - classification
+      - freshnessSla
+      - schemaVersion
+      - contract
+      - projectProfile
+      - servicePrincipal
+      - trust
       properties:
         id:
           type: string
@@ -623,14 +868,26 @@ components:
           type: string
         kind:
           type: string
-          enum: [database, stream, logging, report, web_interface, pipeline, component, agent_tool]
+          enum:
+          - database
+          - stream
+          - logging
+          - report
+          - web_interface
+          - pipeline
+          - component
+          - agent_tool
         workspaceId:
           type: string
         owner:
           type: string
         classification:
           type: string
-          enum: [public, internal, confidential, restricted]
+          enum:
+          - public
+          - internal
+          - confidential
+          - restricted
         freshnessSla:
           type: string
         schemaVersion:
@@ -644,22 +901,56 @@ components:
         configuration:
           type: object
         trust:
-          $ref: "#/components/schemas/AssetTrust"
+          $ref: '#/components/schemas/AssetTrust'
+        projectId:
+          type: string
+        links:
+          type: array
+          items:
+            type: object
+        provenance:
+          type: object
+        version:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     AssetTrust:
       type: object
       additionalProperties: false
-      required: [status, discoverability, quality, lineage, compatibility, observability, support]
+      required:
+      - status
+      - discoverability
+      - quality
+      - lineage
+      - compatibility
+      - observability
+      - support
       properties:
         status:
           type: string
-          enum: [draft, published, deprecated, retired]
+          enum:
+          - draft
+          - published
+          - deprecated
+          - retired
         discoverability:
           type: string
-          enum: [catalog, project, private]
+          enum:
+          - catalog
+          - project
+          - private
         quality:
           type: object
           additionalProperties: false
-          required: [checks, quarantineTarget, deploymentGate]
+          required:
+          - checks
+          - quarantineTarget
+          - deploymentGate
           properties:
             checks:
               type: array
@@ -667,7 +958,10 @@ components:
               items:
                 type: object
                 additionalProperties: false
-                required: [id, description, severity]
+                required:
+                - id
+                - description
+                - severity
                 properties:
                   id:
                     type: string
@@ -675,22 +969,32 @@ components:
                     type: string
                   severity:
                     type: string
-                    enum: [error, warn]
+                    enum:
+                    - error
+                    - warn
                   threshold:
                     type: string
             quarantineTarget:
               type: string
             deploymentGate:
               type: string
-              enum: [block-publish, block-deploy, warn-only]
+              enum:
+              - block-publish
+              - block-deploy
+              - warn-only
         lineage:
           type: object
           additionalProperties: false
-          required: [mode, sourceSystem]
+          required:
+          - mode
+          - sourceSystem
           properties:
             mode:
               type: string
-              enum: [declared-links, runtime-lineage, both]
+              enum:
+              - declared-links
+              - runtime-lineage
+              - both
             sourceSystem:
               type: string
             provenanceFields:
@@ -700,20 +1004,32 @@ components:
         compatibility:
           type: object
           additionalProperties: false
-          required: [schemaCompatibility, deprecationPolicy, breakingChangeApproval]
+          required:
+          - schemaCompatibility
+          - deprecationPolicy
+          - breakingChangeApproval
           properties:
             schemaCompatibility:
               type: string
-              enum: [backward, full, none]
+              enum:
+              - backward
+              - full
+              - none
             deprecationPolicy:
               type: string
             breakingChangeApproval:
               type: string
-              enum: [project-owner, platform-approver, project-owner-and-platform-approver]
+              enum:
+              - project-owner
+              - platform-approver
+              - project-owner-and-platform-approver
         observability:
           type: object
           additionalProperties: false
-          required: [healthChecks, freshnessMetric, alertRoute]
+          required:
+          - healthChecks
+          - freshnessMetric
+          - alertRoute
           properties:
             healthChecks:
               type: array
@@ -729,7 +1045,9 @@ components:
         support:
           type: object
           additionalProperties: false
-          required: [contact, runbook]
+          required:
+          - contact
+          - runbook
           properties:
             contact:
               type: string
@@ -739,27 +1057,27 @@ components:
       type: object
       additionalProperties: false
       required:
-        - assetId
-        - projectId
-        - workspaceId
-        - name
-        - kind
-        - owner
-        - lifecycleStatus
-        - discoverability
-        - classification
-        - contract
-        - schemaVersion
-        - freshnessSla
-        - freshnessStatus
-        - lastSuccessfulRun
-        - qualityStatus
-        - healthStatus
-        - trustStatus
-        - lineage
-        - provenance
-        - access
-        - compatibility
+      - assetId
+      - projectId
+      - workspaceId
+      - name
+      - kind
+      - owner
+      - lifecycleStatus
+      - discoverability
+      - classification
+      - contract
+      - schemaVersion
+      - freshnessSla
+      - freshnessStatus
+      - lastSuccessfulRun
+      - qualityStatus
+      - healthStatus
+      - trustStatus
+      - lineage
+      - provenance
+      - access
+      - compatibility
       properties:
         assetId:
           type: string
@@ -773,18 +1091,37 @@ components:
           type: string
         kind:
           type: string
-          enum: [database, stream, logging, report, web_interface, pipeline, component, agent_tool]
+          enum:
+          - database
+          - stream
+          - logging
+          - report
+          - web_interface
+          - pipeline
+          - component
+          - agent_tool
         owner:
           type: string
         lifecycleStatus:
           type: string
-          enum: [draft, published, deprecated, retired]
+          enum:
+          - draft
+          - published
+          - deprecated
+          - retired
         discoverability:
           type: string
-          enum: [catalog, project, private]
+          enum:
+          - catalog
+          - project
+          - private
         classification:
           type: string
-          enum: [public, internal, confidential, restricted]
+          enum:
+          - public
+          - internal
+          - confidential
+          - restricted
         contract:
           type: string
         schemaVersion:
@@ -793,19 +1130,35 @@ components:
           type: string
         freshnessStatus:
           type: string
-          enum: [fresh, stale, unknown]
+          enum:
+          - fresh
+          - stale
+          - unknown
         lastSuccessfulRun:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
         qualityStatus:
           type: string
-          enum: [passing, failing, unknown]
+          enum:
+          - passing
+          - failing
+          - unknown
         healthStatus:
           type: string
-          enum: [healthy, degraded, unhealthy, unknown]
+          enum:
+          - healthy
+          - degraded
+          - unhealthy
+          - unknown
         trustStatus:
           type: string
-          enum: [trusted, trusted-with-warnings, untrusted, draft]
+          enum:
+          - trusted
+          - trusted-with-warnings
+          - untrusted
+          - draft
         lineage:
           type: object
           additionalProperties: false
@@ -857,11 +1210,15 @@ components:
     DeploymentRequest:
       type: object
       additionalProperties: false
-      required: [action]
+      required:
+      - action
       properties:
         action:
           type: string
-          enum: [plan, apply, rollback]
+          enum:
+          - plan
+          - apply
+          - rollback
         targetRevision:
           type: string
         rationale:
@@ -870,14 +1227,14 @@ components:
       type: object
       additionalProperties: false
       required:
-        - taskId
-        - processInstanceId
-        - processDefinitionKey
-        - processDefinitionVersion
-        - taskDefinitionKey
-        - name
-        - status
-        - createdAt
+      - taskId
+      - processInstanceId
+      - processDefinitionKey
+      - processDefinitionVersion
+      - taskDefinitionKey
+      - name
+      - status
+      - createdAt
       properties:
         taskId:
           type: string
@@ -893,7 +1250,10 @@ components:
           type: string
         status:
           type: string
-          enum: [open, claimed, completed]
+          enum:
+          - open
+          - claimed
+          - completed
         assignee:
           type: string
         candidateProfiles:
@@ -912,11 +1272,14 @@ components:
     TaskCompletion:
       type: object
       additionalProperties: false
-      required: [decision]
+      required:
+      - decision
       properties:
         decision:
           type: string
-          enum: [approve, reject]
+          enum:
+          - approve
+          - reject
         rationale:
           type: string
         variables:
@@ -924,7 +1287,13 @@ components:
     Deployment:
       type: object
       additionalProperties: false
-      required: [id, workspaceId, action, status, initiator, createdAt]
+      required:
+      - id
+      - workspaceId
+      - action
+      - status
+      - initiator
+      - createdAt
       properties:
         id:
           type: string
@@ -932,10 +1301,21 @@ components:
           type: string
         action:
           type: string
-          enum: [plan, apply, rollback]
+          enum:
+          - plan
+          - apply
+          - rollback
         status:
           type: string
-          enum: [queued, planning, planned, awaiting_approval, applying, applied, failed, rolled_back]
+          enum:
+          - queued
+          - planning
+          - planned
+          - awaiting_approval
+          - applying
+          - applied
+          - failed
+          - rolled_back
         initiator:
           type: string
         executedAs:
@@ -955,3 +1335,158 @@ components:
           type: string
         processInstanceId:
           type: string
+        targetRevision:
+          type: string
+        rationale:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        updatedAt:
+          type: string
+          format: date-time
+    TrustSnapshotCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - assetId
+      - observedAt
+      properties:
+        assetId:
+          type: string
+          minLength: 1
+        id:
+          type: string
+        observedAt:
+          type: string
+          format: date-time
+        sourceTimestamp:
+          type: string
+          format: date-time
+        sourceSystem:
+          type: string
+        lastSuccessfulRun:
+          type: string
+          format: date-time
+        qualityStatus:
+          type: string
+          enum:
+          - passing
+          - failing
+          - unknown
+        healthStatus:
+          type: string
+          enum:
+          - healthy
+          - degraded
+          - unhealthy
+          - unknown
+        runtimeUpstream:
+          type: array
+          items:
+            type: string
+        checks:
+          type: array
+          items:
+            type: object
+        metadata:
+          type: object
+    TrustSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - assetId
+      - observedAt
+      - qualityStatus
+      - healthStatus
+      - runtimeUpstream
+      - checks
+      - createdAt
+      properties:
+        id:
+          type: string
+        assetId:
+          type: string
+        observedAt:
+          type: string
+          format: date-time
+        sourceTimestamp:
+          type:
+          - string
+          - 'null'
+        sourceSystem:
+          type:
+          - string
+          - 'null'
+        lastSuccessfulRun:
+          type:
+          - string
+          - 'null'
+        qualityStatus:
+          type: string
+          enum:
+          - passing
+          - failing
+          - unknown
+        healthStatus:
+          type: string
+          enum:
+          - healthy
+          - degraded
+          - unhealthy
+          - unknown
+        runtimeUpstream:
+          type: array
+          items:
+            type: string
+        checks:
+          type: array
+          items:
+            type: object
+        metadata:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+    BpmnDefinitionDeployment:
+      type: object
+      additionalProperties: false
+      required:
+      - bpmnXml
+      properties:
+        processKey:
+          type: string
+        resourceName:
+          type: string
+        bpmnXml:
+          type: string
+          minLength: 1
+    WorkflowDefinition:
+      type: object
+      additionalProperties: false
+      required:
+      - processKey
+      - version
+      - resourceName
+      - deploymentId
+      - checksum
+      - deployedBy
+      - deployedAt
+      properties:
+        processKey:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        resourceName:
+          type: string
+        deploymentId:
+          type: string
+        checksum:
+          type: string
+        deployedBy:
+          type: string
+        deployedAt:
+          type: string
+          format: date-time

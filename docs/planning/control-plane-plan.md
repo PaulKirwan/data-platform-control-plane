@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (design foundation complete; implementation stages open)
+**Status:** in-progress (Stages 0–2 substrate delivered; Stage 3+ open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -127,9 +127,9 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 | Design-baseline `runtime.yaml` | assurance | present (empty observation) | no |
 | Existing platform OIDC provider and platform APIs | external platform | existing in `data-platform` | for integration stages |
 | Git provider (GitHub or similar) with webhook/polling API and branch protection | external platform | required by project deployment contract | for Stage 2/4/5 |
-| Flowable Open Source 8.0.0 (BPMN 2.0; JDK 17+/Spring Boot 4) and PostgreSQL | workflow engine | selected; `CNT-WORKFLOW` planned | for Stage 2/4 integration |
-| EWP / evidence / execution baseline and conformance gate | governance | to complete in Stage 0 | no for design, yes for Stage 0 gate |
-| Threat model and observability contract | security / operations | to write in Stage 0 | no for design, yes for Stage 0 gate |
+| Flowable Open Source 8.0.0 (BPMN 2.0; JDK 17+/Spring Boot 4) and PostgreSQL | workflow engine | selected; REST adapter, BPMN definitions and compose config implemented; live container smoke pending | no for substrate; needed for live approval drills |
+| EWP / evidence / execution baseline and conformance gate | governance | done in Stage 0 (`docs/planning/control-plane.*.yaml`, CI conformance gate) | no |
+| Threat model and observability contract | security / operations | done in Stage 0 (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`) | no |
 
 ## 5. Architecture baseline already established
 
@@ -167,7 +167,7 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 
 ## 6. Phases
 
-### Stage 0 — Governance, security and architecture foundation (in progress)
+### Stage 0 — Governance, security and architecture foundation (complete)
 
 **Problem:** A control plane that becomes a deployment path without contracts,
 identity design, policy and audit becomes privileged technical debt. The
@@ -180,9 +180,8 @@ foundation must make the safe path the default path.
   `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
   (`d4.agents.yaml`) and design runtime snapshot (`runtime.yaml`).
-- Write threat model and observability/audit contract (Stage 0 remaining).
-- Establish EWP / evidence / execution baseline and turn on D4 assurance and
-  conformance gates in CI (Stage 0 remaining).
+- Threat model and observability/audit contract written (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`).
+- EWP / evidence / execution baseline established and D4 assurance/conformance gates active in CI.
 - CI gates for compile drift, ticket freshness, contracts, agent profiles,
   runtime validation and boundary-aware lint.
 
@@ -198,7 +197,7 @@ targets.
 - Stage 0 complete when EWP/evidence/execution baseline, threat model and
   observability contract are present and conformance gate is active.
 
-### Stage 1 — Identity, authorization, audit and telemetry baseline
+### Stage 1 — Identity, authorization, audit and telemetry baseline (complete)
 
 **Problem:** Every later feature depends on knowing who acted, what identity
 executed, and which permissions allowed it.
@@ -233,7 +232,7 @@ executed, and which permissions allowed it.
   allowed profile → 200/201; audit records for every mutation; telemetry visible
   in OTLP pipeline; no service-principal secret ever returned by UI/API.
 
-### Stage 2 — Control-plane substrate and asset model
+### Stage 2 — Control-plane substrate and asset model (substrate delivered)
 
 **Problem:** The canvas needs a typed, versioned domain model before it can
 be safe or testable.
@@ -524,13 +523,17 @@ relationship, external and person; filter by stage when filing.
 
 ## 10. Rollout and verification
 
-- [ ] CI pipeline: compile drift, determinism, tickets freshness, contracts,
-      agents, runtime validation, policy validation, boundary-aware lint.
-- [ ] Stage 0 completion: threat model, observability contract, EWP/evidence/
+- [x] CI pipeline: compile drift, determinism, tickets freshness, contracts,
+      agents, runtime validation, policy validation, boundary-aware lint,
+      PostgreSQL-backed tests and assurance/conformance gate.
+- [x] Stage 0 completion: threat model, observability contract, EWP/evidence/
       execution baseline, assurance + conformance gate.
-- [ ] Stage 1 identity/audit/telemetry acceptance tests green.
-- [ ] Stage 2/3 API, DB, contract tests, Git manifest import, product trust
-      cards/search/publish gates and D4 annotations green.
+- [x] Stage 1 identity/audit/telemetry acceptance tests green (21 baseline tests).
+- [x] Stage 2 substrate: PostgreSQL schema/migrations, catalog/trust-card API,
+      optimistic concurrency, Git manifest sync/signed webhooks/canvas PR
+      export, Flowable REST/BPMN integration tests and D4 annotations green.
+- [ ] Stage 2/3 completion: kind-specific asset contract fixtures, live
+      Flowable container smoke, React task inbox/timeline and publish gate UI.
 - [ ] Stage 4 database adapter plan/apply/rollback evidence and
       Git-commit-pinned deployment test.
 - [ ] Stage 5 canvas UI acceptance, accessibility and RBAC tests.
@@ -574,7 +577,7 @@ relationship, external and person; filter by stage when filing.
 - [x] Workflow engine evaluated; Flowable Open Source 8.0.0 selected and
       modelled as `CNT-WORKFLOW` with API/external-task and PostgreSQL flows.
 - [x] README, MIT license, architecture overview and decision log.
-- [ ] Threat model and observability/audit contract written.
-- [ ] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`
+- [x] Threat model and observability/audit contract written.
+- [x] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`
       CI gate.
-- [ ] Stage 0 design review; then start Stage 1 identity/RBAC/audit/telemetry.
+- [x] Stage 0 design review recorded; Stage 1 and Stage 2 substrate delivered.

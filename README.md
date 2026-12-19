@@ -7,11 +7,13 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stage 0 design foundation in progress; Stage 1 identity, RBAC,
-> audit and telemetry baseline is implemented under `src/control_plane/`.
-> Architecture entities for later stages remain `planned` until built.
-> Projects are designed to be deployable from GitHub or a similar Git provider
-> as declarative manifests.
+> **Status:** Stage 0 governance baseline and Stage 1/Stage 2 substrate are
+> implemented under `src/control_plane/` (v0.2.0): OIDC/RBAC/audit/OTLP,
+> PostgreSQL schema/migrations, governed asset graph and catalog/trust cards,
+> Git manifest sync with signed webhooks and canvas PR export, and Flowable
+> BPMN workflow adapter/task API. Canvas UI, deployment engine/adapters and
+> physical targets remain `planned` for later stages. Projects are designed to
+> be deployable from GitHub or a similar Git provider as declarative manifests.
 
 ## Read next
 
@@ -77,14 +79,16 @@ first API call.
 | :--- | :--- |
 | `system.arch.yaml` | D4 sidecar — source of truth for the control-plane model |
 | `docs/architecture/` | Generated D4 views and hand-written architecture overview |
-| `docs/planning/` | Multi-stage plan and generated D4 tickets |
+| `docs/planning/` | Multi-stage plan, tasks, progress, EWP/evidence/execution and generated D4 tickets |
+| `docs/security/`, `docs/operations/` | Threat model and observability/audit contract |
+| `docs/standards/` | Agent engineering and coding standards |
 | `contracts/` | Baseline asset/product-trust/project-manifest JSON Schemas and control-plane OpenAPI contract |
 | `d4.policy.yaml` | D4 governance policy and risk-tier assignment (`high`) |
 | `d4.contracts.yaml` | D4 contract references |
 | `d4.agents.yaml` | Declarative governed-agent profile and approval rules |
 | `runtime.yaml` | Design-baseline runtime snapshot for drift/assurance |
 | `themes/default.yaml` | Project D4 diagram theme |
-| `src/`, `tests/`, `iac/` | Implementation, tests and infrastructure roots |
+| `src/`, `tests/`, `iac/` | Implementation (`src/control_plane/` subpackages), tests and reference compose infrastructure |
 | `templates/documents/` | D4 document/EWP/evidence/plan templates |
 
 ## D4 tooling (v2.6.0)
@@ -119,38 +123,72 @@ The sidecar remains the source of truth; never hand-edit generated `.mmd`,
 
 ## Stage 1 baseline (implemented)
 
-The first build increment lives under `src/control_plane/`:
+The identity, authorization, audit and telemetry foundation from Stage 1 lives
+in the `identity/` and `observability/` packages and exposes the baseline
+`/health`, `/api/v1/me/permissions`, `/api/v1/access/check` and
+`/api/v1/audit/events` endpoints.
 
-- `identity.py` — OIDC JWT/JWKS validation, security-group claims, user vs
-  product service-principal identity;
-- `profiles.py` / `rbac.py` — versioned project profiles, security-group
-  mappings and server-side authorization;
-- `audit.py` — immutable audit records with `initiator`/`executed_as`,
-  project-profile versions, correlation IDs and secret redaction;
-- `telemetry.py` — fail-open OTLP logs/metrics/traces + FastAPI middleware;
-- `app.py` — FastAPI baseline (`/health`, `/api/v1/me/permissions`,
-  `/api/v1/access/check`, `/api/v1/audit/events`).
+## Stage 2 substrate (implemented)
 
-Run the tests with:
+Package layout under `src/control_plane/`:
+
+- `api/app.py` — FastAPI routes for projects/workspaces/assets, catalog and
+  trust cards, trust snapshot ingestion, deployments, workflow definitions/
+  tasks, Git manifest sync and signed webhooks;
+- `core/` — settings and domain errors;
+- `identity/` — `oidc.py` OIDC/JWKS verification, `profiles.py` versioned
+  project profiles, `rbac.py` server-side authorization;
+- `observability/` — immutable audit records/redaction and fail-open OTLP
+  telemetry;
+- `contracts/validator.py` — asset/product-trust/project-manifest JSON Schema
+  validation, graph checks and inline-secret rejection;
+- `domain/trust.py` — explicit freshness/quality/health statuses, trust cards,
+  catalog filters and fail-closed publish/deploy gates;
+- `persistence/` — PostgreSQL repository, forward/rollback migrations, SQL
+  schema and migration CLI;
+- `workflow/` — BPMN subset validator, versioned definitions, Flowable REST/
+  external-worker adapter and approval/task workflow service;
+- `git/` — Git provider REST adapter, manifest sync, signed webhook handling
+  and canvas pull-request export.
+
+Run tests (PostgreSQL integration tests use
+`CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
+and skip when unavailable):
 
 ```bash
 pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
+Migration CLI:
+
+```bash
+DATABASE_URL=postgresql://... python3 -m control_plane.persistence.migrate
+```
+
+Reference compose stack (pinned PostgreSQL 16.9 and Flowable OSS 8.0.0) lives
+in [`iac/compose.yaml`](iac/compose.yaml) with secrets supplied via environment
+variables.
+
 The task breakdown and progress log are in
 [`docs/planning/tasks-control-plane.md`](docs/planning/tasks-control-plane.md)
 and
 [`docs/planning/progress-control-plane.md`](docs/planning/progress-control-plane.md).
+Threat modelling and operational contracts are in
+[`docs/security/threat-model.md`](docs/security/threat-model.md) and
+[`docs/operations/observability-audit-contract.md`](docs/operations/observability-audit-contract.md).
 
 ## Next steps
 
-1. Finish Stage 0: threat model, observability contract, EWP/evidence/execution
-   baseline and `d4 assure`/conformance CI gate.
-2. Complete cross-project data-platform integration requirements (`CP-T-016`).
-3. Start Stage 2: PostgreSQL schema/migrations, Flowable workflow engine
-   integration, catalog/product trust endpoints and Git manifest sync.
-4. Continue per [the plan](docs/planning/control-plane-plan.md).
+1. Stage 3: kind-specific asset schemas/fixtures and publish/deploy gate
+   coverage across all asset kinds (`CP-T-030`).
+2. Live Flowable container smoke/drill and React task inbox/workflow timeline
+   (`CP-T-042` remainder, `CP-T-050`).
+3. Stage 4: deterministic deployment engine, database adapter (Unity
+   Catalog/Iceberg REST) and rollback (`CP-T-040`).
+4. Coordinate platform-side OIDC group claims/product principals, OTLP
+   dashboards and UC/trust observation adapter with `data-platform`; continue
+   per [the plan](docs/planning/control-plane-plan.md).
 
 ## License
 

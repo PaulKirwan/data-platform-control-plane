@@ -1,0 +1,1268 @@
+"""FastAPI application for the control-plane API.
+
+# @arch-id: SYS-CONTROL-PLANE.CNT-API
+# @arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+# @arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+# @arch-rel: REL-API-API-04
+# @arch-rel: REL-API-API-05
+# @arch-rel: REL-API-API-06
+# @arch-rel: REL-GIT-API-01
+
+Provides:
+- OIDC bearer authentication and security-group -> project-profile permissions;
+- server-side authorization checks (the UI is only a projection);
+- project, workspace, asset graph and optimistic version API;
+- catalog/trust-card read model with explicit freshness, quality and health;
+- Git project manifest sync, signed webhook intake and canvas PR export;
+- deployment request and Flowable approval/workflow task endpoints;
+- immutable audit records with initiator/executed-as attribution and redaction;
+- OTLP logs, metrics and traces emitted fail-open for every request.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from typing import Any, Mapping
+
+from fastapi import Body, Depends, FastAPI, Header, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from .. import __version__
+from ..contracts.validator import (
+    ContractValidationError,
+    ContractValidator,
+    find_secret_like_fields,
+)
+from ..core.config import Settings
+from ..core.errors import (
+    ConflictError,
+    DomainError,
+    NotFoundError,
+    PreconditionRequiredError,
+    RepositoryUnavailableError,
+    ServiceUnavailableError,
+    ValidationError,
+)
+from ..domain.trust import build_trust_card, filter_trust_cards, parse_timestamp
+from ..git.provider import HttpGitProviderClient
+from ..git.sync import GitSyncService
+from ..identity.oidc import AuthError, OIDCVerifier, Principal
+from ..identity.profiles import ProfileRegistry, load_profile_registry
+from ..identity.rbac import Authorizer, PermissionDenied
+from ..observability.audit import (
+    AuditRecorder,
+    AuditStore,
+    JsonlAuditStore,
+    MemoryAuditStore,
+    redact_metadata,
+)
+from ..observability.telemetry import OTLPEmitter
+from ..persistence.repository import ControlPlaneRepository, PostgresRepository
+from ..workflow.bpmn import validate_bpmn_xml
+from ..workflow.flowable import FlowableClient
+from ..workflow.service import WorkflowService
+
+NAME_RE = re.compile(r"^[a-z][a-z0-9-]{2,62}$")
+CORRELATION_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+ASSET_KINDS = (
+    "database",
+    "stream",
+    "logging",
+    "report",
+    "web_interface",
+    "pipeline",
+    "component",
+    "agent_tool",
+)
+LIFECYCLE_STATUSES = ("draft", "published", "deprecated", "retired")
+FRESHNESS_STATUSES = ("fresh", "stale", "unknown")
+HEALTH_STATUSES = ("healthy", "degraded", "unhealthy", "unknown")
+QUALITY_STATUSES = ("passing", "failing", "unknown")
+
+
+def _correlation_id(request: Request) -> str | None:
+    value = request.headers.get("x-correlation-id")
+    if value and CORRELATION_RE.fullmatch(value):
+        return value
+    return None
+
+
+def _validate_payload(
+    payload: Any,
+    *,
+    allowed: set[str],
+    required: set[str],
+) -> dict[str, Any]:
+    if not isinstance(payload, Mapping):
+        raise ValidationError("request body must be a JSON object")
+    errors: list[dict[str, str]] = []
+    for key in sorted(set(payload) - allowed):
+        errors.append(
+            {"path": str(key), "message": "unknown field is not allowed"}
+        )
+    for key in sorted(required - set(payload)):
+        errors.append({"path": key, "message": f"{key} is required"})
+    if errors:
+        raise ValidationError("invalid request payload", details=errors)
+    return dict(payload)
+
+
+def _validate_iso_timestamp(value: Any, path: str) -> list[dict[str, str]]:
+    if value is None:
+        return []
+    if parse_timestamp(value) is None:
+        return [
+            {
+                "path": path,
+                "message": "must be an ISO 8601 timestamp with timezone",
+            }
+        ]
+    return []
+
+
+def _require_any_permission(
+    authorizer: Authorizer,
+    principal: Principal,
+    permissions: tuple[str, ...],
+):
+    granted = authorizer.permissions_for(principal)
+    if not any(permission in granted for permission in permissions):
+        raise PermissionDenied(
+            principal, authorizer.decision(principal, permissions[0])
+        )
+    return authorizer.profiles_for(principal)
+
+
+def _required_profile_allowed(
+    authorizer: Authorizer, principal: Principal, required_profile: Any
+) -> bool:
+    if not isinstance(required_profile, str):
+        return False
+    profile = authorizer.registry.profiles.get(required_profile)
+    if profile is None:
+        return False
+    return profile.permissions <= authorizer.permissions_for(principal)
+
+
+def _project_accessible(
+    authorizer: Authorizer, principal: Principal, project: Mapping[str, Any]
+) -> bool:
+    return _required_profile_allowed(
+        authorizer, principal, project.get("projectProfile")
+    )
+
+
+def _asset_visible(
+    authorizer: Authorizer, principal: Principal, asset: Mapping[str, Any]
+) -> bool:
+    required = asset.get("projectProfile")
+    if not _required_profile_allowed(authorizer, principal, required):
+        return False
+    discoverability = (asset.get("trust") or {}).get(
+        "discoverability", "catalog"
+    )
+    if discoverability == "private":
+        names = {profile.name for profile in authorizer.profiles_for(principal)}
+        return required in names or "platform-admin" in names
+    return True
+
+
+def _require_repository(request: Request) -> ControlPlaneRepository:
+    repository: ControlPlaneRepository | None = request.app.state.repository
+    if repository is None:
+        raise RepositoryUnavailableError()
+    return repository
+
+
+def _require_workflow(request: Request) -> WorkflowService:
+    service: WorkflowService | None = request.app.state.workflow_service
+    if service is None:
+        raise ServiceUnavailableError(
+            "workflow service is not configured", code="workflow_unavailable"
+        )
+    return service
+
+
+def _require_git_sync(request: Request) -> GitSyncService:
+    service: GitSyncService | None = request.app.state.git_sync_service
+    if service is None:
+        raise ServiceUnavailableError(
+            "git sync service is not configured", code="git_sync_unavailable"
+        )
+    return service
+
+
+def _validate_project_payload(
+    payload: Any, registry: ProfileRegistry
+) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"name", "owner", "projectProfile", "description"},
+        required={"name", "owner", "projectProfile"},
+    )
+    errors: list[dict[str, str]] = []
+    name = body.get("name")
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        errors.append(
+            {
+                "path": "name",
+                "message": "name must match ^[a-z][a-z0-9-]{2,62}$",
+            }
+        )
+    owner = body.get("owner")
+    if not isinstance(owner, str) or not owner.strip() or len(owner) > 200:
+        errors.append({"path": "owner", "message": "owner is required"})
+    project_profile = body.get("projectProfile")
+    if (
+        not isinstance(project_profile, str)
+        or project_profile not in registry.profiles
+    ):
+        errors.append(
+            {
+                "path": "projectProfile",
+                "message": "projectProfile must be a known project profile",
+            }
+        )
+    description = body.get("description")
+    if description is not None and (
+        not isinstance(description, str) or len(description) > 1000
+    ):
+        errors.append(
+            {"path": "description", "message": "description is too long"}
+        )
+    if errors:
+        raise ValidationError("invalid project payload", details=errors)
+    return body
+
+
+def _validate_workspace_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "name",
+            "environment",
+            "logicalIsolation",
+            "deploymentTargetId",
+        },
+        required={"name", "environment", "logicalIsolation"},
+    )
+    errors: list[dict[str, str]] = []
+    name = body.get("name")
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        errors.append({"path": "name", "message": "invalid workspace name"})
+    environment = body.get("environment")
+    if not isinstance(environment, str) or not environment.strip() or len(environment) > 120:
+        errors.append(
+            {"path": "environment", "message": "environment is required"}
+        )
+    if not isinstance(body.get("logicalIsolation"), bool):
+        errors.append(
+            {
+                "path": "logicalIsolation",
+                "message": "logicalIsolation must be a boolean",
+            }
+        )
+    target = body.get("deploymentTargetId")
+    if target is not None and (
+        not isinstance(target, str) or not target.strip() or len(target) > 200
+    ):
+        errors.append(
+            {
+                "path": "deploymentTargetId",
+                "message": "deploymentTargetId must be a non-empty string",
+            }
+        )
+    if errors:
+        raise ValidationError("invalid workspace payload", details=errors)
+    return body
+
+
+def _validate_snapshot_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "assetId",
+            "id",
+            "observedAt",
+            "sourceTimestamp",
+            "sourceSystem",
+            "lastSuccessfulRun",
+            "qualityStatus",
+            "healthStatus",
+            "runtimeUpstream",
+            "checks",
+            "metadata",
+        },
+        required={"assetId", "observedAt"},
+    )
+    errors: list[dict[str, str]] = []
+    if not isinstance(body.get("assetId"), str) or not body["assetId"].strip():
+        errors.append(
+            {"path": "assetId", "message": "assetId is required"}
+        )
+    for field in ("observedAt", "sourceTimestamp", "lastSuccessfulRun"):
+        errors.extend(_validate_iso_timestamp(body.get(field), field))
+    quality = body.get("qualityStatus")
+    if quality is not None and quality not in QUALITY_STATUSES:
+        errors.append(
+            {
+                "path": "qualityStatus",
+                "message": f"qualityStatus must be one of {', '.join(QUALITY_STATUSES)}",
+            }
+        )
+    health = body.get("healthStatus")
+    if health is not None and health not in HEALTH_STATUSES:
+        errors.append(
+            {
+                "path": "healthStatus",
+                "message": f"healthStatus must be one of {', '.join(HEALTH_STATUSES)}",
+            }
+        )
+    upstream = body.get("runtimeUpstream")
+    if upstream is not None and (
+        not isinstance(upstream, list)
+        or not all(isinstance(item, str) for item in upstream)
+    ):
+        errors.append(
+            {
+                "path": "runtimeUpstream",
+                "message": "runtimeUpstream must be an array of strings",
+            }
+        )
+    checks = body.get("checks")
+    if checks is not None and not isinstance(checks, list):
+        errors.append(
+            {"path": "checks", "message": "checks must be an array"}
+        )
+    metadata = body.get("metadata")
+    if metadata is not None and not isinstance(metadata, dict):
+        errors.append(
+            {"path": "metadata", "message": "metadata must be an object"}
+        )
+    for finding in find_secret_like_fields(body, ""):
+        errors.append(finding)
+    if errors:
+        raise ValidationError("invalid trust snapshot", details=errors)
+    if isinstance(body.get("metadata"), dict):
+        body["metadata"] = redact_metadata(body["metadata"])
+    return body
+
+
+def _validate_deployment_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"action", "targetRevision", "rationale"},
+        required={"action"},
+    )
+    errors: list[dict[str, str]] = []
+    action = body.get("action")
+    if action not in ("plan", "apply", "rollback"):
+        errors.append(
+            {
+                "path": "action",
+                "message": "action must be plan, apply or rollback",
+            }
+        )
+    target_revision = body.get("targetRevision")
+    if target_revision is not None and (
+        not isinstance(target_revision, str) or len(target_revision) > 512
+    ):
+        errors.append(
+            {"path": "targetRevision", "message": "targetRevision is invalid"}
+        )
+    rationale = body.get("rationale")
+    if rationale is not None and (
+        not isinstance(rationale, str) or len(rationale) > 1000
+    ):
+        errors.append(
+            {"path": "rationale", "message": "rationale is too long"}
+        )
+    if errors:
+        raise ValidationError("invalid deployment request", details=errors)
+    return body
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    verifier: OIDCVerifier | None = None,
+    profile_registry: ProfileRegistry | None = None,
+    audit_store: AuditStore | None = None,
+    telemetry: OTLPEmitter | None = None,
+    repository: ControlPlaneRepository | None = None,
+    flowable_client: FlowableClient | None = None,
+    git_provider_client: Any | None = None,
+    contract_validator: ContractValidator | None = None,
+) -> FastAPI:
+    settings = settings or Settings.from_env()
+    registry = profile_registry or load_profile_registry(
+        settings.project_profiles_path
+    )
+    verifier = verifier or OIDCVerifier(
+        issuer=settings.oidc_issuer,
+        audience=settings.oidc_audience,
+        jwks_url=settings.oidc_jwks_url,
+        algorithms=settings.oidc_algorithms,
+        groups_claim=settings.oidc_groups_claim,
+        leeway_seconds=settings.oidc_leeway_seconds,
+    )
+    authorizer = Authorizer(registry)
+    if audit_store is None:
+        audit_store = (
+            JsonlAuditStore(settings.audit_log_path)
+            if settings.audit_log_path
+            else MemoryAuditStore()
+        )
+    emitter = telemetry or OTLPEmitter(
+        service=settings.service_name,
+        arch_id=settings.arch_id,
+        endpoint=settings.otel_endpoint,
+        timeout=settings.otel_timeout_seconds,
+    )
+    audit = AuditRecorder(
+        audit_store,
+        service=settings.service_name,
+        environment=settings.environment,
+        telemetry=emitter,
+    )
+    if repository is None and settings.database_url:
+        repository = PostgresRepository(settings.database_url)
+    validator = contract_validator or ContractValidator()
+    if repository is not None and flowable_client is None:
+        if settings.flowable_process_api_url and settings.flowable_external_api_url:
+            flowable_client = FlowableClient(
+                process_api_url=settings.flowable_process_api_url,
+                external_api_url=settings.flowable_external_api_url,
+                username=settings.flowable_username,
+                password=settings.flowable_password,
+                timeout=settings.flowable_timeout_seconds,
+            )
+    if repository is not None and git_provider_client is None:
+        git_provider_client = HttpGitProviderClient(
+            github_api_url=settings.git_github_api_url,
+            gitlab_api_url=settings.git_gitlab_api_url,
+            generic_api_url=settings.git_generic_api_url,
+            timeout=settings.git_provider_timeout_seconds,
+        )
+    workflow_service: WorkflowService | None = None
+    if repository is not None and flowable_client is not None:
+        workflow_service = WorkflowService(
+            repository,
+            flowable_client,
+            audit,
+            authorizer=authorizer,
+            service=settings.service_name,
+            environment=settings.environment,
+        )
+    git_sync_service: GitSyncService | None = None
+    if repository is not None and git_provider_client is not None:
+        git_sync_service = GitSyncService(
+            repository,
+            git_provider_client,
+            validator,
+            audit,
+            authorizer=authorizer,
+            webhook_secret=settings.git_webhook_secret,
+            service=settings.service_name,
+            environment=settings.environment,
+        )
+
+    app = FastAPI(
+        title="Data Platform Control Plane API",
+        version=__version__,
+        description=(
+            "Control-plane API: OIDC identity, security-group/project-profile "
+            "authorization, governed asset/catalog/trust model, Git manifest "
+            "sync and Flowable workflow tasks with audit and OTLP telemetry."
+        ),
+    )
+    app.state.settings = settings
+    app.state.verifier = verifier
+    app.state.profile_registry = registry
+    app.state.authorizer = authorizer
+    app.state.audit_store = audit_store
+    app.state.audit = audit
+    app.state.telemetry = emitter
+    app.state.repository = repository
+    app.state.contract_validator = validator
+    app.state.flowable_client = flowable_client
+    app.state.git_provider_client = git_provider_client
+    app.state.workflow_service = workflow_service
+    app.state.git_sync_service = git_sync_service
+    emitter.attach_fastapi(app)
+
+    async def current_principal(
+        request: Request,
+        authorization: str | None = Header(default=None, alias="Authorization"),
+    ) -> Principal:
+        return request.app.state.verifier.authenticate_header(authorization)
+
+    @app.exception_handler(AuthError)
+    async def auth_error_handler(request: Request, exc: AuthError) -> JSONResponse:
+        if isinstance(exc, PermissionDenied):
+            try:
+                request.app.state.audit.record(
+                    exc.principal,
+                    action="authorization.denied",
+                    resource_type="permission",
+                    resource_id=exc.decision.permission,
+                    outcome="denied",
+                    profiles=exc.decision.profiles,
+                    rationale=exc.detail,
+                )
+            except Exception:  # noqa: BLE001 - audit failure must not leak auth details
+                pass
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else {}
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": {"code": exc.code, "message": exc.detail}},
+            headers=headers,
+        )
+
+    @app.exception_handler(DomainError)
+    async def domain_error_handler(
+        request: Request, exc: DomainError
+    ) -> JSONResponse:
+        error: dict[str, Any] = {"code": exc.code, "message": exc.detail}
+        if exc.details is not None:
+            error["details"] = exc.details
+        return JSONResponse(
+            status_code=exc.status_code, content={"error": error}
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        details = [
+            {
+                "path": ".".join(str(part) for part in item.get("loc", [])),
+                "message": str(item.get("msg", "invalid value")),
+            }
+            for item in exc.errors()
+        ]
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "validation_error",
+                    "message": "request validation failed",
+                    "details": details,
+                }
+            },
+        )
+
+    @app.get("/health")
+    def health(request: Request) -> dict[str, Any]:
+        current: Settings = request.app.state.settings
+        return {
+            "status": "ok",
+            "service": current.service_name,
+            "version": __version__,
+            "environment": current.environment,
+        }
+
+    @app.get("/api/v1/me/permissions")
+    def me_permissions(
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        registry: ProfileRegistry = request.app.state.profile_registry
+        profiles = authz.profiles_for(principal)
+        return {
+            "principal": {
+                "subject": principal.subject,
+                "kind": principal.kind,
+                "display_name": principal.display_name,
+                "groups": sorted(principal.groups),
+                "audiences": sorted(principal.audiences),
+            },
+            "profile_registry_version": registry.version,
+            "profiles": [profile.as_dict() for profile in profiles],
+            "permissions": sorted(authz.permissions_for(principal)),
+        }
+
+    @app.get("/api/v1/access/check")
+    def access_check(
+        request: Request,
+        permission: str = Query(..., min_length=1),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        return authz.decision(principal, permission).as_dict()
+
+    @app.get("/api/v1/audit/events")
+    def list_audit_events(
+        request: Request,
+        limit: int = Query(default=50, ge=1, le=200),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "audit.read")
+        return {"events": request.app.state.audit_store.list_recent(limit=limit)}
+
+    # ------------------------------------------------------------------
+    # Projects and workspaces
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/projects")
+    def list_projects(
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        return [
+            project
+            for project in repo.list_projects()
+            if _project_accessible(authz, principal, project)
+        ]
+
+    @app.post("/api/v1/projects", status_code=201)
+    def create_project(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        registry: ProfileRegistry = request.app.state.profile_registry
+        repo = _require_repository(request)
+        correlation = _correlation_id(request)
+        try:
+            body = _validate_project_payload(payload, registry)
+        except ValidationError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="project.rejected",
+                resource_type="project",
+                resource_id="-",
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="project validation failed",
+                correlation_id=correlation,
+                metadata={"error": exc.detail, "details": exc.details},
+            )
+            raise
+        project = repo.create_project(body)
+        request.app.state.audit.record(
+            principal,
+            action="project.created",
+            resource_type="project",
+            resource_id=project["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"create project {project['name']}",
+            correlation_id=correlation,
+            metadata={
+                "name": project["name"],
+                "owner": project["owner"],
+                "projectProfile": project["projectProfile"],
+            },
+        )
+        return project
+
+    @app.get("/api/v1/projects/{projectId}/workspaces")
+    def list_workspaces(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        return repo.list_workspaces(projectId)
+
+    @app.post("/api/v1/projects/{projectId}/workspaces", status_code=201)
+    def create_workspace(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        body = _validate_workspace_payload(payload)
+        workspace = repo.create_workspace(projectId, body)
+        request.app.state.audit.record(
+            principal,
+            action="workspace.created",
+            resource_type="workspace",
+            resource_id=workspace["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"create workspace {workspace['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "projectId": projectId,
+                "name": workspace["name"],
+                "environment": workspace["environment"],
+                "logicalIsolation": workspace["logicalIsolation"],
+            },
+        )
+        return workspace
+
+    # ------------------------------------------------------------------
+    # Assets
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/workspaces/{workspaceId}/assets")
+    def list_assets(
+        workspaceId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        return [
+            asset
+            for asset in repo.list_assets(workspaceId)
+            if _asset_visible(authz, principal, asset)
+        ]
+
+    @app.post("/api/v1/workspaces/{workspaceId}/assets", status_code=201)
+    def create_asset(
+        workspaceId: str,
+        request: Request,
+        response: Response,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        correlation = _correlation_id(request)
+        validator: ContractValidator = request.app.state.contract_validator
+        try:
+            if not isinstance(payload, Mapping):
+                raise ValidationError("asset payload must be a JSON object")
+            if payload.get("workspaceId") != workspaceId:
+                raise ValidationError(
+                    "asset workspaceId does not match the target workspace",
+                    details=[
+                        {
+                            "path": "workspaceId",
+                            "message": "asset workspaceId must equal path workspaceId",
+                        }
+                    ],
+                )
+            validator.validate_asset(payload)
+        except ContractValidationError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="asset.rejected",
+                resource_type="asset",
+                resource_id=str(
+                    payload.get("id", "-") if isinstance(payload, Mapping) else "-"
+                ),
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="asset contract validation failed",
+                correlation_id=correlation,
+                metadata={"details": exc.details},
+            )
+            raise
+        asset = repo.create_asset(workspaceId, payload)
+        response.headers["ETag"] = f'"{asset["version"]}"'
+        request.app.state.audit.record(
+            principal,
+            action="asset.created",
+            resource_type="asset",
+            resource_id=asset["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"create asset {asset['id']}",
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": workspaceId,
+                "projectId": asset.get("projectId"),
+                "kind": asset["kind"],
+                "classification": asset["classification"],
+                "schemaVersion": asset["schemaVersion"],
+                "version": asset["version"],
+            },
+        )
+        return asset
+
+    @app.get("/api/v1/assets/{assetId}")
+    def get_asset(
+        assetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        asset = repo.get_asset(assetId)
+        if asset is None or not _asset_visible(authz, principal, asset):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        workspace = repo.get_workspace(asset["workspaceId"])
+        project = (
+            repo.get_project(workspace["projectId"]) if workspace else None
+        )
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        return asset
+
+    @app.put("/api/v1/assets/{assetId}")
+    def update_asset(
+        assetId: str,
+        request: Request,
+        response: Response,
+        payload: Any = Body(...),
+        if_match: str | None = Header(default=None, alias="If-Match"),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        correlation = _correlation_id(request)
+        if if_match is None or not if_match.strip():
+            raise PreconditionRequiredError()
+        raw_version = if_match.strip()
+        if raw_version.startswith("W/"):
+            raw_version = raw_version[2:]
+        raw_version = raw_version.strip().strip('"')
+        if not raw_version.isdigit() or int(raw_version) < 1:
+            raise ValidationError(
+                "If-Match must contain a positive integer version",
+                details=[{"path": "If-Match", "message": "invalid version"}],
+            )
+        expected_version = int(raw_version)
+        current = repo.get_asset(assetId)
+        if current is None:
+            raise NotFoundError(f"asset {assetId!r} not found")
+        workspace = repo.get_workspace(current["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        validator: ContractValidator = request.app.state.contract_validator
+        try:
+            if not isinstance(payload, Mapping):
+                raise ValidationError("asset payload must be a JSON object")
+            if payload.get("id") != assetId:
+                raise ValidationError("asset id cannot be changed")
+            if payload.get("workspaceId") != current["workspaceId"]:
+                raise ValidationError("asset workspaceId cannot be changed")
+            validator.validate_asset(payload)
+        except ContractValidationError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="asset.rejected",
+                resource_type="asset",
+                resource_id=assetId,
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="asset contract validation failed",
+                correlation_id=correlation,
+                metadata={"details": exc.details},
+            )
+            raise
+        try:
+            asset = repo.update_asset(
+                assetId, payload, expected_version=expected_version
+            )
+        except ConflictError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="asset.update_conflict",
+                resource_type="asset",
+                resource_id=assetId,
+                outcome="denied",
+                profiles=decision.profiles,
+                rationale="optimistic concurrency conflict",
+                correlation_id=correlation,
+                metadata={"expectedVersion": expected_version, "details": exc.details},
+            )
+            raise
+        response.headers["ETag"] = f'"{asset["version"]}"'
+        request.app.state.audit.record(
+            principal,
+            action="asset.updated",
+            resource_type="asset",
+            resource_id=assetId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"update asset {assetId}",
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": asset["workspaceId"],
+                "expectedVersion": expected_version,
+                "version": asset["version"],
+            },
+        )
+        return asset
+
+    # ------------------------------------------------------------------
+    # Trust observations, catalog and trust cards
+    # ------------------------------------------------------------------
+    @app.post("/api/v1/trust/snapshots", status_code=201)
+    def ingest_trust_snapshot(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        profiles = _require_any_permission(
+            authz, principal, ("asset.write", "database.write")
+        )
+        repo = _require_repository(request)
+        body = _validate_snapshot_payload(payload)
+        asset = repo.get_asset(body["assetId"])
+        if asset is None or not _asset_visible(authz, principal, asset):
+            raise NotFoundError(f"asset {body['assetId']!r} not found")
+        snapshot = repo.save_trust_snapshot(body["assetId"], body)
+        request.app.state.audit.record(
+            principal,
+            action="trust.snapshot.recorded",
+            resource_type="asset",
+            resource_id=body["assetId"],
+            outcome="success",
+            profiles=profiles,
+            rationale="record product trust observation",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "snapshotId": snapshot["id"],
+                "observedAt": snapshot["observedAt"],
+                "qualityStatus": snapshot["qualityStatus"],
+                "healthStatus": snapshot["healthStatus"],
+            },
+        )
+        return snapshot
+
+    @app.get("/api/v1/catalog/assets")
+    def search_catalog_assets(
+        request: Request,
+        q: str | None = Query(default=None, max_length=200),
+        kind: str | None = Query(default=None),
+        owner: str | None = Query(default=None),
+        lifecycleStatus: str | None = Query(default=None),
+        freshnessStatus: str | None = Query(default=None),
+        healthStatus: str | None = Query(default=None),
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "catalog.read")
+        repo = _require_repository(request)
+        errors: list[dict[str, str]] = []
+        if kind is not None and kind not in ASSET_KINDS:
+            errors.append({"path": "kind", "message": "unknown asset kind"})
+        if lifecycleStatus is not None and lifecycleStatus not in LIFECYCLE_STATUSES:
+            errors.append(
+                {"path": "lifecycleStatus", "message": "unknown lifecycle status"}
+            )
+        if freshnessStatus is not None and freshnessStatus not in FRESHNESS_STATUSES:
+            errors.append(
+                {"path": "freshnessStatus", "message": "unknown freshness status"}
+            )
+        if healthStatus is not None and healthStatus not in HEALTH_STATUSES:
+            errors.append(
+                {"path": "healthStatus", "message": "unknown health status"}
+            )
+        if errors:
+            raise ValidationError("invalid catalog filter", details=errors)
+        now = datetime.now(timezone.utc)
+        cards: list[dict[str, Any]] = []
+        for asset in repo.list_all_assets():
+            if not _asset_visible(authz, principal, asset):
+                continue
+            snapshot = repo.latest_trust_snapshot(asset["id"])
+            cards.append(
+                build_trust_card(
+                    asset,
+                    project_id=str(asset.get("projectId") or ""),
+                    snapshot=snapshot,
+                    now=now,
+                    provenance=asset.get("provenance"),
+                    declared_links=asset.get("links"),
+                )
+            )
+        filtered = filter_trust_cards(
+            cards,
+            q=q,
+            kind=kind,
+            owner=owner,
+            lifecycle_status=lifecycleStatus,
+            freshness_status=freshnessStatus,
+            health_status=healthStatus,
+        )
+        return list(filtered)
+
+    @app.get("/api/v1/catalog/assets/{assetId}")
+    def get_catalog_asset(
+        assetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "catalog.read")
+        repo = _require_repository(request)
+        asset = repo.get_asset(assetId)
+        if asset is None or not _asset_visible(authz, principal, asset):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        snapshot = repo.latest_trust_snapshot(assetId)
+        return build_trust_card(
+            asset,
+            project_id=str(asset.get("projectId") or ""),
+            snapshot=snapshot,
+            now=datetime.now(timezone.utc),
+            provenance=asset.get("provenance"),
+            declared_links=asset.get("links"),
+        )
+
+    # ------------------------------------------------------------------
+    # Deployments and workflow tasks
+    # ------------------------------------------------------------------
+    @app.post("/api/v1/workspaces/{workspaceId}/deployments", status_code=202)
+    def request_deployment(
+        workspaceId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        repo = _require_repository(request)
+        body = _validate_deployment_payload(payload)
+        required_permission = (
+            "deployment.plan"
+            if body["action"] == "plan"
+            else "deployment.apply"
+        )
+        decision = authz.require(principal, required_permission)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        correlation = _correlation_id(request)
+        rationale = body.get("rationale")
+        deployment = repo.create_deployment(
+            workspaceId,
+            {
+                "action": body["action"],
+                "status": "queued",
+                "initiator": principal.subject,
+                "executedAs": principal.subject,
+                "targetRevision": body.get("targetRevision"),
+                "rationale": rationale,
+            },
+        )
+        process_instance_id: str | None = None
+        if body["action"] in ("apply", "rollback"):
+            workflow = _require_workflow(request)
+            started = workflow.start_approval_workflow(
+                principal,
+                deployment_id=deployment["id"],
+                workspace_id=workspaceId,
+                requested_action=body["action"],
+                rationale=rationale,
+                correlation_id=correlation,
+            )
+            deployment = started["deployment"]
+            process_instance_id = started["processInstanceId"]
+        request.app.state.audit.record(
+            principal,
+            action="deployment.requested",
+            resource_type="deployment",
+            resource_id=deployment["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=rationale,
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": workspaceId,
+                "action": body["action"],
+                "targetRevision": body.get("targetRevision"),
+                "processInstanceId": process_instance_id,
+            },
+        )
+        return deployment
+
+    @app.get("/api/v1/deployments/{deploymentId}")
+    def get_deployment(
+        deploymentId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        deployment = repo.get_deployment(deploymentId)
+        if deployment is None:
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        workspace = repo.get_workspace(deployment["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        return deployment
+
+    @app.post("/api/v1/workflows/definitions", status_code=201)
+    def deploy_workflow_definition(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        body = _validate_payload(
+            payload,
+            allowed={"processKey", "resourceName", "bpmnXml"},
+            required={"bpmnXml"},
+        )
+        bpmn_xml = body.get("bpmnXml")
+        if not isinstance(bpmn_xml, str) or not bpmn_xml.strip():
+            raise ValidationError("bpmnXml is required")
+        parsed = validate_bpmn_xml(bpmn_xml)
+        process_key = body.get("processKey") or parsed["key"]
+        if process_key != parsed["key"]:
+            raise ValidationError(
+                "processKey does not match BPMN process id",
+                details=[
+                    {
+                        "path": "processKey",
+                        "message": "processKey must equal the BPMN process id",
+                    }
+                ],
+            )
+        resource_name = body.get("resourceName") or f"{process_key}.bpmn20.xml"
+        if not isinstance(resource_name, str) or len(resource_name) > 200:
+            raise ValidationError("resourceName is invalid")
+        workflow = _require_workflow(request)
+        return workflow.deploy_definition(
+            principal,
+            process_key=process_key,
+            resource_name=resource_name,
+            bpmn_xml=bpmn_xml,
+            correlation_id=_correlation_id(request),
+        )
+
+    @app.get("/api/v1/workflows/tasks")
+    def list_workflow_tasks(
+        request: Request,
+        status: str | None = Query(default=None),
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        if status is not None and status not in ("open", "claimed", "completed"):
+            raise ValidationError(
+                "invalid task status",
+                details=[
+                    {
+                        "path": "status",
+                        "message": "status must be open, claimed or completed",
+                    }
+                ],
+            )
+        workflow = _require_workflow(request)
+        return workflow.list_tasks(
+            principal, status=status, correlation_id=_correlation_id(request)
+        )
+
+    @app.post("/api/v1/workflows/tasks/{taskId}/complete")
+    def complete_workflow_task(
+        taskId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        body = _validate_payload(
+            payload,
+            allowed={"decision", "rationale", "variables"},
+            required={"decision"},
+        )
+        decision = body.get("decision")
+        if decision not in ("approve", "reject"):
+            raise ValidationError(
+                "decision must be approve or reject",
+                details=[
+                    {
+                        "path": "decision",
+                        "message": "decision must be approve or reject",
+                    }
+                ],
+            )
+        rationale = body.get("rationale")
+        if rationale is not None and (
+            not isinstance(rationale, str) or len(rationale) > 2000
+        ):
+            raise ValidationError("rationale is invalid")
+        variables = body.get("variables")
+        if variables is not None and not isinstance(variables, dict):
+            raise ValidationError("variables must be an object")
+        workflow = _require_workflow(request)
+        return workflow.complete_task(
+            principal,
+            taskId,
+            decision=decision,
+            rationale=rationale,
+            variables=variables,
+            correlation_id=_correlation_id(request),
+        )
+
+    # ------------------------------------------------------------------
+    # Git manifest sync and signed webhooks
+    # ------------------------------------------------------------------
+    @app.post("/api/v1/project-syncs", status_code=202)
+    def sync_project_from_git(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.write")
+        body = (
+            dict(payload)
+            if isinstance(payload, Mapping)
+            else payload
+        )
+        service = _require_git_sync(request)
+        return service.sync_project(
+            principal,
+            body,
+            correlation_id=_correlation_id(request),
+            via="api",
+        )
+
+    @app.post("/api/v1/git/webhooks/{provider}", status_code=202)
+    async def receive_git_webhook(
+        provider: str, request: Request
+    ) -> dict[str, Any]:
+        body = await request.body()
+        headers = dict(request.headers)
+        service = _require_git_sync(request)
+        return service.process_webhook(
+            provider,
+            body,
+            headers,
+            correlation_id=_correlation_id(request),
+        )
+
+    return app
+
+
+app = create_app()

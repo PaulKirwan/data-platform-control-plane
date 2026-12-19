@@ -1,0 +1,188 @@
+{
+  "evidence_version": "1.0",
+  "records": [
+    {
+      "id": "EVD-CONTROL-PLANE-01",
+      "type": "test",
+      "status": "pass",
+      "subject": {
+        "architecture": [
+          "SYS-CONTROL-PLANE",
+          "SYS-CONTROL-PLANE.CNT-API",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-RBAC",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT"
+        ],
+        "ewp": [
+          "EWP-CONTROL-PLANE-01"
+        ],
+        "contracts": [
+          "CONTRACT-CONTROL-PLANE-ASSET",
+          "CONTRACT-CONTROL-PLANE-PRODUCT-TRUST",
+          "CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST",
+          "CONTRACT-CONTROL-PLANE-API"
+        ]
+      },
+      "command": "python3 -m pytest -q",
+      "result": "72 passed; Stage 0 governance and Stage 1 identity/RBAC/audit/telemetry controls verified alongside Stage 2 integration tests.",
+      "provenance": {
+        "tool": "pytest",
+        "tool_version": "9.2.0",
+        "generated_at": "2026-12-19T15:24:48Z",
+        "sidecar_sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad"
+      },
+      "artifacts": [
+        {
+          "path": "../security/threat-model.md",
+          "sha256": "6de713f4766bd525511538150ba259209538960c11c946b468ddb32f37f711cb",
+          "description": "Stage 0 threat model covering required threats and mitigations"
+        },
+        {
+          "path": "../operations/observability-audit-contract.md",
+          "sha256": "11053ec36498d4cdb1cd588568e0b87b61e0be3d4cd78100bc69ca637a254cd5",
+          "description": "Observability and audit contract with event fields, metrics, SLOs, retention and fail-closed rules"
+        },
+        {
+          "path": "control-plane.ewp.yaml",
+          "sha256": "30dac16a229cda79a01aa96f65646ce399830a5a85742466b7a185b90e583550",
+          "description": "EWP packages and acceptance criteria baseline"
+        },
+        {
+          "path": "control-plane.execution.yaml",
+          "sha256": "6a50941e1cd66083446059f50c832eb0bf9a8ae1e91db0f866b6ef0558593055",
+          "description": "Agent execution request baseline"
+        },
+        {
+          "path": "../../system.arch.yaml",
+          "sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad",
+          "description": "D4 sidecar with active Stage 0-2 entities"
+        },
+        {
+          "path": "../../config/project_profiles.yaml",
+          "sha256": "ef0772957ca8c56876946bc45feff37fa2bb2e9b3e84a9ffc841d3172dac1f21",
+          "description": "Versioned project profiles and security-group bindings"
+        },
+        {
+          "path": "../../contracts/control-plane.openapi.yaml",
+          "sha256": "c0b7339c4b0201e3e1c471d095ea10488c41c43bc507ed7e3c6ec8eee1e44b66",
+          "description": "OpenAPI 0.2.0 control-plane API contract"
+        },
+        {
+          "path": "../../d4.contracts.yaml",
+          "sha256": "0eb5ad117562cd4f6a068f933414cc56ad174c67c9dace6d12ee84cafb7c4695",
+          "description": "D4 contract references"
+        },
+        {
+          "path": "../../d4.agents.yaml",
+          "sha256": "33e398d7c842b8a8634913880021826167cc03e9061669ffb534e8e393c080d1",
+          "description": "Governed agent builder profile"
+        }
+      ],
+      "notes": "PostgreSQL integration tests ran against postgres:16.9; baseline tests remain green without database."
+    },
+    {
+      "id": "EVD-CONTROL-PLANE-02",
+      "type": "test",
+      "status": "pass",
+      "subject": {
+        "architecture": [
+          "SYS-CONTROL-PLANE",
+          "SYS-CONTROL-PLANE.CNT-API",
+          "SYS-CONTROL-PLANE.CNT-DB",
+          "SYS-CONTROL-PLANE.CNT-WORKFLOW",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-TRUST",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI",
+          "SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA",
+          "SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE"
+        ],
+        "ewp": [
+          "EWP-CONTROL-PLANE-02"
+        ],
+        "contracts": [
+          "CONTRACT-CONTROL-PLANE-ASSET",
+          "CONTRACT-CONTROL-PLANE-PRODUCT-TRUST",
+          "CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST",
+          "CONTRACT-CONTROL-PLANE-API"
+        ]
+      },
+      "command": "python3 -m pytest -q",
+      "result": "72 passed; PostgreSQL migrations/repository, contract/trust gates, Git sync/webhooks/canvas PR, Flowable REST stub workflow and API security/concurrency tests passed.",
+      "provenance": {
+        "tool": "pytest",
+        "tool_version": "9.2.0",
+        "generated_at": "2026-12-19T15:24:48Z",
+        "sidecar_sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad"
+      },
+      "artifacts": [
+        {
+          "path": "../security/threat-model.md",
+          "sha256": "6de713f4766bd525511538150ba259209538960c11c946b468ddb32f37f711cb",
+          "description": "Threat model for Stage 2 trust/Git/workflow boundaries"
+        },
+        {
+          "path": "../operations/observability-audit-contract.md",
+          "sha256": "11053ec36498d4cdb1cd588568e0b87b61e0be3d4cd78100bc69ca637a254cd5",
+          "description": "Observability and audit contract implemented by Stage 2 surfaces"
+        },
+        {
+          "path": "control-plane.ewp.yaml",
+          "sha256": "30dac16a229cda79a01aa96f65646ce399830a5a85742466b7a185b90e583550",
+          "description": "Stage 2 EWP package and acceptance criteria"
+        },
+        {
+          "path": "control-plane.execution.yaml",
+          "sha256": "6a50941e1cd66083446059f50c832eb0bf9a8ae1e91db0f866b6ef0558593055",
+          "description": "Agent execution request for bounded control-plane delivery"
+        },
+        {
+          "path": "../../system.arch.yaml",
+          "sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad",
+          "description": "D4 sidecar with active Stage 2 substrate entities and code refs"
+        },
+        {
+          "path": "../../contracts/control-plane.openapi.yaml",
+          "sha256": "c0b7339c4b0201e3e1c471d095ea10488c41c43bc507ed7e3c6ec8eee1e44b66",
+          "description": "OpenAPI 0.2.0 contract for asset/catalog/trust/Git/workflow routes"
+        },
+        {
+          "path": "../../contracts/asset.schema.json",
+          "sha256": "d1378d9a82195d1c647cc9aca2de4897c141d1d724be755fa0c58dbc1b78216d",
+          "description": "Asset contract schema"
+        },
+        {
+          "path": "../../contracts/product-trust.schema.json",
+          "sha256": "23b58a2977f295166e9f2460bf332ac202c44992ae6d6d54b6dce428274986ca",
+          "description": "Product trust contract schema"
+        },
+        {
+          "path": "../../contracts/project-manifest.schema.json",
+          "sha256": "4b47ec06a9c0a9da3a164f69c8531bfc60a82bd90853a09b174bd5bc277c3fd7",
+          "description": "Project manifest contract schema"
+        },
+        {
+          "path": "../../iac/compose.yaml",
+          "sha256": "a92a535205c38ca6c98725eeaeb1810212c2d6e52b27234ca90319e386f03da9",
+          "description": "Reference compose stack pinned to PostgreSQL 16.9 and Flowable OSS 8.0.0"
+        },
+        {
+          "path": "../../d4.contracts.yaml",
+          "sha256": "0eb5ad117562cd4f6a068f933414cc56ad174c67c9dace6d12ee84cafb7c4695",
+          "description": "D4 contract index including OpenAPI 0.2.0"
+        },
+        {
+          "path": "../../docs/planning/control-plane-plan.md",
+          "sha256": "30f00c474a736ce52296c386de69f11488cdcdf06993eb5a84658085c4bfd902",
+          "description": "Multi-stage plan with Stage 0-2 status updates"
+        },
+        {
+          "path": "../architecture/overview.md",
+          "sha256": "a181d25c2b721e9a94ddc2ad1031f34cc1adf80df5e3c712f0d9596953a29b25",
+          "description": "Architecture overview with package structure and governance links"
+        }
+      ],
+      "notes": "D4 compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter verified in final gate run; live Flowable container smoke and React task inbox remain follow-ups."
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 > Tasks are ordered bottom-up by stage. Each task maps to D4 sidecar IDs and/or
 > generated ticket IDs; implementation code lives under `src/`.
 
-## Current increment (Stage 1 identity/RBAC/audit/telemetry baseline)
+## Stage 1 baseline (implementation complete)
 
 ### [CP-T-002] Python package, configuration and test tooling
 
@@ -99,23 +99,74 @@
 
 ### [CP-T-001] Threat model and observability/audit contract
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE` / plan Stage 0
+- **Depends on:** CP-T-014
 - **Acceptance:**
-  - [ ] Threat model covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, deployment partial apply
-  - [ ] Observability/audit contract: event fields, metric names, SLOs, retention, redaction, fail-open/closed rules
-  - [ ] Linked from architecture overview and plan
+  - [x] Threat model covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, deployment partial apply (`docs/security/threat-model.md`)
+  - [x] Observability/audit contract: event fields, metric names, SLOs, retention, redaction, fail-open/closed rules (`docs/operations/observability-audit-contract.md`)
+  - [x] Linked from architecture overview, plan and docs index
 
 ### [CP-T-003] EWP/evidence/execution baseline and conformance gate
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE` / plan Stage 0
+- **Depends on:** CP-T-001
 - **Acceptance:**
-  - [ ] Baseline EWP, evidence and execution artifacts validate
-  - [ ] `d4 assure` + `d4 conformance` run in CI with policy gate
-  - [ ] Stage 0 review recorded
+  - [x] Baseline EWP, evidence and execution artifacts validate (`docs/planning/control-plane.ewp.yaml`, `.evidence.yaml`, `.execution.yaml`)
+  - [x] `d4 assure` + `d4 conformance` run in CI with policy gate and compose-derived runtime snapshot
+  - [x] Stage 0 review recorded in progress log and architecture overview
 
-## Stage 2+ (next increments)
+## Stage 2 substrate (current implementation)
+
+### [CP-T-020] PostgreSQL control-plane schema and migrations
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`, `REL-API-DB-01`, `REL-API-DB-02`, `REL-API-DB-03`, `REL-API-DB-04`, `REL-API-DB-05` / `D4-T-C64CB140`, `D4-T-5AFC7E59`
+- **Depends on:** CP-T-003
+- **Acceptance:**
+  - [x] Versioned schema for projects/workspaces/assets/links/profiles/principals/deployments/audit/trust snapshots/git syncs/workflow state (`src/control_plane/persistence/sql/0001_initial.up.sql`)
+  - [x] Forward/rollback migration runner with checksum guard and CLI (`src/control_plane/persistence/migrations.py`, `migrate.py`)
+  - [x] Optimistic versioning for assets and immutable append-only audit trigger
+  - [x] Tests: `tests/test_migrations_postgres.py`, `tests/test_repository_postgres.py`
+
+### [CP-T-021] Product catalog / trust-card API and persistence
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-CONTRACTS`, `CNT-DB` / `D4-T-E701C7C7`, `D4-T-405873A8`, `D4-T-6FE79C2A`
+- **Depends on:** CP-T-020
+- **Acceptance:**
+  - [x] Project/workspace/asset graph API with optimistic concurrency and server-side RBAC (`src/control_plane/api/app.py`)
+  - [x] Profile-scoped catalog search and product trust card with explicit fresh/stale/unknown and healthy/degraded/unhealthy/unknown statuses
+  - [x] Trust snapshot ingestion with source timestamps and redaction; latest snapshot drives trust card and fail-closed publish/deploy gates
+  - [x] Contract validation against asset/trust/manifest schemas with field-path errors and secret rejection
+  - [x] Tests: `tests/test_contracts.py`, `tests/test_trust.py`, `tests/test_api_stage2.py`
+
+### [CP-T-022] Git project manifest sync and webhooks
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`, `REL-GIT-API-01`, `REL-API-GIT-01`, `REL-API-API-05` / `D4-T-C4D807AE`, `D4-T-6978A1EE`, `D4-T-0A745E2F`
+- **Depends on:** CP-T-020
+- **Acceptance:**
+  - [x] Signed HMAC-SHA256 webhooks with delivery replay rejection and registered repository connections; webhook only enqueues pinned sync
+  - [x] Branch/tag ref resolution pinned to 40-char commit SHA, manifest validation and transactional import with commit provenance
+  - [x] Canvas manifest export validated and opened as reviewable pull request; provider credentials resolved from environment only
+  - [x] Tests: `tests/test_git_sync.py`, `tests/test_api_stage2.py`
+
+### [CP-T-042] Flowable workflow engine integration
+
+- **Status:** in-progress
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`, `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`
+- **Depends on:** CP-T-020, CP-T-041
+- **Acceptance:**
+  - [x] Pinned Flowable OSS 8.0.0 container config (`iac/compose.yaml`) and PostgreSQL schema/migrations (`src/control_plane/persistence/sql/`)
+  - [x] Versioned BPMN definitions in Git for approval/lifecycle workflows (`src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml`, `asset_lifecycle.bpmn20.xml`) with approved-subset validation and process-definition versioning
+  - [x] Control-plane REST adapter: deploy definition, start process, query/complete human tasks, external worker fetch/lock/complete and fail (`src/control_plane/workflow/flowable.py`, `service.py`)
+  - [x] Workflow-deployment-audit correlation, initiator/executed_as attribution, rationale enforcement and fail-closed engine outage with no auto-approval
+  - [x] API endpoints for definition deployment, task inbox and task completion (`/api/v1/workflows/*`); no direct Flowable UI/IDM exposure
+  - [x] Integration tests for start -> human task -> external task apply/reject flow using a stateful Flowable REST stub (`tests/test_flowable.py`, `tests/test_workflows.py`, `tests/test_api_stage2.py`); live container smoke and React task inbox/timeline UI remain tracked in CP-T-050/Stage 8
+
+## Stage 2+ (later increments)
 
 ### [CP-T-041] Evaluate workflow engines and select Flowable
 
@@ -127,40 +178,6 @@
   - [x] Selected Flowable Open Source 8.0.0 (Apache-2.0 BPMN/DMN, PostgreSQL, REST/external tasks)
   - [x] Modelled `CNT-WORKFLOW` in the sidecar with API and PostgreSQL relationships
   - [x] Documented decision and architecture overview
-
-### [CP-T-042] Flowable workflow engine integration
-
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`, `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`
-- **Depends on:** CP-T-020, CP-T-041
-- **Acceptance:**
-  - [ ] Pinned Flowable OSS 8.0.0 container and PostgreSQL schema/migrations
-  - [ ] Versioned BPMN definitions in Git for approval/lifecycle workflows; process-definition versioning
-  - [ ] Control-plane REST adapter: start process, query/complete human tasks, external task fetch/lock/complete
-  - [ ] React task inbox/workflow timeline via API; no direct Flowable UI/IDM exposure
-  - [ ] Workflow-deployment-audit correlation, initiator/executed_as attribution and fail-closed engine outage
-  - [ ] Integration tests for start → human task → external task → apply/rollback approval flow
-
-### [CP-T-020] PostgreSQL control-plane schema and migrations
-
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA` / `D4-T-C64CB140`
-- **Acceptance:** versioned schema for projects/workspaces/assets/links/profiles/principals/deployments/audit/trust snapshots; migrations and tests.
-- **D4 ticket:** `D4-T-5AFC7E59`
-
-### [CP-T-021] Product catalog / trust-card API and persistence
-
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-CONTRACTS` / `D4-T-E701C7C7`, `D4-T-405873A8`, `D4-T-6FE79C2A`
-- **Acceptance:** profile-scoped catalog search/trust card, explicit fresh/stale/unknown and quality/health statuses, publish/deploy gates.
-- **Depends on:** CP-T-020
-
-### [CP-T-022] Git project manifest sync and webhooks
-
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC` / `D4-T-C4D807AE`, `D4-T-6978A1EE`, `D4-T-0A745E2F`
-- **Acceptance:** signed webhook/polling, pinned commit import, canvas PR export, provider credential references only.
-- **Depends on:** CP-T-020
 
 ### [CP-T-030] Kind-specific asset contracts and trust validation
 
@@ -206,14 +223,14 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 21 |
-| Done | 9 |
-| In progress | 0 |
-| Todo | 12 |
+| Done | 14 |
+| In progress | 1 |
+| Todo | 6 |
 | Blocked | 0 |
 
 ## Done definition
 
-- [ ] Task acceptance criteria checked with code/tests/docs
-- [ ] D4 sidecar statuses, annotations, tests and `plan_refs` updated and compiled
-- [ ] `d4_linter.py`, policy/contracts/agents/runtime checks and pytest pass
-- [ ] Docs, diagrams and tickets regenerated and committed
+- [x] Task acceptance criteria checked with code/tests/docs
+- [x] D4 sidecar statuses, annotations, tests and `plan_refs` updated and compiled
+- [x] `d4_linter.py`, policy/contracts/agents/runtime checks and pytest pass
+- [x] Docs, diagrams and tickets regenerated and committed

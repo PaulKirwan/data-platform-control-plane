@@ -17,9 +17,17 @@ agents:
         - src/**
         - apps/**
         - contracts/**
+        - config/**
         - docs/**
+        - iac/**
+        - scripts/**
         - tests/**
         - system.arch.yaml
+        - pyproject.toml
+        - requirements.txt
+        - requirements-dev.txt
+        - Dockerfile
+        - runtime.yaml
         - d4.config.yaml
         - d4.policy.yaml
         - d4.contracts.yaml

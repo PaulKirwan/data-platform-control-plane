@@ -208,10 +208,10 @@ system:
         - "OIDC Core 1.0"
         - "OpenTelemetry 1.x"
       status: active
-      plan_refs: ["CP-T-014", "CP-T-015"]
+      plan_refs: ["CP-T-014", "CP-T-015", "CP-T-020", "CP-T-021", "CP-T-022", "CP-T-042"]
       code_refs:
-        - "src/control_plane/app.py"
-        - "src/control_plane/config.py"
+        - "src/control_plane/api/app.py"
+        - "src/control_plane/core/config.py"
       components:
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
           name: "Project, Workspace and Product Catalog"
@@ -219,7 +219,11 @@ system:
           type: "module"
           tech_stack: ["Python 3.12", "Pydantic"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-020", "CP-T-021"]
+          code_refs:
+            - "src/control_plane/api/app.py"
+            - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
           name: "Security Group and Project Profile Engine"
           description: "Maps OIDC group and audience claims to versioned project profiles, evaluates permissions on every request and binds product service principals to scoped profiles."
@@ -229,9 +233,9 @@ system:
           status: active
           plan_refs: ["CP-T-011"]
           code_refs:
-            - "src/control_plane/identity.py"
-            - "src/control_plane/profiles.py"
-            - "src/control_plane/rbac.py"
+            - "src/control_plane/identity/oidc.py"
+            - "src/control_plane/identity/profiles.py"
+            - "src/control_plane/identity/rbac.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-POLICY
           name: "Deployment Policy and Approval Engine"
           description: "Evaluates deployment policy requirements, separation-of-duties and approval rules before a plan can be applied."
@@ -245,28 +249,44 @@ system:
           type: "module"
           tech_stack: ["Python 3.12", "JSON Schema 2020-12"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-021"]
+          code_refs:
+            - "src/control_plane/contracts/validator.py"
+            - "src/control_plane/domain/trust.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
           name: "Product Trust and Health Service"
           description: "Builds user-facing product trust cards and catalog search by combining contract/compatibility metadata, declared source/destination links, runtime lineage/provenance, freshness/quality/health observations and project-profile access scope; evaluates publish/deploy trust gates."
           type: "module"
           tech_stack: ["Python 3.12", "OpenLineage", "OpenTelemetry"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-021"]
+          code_refs:
+            - "src/control_plane/domain/trust.py"
+            - "src/control_plane/api/app.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
           name: "Git Project Manifest Sync"
           description: "Connects GitHub or similar Git providers: verifies signed webhooks, polls repositories when configured, imports declarative project manifests at a pinned commit, and opens reviewable pull requests for canvas-authored changes."
           type: "module"
           tech_stack: ["Python 3.12", "Git provider REST API", "HMAC webhook verification"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-022"]
+          code_refs:
+            - "src/control_plane/git/sync.py"
+            - "src/control_plane/git/provider.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
           name: "Deployment and Approval API"
           description: "Accepts plan, apply, approval and rollback requests, records durable deployment jobs and returns deterministic plans and status."
           type: "module"
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-042"]
+          code_refs:
+            - "src/control_plane/api/app.py"
+            - "src/control_plane/workflow/service.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
           name: "Audit and Telemetry Emitter"
           description: "Writes immutable audit records with initiator and executed-as identities and emits OTLP logs, metrics and traces for every control-plane operation."
@@ -276,8 +296,8 @@ system:
           status: active
           plan_refs: ["CP-T-012", "CP-T-013"]
           code_refs:
-            - "src/control_plane/audit.py"
-            - "src/control_plane/telemetry.py"
+            - "src/control_plane/observability/audit.py"
+            - "src/control_plane/observability/telemetry.py"
 
     - id: SYS-CONTROL-PLANE.CNT-DEPLOYER
       name: "Deployment Engine"
@@ -337,8 +357,12 @@ system:
         - "BPMN 2.0"
         - "OAuth 2.0"
         - "OpenTelemetry 1.x"
-      status: planned
-      plan_refs: ["CP-T-041"]
+      status: active
+      plan_refs: ["CP-T-041", "CP-T-042"]
+      code_refs:
+        - "src/control_plane/workflow/flowable.py"
+        - "src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml"
+        - "src/control_plane/workflow/definitions/asset_lifecycle.bpmn20.xml"
       components:
         - id: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
           name: "Flowable BPMN Process Engine"
@@ -346,8 +370,14 @@ system:
           type: "service"
           tech_stack: ["Flowable Open Source 8.0.0", "BPMN 2.0", "JDK 17"]
           owner: "data-platform-team"
-          status: planned
-          plan_refs: ["CP-T-041"]
+          status: active
+          plan_refs: ["CP-T-041", "CP-T-042"]
+          code_refs:
+            - "src/control_plane/workflow/bpmn.py"
+            - "src/control_plane/workflow/flowable.py"
+            - "src/control_plane/workflow/service.py"
+            - "src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml"
+            - "src/control_plane/workflow/definitions/asset_lifecycle.bpmn20.xml"
 
     - id: SYS-CONTROL-PLANE.CNT-DB
       name: "Control-Plane Metadata Store"
@@ -358,7 +388,11 @@ system:
       standards:
         - "PostgreSQL 16"
         - "ACID"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020"]
+      code_refs:
+        - "src/control_plane/persistence/repository.py"
+        - "src/control_plane/persistence/migrations.py"
       components:
         - id: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
           name: "Versioned Control-Plane Schema"
@@ -366,7 +400,12 @@ system:
           type: "module"
           tech_stack: ["PostgreSQL 16"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-020"]
+          code_refs:
+            - "src/control_plane/persistence/repository.py"
+            - "src/control_plane/persistence/migrations.py"
+            - "src/control_plane/persistence/sql/0001_initial.up.sql"
 
   externals:
     - id: EXT-IDP
@@ -484,7 +523,8 @@ system:
       sync: true
       data_classification: "internal: repository events"
       resilience: "Verify signature and replay window; reject unsigned events; idempotent delivery"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-022"]
     - id: REL-API-GIT-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
       target: EXT-GIT
@@ -493,7 +533,8 @@ system:
       sync: true
       data_classification: "internal: project manifests"
       resilience: "Pin commit SHA; retry with backoff; fail closed on authorization error"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-022"]
     - id: REL-API-IDP-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
       target: EXT-IDP
@@ -511,7 +552,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: asset metadata and project profiles"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020", "CP-T-021"]
     - id: REL-API-DB-02
       source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -519,7 +561,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: deployment plans and approvals"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020", "CP-T-042"]
     - id: REL-API-DB-03
       source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -527,7 +570,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: audit records"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020"]
     - id: REL-API-DB-04
       source: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -535,7 +579,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: repository bindings and sync state"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020", "CP-T-022"]
     - id: REL-API-DB-05
       source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -543,7 +588,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "internal: product trust and health snapshots"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-020", "CP-T-021"]
     - id: REL-API-DATAPLATFORM-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
       target: EXT-DATA-PLATFORM
@@ -570,7 +616,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-021"]
     - id: REL-API-API-02
       source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
       target: SYS-CONTROL-PLANE.CNT-API.CMP-POLICY
@@ -603,7 +650,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: project manifests"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-022"]
     - id: REL-API-API-06
       source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
       target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
@@ -611,7 +659,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: product metadata"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-021"]
     - id: REL-API-WORKFLOW-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
       target: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
@@ -620,7 +669,7 @@ system:
       sync: true
       data_classification: "confidential: approvals, task variables and workflow state"
       resilience: "Idempotent correlation via deployment/request ID; retry with backoff; fail closed when an approval workflow is unavailable"
-      status: planned
+      status: active
       plan_refs: ["CP-T-042"]
     - id: REL-WORKFLOW-DB-01
       source: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
@@ -629,7 +678,7 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: workflow state, approvals and history"
-      status: planned
+      status: active
       plan_refs: ["CP-T-042"]
     - id: REL-DEPLOYER-IDP-01
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER

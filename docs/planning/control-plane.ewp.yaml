@@ -1,0 +1,270 @@
+ewp_version: "1.0"
+
+packages:
+  - id: EWP-CONTROL-PLANE-01
+    title: "Control-plane governance, identity and telemetry baseline"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: |
+      Establish the Stage 0 governance baseline (threat model, observability/
+      audit contract, EWP/evidence/execution/conformance gate) and Stage 1
+      identity, project-profile authorization, immutable audit and fail-open
+      OTLP telemetry foundation before domain features are built.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+        - SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+      relationships:
+        - REL-API-IDP-01
+        - REL-API-API-04
+        - REL-API-DATAPLATFORM-01
+    constraints:
+      - "No credentials, tokens or customer data in git, docs, sidecar, logs or telemetry."
+      - "Authorization is server-side only via OIDC security groups mapped to versioned project profiles."
+      - "Telemetry export is fail-open; audit persistence and authorization decisions are fail-closed."
+      - "Preserve existing baseline tests; never weaken assertions to pass."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Write threat model and observability/audit contract"
+        status: done
+        acceptance: "docs/security/threat-model.md and docs/operations/observability-audit-contract.md cover required threats, event fields, SLOs, retention and fail-open/closed rules and are linked from architecture/plan."
+      - id: T-02
+        title: "Implement OIDC verification, project profiles, RBAC, audit and OTLP baseline"
+        status: done
+        acceptance: "identity/, observability/ and API baseline pass unit/API security tests with 401/403/fail-closed behaviour and redaction."
+      - id: T-03
+        title: "Establish EWP/evidence/execution baseline and conformance CI gate"
+        status: done
+        acceptance: "control-plane.ewp.yaml, control-plane.evidence.yaml and control-plane.execution.yaml validate; d4 assure and d4 conformance run in CI against a compose-derived runtime snapshot."
+      - id: T-04
+        title: "Cross-project data-platform integration requirements"
+        status: done
+        acceptance: "data-platform records EXT-CONTROL-PLANE and OIDC/OTLP/UC/trust requirements in docs/spikes/control-plane-integration.md and DEC-DP-029."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Anonymous and wrong-profile requests fail closed and are audited."
+        verification: test
+      - id: AC-02
+        text: "Audit records carry initiator/executed_as, profiles, rationale and redacted metadata; Postgres audit events are append-only."
+        verification: test
+      - id: AC-03
+        text: "Threat model and observability/audit contract are present and linked from architecture/plan."
+        verification: lint
+      - id: AC-04
+        text: "d4 assure and conformance gates run in CI with policy high tier."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest security, audit, telemetry and API tests pass"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 policy, contracts, EWP, evidence, execution, runtime, drift and conformance checks pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.policy.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/security/threat-model.md"
+      - "docs/operations/observability-audit-contract.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T12:30:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T13:30:00Z"
+
+  - id: EWP-CONTROL-PLANE-02
+    title: "Stage 2 control-plane substrate, trust catalog, Git sync and workflow integration"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: |
+      Deliver the durable substrate required by later canvas/deployment stages:
+      versioned PostgreSQL schema and migrations, governed project/workspace/
+      asset graph API with optimistic concurrency, contract validation and
+      fail-closed product trust cards/gates, signed Git manifest sync with
+      pinned commit provenance and reviewable canvas PR export, and Flowable
+      BPMN approval/lifecycle workflow REST/external-task integration.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DB
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+      relationships:
+        - REL-API-DB-01
+        - REL-API-DB-02
+        - REL-API-DB-03
+        - REL-API-DB-04
+        - REL-API-DB-05
+        - REL-API-API-01
+        - REL-API-API-05
+        - REL-API-API-06
+        - REL-API-WORKFLOW-01
+        - REL-WORKFLOW-DB-01
+        - REL-GIT-API-01
+        - REL-API-GIT-01
+    constraints:
+      - "No secrets or credentials in manifests, browser, docs, git, sidecar or logs; manifests use *_ref secret-store references only."
+      - "Trust cards never coerce missing/stale/failing signals to healthy; publish/deploy gates fail closed."
+      - "Git imports require a pinned 40-character commit SHA, HMAC-SHA256 signed webhooks and replay rejection."
+      - "Flowable definitions are Git-versioned and restricted to the approved BPMN subset; browsers never call Flowable directly; engine outages never auto-approve."
+      - "PostgreSQL migrations are forward/rollback, checked by checksum; audit events are append-only; assets use optimistic versioning."
+      - "Keep implementation code under focused src/control_plane subpackages; update D4 sidecar, docs and cross-project notes with evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "PostgreSQL control-plane schema, migrations, repository and optimistic concurrency"
+        status: done
+        acceptance: "Forward/rollback migrations apply cleanly and are checksum-guarded; projects/workspaces/assets/links/snapshots/deployments/git/workflow tables persist with append-only audit trigger; integration tests pass against PostgreSQL."
+      - id: T-02
+        title: "Catalog, contract validation, trust cards and fail-closed gates"
+        status: done
+        acceptance: "Asset/trust/manifest schemas and graph/secret checks reject invalid input with field paths; catalog/trust cards filter by project profiles and explicit statuses; publish/deploy gates block unknown/stale/failing required signals per deploymentGate."
+      - id: T-03
+        title: "Git manifest sync, signed webhooks and canvas PR export"
+        status: done
+        acceptance: "Refs resolve to pinned commit SHAs; manifests import transactionally with provenance; webhooks verify HMAC/replay and only enqueue; canvas export produces a validated manifest opened as a PR without embedded credentials."
+      - id: T-04
+        title: "Flowable BPMN workflow adapter, service and API task endpoints"
+        status: done
+        acceptance: "Versioned BPMN subset definitions deploy and validate; REST adapter covers process start, human task list/complete, external worker acquire/complete/fail; workflow/deployment/audit correlation, initiator/executed_as attribution, rationale and fail-closed outage tests pass."
+      - id: T-05
+        title: "Reference compose stack, runtime collector and D4 active annotations"
+        status: done
+        acceptance: "iac/compose.yaml pins postgres:16.9 and Flowable OSS 8.0.0 with ArchID comments; runtime collector produces drift-clean snapshots; sidecar active nodes/relationships compile and pass strict linter."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Migrations apply idempotently, roll back cleanly and reject checksum tampering; audit events are immutable."
+        verification: test
+      - id: AC-02
+        text: "Catalog/trust cards expose explicit freshness/quality/health statuses, scope visibility and fail-closed gates."
+        verification: test
+      - id: AC-03
+        text: "Git sync pins commits, rejects traversal/secrets/dangling links, verifies signed webhooks and rejects replay."
+        verification: test
+      - id: AC-04
+        text: "Flowable approval workflow test covers start, human approve/reject, external apply completion/failure, correlation/audit and outage fail-closed."
+        verification: test
+      - id: AC-05
+        text: "D4 sidecar, contracts, runtime snapshot, EWP/evidence/execution, assurance and conformance gates are green."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Full pytest suite including PostgreSQL integration tests passes"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 compile/determinism/lint/policy/contracts/agents/runtime/assurance/conformance checks pass"
+        required: true
+      - id: EVR-03
+        type: contract
+        description: "OpenAPI 0.2.0 contract and JSON Schema contracts validate with content checks"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.policy.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T13:40:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T16:00:00Z"

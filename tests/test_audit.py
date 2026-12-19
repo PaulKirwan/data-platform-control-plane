@@ -3,14 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from control_plane.audit import (
+from control_plane.observability.audit import (
     AuditRecorder,
     JsonlAuditStore,
     MemoryAuditStore,
     redact_metadata,
 )
-from control_plane.identity import Principal
-from control_plane.profiles import ProjectProfile
+from control_plane.identity.oidc import Principal
+from control_plane.identity.profiles import ProjectProfile
 
 
 def principal(subject="alice", kind="user") -> Principal:

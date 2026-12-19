@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://data-platform.example/control-plane/workflows">
+  <process id="asset-lifecycle" name="Asset publication lifecycle" isExecutable="true">
+    <documentation>Approval workflow for publishing or deprecating governed data-product assets.</documentation>
+    <startEvent id="start" name="Lifecycle change requested"/>
+    <sequenceFlow id="flow-start-approve" sourceRef="start" targetRef="approvePublication"/>
+    <userTask id="approvePublication" name="Approve asset publication"
+              flowable:candidateGroups="approver"/>
+    <sequenceFlow id="flow-approve-decision" sourceRef="approvePublication" targetRef="lifecycleDecision"/>
+    <exclusiveGateway id="lifecycleDecision" name="Approved?"/>
+    <sequenceFlow id="flow-approved" sourceRef="lifecycleDecision" targetRef="publishAsset">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-rejected" sourceRef="lifecycleDecision" targetRef="rejectedEnd">
+      <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="publishAsset" name="Publish approved asset"
+                 flowable:type="external" flowable:topic="asset-publish"/>
+    <sequenceFlow id="flow-publish-end" sourceRef="publishAsset" targetRef="approvedEnd"/>
+    <endEvent id="approvedEnd" name="Lifecycle change approved"/>
+    <endEvent id="rejectedEnd" name="Lifecycle change rejected"/>
+  </process>
+</definitions>

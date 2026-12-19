@@ -172,3 +172,37 @@
   `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`,
   `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`,
   `docs/planning/control-plane-plan.md` §2.2.
+
+## DEC-CP-011 — Stage 2 substrate: versioned PostgreSQL schema, explicit trust signals and signed Git/Flowable boundaries
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Stage 2 must make projects, workspaces, assets, links, trust
+  observations, Git provenance, deployments and workflow correlation durable
+  without silently trusting unverified platform signals or exposing credentials
+  to manifests/browsers.
+- **Decision:** Use a versioned SQL-migration PostgreSQL schema with
+  optimistic version columns, transactional manifest import and an append-only
+  audit trigger. Trust cards derive `fresh`/`stale`/`unknown`,
+  `passing`/`failing`/`unknown` and `healthy`/`degraded`/`unhealthy`/`unknown`
+  explicitly from the latest timestamped snapshot and SLA; unknown/stale/failing
+  required signals leave status `draft`/`untrusted` and block publish/deploy
+  gates unless a declared `warn-only` quality gate permits observed quality
+  failures. Git manifests are imported only at a pinned 40-character commit SHA
+  after schema/graph/secret validation; webhooks require HMAC-SHA256 signatures
+  and replay-safe delivery IDs and only enqueue commit-pinned syncs; canvas
+  exports are validated manifests opened as provider pull requests. Flowable
+  is accessed only through a narrow REST/external-worker adapter with
+  Git-versioned BPMN definitions restricted to a validated subset; browser
+  access is via control-plane API only, and engine outages mark required
+  approval deployments failed without auto-approval.
+- **Consequences:** Strong traceability, non-repudiation and fail-closed trust
+  behaviour; more metadata and migration discipline to maintain. Live Flowable
+  container verification, per-kind asset schemas, React inbox/canvas and real
+  database deployment adapter remain later-stage work.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-GITSYNC`,
+  `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`,
+  `docs/security/threat-model.md`,
+  `docs/operations/observability-audit-contract.md`,
+  `docs/planning/control-plane-plan.md` Stage 2.

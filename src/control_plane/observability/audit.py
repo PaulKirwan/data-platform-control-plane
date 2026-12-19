@@ -1,6 +1,7 @@
 """Immutable audit recording with initiator/executed-as attribution.
 
 # @arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+# @arch-rel: REL-API-DB-03
 
 Every control-plane mutation records both the human/user or service-principal
 `initiator` and the `executed_as` product service principal, together with the
@@ -18,8 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol, Sequence
 
-from .identity import Principal
-from .profiles import ProjectProfile
+from ..identity.oidc import Principal
+from ..identity.profiles import ProjectProfile
 
 
 SENSITIVE_KEY_PARTS = (
@@ -112,6 +113,105 @@ class JsonlAuditStore:
                 continue
             if isinstance(event, dict):
                 events.append(event)
+        return events
+
+
+class PostgresAuditStore:
+    """Append-only PostgreSQL audit store (audit_events has an immutability trigger)."""
+
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+
+    def append(self, event: dict[str, Any]) -> None:
+        import psycopg
+        from psycopg.rows import dict_row
+        from psycopg.types.json import Jsonb
+
+        with psycopg.connect(self.dsn, row_factory=dict_row) as conn:
+            conn.execute(
+                """
+                INSERT INTO audit_events (
+                    event_version, event_id, occurred_at, service, environment,
+                    action, resource_type, resource_id, outcome,
+                    initiator_subject, initiator_kind, executed_as_subject,
+                    executed_as_kind, project_profiles, rationale,
+                    correlation_id, metadata
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s
+                )
+                """,
+                (
+                    event.get("event_version", "1.0"),
+                    event["event_id"],
+                    event["timestamp"],
+                    event["service"],
+                    event["environment"],
+                    event["action"],
+                    event["resource"]["type"],
+                    event["resource"]["id"],
+                    event["outcome"],
+                    event["initiator"]["subject"],
+                    event["initiator"]["kind"],
+                    event["executed_as"]["subject"],
+                    event["executed_as"]["kind"],
+                    Jsonb(event.get("project_profiles") or []),
+                    event.get("rationale"),
+                    event["correlation_id"],
+                    Jsonb(event.get("metadata") or {}),
+                ),
+            )
+
+    def list_recent(self, limit: int = 50) -> list[dict[str, Any]]:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        with psycopg.connect(self.dsn, row_factory=dict_row) as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM (
+                    SELECT * FROM audit_events ORDER BY seq DESC LIMIT %s
+                ) recent ORDER BY seq ASC
+                """,
+                (limit,),
+            ).fetchall()
+        events: list[dict[str, Any]] = []
+        for row in rows:
+            occurred = row["occurred_at"]
+            timestamp = (
+                occurred.astimezone(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z")
+                if isinstance(occurred, datetime)
+                else str(occurred)
+            )
+            events.append(
+                {
+                    "event_version": row["event_version"],
+                    "event_id": row["event_id"],
+                    "timestamp": timestamp,
+                    "service": row["service"],
+                    "environment": row["environment"],
+                    "action": row["action"],
+                    "resource": {
+                        "type": row["resource_type"],
+                        "id": row["resource_id"],
+                    },
+                    "outcome": row["outcome"],
+                    "initiator": {
+                        "subject": row["initiator_subject"],
+                        "kind": row["initiator_kind"],
+                    },
+                    "executed_as": {
+                        "subject": row["executed_as_subject"],
+                        "kind": row["executed_as_kind"],
+                    },
+                    "project_profiles": list(row["project_profiles"] or []),
+                    "rationale": row["rationale"],
+                    "correlation_id": row["correlation_id"],
+                    "metadata": row["metadata"] or {},
+                }
+            )
         return events
 
 

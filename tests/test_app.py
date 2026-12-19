@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from control_plane.app import create_app
-from control_plane.audit import MemoryAuditStore
-from control_plane.config import DEFAULT_PROFILES_PATH, Settings
-from control_plane.identity import OIDCVerifier
-from control_plane.telemetry import OTLPEmitter
+from control_plane.api.app import create_app
+from control_plane.observability.audit import MemoryAuditStore
+from control_plane.core.config import DEFAULT_PROFILES_PATH, Settings
+from control_plane.identity.oidc import OIDCVerifier
+from control_plane.observability.telemetry import OTLPEmitter
 
 
 def make_client(jwks) -> tuple[TestClient, MemoryAuditStore, list[tuple[str, dict]]]:

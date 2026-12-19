@@ -17,7 +17,7 @@ from typing import Any, Iterable, Mapping
 
 import yaml
 
-from .config import DEFAULT_PROFILES_PATH
+from ..core.config import DEFAULT_PROFILES_PATH
 
 
 ALL_PERMISSIONS = frozenset({

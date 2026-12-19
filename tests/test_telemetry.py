@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from control_plane.telemetry import OTLPEmitter
+from control_plane.observability.telemetry import OTLPEmitter
 
 
 # Test_REL_API_DATAPLATFORM_01 — emit OTLP logs, metrics, traces and audit events.

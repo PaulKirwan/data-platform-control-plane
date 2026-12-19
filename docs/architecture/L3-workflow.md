@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=77074ea0c596c3e7cb100dab9cca7ae2be4210e1da0d654521e6ef7d3c9812b8 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=a7f7b8cc9875d18e9a85b61a1370f308aec70c626a7e26d9fcf3b5875312ce4d sidecar-sha256=2a3df7e20d5c134a41ee40fbeeb0dee000d28980057d7d95b551c63586fe8ee4 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-WORKFLOW`
@@ -31,10 +31,10 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_WORKFLOW["[SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine"]
-    SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]</code><br/><b>Flowable BPMN Process Engine (planned)</b><br/><i>[Component: service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]</code><br/><b>Flowable BPMN Process Engine</b><br/><i>[Component: service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17]</i>"]:::component
   end
   SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
-  SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store (planned)</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
+  SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   class SYS_CONTROL_PLANE_CNT_WORKFLOW sysBoundary
   style SYS_CONTROL_PLANE_CNT_WORKFLOW fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-WORKFLOW-01]<br/>Start and advance BPMN<br/>approval/lifecycle workflows and…"| SYS_CONTROL_PLANE_CNT_WORKFLOW_CMP_ENGINE
@@ -46,9 +46,9 @@ flowchart TD
 | ID | Name | Kind | Type / technology | Status | Standards |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | active | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
-| `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | planned | PostgreSQL 16, ACID |
-| `[SYS-CONTROL-PLANE.CNT-WORKFLOW]` | Workflow Engine | Container | service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16 | planned | BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x |
-| `[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]` | Flowable BPMN Process Engine | Component | service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17 | planned | — |
+| `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | active | PostgreSQL 16, ACID |
+| `[SYS-CONTROL-PLANE.CNT-WORKFLOW]` | Workflow Engine | Container | service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16 | active | BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x |
+| `[SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE]` | Flowable BPMN Process Engine | Component | service; Flowable Open Source 8.0.0, BPMN 2.0, JDK 17 | active | — |
 
 ### Node notes
 
@@ -61,5 +61,5 @@ flowchart TD
 
 | Relationship IDs | From | To | Action | Protocol | Sync | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `[REL-API-WORKFLOW-01]` | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | [SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE] Flowable BPMN Process Engine | Start and advance BPMN approval/lifecycle workflows and complete human and external tasks | REST / HTTPS / JSON | sync | planned |
-| `[REL-WORKFLOW-DB-01]` | [SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE] Flowable BPMN Process Engine | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist process definitions, runtime executions, human tasks and history in the Flowable schema | PostgreSQL wire protocol / TLS | sync | planned |
+| `[REL-API-WORKFLOW-01]` | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | [SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE] Flowable BPMN Process Engine | Start and advance BPMN approval/lifecycle workflows and complete human and external tasks | REST / HTTPS / JSON | sync | active |
+| `[REL-WORKFLOW-DB-01]` | [SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE] Flowable BPMN Process Engine | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist process definitions, runtime executions, human tasks and history in the Flowable schema | PostgreSQL wire protocol / TLS | sync | active |

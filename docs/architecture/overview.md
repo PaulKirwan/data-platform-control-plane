@@ -7,8 +7,12 @@ Compiled views live under `docs/architecture/`; start with the generated
 [`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
 [`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
 
-> All control-plane components are currently `planned`. The D4 sidecar is the
-> architecture source of truth; the generated diagrams are compiled views.
+> Stage 0 governance is complete and the Stage 1/Stage 2 substrate components
+> (`CNT-API`, `CNT-DB`, `CNT-WORKFLOW`, RBAC, audit, contracts, trust, Git sync,
+> catalog and deployment/workflow API) are `active` in the D4 sidecar. Canvas
+> UI, deployment engine/adapters and physical targets remain `planned` until
+> their stages land. See [threat model](../security/threat-model.md) and
+> [observability/audit contract](../operations/observability-audit-contract.md).
 
 ## System boundary
 
@@ -177,8 +181,17 @@ staged in the plan.
 
 ## Observability, audit and security baseline
 
+- Threat model and observability/audit contract: [threat model](../security/threat-model.md)
+  and [observability/audit contract](../operations/observability-audit-contract.md).
+- Implemented package layout under `src/control_plane/`: `api/` (FastAPI),
+  `core/` (settings/errors), `identity/` (OIDC/profiles/RBAC),
+  `observability/` (audit/OTLP), `contracts/` (schema validator), `domain/`
+  (trust cards/gates), `persistence/` (PostgreSQL repository/migrations),
+  `workflow/` (BPMN/Flowable/service/definitions) and `git/` (provider/manifest
+  sync/webhooks/canvas PRs).
 - Every mutation and deployment step produces an immutable audit record with
-  actor, principal, project profile, outcome and correlation ID.
+  actor, principal, project profile, outcome and correlation ID; PostgreSQL
+  audit rows are append-only.
 - OTLP logs, metrics and traces are emitted to the platform observability
   pipeline; telemetry failures never block core mutations.
 - Authorization and IdP failures fail closed; secrets/credentials stay outside

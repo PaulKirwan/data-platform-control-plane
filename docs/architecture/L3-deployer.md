@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=293ce217c541d919ddb23eee65aa0c91bbd495e0341fc46161fe6ee7a9920819 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=d79b1294413f833f122f493631eeab4f6f99f61f929a8097ee56d39546e36c2a sidecar-sha256=2a3df7e20d5c134a41ee40fbeeb0dee000d28980057d7d95b551c63586fe8ee4 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -39,7 +39,7 @@ flowchart TD
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
-  SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store (planned)</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
+  SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   class SYS_CONTROL_PLANE_CNT_DEPLOYER sysBoundary
   style SYS_CONTROL_PLANE_CNT_DEPLOYER fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
@@ -61,7 +61,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `[EXT-DATA-PLATFORM]` | Open Standards Data Platform | External | external_system | — | OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka |
 | `[EXT-IDP]` | Platform OIDC Identity Provider | External | external_system | — | OIDC Core 1.0, OAuth 2.0 Client Credentials |
-| `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | planned | PostgreSQL 16, ACID |
+| `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | active | PostgreSQL 16, ACID |
 | `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` | Deployment Engine | Container | service; Python 3.12, OIDC client, Unity Catalog REST client | planned | OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST |
 | `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]` | Apply and Rollback Executor | Component | module; Python 3.12 | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]` | Database Adapter (Unity Catalog / Iceberg) | Component | module; Python 3.12, Unity Catalog REST, Iceberg REST | planned | — |
