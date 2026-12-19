@@ -1,20 +1,19 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
 import { useEffect, useState } from "react";
 
-import { THEMES, THEME_LABELS, applyTheme, persistTheme, resolveInitialTheme } from "../theme";
-import type { Theme } from "../theme";
+import { ALEMBIC_THEMES, getTheme, setTheme } from "../theme";
+import type { AlembicTheme } from "../theme";
 
 export function ThemeSwitcher({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme>(() => resolveInitialTheme());
+  const [theme, setCurrent] = useState<AlembicTheme>(() => getTheme());
 
   useEffect(() => {
-    applyTheme(theme);
+    setTheme(theme);
   }, [theme]);
 
-  function select(next: Theme) {
+  function select(next: AlembicTheme) {
+    setCurrent(next);
     setTheme(next);
-    persistTheme(next);
-    applyTheme(next);
   }
 
   return (
@@ -23,15 +22,16 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       role="group"
       aria-label="Theme"
     >
-      {THEMES.map((option) => (
+      {ALEMBIC_THEMES.map((option) => (
         <button
-          key={option}
+          key={option.id}
           type="button"
-          className={`cp-theme-option${option === theme ? " is-active" : ""}`}
-          aria-pressed={option === theme}
-          onClick={() => select(option)}
+          title={option.description}
+          className={`cp-theme-option${option.id === theme ? " is-active" : ""}`}
+          aria-pressed={option.id === theme}
+          onClick={() => select(option.id)}
         >
-          {THEME_LABELS[option]}
+          {option.label}
         </button>
       ))}
     </div>

@@ -16,17 +16,20 @@ vi.mock("@xyflow/react", () => ({
     edges,
     onConnect,
     nodeTypes,
+    fitViewOptions,
   }: {
     nodes: { id: string; data: { asset: AssetDefinition } }[];
     edges: unknown[];
     onConnect: (connection: { source: string; target: string }) => void;
     nodeTypes?: Record<string, unknown>;
+    fitViewOptions?: { maxZoom?: number };
   }) => (
     <div
       data-testid="react-flow"
       data-nodes={nodes.map((node) => node.id).join(",")}
       data-edges={edges.length}
       data-nodetypes={Object.keys(nodeTypes ?? {}).join(",")}
+      data-maxzoom={String(fitViewOptions?.maxZoom ?? "")}
     >
       <button
         type="button"
@@ -86,6 +89,18 @@ describe("AssetNode", () => {
 });
 
 describe("WorkspaceCanvas", () => {
+  it("uses the dot-grid canvas instead of a library background", () => {
+    render(
+      <WorkspaceCanvas
+        workspaceId="ws-1"
+        assets={[asset("orders-db")]}
+        permissions={["asset.read"]}
+      />,
+    );
+    expect(screen.getByTestId("workspace-canvas")).toHaveClass("canvas-dot-grid");
+    expect(screen.queryByTestId("background")).not.toBeInTheDocument();
+  });
+
   it("registers the asset node type so nodes render their asset", () => {
     render(
       <WorkspaceCanvas
@@ -95,6 +110,7 @@ describe("WorkspaceCanvas", () => {
       />,
     );
     expect(screen.getByTestId("react-flow").getAttribute("data-nodetypes")).toBe("asset");
+    expect(screen.getByTestId("react-flow").getAttribute("data-maxzoom")).toBe("1");
   });
 
   it("renders graph, creates drafts from palette and links connections", () => {

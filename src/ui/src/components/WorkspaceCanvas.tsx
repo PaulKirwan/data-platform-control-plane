@@ -1,7 +1,7 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
 // @arch-rel: REL-CANVAS-API-01
 // @arch-rel: REL-BUILDER-CANVAS-01
-import { Background, Controls, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import { Controls, ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useMemo, useState } from "react";
@@ -135,7 +135,7 @@ export function WorkspaceCanvas({
           {canWrite ? "Add one from the palette to start the topology." : "Ask a builder to add assets."}
         </p>
       ) : (
-        <div className="cp-canvas" data-testid="workspace-canvas">
+        <div className="cp-canvas canvas-dot-grid" data-testid="workspace-canvas">
           <ReactFlowProvider>
             <ReactFlow
               nodeTypes={NODE_TYPES}
@@ -146,11 +146,11 @@ export function WorkspaceCanvas({
               }))}
               onConnect={(connection) => void handleConnect(connection)}
               fitView
+              fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
               nodesDraggable={canWrite}
               nodesConnectable={canWrite}
               elementsSelectable
             >
-              <Background />
               <Controls />
             </ReactFlow>
           </ReactFlowProvider>

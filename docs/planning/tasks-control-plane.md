@@ -302,10 +302,14 @@
 
 ### [CP-T-106] Token and theme-layer migration (P0)
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME` / `DEC-CP-015`
 - **Depends on:** CP-T-105
-- **Acceptance:** tokens renamed to the revised specification, spacing/density/transition tokens added, status backgrounds derived, zero-flash script in `index.html`, theme API aligned, tests updated.
+- **Acceptance:**
+  - [x] Tokens renamed to the revised specification; spacing, radius-pill, row-height and transition tokens added; status backgrounds derived with `color-mix`
+  - [x] Zero-flash inline script in `index.html`; theme API is `ALEMBIC_THEMES` / `getTheme` / `setTheme` with no operating-system fallback
+  - [x] Dot-grid canvas, tabular numerals per the specification, insight face reserved for insight text, Geist Sans bundled
+  - [x] Tests updated (44 UI tests) and a three-theme visual check; canvas spacing fixed so edge labels fit
 
 ### [CP-T-107] App shell, DIKW rail and command palette (P1)
 
@@ -340,9 +344,9 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 31 |
-| Done | 23 |
+| Done | 24 |
 | In progress | 0 |
-| Todo | 8 |
+| Todo | 6 |
 | Blocked | 0 |
 
 ## Done definition

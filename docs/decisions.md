@@ -328,3 +328,19 @@ module behaviour and that no colour literal lives outside `themes.css`. The
 sidecar models the layer as `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME` with
 `REL-CANVAS-THEME-01`.
 
+**Amendment (2026-12-19, `CP-T-106`):** The revised specification
+(`docs/planning/alembic-design-system-specification.md`) supersedes the earlier
+theme specification and is authoritative. Conflicts resolved with the product
+owner:
+
+- No `prefers-color-scheme` fallback: the theme is `optical-prism` unless a
+  theme is stored under `alembic-theme`. The zero-flash inline script in
+  `index.html` applies it before stylesheets render.
+- Status backgrounds are derived with `color-mix` from `--status-ok`,
+  `--status-warn` and `--status-error`; no background tokens are added.
+- `--font-insight` is reserved for insight text (serif in
+  `architectural-atelier`); headings stay on `--font-sans`.
+- `Geist Sans` is bundled for `mission-control`.
+- The theme module exposes `ALEMBIC_THEMES`, `getTheme()` and `setTheme()` as
+  the specification names them.
+

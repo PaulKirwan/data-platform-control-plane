@@ -116,7 +116,7 @@ export function layoutPositions(assets: AssetDefinition[]): Record<string, Canva
   const positions: Record<string, CanvasPosition> = {};
   sorted.forEach((asset, index) => {
     positions[asset.id] = {
-      x: 40 + (index % 3) * 280,
+      x: 40 + (index % 3) * 360, // room for the edge label between 230px nodes
       y: 40 + Math.floor(index / 3) * 180,
     };
   });

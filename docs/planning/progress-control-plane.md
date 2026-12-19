@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Token and theme-layer migration to the revised design system (P0)
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-106` (D4-first) — Recorded the product decisions in `DEC-CP-015` (revised specification authoritative, no operating-system fallback, derived status backgrounds, insight-face scope, bundled Geist Sans, `getTheme`/`setTheme`), marked the earlier theme specification superseded, opened `EWP-CONTROL-PLANE-09`, then implemented test-first.
+- [x] `themes.css` rewritten on the revised token set: shared base tokens (fonts, radii, spacing, row heights, transition) and the three themes with `--bg-surface-subtle`, `--border-default`, `--dikw-action-fg`, `--status-ok/warn/error` and `--grid-dot-color`; the retired names are gone.
+- [x] `styles.css` migrated: new names, derived status backgrounds, spacing scale, `.canvas-dot-grid` on the topology canvas instead of the library background, tabular numerals on metrics, tables and code, and `.cp-insight` as the only user of the insight face.
+- [x] `theme.ts` exposes `ALEMBIC_THEMES`, `getTheme()` and `setTheme()`; the zero-flash inline script in `index.html` applies the stored theme before the stylesheets render; Geist Sans is bundled.
+- [x] Fixed a regression the migration exposed: with the tighter node metrics the canvas zoomed in until the edge label was hidden behind a node. Column spacing is now 360 px and `fitView` is capped at zoom 1, both covered by tests.
+- [x] Verification: 44 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests pass; three-theme visual check of the preview build (`docs/evidence/ui-theme/p0-*.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. `CP-T-107` app shell, DIKW rail and command palette.
+2. `CP-T-108` Workspace and Catalog views.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-10`: token migration tests, build, backend suite and the three-theme visual check.
+
 ## 2026-12-19 — UX design for the revised design system
 
 **Status after session:** on-track

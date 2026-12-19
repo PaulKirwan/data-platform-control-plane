@@ -1,13 +1,14 @@
 /* Component styles for the Alembic control plane.
  *
- * Every colour, font and radius comes from the design tokens in
- * styles/themes.css (optical-prism | mission-control | architectural-atelier).
- * No colour literals belong in this file; the theme test enforces it.
+ * Tokens and rules: docs/planning/alembic-design-system-specification.md.
+ * Every colour, font, radius and spacing value comes from tokens.css
+ * (themes.css); no colour literals belong in this file and the theme test
+ * enforces it.
  *
- * "Earned colour": data layers stay muted and monospaced (--dikw-data,
- * --font-mono), structure uses borders (--border-*), the insight accent marks
- * selection and focus (--dikw-insight), and the action accent is reserved for
- * primary actions and alerts (--dikw-action, --status-*).
+ * Earned colour: the data layer stays quiet and monospaced (--dikw-data,
+ * --font-mono), structure uses borders (--border-default / --border-strong),
+ * the insight accent marks insight, selection and focus (--dikw-insight), and
+ * the action accent is reserved for interactive triggers (--dikw-action).
  */
 
 * {
@@ -19,6 +20,7 @@ body {
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  transition: var(--theme-transition);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -26,9 +28,9 @@ h1,
 h2,
 h3,
 h4 {
-  margin: 0 0 0.45rem;
+  margin: 0 0 var(--space-2);
   line-height: 1.25;
-  font-family: var(--font-heading);
+  font-family: var(--font-sans);
   color: var(--text-primary);
 }
 
@@ -45,7 +47,7 @@ h3 {
 }
 
 p {
-  margin: 0.35rem 0;
+  margin: var(--space-1) 0;
 }
 
 a {
@@ -56,10 +58,18 @@ code {
   background: var(--dikw-data-bg);
   color: var(--text-secondary);
   border-radius: var(--radius-sm);
-  padding: 0.08rem 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.86em;
+  padding: 1px var(--space-1);
   word-break: break-word;
+}
+
+/* Telemetry and metrics never jitter: monospaced, tabular numerals. */
+.metric,
+.data-table td,
+.cp-table td,
+code,
+pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
@@ -67,30 +77,36 @@ code {
   outline-offset: 2px;
 }
 
+/* Subtle dot grid for the topology canvas. */
+.canvas-dot-grid {
+  background-image: radial-gradient(var(--grid-dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 .cp-login {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 2rem;
+  padding: var(--space-8);
 }
 
 .cp-login-card {
   max-width: 34rem;
   background: var(--bg-surface-elevated);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 2rem;
+  padding: var(--space-8);
   box-shadow: var(--shadow-card);
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .cp-app {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 1rem 1.25rem 3rem;
+  padding: var(--space-4) var(--space-6) var(--space-8);
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .cp-topbar,
@@ -99,30 +115,31 @@ code {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .cp-panel {
   background: var(--bg-surface);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 1rem;
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
   display: grid;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 
 .cp-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .cp-tab {
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  border-radius: 999px;
-  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
   font: inherit;
 }
@@ -136,15 +153,15 @@ code {
 .cp-theme-switch {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .cp-theme-option {
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  border-radius: 999px;
-  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
   font-size: 0.8rem;
   cursor: pointer;
   font-family: inherit;
@@ -158,16 +175,16 @@ code {
 
 .cp-button {
   border: var(--border-width) solid var(--border-strong);
-  background: var(--bg-surface);
+  background: var(--bg-surface-subtle);
   color: var(--text-primary);
   border-radius: var(--radius-md);
-  padding: 0.45rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
   font: inherit;
 }
 
 .cp-button:hover:not(:disabled) {
-  background: var(--bg-surface-muted);
+  border-color: var(--dikw-info);
 }
 
 .cp-button:disabled {
@@ -175,10 +192,11 @@ code {
   cursor: not-allowed;
 }
 
+/* The single primary trigger per context. */
 .cp-button-primary {
   background: var(--dikw-action);
   border-color: var(--dikw-action);
-  color: var(--text-inverse);
+  color: var(--dikw-action-fg);
 }
 
 .cp-button-primary:hover:not(:disabled) {
@@ -187,18 +205,19 @@ code {
 }
 
 .cp-button-danger {
-  border-color: var(--status-error);
+  background: var(--bg-surface-subtle);
+  border-color: color-mix(in srgb, var(--status-error) 55%, transparent);
   color: var(--status-error);
 }
 
 .cp-button-danger:hover:not(:disabled) {
-  background: var(--status-error-bg);
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
 }
 
 .cp-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -214,34 +233,64 @@ code {
 .cp-alert,
 .cp-notice {
   border-radius: var(--radius-md);
-  padding: 0.55rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   margin: 0;
   border: var(--border-width) solid transparent;
 }
 
 .cp-alert {
-  background: var(--status-error-bg);
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
   color: var(--status-error);
   border-color: color-mix(in srgb, var(--status-error) 35%, transparent);
 }
 
 .cp-notice {
-  background: var(--status-healthy-bg);
-  color: var(--status-healthy);
-  border-color: color-mix(in srgb, var(--status-healthy) 35%, transparent);
+  background: color-mix(in srgb, var(--status-ok) 12%, transparent);
+  color: var(--status-ok);
+  border-color: color-mix(in srgb, var(--status-ok) 35%, transparent);
+}
+
+/* Insight layer: plain-English summaries, confidence, anomalies. */
+.cp-insight {
+  border: var(--border-width) solid color-mix(in srgb, var(--dikw-insight) 35%, transparent);
+  background: var(--dikw-insight-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  font-family: var(--font-insight);
+}
+
+.cp-insight h3 {
+  margin: 0;
+  font: 600 0.75rem var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dikw-insight);
+}
+
+.cp-insight p {
+  margin: 0;
+  font: 400 1rem/1.45 var(--font-insight);
+  color: var(--text-primary);
+}
+
+.cp-insight .confidence {
+  font: 500 0.72rem var(--font-mono);
+  color: var(--text-muted);
 }
 
 .cp-empty {
   color: var(--text-muted);
-  padding: 0.9rem;
-  background: var(--bg-surface-muted);
+  padding: var(--space-4);
+  background: var(--bg-surface-subtle);
   border: var(--border-width) dashed var(--border-strong);
   border-radius: var(--radius-md);
 }
 
 .cp-field {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: 0.88rem;
   color: var(--text-secondary);
 }
@@ -256,27 +305,27 @@ code {
   color: var(--text-primary);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-md);
-  padding: 0.42rem 0.55rem;
+  padding: var(--space-2);
   background: var(--bg-surface);
 }
 
 .cp-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
   align-items: end;
 }
 
 .cp-create-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 
 .cp-inline-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -284,14 +333,14 @@ code {
   width: 100%;
 }
 
-/* Workspace canvas: map the React Flow variables to Alembic tokens so the
-   library surface follows the active theme. */
+/* Workspace canvas: the React Flow surface follows the active theme; the dot
+   grid comes from .canvas-dot-grid on the container. */
 .cp-canvas {
   height: 440px;
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  --xy-background-color: var(--bg-surface);
+  --xy-background-color: transparent;
   --xy-node-background-color-default: var(--bg-surface);
   --xy-node-border-default: var(--border-width) solid var(--border-strong);
   --xy-node-color-default: var(--text-primary);
@@ -302,9 +351,9 @@ code {
   --xy-handle-background-color-default: var(--dikw-data);
   --xy-handle-border-color-default: var(--bg-surface);
   --xy-controls-button-background-color-default: var(--bg-surface);
-  --xy-controls-button-background-color-hover-default: var(--bg-surface-muted);
+  --xy-controls-button-background-color-hover-default: var(--bg-surface-subtle);
   --xy-controls-button-color-default: var(--text-secondary);
-  --xy-controls-button-border-color-default: var(--border-subtle);
+  --xy-controls-button-border-color-default: var(--border-default);
 }
 
 .cp-asset-node {
@@ -313,9 +362,9 @@ code {
   background: var(--bg-surface);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-md);
-  padding: 0.5rem 0.6rem;
+  padding: var(--space-2) var(--space-3);
   display: grid;
-  gap: 0.3rem;
+  gap: var(--space-1);
   box-shadow: var(--shadow-card);
   color: var(--text-primary);
   font-size: 0.82rem;
@@ -331,7 +380,7 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .cp-asset-node-name {
@@ -340,7 +389,7 @@ code {
 
 .cp-asset-node-kind {
   font-size: 0.7rem;
-  padding: 0.05rem 0.4rem;
+  padding: 0 var(--space-2);
   white-space: nowrap;
 }
 
@@ -348,7 +397,7 @@ code {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-2);
   color: var(--text-muted);
   font-size: 0.74rem;
 }
@@ -357,33 +406,27 @@ code {
   font-size: 0.95em;
 }
 
-.cp-canvas .react-flow__background circle,
-.cp-canvas .react-flow__background path {
-  fill: var(--canvas-grid-color);
-  stroke: var(--canvas-grid-color);
-}
-
 .cp-palette {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 .cp-badge {
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
   font-size: 0.8rem;
 }
 
 .cp-badge-muted {
-  background: var(--bg-surface-muted);
+  background: var(--bg-surface-subtle);
   color: var(--text-muted);
 }
 
 .cp-status {
   display: inline-block;
-  border-radius: 999px;
-  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  padding: 1px var(--space-2);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -392,21 +435,21 @@ code {
 .cp-status-freshness-fresh,
 .cp-status-quality-passing,
 .cp-status-health-healthy {
-  background: var(--status-healthy-bg);
-  color: var(--status-healthy);
+  background: color-mix(in srgb, var(--status-ok) 12%, transparent);
+  color: var(--status-ok);
 }
 
 .cp-status-trust-trusted-with-warnings,
 .cp-status-health-degraded,
 .cp-status-freshness-stale {
-  background: var(--status-warning-bg);
-  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warn) 14%, transparent);
+  color: var(--status-warn);
 }
 
 .cp-status-trust-untrusted,
 .cp-status-quality-failing,
 .cp-status-health-unhealthy {
-  background: var(--status-error-bg);
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
   color: var(--status-error);
 }
 
@@ -416,14 +459,14 @@ code {
 .cp-status-health-unknown,
 .cp-status-task,
 .cp-status-deployment {
-  background: var(--bg-surface-muted);
+  background: var(--bg-surface-subtle);
   color: var(--text-muted);
 }
 
 .cp-catalog-grid {
   display: grid;
   grid-template-columns: minmax(220px, 300px) 1fr;
-  gap: 1rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -440,19 +483,19 @@ code {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .cp-product-item,
 .cp-deployment-item {
   width: 100%;
   text-align: left;
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
-  padding: 0.6rem;
+  padding: var(--space-3);
   display: grid;
-  gap: 0.2rem;
+  gap: var(--space-1);
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -465,17 +508,17 @@ code {
 }
 
 .cp-trust-card {
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 0.9rem;
+  padding: var(--space-4);
   display: grid;
-  gap: 0.8rem;
+  gap: var(--space-3);
 }
 
 .cp-detail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.55rem;
+  gap: var(--space-3);
   margin: 0;
 }
 
@@ -487,7 +530,7 @@ code {
 }
 
 .cp-detail-grid dd {
-  margin: 0.12rem 0 0;
+  margin: 2px 0 0;
   word-break: break-word;
 }
 
@@ -500,14 +543,14 @@ code {
 .cp-table caption {
   text-align: left;
   color: var(--text-muted);
-  padding-bottom: 0.35rem;
+  padding-bottom: var(--space-2);
 }
 
 .cp-table th,
 .cp-table td {
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-default);
   text-align: left;
-  padding: 0.45rem;
+  padding: var(--space-2) var(--space-3);
   vertical-align: top;
   word-break: break-word;
 }
@@ -517,33 +560,24 @@ code {
   font-weight: 600;
 }
 
-/* Numeric KPIs, timestamps, row counts and table columns never jitter. */
-.cp-table th,
-.cp-table td,
-.cp-detail-grid dd,
-.cp-status,
-.cp-badge {
-  font-variant-numeric: tabular-nums;
-}
-
 .cp-task {
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 0.8rem;
+  padding: var(--space-3);
   display: grid;
-  gap: 0.6rem;
+  gap: var(--space-3);
 }
 
 .cp-task-header {
   display: flex;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .cp-task-actions {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .cp-hint {
@@ -553,28 +587,28 @@ code {
 
 .cp-gate {
   border-radius: var(--radius-md);
-  padding: 0.55rem 0.7rem;
+  padding: var(--space-2) var(--space-3);
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .cp-gate.is-allowed {
-  background: var(--status-healthy-bg);
+  background: color-mix(in srgb, var(--status-ok) 12%, transparent);
 }
 
 .cp-gate.is-blocked {
-  background: var(--status-error-bg);
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
 }
 
 .cp-gate ul {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-left: var(--space-4);
 }
 
 .cp-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-2);
 }
 
 .cp-chip {
@@ -587,11 +621,11 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .cp-row {
-  border-bottom: var(--border-width) solid var(--border-subtle);
-  padding: 0.4rem 0;
+  border-bottom: var(--border-width) solid var(--border-default);
+  padding: var(--space-2) 0;
 }

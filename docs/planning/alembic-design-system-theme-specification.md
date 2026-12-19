@@ -1,5 +1,7 @@
 # Alembic — Control Plane Design System & Theme Specification
 
+> **Superseded on 2026-12-19** by [`alembic-design-system-specification.md`](alembic-design-system-specification.md), which renames several tokens and adds the spacing and density scale, the DIKW layout rules, the 4-stage rail and the command palette requirement. Kept for history; do not implement from this file.
+
 > **Purpose:** This specification is written for an AI coding agent or frontend engineer building the **Alembic** open-source data platform web control plane. Follow these tokens, architectural rules, and component guidelines precisely to preserve the **Data → Information → Insight → Action (DIKW)** identity across all three end-user switchable themes.
 
 ---

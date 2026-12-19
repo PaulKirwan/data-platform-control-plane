@@ -1,23 +1,42 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
 // @arch-rel: REL-CANVAS-THEME-01
-export const THEMES = ["optical-prism", "mission-control", "architectural-atelier"] as const;
+//
+// Theme module: docs/planning/alembic-design-system-specification.md §4.
+// The stored theme is applied by the inline script in index.html before the
+// stylesheets render; this module reads and changes it at runtime. There is no
+// operating-system colour-scheme fallback: the default is optical-prism.
 
-export type Theme = (typeof THEMES)[number];
+export type AlembicTheme = "optical-prism" | "mission-control" | "architectural-atelier";
 
-export const DEFAULT_THEME: Theme = "optical-prism";
-export const DARK_THEME: Theme = "mission-control";
-export const STORAGE_KEY = "alembic-theme";
+export type Theme = AlembicTheme;
 
-export const THEME_LABELS: Record<Theme, string> = {
-  "optical-prism": "Optical Prism",
-  "mission-control": "Mission Control",
-  "architectural-atelier": "Architectural Atelier",
-};
+const STORAGE_KEY = "alembic-theme";
 
-export interface ThemeEnvironment {
-  storage?: Pick<Storage, "getItem" | "setItem"> | null;
-  prefersDark?: boolean;
-}
+export { STORAGE_KEY };
+
+export const DEFAULT_THEME: AlembicTheme = "optical-prism";
+
+export const ALEMBIC_THEMES: ReadonlyArray<{
+  id: AlembicTheme;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "optical-prism",
+    label: "Optical Prism",
+    description: "Light, crisp architectural contrast",
+  },
+  {
+    id: "mission-control",
+    label: "Mission Control",
+    description: "Dark, low-glare telemetry",
+  },
+  {
+    id: "architectural-atelier",
+    label: "Architectural Atelier",
+    description: "Warm editorial briefing book",
+  },
+];
 
 function safeStorage(): Storage | null {
   try {
@@ -27,51 +46,25 @@ function safeStorage(): Storage | null {
   }
 }
 
-function prefersDarkScheme(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  );
+export function isTheme(value: unknown): value is AlembicTheme {
+  return ALEMBIC_THEMES.some((theme) => theme.id === value);
 }
 
-export function isTheme(value: unknown): value is Theme {
-  return typeof value === "string" && (THEMES as readonly string[]).includes(value);
+/** The stored theme, or the default. Never consults the OS colour scheme. */
+export function getTheme(): AlembicTheme {
+  const stored = safeStorage()?.getItem(STORAGE_KEY) ?? null;
+  return isTheme(stored) ? stored : DEFAULT_THEME;
 }
 
-export function resolveInitialTheme(env: ThemeEnvironment = {}): Theme {
-  const storage = env.storage === undefined ? safeStorage() : env.storage;
-  const stored = storage?.getItem(STORAGE_KEY) ?? null;
-  if (isTheme(stored)) {
-    return stored;
+/** Apply a theme to the document root and persist it. */
+export function setTheme(theme: AlembicTheme): void {
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", theme);
   }
-  const prefersDark = env.prefersDark === undefined ? prefersDarkScheme() : env.prefersDark;
-  return prefersDark ? DARK_THEME : DEFAULT_THEME;
-}
-
-export function applyTheme(
-  theme: Theme,
-  root: HTMLElement | null = typeof document === "undefined" ? null : document.documentElement,
-): void {
-  if (root) {
-    root.dataset.theme = theme;
-  }
-}
-
-export function persistTheme(
-  theme: Theme,
-  storage: Pick<Storage, "setItem"> | null = safeStorage(),
-): void {
   try {
-    storage?.setItem(STORAGE_KEY, theme);
+    safeStorage()?.setItem(STORAGE_KEY, theme);
   } catch {
     // Storage can be unavailable (private mode, disabled storage); the theme
     // still applies for the session.
   }
-}
-
-export function initTheme(env: ThemeEnvironment = {}): Theme {
-  const theme = resolveInitialTheme(env);
-  applyTheme(theme);
-  return theme;
 }

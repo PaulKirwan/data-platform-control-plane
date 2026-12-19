@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alembic Control Plane</title>
+    <script>
+      (function () {
+        var valid = ['optical-prism', 'mission-control', 'architectural-atelier'];
+        var theme = 'optical-prism';
+        try {
+          var saved = localStorage.getItem('alembic-theme');
+          if (valid.indexOf(saved) >= 0) {
+            theme = saved;
+          }
+        } catch (error) {
+          // Storage unavailable: keep the default theme.
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <script src="/config.js"></script>
   </head>
   <body>

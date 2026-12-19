@@ -1,33 +1,18 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+// @arch-rel: REL-CANVAS-THEME-01
 import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative, resolve } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeSwitcher } from "../src/components/ThemeSwitcher";
-import {
-  DEFAULT_THEME,
-  STORAGE_KEY,
-  THEMES,
-  applyTheme,
-  persistTheme,
-  resolveInitialTheme,
-} from "../src/theme";
+import { ALEMBIC_THEMES, DEFAULT_THEME, STORAGE_KEY, getTheme, setTheme } from "../src/theme";
+import type { AlembicTheme } from "../src/theme";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, "../src");
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      values.set(key, value);
-    },
-    values,
-  };
-}
+const indexHtml = readFileSync(resolve(here, "../index.html"), "utf8");
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -39,67 +24,128 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("theme module", () => {
-  it("exposes the three specification themes with optical-prism as the default", () => {
-    expect(THEMES).toEqual(["optical-prism", "mission-control", "architectural-atelier"]);
+const BASE_TOKENS = [
+  "--font-sans",
+  "--font-mono",
+  "--font-insight",
+  "--radius-sm",
+  "--radius-md",
+  "--radius-lg",
+  "--radius-pill",
+  "--space-1",
+  "--space-2",
+  "--space-3",
+  "--space-4",
+  "--space-6",
+  "--space-8",
+  "--border-width",
+  "--row-height-compact",
+  "--row-height-default",
+  "--theme-transition",
+];
+
+const THEME_TOKENS = [
+  "--bg-canvas",
+  "--bg-surface",
+  "--bg-surface-subtle",
+  "--bg-surface-elevated",
+  "--border-default",
+  "--border-strong",
+  "--text-primary",
+  "--text-secondary",
+  "--text-muted",
+  "--dikw-data",
+  "--dikw-data-bg",
+  "--dikw-info",
+  "--dikw-info-bg",
+  "--dikw-insight",
+  "--dikw-insight-bg",
+  "--dikw-action",
+  "--dikw-action-hover",
+  "--dikw-action-bg",
+  "--dikw-action-fg",
+  "--status-ok",
+  "--status-warn",
+  "--status-error",
+  "--shadow-card",
+  "--grid-dot-color",
+];
+
+const RETIRED_TOKENS = [
+  "--bg-surface-muted",
+  "--border-subtle",
+  "--text-inverse",
+  "--font-heading",
+  "--canvas-grid-color",
+  "--status-healthy",
+  "--status-warning",
+  "--status-healthy-bg",
+  "--status-warning-bg",
+  "--status-error-bg",
+];
+
+function themeBlock(css: string, theme: AlembicTheme): string {
+  const start = css.search(new RegExp(`\\[data-theme=['"]${theme}['"]\\]`));
+  expect(start, `selector for ${theme}`).toBeGreaterThanOrEqual(0);
+  return css.slice(start, css.indexOf("}", start));
+}
+
+describe("theme module (specification §4)", () => {
+  it("lists the three themes with labels and descriptions", () => {
+    expect(ALEMBIC_THEMES.map((theme) => theme.id)).toEqual([
+      "optical-prism",
+      "mission-control",
+      "architectural-atelier",
+    ]);
+    for (const theme of ALEMBIC_THEMES) {
+      expect(theme.label.length).toBeGreaterThan(0);
+      expect(theme.description.length).toBeGreaterThan(0);
+    }
     expect(DEFAULT_THEME).toBe("optical-prism");
     expect(STORAGE_KEY).toBe("alembic-theme");
   });
 
-  it("restores a stored theme", () => {
-    const storage = memoryStorage({ [STORAGE_KEY]: "mission-control" });
-    expect(resolveInitialTheme({ storage, prefersDark: false })).toBe("mission-control");
+  it("restores a stored theme and defaults to optical-prism otherwise", () => {
+    window.localStorage.setItem(STORAGE_KEY, "mission-control");
+    expect(getTheme()).toBe("mission-control");
+    window.localStorage.setItem(STORAGE_KEY, "solarized");
+    expect(getTheme()).toBe("optical-prism");
+    window.localStorage.clear();
+    expect(getTheme()).toBe("optical-prism");
   });
 
-  it("falls back to mission-control on a dark first visit", () => {
-    expect(resolveInitialTheme({ storage: memoryStorage(), prefersDark: true })).toBe(
-      "mission-control",
-    );
+  it("never falls back to the operating-system colour scheme", () => {
+    const matchMedia = vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("matchMedia", matchMedia);
+    window.localStorage.clear();
+    expect(getTheme()).toBe("optical-prism");
+    expect(matchMedia).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
-  it("falls back to optical-prism otherwise", () => {
-    expect(resolveInitialTheme({ storage: memoryStorage(), prefersDark: false })).toBe(
-      "optical-prism",
-    );
-    expect(resolveInitialTheme({ storage: null, prefersDark: false })).toBe("optical-prism");
-  });
-
-  it("ignores an unknown stored value", () => {
-    const storage = memoryStorage({ [STORAGE_KEY]: "solarized" });
-    expect(resolveInitialTheme({ storage, prefersDark: false })).toBe("optical-prism");
-  });
-
-  it("applies the theme to the document root", () => {
-    applyTheme("architectural-atelier");
+  it("applies and persists the selected theme", () => {
+    setTheme("architectural-atelier");
     expect(document.documentElement.dataset.theme).toBe("architectural-atelier");
-    applyTheme(DEFAULT_THEME);
-  });
-
-  it("persists under alembic-theme", () => {
-    const storage = memoryStorage();
-    persistTheme("mission-control", storage);
-    expect(storage.values.get(STORAGE_KEY)).toBe("mission-control");
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("architectural-atelier");
+    setTheme(DEFAULT_THEME);
   });
 });
 
 describe("ThemeSwitcher", () => {
   beforeEach(() => {
     window.localStorage.clear();
-    applyTheme(DEFAULT_THEME);
+    setTheme(DEFAULT_THEME);
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
   });
 
   it("renders the three themes and marks the current one", () => {
     render(<ThemeSwitcher />);
-    const group = screen.getByRole("group", { name: /theme/i });
-    expect(group).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /optical prism/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: /mission control/i })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(screen.getByRole("group", { name: /theme/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /optical prism/i })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /mission control/i })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: /architectural atelier/i })).toBeInTheDocument();
   });
 
@@ -108,76 +154,46 @@ describe("ThemeSwitcher", () => {
     fireEvent.click(screen.getByRole("button", { name: /mission control/i }));
     expect(document.documentElement.dataset.theme).toBe("mission-control");
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe("mission-control");
-    expect(screen.getByRole("button", { name: /mission control/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: /mission control/i })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("restores the persisted theme on mount", () => {
     window.localStorage.setItem(STORAGE_KEY, "architectural-atelier");
     render(<ThemeSwitcher />);
     expect(document.documentElement.dataset.theme).toBe("architectural-atelier");
-    expect(screen.getByRole("button", { name: /architectural atelier/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: /architectural atelier/i })).toHaveAttribute("aria-pressed", "true");
   });
 });
 
-describe("design tokens", () => {
-  const requiredTokens = [
-    "--bg-canvas",
-    "--bg-surface",
-    "--bg-surface-elevated",
-    "--bg-surface-muted",
-    "--border-subtle",
-    "--border-strong",
-    "--text-primary",
-    "--text-secondary",
-    "--text-muted",
-    "--text-inverse",
-    "--dikw-data",
-    "--dikw-data-bg",
-    "--dikw-info",
-    "--dikw-info-bg",
-    "--dikw-insight",
-    "--dikw-insight-bg",
-    "--dikw-action",
-    "--dikw-action-hover",
-    "--dikw-action-bg",
-    "--status-healthy",
-    "--status-healthy-bg",
-    "--status-warning",
-    "--status-warning-bg",
-    "--status-error",
-    "--status-error-bg",
-    "--font-sans",
-    "--font-heading",
-    "--font-mono",
-    "--radius-sm",
-    "--radius-md",
-    "--radius-lg",
-    "--shadow-card",
-    "--border-width",
-    "--canvas-grid-color",
-  ];
+describe("design tokens (specification §2)", () => {
+  const css = readFileSync(join(src, "styles/themes.css"), "utf8");
 
-  it("themes.css defines every specification token under each theme", () => {
-    const css = readFileSync(join(src, "styles/themes.css"), "utf8");
-    for (const theme of THEMES) {
-      const start = css.indexOf(`[data-theme="${theme}"]`);
-      expect(start, `selector for ${theme}`).toBeGreaterThanOrEqual(0);
-      const end = css.indexOf("}", start);
-      const block = css.slice(start, end);
-      for (const token of requiredTokens) {
-        expect(block, `${theme} ${token}`).toContain(`${token}:`);
-      }
-      expect(block, `${theme} color-scheme`).toContain("color-scheme:");
+  it("defines the shared base tokens on :root", () => {
+    const rootBlock = css.slice(css.indexOf(":root"), css.indexOf("}", css.indexOf(":root")));
+    for (const token of BASE_TOKENS) {
+      expect(rootBlock, token).toContain(`${token}:`);
     }
-    expect(css).toContain('[data-theme="optical-prism"]');
-    expect(css).toContain(":root");
   });
+
+  it("defines every theme token under each theme", () => {
+    for (const { id } of ALEMBIC_THEMES) {
+      const block = themeBlock(css, id);
+      for (const token of THEME_TOKENS) {
+        expect(block, `${id} ${token}`).toContain(`${token}:`);
+      }
+      expect(block, `${id} color-scheme`).toContain("color-scheme:");
+    }
+  });
+
+  it("no longer defines the retired token names", () => {
+    for (const token of RETIRED_TOKENS) {
+      expect(css, token).not.toContain(`${token}:`);
+    }
+  });
+});
+
+describe("component styles (specification §2, §3, §5)", () => {
+  const css = readFileSync(join(src, "styles.css"), "utf8");
 
   it("keeps every colour literal inside themes.css", () => {
     const offenders: string[] = [];
@@ -185,25 +201,67 @@ describe("design tokens", () => {
       if (relative(src, file) === join("styles", "themes.css")) {
         continue;
       }
-      const text = readFileSync(file, "utf8");
-      const lines = text.split("\n");
-      lines.forEach((line, index) => {
-        if (/#[0-9a-fA-F]{3,8}\b/.test(line) || /\b(rgba?|hsla?)\(/.test(line)) {
-          offenders.push(`${relative(src, file)}:${index + 1}`);
-        }
-      });
+      readFileSync(file, "utf8")
+        .split("\n")
+        .forEach((line, index) => {
+          if (/#[0-9a-fA-F]{3,8}\b/.test(line) || /\b(rgba?|hsla?)\(/.test(line)) {
+            offenders.push(`${relative(src, file)}:${index + 1}`);
+          }
+        });
     }
     expect(offenders).toEqual([]);
   });
 
-  it("uses tabular numerals for numeric content", () => {
-    const css = readFileSync(join(src, "styles.css"), "utf8");
-    expect(css).toContain("font-variant-numeric: tabular-nums");
+  it("derives status backgrounds from the status tokens", () => {
+    for (const token of ["--status-ok", "--status-warn", "--status-error"]) {
+      expect(css).toContain(`color-mix(in srgb, var(${token})`);
+    }
+    for (const retired of ["--status-healthy-bg", "--status-warning-bg", "--status-error-bg"]) {
+      expect(css).not.toContain(retired);
+    }
+  });
+
+  it("uses the spacing scale", () => {
+    expect(css).toContain("var(--space-4)");
+    expect(css).toContain("var(--space-2)");
+  });
+
+  it("applies tabular numerals to metrics, data tables and code", () => {
+    const rule = css.slice(css.indexOf(".metric"), css.indexOf("}", css.indexOf(".metric")));
+    expect(rule).toContain(".data-table td");
+    expect(rule).toContain("font-variant-numeric: tabular-nums");
+  });
+
+  it("uses the dot-grid canvas", () => {
+    expect(css).toContain(".canvas-dot-grid");
+    expect(css).toContain("var(--grid-dot-color)");
+    expect(css).not.toContain("--canvas-grid-color");
   });
 
   it("maps the React Flow canvas variables to Alembic tokens", () => {
-    const css = readFileSync(join(src, "styles.css"), "utf8");
     expect(css).toContain("--xy-background-color");
-    expect(css).toContain("--canvas-grid-color");
+  });
+
+  it("reserves the insight face for insight text", () => {
+    const insightRule = css.slice(css.indexOf(".cp-insight"), css.indexOf("}", css.indexOf(".cp-insight")));
+    expect(insightRule).toContain("var(--font-insight)");
+    const headingRule = css.slice(css.indexOf("h1,"), css.indexOf("}", css.indexOf("h1,")));
+    expect(headingRule).toContain("var(--font-sans)");
+    expect(headingRule).not.toContain("var(--font-insight)");
+  });
+});
+
+describe("zero-flash initialisation (specification §1)", () => {
+  it("applies the stored theme in an inline script before the app module", () => {
+    const script = indexHtml.indexOf("alembic-theme");
+    const moduleScript = indexHtml.indexOf('type="module"');
+    expect(script).toBeGreaterThan(-1);
+    expect(moduleScript).toBeGreaterThan(script);
+    const inline = indexHtml.slice(indexHtml.lastIndexOf("<script", script), indexHtml.indexOf("</script>", script));
+    expect(inline).toContain("localStorage.getItem('alembic-theme')");
+    expect(inline).toContain("setAttribute('data-theme'");
+    for (const { id } of ALEMBIC_THEMES) {
+      expect(inline).toContain(id);
+    }
   });
 });

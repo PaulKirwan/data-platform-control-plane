@@ -234,3 +234,31 @@ requests:
     started_at: "2026-12-19T19:36:08Z"
     completed_at: "2026-12-19T20:16:08Z"
     notes: "Design-only increment under AGENT-CONTROL-PLANE-BUILDER; no application code touched."
+  - id: RUN-CONTROL-PLANE-08
+    ewp: EWP-CONTROL-PLANE-09
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "src/ui/index.html"
+          - "src/ui/package.json"
+          - "docs/**"
+        status: done
+        result: "Rewrote themes.css and styles.css on the revised token set, replaced the theme API, added the zero-flash script, bundled Geist Sans, fixed the canvas spacing and recorded the decisions and planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "44 UI Vitest tests passed (revised token set, retired names absent, derived status backgrounds, spacing scale, tabular numerals, dot grid, insight scope, zero-flash script, theme API without an operating-system fallback, canvas spacing and fitView cap); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors / 9 warnings."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-10
+    started_at: "2026-12-19T21:12:35Z"
+    completed_at: "2026-12-19T22:12:35Z"
+    notes: "P0 token and theme-layer migration under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."

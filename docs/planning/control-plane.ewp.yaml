@@ -943,3 +943,96 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T20:16:08Z"
+  - id: EWP-CONTROL-PLANE-09
+    title: "Token and theme-layer migration to the revised design system (P0)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Move the theme layer onto the revised specification: renamed tokens,
+      spacing and density scale, derived status backgrounds, insight font scope,
+      dot-grid canvas, zero-flash initialisation, the getTheme/setTheme API and
+      the bundled Geist Sans face."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Tokens and rules come from docs/planning/alembic-design-system-specification.md; the earlier specification is superseded."
+      - "No colour literals outside themes.css; status backgrounds are derived with color-mix."
+      - "The theme is optical-prism unless a theme is stored; no prefers-color-scheme fallback."
+      - "Strict TDD: failing tests first for the token names, the theme API, the zero-flash script and the insight-font scope."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Rewrite themes.css on the revised token set"
+        status: done
+        acceptance: "Base and theme tokens match the specification; no status background tokens; the spacing, radius-pill, row-height and transition tokens exist."
+      - id: T-02
+        title: "Migrate styles.css to the new tokens, dot grid and insight scope"
+        status: done
+        acceptance: "All rules use the new names, status backgrounds are derived, the canvas uses .canvas-dot-grid, tabular numerals follow the specification and the insight face is used only for insight text."
+      - id: T-03
+        title: "Theme API and zero-flash initialisation"
+        status: done
+        acceptance: "theme.ts exposes ALEMBIC_THEMES, getTheme and setTheme without a prefers-color-scheme fallback; index.html applies the stored theme before stylesheets render."
+      - id: T-04
+        title: "Fonts and verification"
+        status: done
+        acceptance: "Geist Sans is bundled; tests, build and a three-theme visual check pass."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The token test asserts the revised token set and the absence of the old names."
+        verification: test
+      - id: AC-02
+        text: "A stored theme is applied before first paint and survives reload; the default is optical-prism regardless of the OS scheme."
+        verification: test
+      - id: AC-03
+        text: "Every view still renders in the three themes with no colour literal outside themes.css."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest token, theme API, zero-flash and insight-scope tests; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the preview build"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T21:56:12Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:12:35Z"
