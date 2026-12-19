@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=329ce1c6966379eccedf3bffb8a3195c7c3901f94a39bf93c4f5a71eb36a5809 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=cd45a48d691aac7b9596d837341506f06e9927e3cc04356ef7554226d95f1c4b sidecar-sha256=89e49b7abdf6610c7f9d67f1e9c3163981ac7b7fd150dba5aff2fc339f42de87 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.9.0 -->
 # Control Plane API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-API` · **Traceability:** `SYS-CONTROL-PLANE.CNT-API`
@@ -43,7 +43,7 @@ flowchart TD
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
-  SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI (planned)</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
+  SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
   SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_API sysBoundary
@@ -90,7 +90,7 @@ Dashed connectors are asynchronous (open arrowhead).
 
 <table class="d4-table">
   <thead>
-    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Status</th><th>Standards</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -98,7 +98,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Open Standards Data Platform</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka</td>
     </tr>
     <tr>
@@ -106,7 +105,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Git Provider (GitHub or similar)</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">Git, GitHub App / signed webhooks, OIDC</td>
     </tr>
     <tr>
@@ -114,7 +112,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Platform OIDC Identity Provider</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">OIDC Core 1.0, OAuth 2.0 Client Credentials</td>
     </tr>
     <tr>
@@ -122,7 +119,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Control Plane API</td>
       <td>Container · service</td>
       <td>Python 3.12, FastAPI, Pydantic, PostgreSQL client</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x</td>
     </tr>
     <tr>
@@ -130,7 +126,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Audit and Telemetry Emitter</td>
       <td>Component · library</td>
       <td>Python 3.12, OpenTelemetry SDK</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -138,7 +133,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Project, Workspace and Product Catalog</td>
       <td>Component · module</td>
       <td>Python 3.12, Pydantic</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -146,7 +140,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Asset and Product Trust Contract Validator</td>
       <td>Component · module</td>
       <td>Python 3.12, JSON Schema 2020-12</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -154,7 +147,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deployment and Approval API</td>
       <td>Component · module</td>
       <td>Python 3.12, FastAPI</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -162,7 +154,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Git Project Manifest Sync</td>
       <td>Component · module</td>
       <td>Python 3.12, Git provider REST API, HMAC webhook verification</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -170,7 +161,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deployment Policy and Approval Engine</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -178,7 +168,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Security Group and Project Profile Engine</td>
       <td>Component · module</td>
       <td>Python 3.12, OIDC / JWKS</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -186,7 +175,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Product Trust and Health Service</td>
       <td>Component · module</td>
       <td>Python 3.12, OpenLineage, OpenTelemetry</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -194,7 +182,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Control Plane Canvas UI</td>
       <td>Container · ui</td>
       <td>React, TypeScript, Vite, React Flow</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std">OIDC Authorization Code + PKCE, WCAG 2.2 AA</td>
     </tr>
     <tr>
@@ -202,7 +189,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Control-Plane Metadata Store</td>
       <td>Container · database</td>
       <td>PostgreSQL 16, SQL migrations</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">PostgreSQL 16, ACID</td>
     </tr>
     <tr>
@@ -210,7 +196,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Workflow Engine</td>
       <td>Container · service</td>
       <td>Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x</td>
     </tr>
   </tbody>
@@ -374,7 +359,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Observe runtime freshness, quality, health and OpenLineage provenance signals</td>
       <td>HTTPS / JSON; OpenLineage / OTLP</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-06]</code></td>
@@ -401,7 +386,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Edit projects, workspaces, assets and source/destination links</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-02]</code></td>
@@ -410,7 +395,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Request plans, apply/rollback and inspect deployment audit history; Send typed authenticated requests and map API responses</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-04]</code></td>
@@ -419,7 +404,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Request plans, apply/rollback and inspect deployment audit history; Send typed authenticated requests and map API responses</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-03]</code></td>
@@ -428,7 +413,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Read effective project profiles, group mappings and principal bindings</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-05]</code></td>
@@ -437,7 +422,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Browse products and trust cards with freshness, lineage, compatibility and access scope</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>

@@ -7,14 +7,18 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stages 0–4 are implemented under `src/control_plane/` (v0.3.0):
-> OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset graph,
-> kind-specific contracts and catalog/trust cards, Git manifest sync with
-> signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task API,
-> durable deployment jobs with deterministic plans/approvals/apply/rollback,
-> Unity Catalog/Iceberg REST adapter, product service-principal broker and
-> provider-neutral keyvault broker client. Canvas UI, remaining adapters and
-> physical targets remain `planned`. Projects remain deployable from GitHub or a
+> **Status:** Stages 0–5 and the base working local reference are implemented
+> in v0.4.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> graph, kind-specific contracts and catalog/trust cards, Git manifest sync
+> with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
+> API, durable deployment jobs with deterministic plans/approvals/apply/rollback,
+> Unity Catalog/Iceberg REST adapter with UC token exchange and rollback,
+> product service-principal registration/broker, provider-neutral keyvault
+> broker client, a React/TypeScript UI (OIDC PKCE login, canvas, catalog/trust
+> cards, deployment/approval preview and task inbox, access/audit view) and a
+> repeatable create → plan → approve → apply → verify → rollback drill against
+> the platform. Remaining asset adapters (Stage 6) and physical targets
+> (Stage 7) remain `planned`. Projects remain deployable from GitHub or a
 > similar Git provider as declarative manifests.
 
 ## Read next
@@ -163,7 +167,8 @@ Package layout under `src/control_plane/`:
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 118 tests pass with PostgreSQL):
+and skip when unavailable; currently 128 tests pass with PostgreSQL and 20 UI
+Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -197,18 +202,79 @@ the platform broker and can be swapped without control-plane changes. No
 OpenBao/provider SDK is embedded, and secret values/broker tokens are never
 logged, audited or exported as telemetry (DEC-CP-012).
 
+## Base working control-plane quick start (local reference)
+
+Prerequisites: the sibling `../data-platform` reference stack is running so
+the `data-platform_default` network provides Dex, Unity Catalog and the
+KeyVault broker. Start it from a fresh data-platform checkout with:
+
+```bash
+cd ../data-platform/compose
+cp .env.example .env
+docker compose up -d
+# one-time UC authz provisioning for platform + product principals:
+bash provision-uc-authz.sh
+bash verify-idp.sh
+```
+
+Then start the control plane from this repository:
+
+```bash
+cp iac/.env.example iac/.env        # local placeholders; git-ignored
+bash scripts/control-plane-up.sh    # or: docker compose -f iac/compose.yaml up -d --build
+```
+
+Open the UI at <http://127.0.0.1:8101> and sign in via the platform Dex
+reference user (for example `alice@data-platform.local` with password `password`, whose
+local Dex groups include `product-builders`; `password` is a local-only
+placeholder), or use the password-grant API flow in scripts.
+Other reference users: `bob@data-platform.local` (deployer),
+`carol@data-platform.local` (approver), `viewer@data-platform.local` (viewer);
+`admin@data-platform.local` has all local profiles. Product service-principal
+clients are `product-orders-*`, `product-catalog-*` and `product-analytics-*`
+with local placeholder secrets in `iac/.env.example` / data-platform
+`compose/.env.example`; never reuse these placeholders outside loopback.
+
+The repeatable live drill:
+
+```bash
+python3 scripts/control-plane-e2e.py
+```
+
+It uses real OIDC identities to create a new project, workspace, product
+service-principal bindings and two linked governed database assets; records
+trust observations; requests a deterministic plan; requests apply and completes
+the Flowable approval task; verifies the Unity Catalog/Iceberg tables,
+governance properties and runtime SELECT grants; records a post-deployment
+trust observation and checks the catalog trust card; requests and approves a
+rollback; verifies tables and the empty namespace are removed; and deletes the
+project metadata. Use `--keep` to retain project metadata, `--project`,
+`--schema`, and `--api-url`/`--dex-url`/`--uc-url` for other names/ports.
+
+Tear down the control-plane stack (and optionally its PostgreSQL volume):
+
+```bash
+bash scripts/control-plane-down.sh             # stop/remove containers
+bash scripts/control-plane-down.sh --volumes   # also remove metadata/audit volume
+```
+
+`iac/compose.yaml` runs PostgreSQL 16.9, Flowable OSS 8.0.0, the API, the
+deployer worker, a one-shot `bootstrap` container (migrations + profile sync +
+bundled BPMN definitions) and the built UI. API/deployer join the external
+`data-platform_default` network; local OIDC/UC/keyvault/product-principal
+endpoints are configured through environment variables. Local env credential
+fallbacks are development-only; point `SECRET_BROKER_URL` at the platform
+KeyVault broker once `control-plane/service-principals/*` secrets are seeded.
+
 ## Next steps
 
-1. Complete React/TypeScript canvas, trust-card, task inbox and workflow
-   timeline UI (`CP-T-050`) and live Flowable 8.0.0 container smoke/drill
-   (`CP-T-042` remainder).
-2. Stage 6 (`CP-T-060`): remaining asset adapters (stream/logging/report/web/
+1. Stage 6 (`CP-T-060`): remaining asset adapters (stream/logging/report/web/
    pipeline/component/agent-tool) following the same plan/apply/rollback
    service-principal/audit/telemetry/trust-gate contract.
-3. Stage 7 (`CP-T-070`): physical deployment targets/multi-runtime isolation.
-4. Stage 8 (`CP-T-080`): operational hardening, backup/restore, rotation,
-   runbooks and release evidence; coordinate platform-side OIDC groups/product
-   principals, OTLP dashboards and live OpenBao hardening.
+2. Stage 7 (`CP-T-070`): physical deployment targets/multi-runtime isolation.
+3. Stage 8 (`CP-T-080`): operational hardening, backup/restore, rotation,
+   runbooks and release evidence; coordinate platform-side OTLP dashboards,
+   automated trust/lineage observation feeds and production OpenBao hardening.
 
 ## License
 

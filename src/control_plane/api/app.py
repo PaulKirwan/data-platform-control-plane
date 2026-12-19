@@ -8,6 +8,7 @@
 # @arch-rel: REL-API-API-05
 # @arch-rel: REL-API-API-06
 # @arch-rel: REL-GIT-API-01
+# @arch-rel: REL-API-DATAPLATFORM-02
 
 Provides:
 - OIDC bearer authentication and security-group -> project-profile permissions;
@@ -390,6 +391,46 @@ def _validate_deployment_payload(payload: Any) -> dict[str, Any]:
     return body
 
 
+def _validate_service_principal_payload(
+    payload: Any, registry: ProfileRegistry
+) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"name", "purpose", "projectProfile"},
+        required={"name", "purpose", "projectProfile"},
+    )
+    errors: list[dict[str, str]] = []
+    name = body.get("name")
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        errors.append(
+            {
+                "path": "name",
+                "message": "name must match ^[a-z][a-z0-9-]{2,62}$",
+            }
+        )
+    purpose = body.get("purpose")
+    if purpose not in ("deploy", "runtime", "serve", "custom"):
+        errors.append(
+            {
+                "path": "purpose",
+                "message": "purpose must be one of deploy, runtime, serve, custom",
+            }
+        )
+    project_profile = body.get("projectProfile")
+    if not isinstance(project_profile, str) or project_profile not in registry.profiles:
+        errors.append(
+            {
+                "path": "projectProfile",
+                "message": "projectProfile must be a known project profile",
+            }
+        )
+    if errors:
+        raise ValidationError(
+            "invalid service principal payload", details=errors
+        )
+    return body
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -467,6 +508,8 @@ def create_app(
             policy=DeploymentPolicy(),
             adapter=UnityCatalogAdapter(
                 base_url=settings.unity_catalog_url,
+                iceberg_url=settings.unity_catalog_iceberg_url or None,
+                token_exchange_url=settings.unity_catalog_token_exchange_url,
                 timeout=settings.deployment_adapter_timeout_seconds,
             ),
             broker=HttpServicePrincipalBroker(
@@ -746,6 +789,87 @@ def create_app(
             },
         )
         return workspace
+
+
+    @app.delete("/api/v1/projects/{projectId}", status_code=204)
+    def delete_project(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ):
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        repo.delete_project(projectId)
+        request.app.state.audit.record(
+            principal,
+            action="project.deleted",
+            resource_type="project",
+            resource_id=projectId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"delete project {project['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "name": project["name"],
+                "owner": project["owner"],
+                "projectProfile": project["projectProfile"],
+            },
+        )
+        return Response(status_code=204)
+
+    @app.get("/api/v1/projects/{projectId}/service-principals")
+    def list_service_principals(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        return repo.list_service_principals(projectId)
+
+    @app.post(
+        "/api/v1/projects/{projectId}/service-principals",
+        status_code=201,
+    )
+    def create_service_principal(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        registry: ProfileRegistry = request.app.state.profile_registry
+        body = _validate_service_principal_payload(payload, registry)
+        service_principal = repo.create_service_principal(projectId, body)
+        request.app.state.audit.record(
+            principal,
+            action="service_principal.registered",
+            resource_type="service_principal",
+            resource_id=service_principal["name"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"register service principal {service_principal['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "projectId": projectId,
+                "purpose": service_principal["purpose"],
+                "projectProfile": service_principal["projectProfile"],
+            },
+        )
+        return service_principal
 
     # ------------------------------------------------------------------
     # Assets
@@ -1166,6 +1290,24 @@ def create_app(
             },
         )
         return deployment
+
+
+    @app.get("/api/v1/workspaces/{workspaceId}/deployments")
+    def list_workspace_deployments(
+        workspaceId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        return repo.list_deployments(workspaceId)
 
     @app.get("/api/v1/deployments/{deploymentId}")
     def get_deployment(

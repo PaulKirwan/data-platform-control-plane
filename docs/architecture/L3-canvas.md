@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=103896b18bd9d1dd49c5677dc02264ba0f5d8443a22d2ebbf104da5708ec93e4 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=e7f13db9631ca6dbe6190389087f8a31fc8df42fe0529afea589c90ab72028b0 sidecar-sha256=89e49b7abdf6610c7f9d67f1e9c3163981ac7b7fd150dba5aff2fc339f42de87 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.9.0 -->
 # Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS` · **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -31,11 +31,11 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_CANVAS["[SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI"]
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]</code><br/><b>Project Profile and Group View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]</code><br/><b>Typed Control-Plane API Client (planned)</b><br/><i>[Component: library; TypeScript, OpenAPI Generator]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas (planned)</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Preview and Audit View (planned)</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]</code><br/><b>Project Profile and Group View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]</code><br/><b>Typed Control-Plane API Client</b><br/><i>[Component: library; TypeScript, OpenAPI Generator]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Preview and Audit View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
   end
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   PER_APPROVER["<code>[PER-APPROVER]</code><br/><b>Platform Approver</b><br/><i>[Person: internal_person]</i>"]:::personInternal
@@ -67,7 +67,7 @@ flowchart TD
 
 <table class="d4-table">
   <thead>
-    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Status</th><th>Standards</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -75,7 +75,6 @@ flowchart TD
       <td>Platform OIDC Identity Provider</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">OIDC Core 1.0, OAuth 2.0 Client Credentials</td>
     </tr>
     <tr>
@@ -83,7 +82,6 @@ flowchart TD
       <td>Platform Approver</td>
       <td>Person · internal</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -91,7 +89,6 @@ flowchart TD
       <td>Data Product Builder</td>
       <td>Person · internal</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -99,7 +96,6 @@ flowchart TD
       <td>Control Plane API</td>
       <td>Container · service</td>
       <td>Python 3.12, FastAPI, Pydantic, PostgreSQL client</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x</td>
     </tr>
     <tr>
@@ -107,7 +103,6 @@ flowchart TD
       <td>Control Plane Canvas UI</td>
       <td>Container · ui</td>
       <td>React, TypeScript, Vite, React Flow</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std">OIDC Authorization Code + PKCE, WCAG 2.2 AA</td>
     </tr>
     <tr>
@@ -115,7 +110,6 @@ flowchart TD
       <td>Project Profile and Group View</td>
       <td>Component · module</td>
       <td>React, TypeScript</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -123,7 +117,6 @@ flowchart TD
       <td>Typed Control-Plane API Client</td>
       <td>Component · library</td>
       <td>TypeScript, OpenAPI Generator</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -131,7 +124,6 @@ flowchart TD
       <td>Drag-and-Drop Workspace Canvas</td>
       <td>Component · module</td>
       <td>React, TypeScript, React Flow</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -139,7 +131,6 @@ flowchart TD
       <td>Product Catalog and Trust Card View</td>
       <td>Component · module</td>
       <td>React, TypeScript</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -147,7 +138,6 @@ flowchart TD
       <td>Deployment Preview and Audit View</td>
       <td>Component · module</td>
       <td>React, TypeScript</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
   </tbody>
@@ -180,7 +170,7 @@ flowchart TD
       <td>Review plans, approvals and audit history</td>
       <td>HTTPS / OIDC session</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-BUILDER-CANVAS-01]</code></td>
@@ -189,7 +179,7 @@ flowchart TD
       <td>Design workspace topologies and request deployments</td>
       <td>HTTPS / OIDC session</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-03]</code></td>
@@ -198,7 +188,7 @@ flowchart TD
       <td>Read effective project profiles, group mappings and principal bindings</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-04]</code></td>
@@ -207,7 +197,7 @@ flowchart TD
       <td>Send typed authenticated requests and map API responses</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-IDP-01]</code></td>
@@ -216,7 +206,7 @@ flowchart TD
       <td>Authenticate users with OIDC Authorization Code + PKCE</td>
       <td>OIDC / HTTPS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-01]</code></td>
@@ -225,7 +215,7 @@ flowchart TD
       <td>Edit projects, workspaces, assets and source/destination links</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-05]</code></td>
@@ -234,7 +224,7 @@ flowchart TD
       <td>Browse products and trust cards with freshness, lineage, compatibility and access scope</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-02]</code></td>
@@ -243,7 +233,7 @@ flowchart TD
       <td>Request plans, apply/rollback and inspect deployment audit history</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>

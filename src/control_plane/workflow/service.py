@@ -488,10 +488,19 @@ class WorkflowService:
                     }
                 )
                 continue
+            deployment_status: str | None = None
             if deployment_id:
+                if isinstance(outcome, Mapping) and outcome.get(
+                    "deploymentStatus"
+                ) in ("applied", "rolled_back", "failed"):
+                    deployment_status = str(outcome["deploymentStatus"])
+                elif isinstance(outcome, Mapping) and outcome.get("applied") is False:
+                    deployment_status = "failed"
+                else:
+                    deployment_status = "applied"
                 self.repository.update_deployment(
                     deployment_id,
-                    status="applied",
+                    status=deployment_status,
                     summary=f"external task {topic} completed",
                 )
             self.audit.record(
@@ -514,6 +523,7 @@ class WorkflowService:
                     ),
                     "deploymentId": deployment_id,
                     "workspaceId": workspace_id,
+                    "deploymentStatus": deployment_status,
                 },
             )
             results.append(
@@ -522,6 +532,7 @@ class WorkflowService:
                     "status": "completed",
                     "processInstanceId": job.get("processInstanceId"),
                     "deploymentId": deployment_id,
+                    "deploymentStatus": deployment_status,
                 }
             )
         return results

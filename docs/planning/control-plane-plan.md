@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–4 delivered; Stage 5+ open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered in v0.4.0; Stages 6–8 open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -360,7 +360,7 @@ sandbox UC/Iceberg target; RBAC/permission-denied tests; idempotency tests
 signature verification and commit provenance; audit and telemetry assertions;
 database adapter end-to-end evidence recorded.
 
-### Stage 5 — React/TypeScript canvas UX
+### Stage 5 — React/TypeScript canvas UX (complete)
 
 **Problem:** Users need to author and review topologies without bypassing
 governance.
@@ -388,7 +388,8 @@ governance.
 - Project profile/group view (read-only effective permissions and bound
   service principals; no credentials).
 - Typed OpenAPI client with OIDC bearer tokens; RBAC-aware rendering; optimistic
-  UI updates with server validation errors surfaced.
+  UI updates with server validation errors surfaced (implemented under
+  `src/ui/` with Vitest/Testing Library tests).
 - Accessibility and usability baseline; browser tests for core flows.
 
 **D4 sidecar impact:** `CNT-CANVAS` components including
@@ -469,6 +470,41 @@ operable, documented service.
 **Verification / gate:** release checklist, evidence bundle, policy
 conformance, zero unwaived errors, documented residual risks.
 
+
+## 6.1 Base working local reference (complete — CP-T-090)
+
+**Problem:** The Stage 0–4 substrate is testable in isolation but not yet a
+usable base control plane: the UI has no runnable app shell, direct API project
+creation cannot register product service principals, compose has no migration/
+workflow bootstrap, the Unity Catalog adapter talks to UC table create/update
+endpoints that cannot create managed Iceberg tables, and the external-task path
+can double-apply an approved job.
+
+**Changes:**
+
+- Add service-principal registration/list, workspace deployment history,
+  project teardown and a durable `control_plane.bootstrap` command (migrations,
+  profile sync, bundled BPMN definitions) with server-side RBAC and audit.
+- Wire reference compose: bootstrap, API, deployer, Flowable, PostgreSQL and a
+  built React/TypeScript UI service on the shared `data-platform_default`
+  network; use data-platform Dex issuer/JWKS, UC token exchange, keyvault broker
+  and configured product-principal client credentials (no secrets committed).
+- Make `UnityCatalogAdapter` exchange product tokens for UC tokens, create
+  namespaces/tables via Iceberg REST, normalize server-managed properties and
+  logical owner, update properties through Iceberg REST commits, translate
+  logical grant principals to token subjects, and drop created tables on
+  rollback. Make external-task handling idempotent for already-applied jobs.
+- Implement the UI app shell (OIDC PKCE login, project/workspace/service
+  principal/asset creation, canvas, catalog/trust observation, deployment
+  preview/actions, task inbox, access view) and production build.
+- Add a repeatable live drill script that creates a new project, defines a
+  workspace and assets, requests/approves plan+apply through Flowable, verifies
+  the Unity Catalog table/grants, rolls back, verifies removal and tears down.
+
+**Verification / gate:** focused red→green tests for repository/API/adapter/
+engine/worker/UI; D4 checks/EWP/evidence updated; `docker compose` live e2e drill
+against the platform Dex + Unity Catalog with evidence recorded.
+
 ## 7. Identity and access model (cross-cutting detail)
 
 ```text
@@ -542,7 +578,8 @@ relationship, external and person; filter by stage when filing.
       dependency-ordered plans, trust/separation-of-duty policy gates,
       product service-principal token broker, Unity Catalog/Iceberg REST
       adapter, apply/rollback executor and per-step audit/telemetry evidence.
-- [ ] Stage 5 canvas UI acceptance, accessibility and RBAC tests.
+- [x] Stage 5 canvas UI acceptance, accessibility and RBAC tests (Vitest 20 passed, tsc/vite production build; OIDC PKCE live login verified).
+- [x] Base working local reference: create project/workspace/assets/service principals, plan, approve/apply, verify UC tables/grants and rollback with namespace cleanup (`CP-T-090`; live `scripts/control-plane-e2e.py` drill).
 - [ ] Stage 6+ adapters and physical target isolation gates.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 

@@ -1,16 +1,17 @@
 openapi: 3.1.0
 info:
   title: Open Standards Data Platform Control Plane API
-  version: 0.3.0
+  version: 0.4.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
-    profiles. Stages 0-4 cover governed assets and kind contracts, catalog/trust cards,
-    Git manifest sync with signed webhooks, Flowable approvals and deterministic deployment
-    plans/apply/rollback.
+    profiles. Stages 0-5 cover governed assets and kind contracts, catalog/trust cards,
+    Git manifest sync with signed webhooks, Flowable approvals, deterministic deployment
+    plans/apply/rollback, product service-principal registration, deployment history
+    and project teardown.
 servers:
 - url: http://127.0.0.1:8100
-  description: Loopback reference endpoint (planned)
+  description: Loopback reference endpoint for the local compose stack
 security:
 - oidcBearer: []
 tags:
@@ -78,6 +79,74 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}:
+    parameters:
+    - $ref: '#/components/parameters/ProjectId'
+    delete:
+      tags:
+      - projects
+      operationId: deleteProject
+      summary: Delete a project and its workspace/asset/principal metadata (audit retained)
+      responses:
+        '204':
+          description: Project deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/service-principals:
+    parameters:
+    - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags:
+      - projects
+      operationId: listServicePrincipals
+      summary: List product-aligned service-principal bindings for a project
+      responses:
+        '200':
+          description: Service principals bound to the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicePrincipal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - projects
+      operationId: createServicePrincipal
+      summary: Register a product-aligned service-principal name, purpose and profile binding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicePrincipalCreate'
+      responses:
+        '201':
+          description: Service principal registered (no credentials are accepted or returned)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePrincipal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/projects/{projectId}/workspaces:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
@@ -258,6 +327,26 @@ paths:
   /api/v1/workspaces/{workspaceId}/deployments:
     parameters:
     - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags:
+      - deployments
+      operationId: listWorkspaceDeployments
+      summary: List recent deployments for a workspace
+      responses:
+        '200':
+          description: Workspace deployments newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deployment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags:
       - deployments
@@ -815,6 +904,57 @@ components:
         projectProfile:
           type: string
         description:
+          type: string
+    ServicePrincipal:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - projectId
+      - purpose
+      - projectProfile
+      properties:
+        name:
+          type: string
+        projectId:
+          type: string
+        purpose:
+          type: string
+          enum:
+          - deploy
+          - runtime
+          - serve
+          - custom
+        projectProfile:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ServicePrincipalCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - purpose
+      - projectProfile
+      properties:
+        name:
+          type: string
+          pattern: '^[a-z][a-z0-9-]{2,62}$'
+        purpose:
+          type: string
+          enum:
+          - deploy
+          - runtime
+          - serve
+          - custom
+        projectProfile:
           type: string
     Workspace:
       type: object

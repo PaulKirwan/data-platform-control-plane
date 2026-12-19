@@ -419,3 +419,148 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T18:30:00Z"
+  - id: EWP-CONTROL-PLANE-04
+    title: "Base working control plane local reference and end-to-end lifecycle"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: |
+      Turn the Stage 0-4 control-plane substrate and Stage 5 UI into a usable
+      base control plane: create projects, workspaces, product service
+      principals and assets; plan, approve through Flowable and apply governed
+      database assets to the data platform Unity Catalog/Iceberg REST surface;
+      verify the deployed product; and roll back/tear down cleanly in a
+      repeatable local reference stack with real OIDC identity and product
+      service-principal execution.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
+      relationships:
+        - REL-CANVAS-API-01
+        - REL-CANVAS-API-02
+        - REL-CANVAS-API-03
+        - REL-CANVAS-IDP-01
+        - REL-DEPLOYER-DATAPLATFORM-01
+        - REL-API-WORKFLOW-01
+    constraints:
+      - "Human actions use OIDC user identity via Authorization Code + PKCE or password-grant local reference; system actions execute only as product service principals."
+      - "No service-principal secrets or raw tokens in the browser, manifests, docs, git, audit, telemetry or logs; local dev credentials are placeholders."
+      - "Approval is mandatory and separated from initiator; trust/policy gates fail closed; Flowable outages never auto-approve."
+      - "Rollback removes resources created by apply and is verified against Unity Catalog; teardown stops the reference stack without deleting unrelated platform data."
+      - "Strict TDD red->green->refactor and D4-first documentation/governance gates in both repositories."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-DATABASE
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Register service principals, list workspace deployments and tear down projects via API"
+        status: done
+        acceptance: "RBAC-protected endpoints with audit/OpenAPI/repository tests allow project, workspace, service-principal and asset authoring plus deployment history and project delete."
+      - id: T-02
+        title: "Add durable bootstrap and reference compose wiring for UI/API/deployer/Flowable/PostgreSQL"
+        status: done
+        acceptance: "control_plane.bootstrap applies migrations/profile sync bundled BPMN definitions; compose starts on the platform network with healthchecks and UI build; secrets stay placeholders."
+      - id: T-03
+        title: "Make Unity Catalog/Iceberg adapter and external-task approval path live-compatible and idempotent"
+        status: done
+        acceptance: "Token exchange, Iceberg REST namespace/table create/update/delete, owner/property/grant normalization and already-applied external-task idempotency pass tests against the platform UC contract."
+      - id: T-04
+        title: "Complete React/TypeScript app shell and production build for end-to-end authoring/deploy/approval/rollback"
+        status: done
+        acceptance: "Vitest/Testing Library tests and tsc/vite build pass; UI supports OIDC login, project/workspace/principal/asset creation, trust observations, deployment requests/preview, task inbox and access view with RBAC-aware states."
+      - id: T-05
+        title: "Run live end-to-end drill and record evidence"
+        status: done
+        acceptance: "New project/workspace/assets/principals deployed through plan -> approval -> apply -> UC verification -> rollback -> removed; compose stack starts/tears down cleanly; D4/evidence/planning docs updated."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A user can create a new project, workspace, service principals and database asset through the control-plane API/UI."
+        verification: test
+      - id: AC-02
+        text: "Plan/apply/rollback are gated by trust and separated approval and execute under product service principals with audit/telemetry."
+        verification: test
+      - id: AC-03
+        text: "Unity Catalog/Iceberg deployment creates and removes governed table resources as observed through the platform."
+        verification: manual
+      - id: AC-04
+        text: "Reference compose stack starts/stops cleanly and all D4/test/docs/evidence gates pass in both repositories."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Control-plane pytest suite and UI Vitest/TypeScript production build pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live end-to-end drill against data-platform Dex + Flowable + Unity Catalog creates, verifies and rolls back resources"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.policy.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/architecture/overview.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:40:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T20:30:00Z"

@@ -411,3 +411,22 @@ def test_external_task_handler_executes_approved_deployment(repo):
     assert result["applied"] is True
     assert repo.get_deployment(deployment["id"])["status"] == "applied"
     assert set(fake_uc.tables) == {"unity.orders.raw_trips", "unity.orders.orders"}
+
+
+def test_external_task_handler_is_idempotent_for_already_applied_deployment(repo):
+    imported, workspace_id = seed_workspace(repo)
+    engine, fake_uc, broker, _store, _captured = make_engine(repo)
+    deployment = create_deployment(repo, workspace_id, "apply")
+    repo.create_deployment_job(
+        deployment["id"], workspace_id, "apply", status="succeeded"
+    )
+    repo.update_deployment(deployment["id"], status="applied")
+    writes_before = fake_uc.writes
+    broker_before = len(broker.calls)
+    handler = engine.external_task_handler(
+        worker_principal=worker_principal(), worker_id="worker-1"
+    )
+    result = handler({"deploymentId": deployment["id"]})
+    assert result == {"applied": True, "deploymentStatus": "applied"}
+    assert fake_uc.writes == writes_before
+    assert len(broker.calls) == broker_before

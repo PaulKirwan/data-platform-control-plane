@@ -21,6 +21,7 @@ def test_service_principal_broker_obtains_client_credentials_token(monkeypatch):
         assert "grant_type=client_credentials" in body
         assert "client_id=client-123" in body
         assert "client_secret=super-secret-value" in body
+        assert "scope=openid+groups" in body
         return httpx.Response(
             200,
             json={
@@ -81,3 +82,38 @@ def test_service_principal_broker_fails_closed_without_credentials_or_token(
         failing.token_for("broken", purpose="deploy", project_profile="deployer")
     assert unavailable.value.status_code == 503
     assert "secret-value" not in unavailable.value.detail
+
+
+def test_service_principal_broker_extracts_provider_subject_from_jwt(monkeypatch):
+    import base64
+    import json
+
+    monkeypatch.setenv("CONTROL_PLANE_SP_PRODUCT_ORDERS_RUNTIME_CLIENT_ID", "product-orders-runtime")
+    monkeypatch.setenv(
+        "CONTROL_PLANE_SP_PRODUCT_ORDERS_RUNTIME_CLIENT_SECRET", "runtime-secret"
+    )
+    payload = base64.urlsafe_b64encode(
+        json.dumps({"sub": "dex-opaque-product-subject"}).encode()
+    ).rstrip(b"=").decode()
+    token_value = f"header.{payload}.signature"
+    broker = HttpServicePrincipalBroker(
+        token_url="http://idp.test/token",
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                json={
+                    "access_token": token_value,
+                    "token_type": "Bearer",
+                    "expires_in": 300,
+                },
+                request=request,
+            )
+        ),
+        timeout=1.0,
+    )
+    token = broker.token_for(
+        "product-orders-runtime", purpose="runtime", project_profile="runtime"
+    )
+    assert token.principal.subject == "product-orders-runtime"
+    assert token.provider_subject == "dex-opaque-product-subject"
+    assert token_value not in repr(token)

@@ -8,6 +8,37 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Base working control plane: UI, service-principal API, bootstrap, live UC/Flowable drill and rollback
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-050` — Completed the React/TypeScript/Vite SPA under `src/ui/`: App shell with OIDC Authorization Code + PKCE login/callback/logout, project/workspace/service-principal/asset authoring, workspace canvas wiring, catalog trust cards, deployment history/plan/apply/rollback preview, approval task inbox with rationale enforcement, access/principal/audit views, trust observations, RBAC-aware states and production Docker/nginx build. Fixed model/client typing and added lifecycle API client tests.
+- [x] `CP-T-042` (live drill portion) — Verified Flowable Open Source 8.0.0 live in compose: bootstrap deployed versioned BPMN definitions through the live REST context path, human approval tasks completed through the control-plane API with candidate profile mapping, external deployment-apply tasks completed by the deployer, and rollback outcomes preserved (`rolled_back` rather than overwritten as `applied`).
+- [x] `CP-T-090` — Delivered the base working local reference: service-principal registration/list, workspace deployment history and project teardown API with RBAC/audit/OpenAPI 0.4.0; `control_plane.bootstrap` migrations/profile sync/bundled workflow bootstrap; compose wiring for UI/API/deployer/PostgreSQL/Flowable/bootstrap on the shared `data-platform_default` network; `UnityCatalogAdapter` UC token exchange, Iceberg REST namespace/table create/update/delete, normalized owner/properties/grants and rollback cleanup; idempotent external-task handling and service-principal JWT subject mapping; repeatable `scripts/control-plane-e2e.py`, `scripts/control-plane-up.sh` and `scripts/control-plane-down.sh`.
+- [x] Live local reference drill against platform Dex + Flowable + Unity Catalog passed end to end: created project/workspace/service principals and two linked governed database assets, recorded trust observations, planned (2 creates, deterministic hash, gate allowed), applied with approver task (executed as `product-orders-runtime`), verified created `platform.cp_e2e_orders.raw_trips` / `platform.cp_e2e_orders.orders` governance properties and runtime SELECT grants, recorded post-deploy trust observation/card (`trusted`/`fresh`), rolled back with approver task, verified UC tables 404 and empty namespace removed, then deleted project metadata. Also verified the browser-style OIDC Authorization Code + PKCE login flow through Dex, the UI callback and API authentication.
+- [x] Bumped control-plane API/package/contracts to v0.4.0 / OpenAPI 0.4.0; refreshed D4 sidecar/views/tickets and planning/evidence/execution artifacts; UI production build tested.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Remaining control-plane stages: Stage 6 (`CP-T-060`) remaining asset adapters, Stage 7 (`CP-T-070`) physical targets, Stage 8 (`CP-T-080`) hardening/release evidence.
+
+### Next Session
+
+1. Stage 6 (`CP-T-060`) remaining asset adapters following the verified database adapter plan/apply/rollback contract.
+2. Stage 7 physical deployment targets and isolation; Stage 8 operational hardening (backup/restore, rotation, SLOs, runbooks, release evidence).
+3. Platform follow-ups: automated read-only trust/lineage observation feed, control-plane OTLP dashboards/alerts, Dex production federation design and OpenBao production hardening.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-04`: 128 control-plane pytest tests passed with PostgreSQL 16.9; 20 UI Vitest tests passed; tsc/Vite production build succeeded; live `scripts/control-plane-e2e.py` drill passed (`E2E-OK` plan hash `08b65a84bd9ed827541d34b529047f7af74067ae0554fbc269e9d9b6c891f03e`, apply `dep-37e4867e9bc14814`, rollback `dep-573dfa7158f840cf`); browser-style Dex PKCE login/API authentication verified; D4 compile/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter checks refreshed.
+
+
 ## 2026-12-19 — Stage 3 kind contracts, Stage 4 deployment engine/UC adapter and keyvault broker boundary
 
 **Status after session:** on-track

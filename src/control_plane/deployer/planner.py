@@ -62,6 +62,7 @@ def desired_database_state(asset: Mapping[str, Any]) -> dict[str, Any]:
                 ],
             )
     properties: dict[str, Any] = {
+        "control_plane.owner": asset.get("owner"),
         "control_plane.classification": asset.get("classification"),
         "control_plane.contract": asset.get("contract"),
         "control_plane.schema_version": asset.get("schemaVersion"),

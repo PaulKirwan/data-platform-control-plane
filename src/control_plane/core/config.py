@@ -35,8 +35,8 @@ class Settings:
     otel_timeout_seconds: float = 1.0
 
     database_url: str = ""
-    flowable_process_api_url: str = "http://flowable:8080/process-api"
-    flowable_external_api_url: str = "http://flowable:8080/external-job-api"
+    flowable_process_api_url: str = "http://flowable:8080/flowable-rest/service"
+    flowable_external_api_url: str = "http://flowable:8080/flowable-rest/external-job-api"
     flowable_username: str = ""
     flowable_password: str = ""
     flowable_timeout_seconds: float = 5.0
@@ -48,6 +48,8 @@ class Settings:
 
     secret_broker_url: str = ""
     unity_catalog_url: str = "http://unitycatalog:8080/api/2.1/unity-catalog"
+    unity_catalog_iceberg_url: str = ""
+    unity_catalog_token_exchange_url: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -128,10 +130,10 @@ class Settings:
             otel_timeout_seconds=otel_timeout,
             database_url=env("DATABASE_URL", ""),
             flowable_process_api_url=env(
-                "FLOWABLE_PROCESS_API_URL", "http://flowable:8080/process-api"
+                "FLOWABLE_PROCESS_API_URL", "http://flowable:8080/flowable-rest/service"
             ),
             flowable_external_api_url=env(
-                "FLOWABLE_EXTERNAL_API_URL", "http://flowable:8080/external-job-api"
+                "FLOWABLE_EXTERNAL_API_URL", "http://flowable:8080/flowable-rest/external-job-api"
             ),
             flowable_username=env("FLOWABLE_USERNAME", ""),
             flowable_password=env("FLOWABLE_PASSWORD", ""),
@@ -149,6 +151,10 @@ class Settings:
             unity_catalog_url=env(
                 "UNITY_CATALOG_URL",
                 "http://unitycatalog:8080/api/2.1/unity-catalog",
+            ),
+            unity_catalog_iceberg_url=env("UNITY_CATALOG_ICEBERG_URL", ""),
+            unity_catalog_token_exchange_url=env(
+                "UNITY_CATALOG_TOKEN_EXCHANGE_URL", ""
             ),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(

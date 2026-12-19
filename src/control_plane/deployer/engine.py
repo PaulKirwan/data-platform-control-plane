@@ -58,7 +58,11 @@ class DeploymentBlockedError(DomainError):
 
 class DatabaseAdapter(Protocol):
     def observe(
-        self, asset: Mapping[str, Any], *, token: str
+        self,
+        asset: Mapping[str, Any],
+        *,
+        token: str,
+        principal_aliases: Mapping[str, str] | None = None,
     ) -> dict[str, Any] | None: ...
     def converge(
         self,
@@ -66,6 +70,7 @@ class DatabaseAdapter(Protocol):
         current_state: Mapping[str, Any] | None,
         *,
         token: str,
+        principal_aliases: Mapping[str, str] | None = None,
     ) -> dict[str, Any] | None: ...
 
 
@@ -249,6 +254,15 @@ class DeploymentEngine:
                 raise ValidationError(
                     "external task is not correlated to a deployment"
                 )
+            deployment = self.repository.get_deployment(deployment_id)
+            if deployment is not None and deployment.get("status") in (
+                "applied",
+                "rolled_back",
+            ):
+                return {
+                    "applied": deployment["status"] == "applied",
+                    "deploymentStatus": deployment["status"],
+                }
             result = self.execute_deployment(
                 deployment_id,
                 worker_principal=worker_principal,
@@ -282,6 +296,16 @@ class DeploymentEngine:
                     "is not bound to this project"
                 )
         return reasons
+
+    @staticmethod
+    def _principal_aliases(
+        asset: Mapping[str, Any], token: ServicePrincipalToken
+    ) -> dict[str, str]:
+        principal_name = str(asset.get("servicePrincipal") or "")
+        provider_subject = token.provider_subject or token.principal.subject
+        if not principal_name or not provider_subject:
+            return {}
+        return {principal_name: provider_subject}
 
     def _token_for_asset(
         self,
@@ -434,7 +458,9 @@ class DeploymentEngine:
                     asset, project_id=project["id"], tokens=tokens
                 )
                 observations[str(asset["id"])] = self.adapter.observe(
-                    asset, token=token.token
+                    asset,
+                    token=token.token,
+                    principal_aliases=self._principal_aliases(asset, token),
                 )
             plan = self.planner.build_plan(
                 workspace_id=workspace_id,
@@ -558,6 +584,7 @@ class DeploymentEngine:
                     step.get("afterState"),
                     step.get("beforeState"),
                     token=token.token,
+                    principal_aliases=self._principal_aliases(asset, token),
                 )
             except Exception as step_exc:
                 safe = _safe_error(step_exc)

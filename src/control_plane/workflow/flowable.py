@@ -303,7 +303,7 @@ class FlowableClient:
                 continue
             if link.get("type") not in (None, "candidate"):
                 continue
-            group = link.get("groupId")
+            group = link.get("groupId") or link.get("group")
             if isinstance(group, str) and group and group not in groups:
                 groups.append(group)
         return groups

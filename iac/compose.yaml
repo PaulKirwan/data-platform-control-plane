@@ -1,9 +1,14 @@
 # Reference local compose stack for the Data Platform Control Plane.
 #
-# Secrets are supplied through environment variables or a production secret
-# store; never commit real credentials here. Services bind to loopback only
-# unless a topology decision changes that. D4 ArchID comments link services to
-# active architecture entities for runtime snapshots and scan drift checks.
+# Starts PostgreSQL, Flowable OSS 8.0.0, the control-plane API/deployer, a
+# one-shot bootstrap (migrations + profile sync + bundled BPMN definitions)
+# and the built React/TypeScript UI. API and deployer join the shared
+# data-platform network so they can reach Dex, Unity Catalog, the KeyVault
+# broker and the OTel collector on the host. Secrets are supplied through
+# environment variables (or a production secret store); local placeholders are
+# not production credentials. Services bind to loopback only unless a topology
+# decision changes that. D4 ArchID comments link services to active
+# architecture entities for runtime snapshots and scan drift checks.
 name: data-platform-control-plane
 
 services:
@@ -14,9 +19,9 @@ services:
     environment:
       POSTGRES_DB: "${CONTROL_PLANE_DB_NAME:-control_plane}"
       POSTGRES_USER: "${CONTROL_PLANE_DB_USER:-control_plane}"
-      POSTGRES_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}"
+      POSTGRES_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}"
     ports:
-      - "127.0.0.1:${CONTROL_PLANE_DB_PORT:-55432}:5432"
+      - "127.0.0.1:${CONTROL_PLANE_DB_PORT:-55433}:5432"
     volumes:
       - control-plane-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -33,7 +38,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
       SPRING_DATASOURCE_USERNAME: "${CONTROL_PLANE_DB_USER:-control_plane}"
-      SPRING_DATASOURCE_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}"
+      SPRING_DATASOURCE_PASSWORD: "${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}"
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
       FLOWABLE_DATABASE_SCHEMA_UPDATE: "true"
       SERVER_PORT: "8080"
@@ -43,8 +48,33 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${FLOWABLE_PORT:-8080}:8080"
+      - "127.0.0.1:${FLOWABLE_PORT:-18088}:8080"
     restart: unless-stopped
+
+  bootstrap:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA"
+    build:
+      context: ..
+    command: ["python3", "-m", "control_plane.bootstrap"]
+    environment:
+      CONTROL_PLANE_SERVICE_NAME: "control-plane-bootstrap"
+      CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
+      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/flowable-rest/service"
+      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/flowable-rest/external-job-api"
+      FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
+      FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flowable:
+        condition: service_started
+    networks:
+      - default
+      - data-platform
+    restart: on-failure
 
   api:
     # ArchID = "SYS-CONTROL-PLANE.CNT-API"
@@ -61,23 +91,32 @@ services:
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-api"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
-      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
-      OIDC_ISSUER: "${OIDC_ISSUER:?set OIDC_ISSUER}"
+      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      OIDC_ISSUER: "${OIDC_ISSUER:-http://dex:5556}"
       OIDC_AUDIENCE: "${OIDC_AUDIENCE:-control-plane}"
-      OIDC_JWKS_URL: "${OIDC_JWKS_URL:?set OIDC_JWKS_URL}"
-      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/process-api"
-      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/external-job-api"
+      OIDC_JWKS_URL: "${OIDC_JWKS_URL:-http://dex:5556/keys}"
+      OIDC_TOKEN_URL: "${OIDC_TOKEN_URL:-http://dex:5556/token}"
+      UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog}"
+      UNITY_CATALOG_TOKEN_EXCHANGE_URL: "${UNITY_CATALOG_TOKEN_EXCHANGE_URL:-http://unitycatalog:8080/api/1.0/unity-control/auth/tokens}"
+      SECRET_BROKER_URL: "${SECRET_BROKER_URL:-}"
+      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/flowable-rest/service"
+      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/flowable-rest/external-job-api"
       FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
       FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
-      GIT_WEBHOOK_SECRET: "${GIT_WEBHOOK_SECRET:?set GIT_WEBHOOK_SECRET}"
+      GIT_WEBHOOK_SECRET: "${GIT_WEBHOOK_SECRET:-change-me-git-webhook-secret}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}"
     depends_on:
       postgres:
         condition: service_healthy
       flowable:
         condition: service_started
+      bootstrap:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${CONTROL_PLANE_API_PORT:-8100}:8100"
+    networks:
+      - default
+      - data-platform
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2).read()\""]
       interval: 15s
@@ -98,21 +137,64 @@ services:
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-deployer"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
-      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
-      OIDC_TOKEN_URL: "${OIDC_TOKEN_URL:?set OIDC_TOKEN_URL}"
-      UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:?set UNITY_CATALOG_URL}"
-      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/process-api"
-      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/external-job-api"
+      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      OIDC_TOKEN_URL: "${OIDC_TOKEN_URL:-http://dex:5556/token}"
+      UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog}"
+      UNITY_CATALOG_ICEBERG_URL: "${UNITY_CATALOG_ICEBERG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog/iceberg}"
+      UNITY_CATALOG_TOKEN_EXCHANGE_URL: "${UNITY_CATALOG_TOKEN_EXCHANGE_URL:-http://unitycatalog:8080/api/1.0/unity-control/auth/tokens}"
+      SECRET_BROKER_URL: "${SECRET_BROKER_URL:-}"
+      CONTROL_PLANE_SP_PRODUCT_ORDERS_DEPLOY_CLIENT_ID: "product-orders-deploy"
+      CONTROL_PLANE_SP_PRODUCT_ORDERS_DEPLOY_CLIENT_SECRET: "${DEX_PRODUCT_ORDERS_DEPLOY_CLIENT_SECRET:-change-me-product-orders-deploy}"
+      CONTROL_PLANE_SP_PRODUCT_ORDERS_RUNTIME_CLIENT_ID: "product-orders-runtime"
+      CONTROL_PLANE_SP_PRODUCT_ORDERS_RUNTIME_CLIENT_SECRET: "${DEX_PRODUCT_ORDERS_RUNTIME_CLIENT_SECRET:-change-me-product-orders-runtime}"
+      CONTROL_PLANE_SP_PRODUCT_CATALOG_DEPLOY_CLIENT_ID: "product-catalog-deploy"
+      CONTROL_PLANE_SP_PRODUCT_CATALOG_DEPLOY_CLIENT_SECRET: "${DEX_PRODUCT_CATALOG_DEPLOY_CLIENT_SECRET:-change-me-product-catalog-deploy}"
+      CONTROL_PLANE_SP_PRODUCT_CATALOG_RUNTIME_CLIENT_ID: "product-catalog-runtime"
+      CONTROL_PLANE_SP_PRODUCT_CATALOG_RUNTIME_CLIENT_SECRET: "${DEX_PRODUCT_CATALOG_RUNTIME_CLIENT_SECRET:-change-me-product-catalog-runtime}"
+      CONTROL_PLANE_SP_PRODUCT_ANALYTICS_DEPLOY_CLIENT_ID: "product-analytics-deploy"
+      CONTROL_PLANE_SP_PRODUCT_ANALYTICS_DEPLOY_CLIENT_SECRET: "${DEX_PRODUCT_ANALYTICS_DEPLOY_CLIENT_SECRET:-change-me-product-analytics-deploy}"
+      CONTROL_PLANE_SP_PRODUCT_ANALYTICS_RUNTIME_CLIENT_ID: "product-analytics-runtime"
+      CONTROL_PLANE_SP_PRODUCT_ANALYTICS_RUNTIME_CLIENT_SECRET: "${DEX_PRODUCT_ANALYTICS_RUNTIME_CLIENT_SECRET:-change-me-product-analytics-runtime}"
+      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/flowable-rest/service"
+      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/flowable-rest/external-job-api"
       FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
       FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
-      SECRET_BROKER_URL: "${SECRET_BROKER_URL:-http://host.docker.internal:8205}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}"
+      DEPLOYMENT_POLL_INTERVAL_SECONDS: "${DEPLOYMENT_POLL_INTERVAL_SECONDS:-2}"
     depends_on:
       postgres:
         condition: service_healthy
       flowable:
         condition: service_started
+      bootstrap:
+        condition: service_completed_successfully
+    networks:
+      - default
+      - data-platform
     restart: unless-stopped
+
+  ui:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT"
+    build:
+      context: ../src/ui
+      dockerfile: Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CONTROL_PLANE_UI_PORT:-8101}:8080"
+    restart: unless-stopped
+
+networks:
+  default:
+  data-platform:
+    external: true
+    name: data-platform_default
 
 volumes:
   control-plane-pgdata:

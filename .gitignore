@@ -11,3 +11,10 @@ __pycache__/
 *.pem
 *.key
 build/
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*

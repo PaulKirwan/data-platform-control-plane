@@ -62,6 +62,12 @@ class ControlPlaneRepository(Protocol):
     def get_project(self, project_id: str) -> dict[str, Any] | None: ...
     def list_projects(self) -> list[dict[str, Any]]: ...
 
+    def delete_project(self, project_id: str) -> None: ...
+    def create_service_principal(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def list_service_principals(self, project_id: str) -> list[dict[str, Any]]: ...
+
     def create_workspace(
         self, project_id: str, data: Mapping[str, Any]
     ) -> dict[str, Any]: ...
@@ -96,6 +102,7 @@ class ControlPlaneRepository(Protocol):
         self, workspace_id: str, data: Mapping[str, Any]
     ) -> dict[str, Any]: ...
     def get_deployment(self, deployment_id: str) -> dict[str, Any] | None: ...
+    def list_deployments(self, workspace_id: str) -> list[dict[str, Any]]: ...
     def update_deployment(
         self, deployment_id: str, **fields: Any
     ) -> dict[str, Any]: ...
@@ -295,6 +302,69 @@ class PostgresRepository:
                 "SELECT * FROM projects ORDER BY created_at, id"
             ).fetchall()
             return [self._project_record(conn, row) for row in rows]
+
+    def delete_project(self, project_id: str) -> None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "DELETE FROM projects WHERE id = %s RETURNING id", (project_id,)
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+
+    @staticmethod
+    def _service_principal_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "name": row["name"],
+            "projectId": row["project_id"],
+            "purpose": row["purpose"],
+            "projectProfile": row["project_profile"],
+            "version": row["version"],
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_service_principal(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        now = utc_now()
+        with self._connect() as conn:
+            if conn.execute(
+                "SELECT 1 FROM projects WHERE id = %s", (project_id,)
+            ).fetchone() is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            try:
+                row = conn.execute(
+                    """
+                    INSERT INTO service_principals (
+                        name, project_id, purpose, project_profile,
+                        created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s)
+                    RETURNING *
+                    """,
+                    (
+                        data["name"],
+                        project_id,
+                        data["purpose"],
+                        data["projectProfile"],
+                        now,
+                        now,
+                    ),
+                ).fetchone()
+            except UniqueViolation as exc:
+                raise ConflictError(
+                    f"service principal {data['name']!r} already exists"
+                ) from exc
+            assert row is not None
+            return self._service_principal_record(row)
+
+    def list_service_principals(self, project_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM service_principals WHERE project_id = %s "
+                "ORDER BY created_at, name",
+                (project_id,),
+            ).fetchall()
+            return [self._service_principal_record(row) for row in rows]
 
     @staticmethod
     def _workspace_record(row: Mapping[str, Any]) -> dict[str, Any]:
@@ -845,6 +915,15 @@ class PostgresRepository:
                 "SELECT * FROM deployments WHERE id = %s", (deployment_id,)
             ).fetchone()
             return self._deployment_record(row) if row is not None else None
+
+    def list_deployments(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM deployments WHERE workspace_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (workspace_id,),
+            ).fetchall()
+            return [self._deployment_record(row) for row in rows]
 
     def update_deployment(
         self, deployment_id: str, **fields: Any

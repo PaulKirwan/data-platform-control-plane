@@ -10,6 +10,8 @@ and failures fail closed without leaking secrets.
 """
 from __future__ import annotations
 
+import base64
+import json
 import os
 from dataclasses import dataclass, field
 from typing import Callable, Mapping
@@ -27,6 +29,21 @@ class ServicePrincipalToken:
     expires_in: int = 300
     scope: str = ""
     token_type: str = "Bearer"
+    provider_subject: str = ""
+
+
+def _jwt_subject(token: str) -> str:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return ""
+    try:
+        payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload.encode()).decode("utf-8"))
+    except Exception:  # noqa: BLE001 - opaque non-JWT tokens fall back to local name
+        return ""
+    if isinstance(claims, Mapping) and isinstance(claims.get("sub"), str):
+        return str(claims["sub"])
+    return ""
 
 
 class HttpServicePrincipalBroker:
@@ -38,6 +55,7 @@ class HttpServicePrincipalBroker:
         timeout: float = 5.0,
         credential_resolver: Callable[[str], tuple[str, str]] | None = None,
         secret_broker: object | None = None,
+        scope: str = "openid groups",
     ) -> None:
         if not token_url:
             raise ValueError("token_url is required")
@@ -46,6 +64,7 @@ class HttpServicePrincipalBroker:
         self.timeout = timeout
         self._resolve = credential_resolver or self._environment_credentials
         self.secret_broker = secret_broker
+        self.scope = scope
 
     @staticmethod
     def _environment_credentials(principal_name: str) -> tuple[str, str]:
@@ -75,7 +94,8 @@ class HttpServicePrincipalBroker:
             )
         else:
             client_id, client_secret = self._resolve(principal_name)
-        scope = f"control-plane:{project_profile} {purpose}"
+        requested_scope = self.scope
+        logical_scope = f"control-plane:{project_profile} {purpose}"
         try:
             with httpx.Client(
                 transport=self.transport, timeout=self.timeout
@@ -86,7 +106,7 @@ class HttpServicePrincipalBroker:
                         "grant_type": "client_credentials",
                         "client_id": client_id,
                         "client_secret": client_secret,
-                        "scope": scope,
+                        "scope": requested_scope,
                     },
                     headers={"Accept": "application/json"},
                 )
@@ -119,10 +139,11 @@ class HttpServicePrincipalBroker:
         except (TypeError, ValueError):
             expires_in = 300
         granted_scope = (
-            str(payload.get("scope", scope))
+            str(payload.get("scope", logical_scope))
             if isinstance(payload, Mapping)
-            else scope
+            else logical_scope
         )
+        provider_subject = _jwt_subject(access_token) or principal_name
         principal = Principal(
             subject=principal_name,
             kind="service_principal",
@@ -138,4 +159,5 @@ class HttpServicePrincipalBroker:
             token_type=str(payload.get("token_type", "Bearer"))
             if isinstance(payload, Mapping)
             else "Bearer",
+            provider_subject=provider_subject,
         )

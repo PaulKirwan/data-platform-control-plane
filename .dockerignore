@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+build
+node_modules
+src/ui/node_modules
+src/ui/dist
+src/ui/coverage
+.env
+.env.*
+iac/.env

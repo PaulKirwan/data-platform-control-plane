@@ -83,3 +83,41 @@ requests:
     started_at: "2026-12-19T16:20:00Z"
     completed_at: "2026-12-19T18:30:00Z"
     notes: "Bounded Stage 3/4 and keyvault boundary delivery under the declarative builder profile; no deploy/delete/network actions were requested or performed."
+
+  - id: RUN-CONTROL-PLANE-03
+    ewp: EWP-CONTROL-PLANE-04
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.agents.yaml"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Service-principal/lifecycle API, bootstrap/compose wiring, live UC/Iceberg adapter with token exchange/rollback, UI app shell and live end-to-end drill implemented; D4-first docs/sidecar/contracts updated."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui"
+        status: done
+        result: "128 control-plane pytest tests passed with PostgreSQL 16.9; 20 UI Vitest tests passed; TypeScript and Vite production build succeeded."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-04
+    started_at: "2026-12-19T18:40:00Z"
+    completed_at: "2026-12-19T20:30:00Z"
+    notes: "Bounded base-working-control-plane delivery under AGENT-CONTROL-PLANE-BUILDER; only reference compose/test actions on loopback/local stack."

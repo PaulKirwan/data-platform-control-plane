@@ -1,7 +1,7 @@
 runtime_version: '1.0'
 system: SYS-CONTROL-PLANE
 environment: reference
-collected_at: '2026-12-19T16:16:42Z'
+collected_at: '2026-12-19T17:24:15Z'
 source:
   tool: scripts/collect-runtime.py
   version: 1.0.0
@@ -42,6 +42,30 @@ components:
   instances: 1
 - id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
   name: Product Trust and Health Service
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS
+  name: Control Plane Canvas UI
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+  name: Project Profile and Group View
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+  name: Typed Control-Plane API Client
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+  name: Drag-and-Drop Workspace Canvas
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+  name: Product Catalog and Trust Card View
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+  name: Deployment Preview and Audit View
   status: running
   instances: 1
 - id: SYS-CONTROL-PLANE.CNT-DB
@@ -128,11 +152,32 @@ dependencies:
   target: EXT-IDP
   protocol: OIDC / HTTPS / JWKS
 - source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+  target: EXT-DATA-PLATFORM
+  protocol: HTTPS / JSON; OpenLineage / OTLP
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
   target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
   protocol: In-process
 - source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
   target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
   protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+  protocol: HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  protocol: HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+  target: EXT-IDP
+  protocol: OIDC / HTTPS
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  protocol: HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+  protocol: HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  protocol: HTTPS / JSON
 - source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
   target: EXT-DATA-PLATFORM
   protocol: OTLP/HTTP
@@ -162,7 +207,7 @@ dependencies:
   protocol: PostgreSQL wire protocol / TLS
 contracts:
 - id: CONTRACT-CONTROL-PLANE-API
-  version: 0.3.0
+  version: 0.4.0
 - id: CONTRACT-CONTROL-PLANE-ASSET
   version: 0.2.0
 - id: CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL

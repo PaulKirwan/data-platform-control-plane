@@ -206,7 +206,7 @@ class FlowableFake:
                 request,
                 200,
                 [
-                    {"type": "candidate", "groupId": group, "userId": None}
+                    {"type": "candidate", "group": group, "user": None}
                     for group in task.get("candidateGroups", [])
                 ],
             )

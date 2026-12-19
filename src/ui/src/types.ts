@@ -1,0 +1,214 @@
+export type AssetKind =
+  | "database"
+  | "stream"
+  | "logging"
+  | "report"
+  | "web_interface"
+  | "pipeline"
+  | "component"
+  | "agent_tool";
+
+export interface AssetLink {
+  role: "source" | "destination";
+  targetAssetId: string;
+  protocol?: string;
+  dataClassification?: string;
+  description?: string;
+}
+
+export interface AssetTrustDeclaration {
+  status: "draft" | "published" | "deprecated" | "retired";
+  discoverability: "catalog" | "project" | "private";
+  quality: {
+    checks: { id: string; description: string; severity: "error" | "warn"; threshold?: string }[];
+    quarantineTarget: string;
+    deploymentGate: "block-publish" | "block-deploy" | "warn-only";
+  };
+  lineage: { mode: "declared-links" | "runtime-lineage" | "both"; sourceSystem: string; provenanceFields?: string[] };
+  compatibility: { schemaCompatibility: "backward" | "full" | "none"; deprecationPolicy: string; breakingChangeApproval: string };
+  observability: { healthChecks: string[]; freshnessMetric: string; alertRoute: string; lineageEventStream?: string };
+  support: { contact: string; runbook: string };
+}
+
+export interface AssetDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  kind: AssetKind;
+  workspaceId: string;
+  owner: string;
+  classification: "public" | "internal" | "confidential" | "restricted";
+  freshnessSla: string;
+  schemaVersion: string;
+  contract: string;
+  projectProfile: string;
+  servicePrincipal: string;
+  configuration: Record<string, unknown>;
+  links?: AssetLink[];
+  trust?: AssetTrustDeclaration;
+  version?: number;
+  projectId?: string;
+  provenance?: Record<string, string>;
+}
+
+export interface WorkspaceSummary {
+  id: string;
+  projectId: string;
+  name: string;
+  environment: string;
+  logicalIsolation: boolean;
+  deploymentTargetId?: string | null;
+  version?: number;
+}
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  owner: string;
+  description?: string;
+  projectProfile: string;
+  workspaceIds?: string[];
+  source?: Record<string, string>;
+  version?: number;
+}
+
+export interface ProductTrustCard {
+  assetId: string;
+  projectId: string;
+  workspaceId: string;
+  name: string;
+  description?: string;
+  kind: AssetKind;
+  owner: string;
+  lifecycleStatus: "draft" | "published" | "deprecated" | "retired";
+  discoverability: string;
+  classification: string;
+  contract: string;
+  schemaVersion: string;
+  freshnessSla: string;
+  freshnessStatus: "fresh" | "stale" | "unknown";
+  lastSuccessfulRun: string | null;
+  qualityStatus: "passing" | "failing" | "unknown";
+  healthStatus: "healthy" | "degraded" | "unhealthy" | "unknown";
+  trustStatus: "trusted" | "trusted-with-warnings" | "untrusted" | "draft";
+  lineage: { declaredLinks?: string[]; runtimeUpstream?: string[]; provenanceFields?: string[] };
+  provenance: { provider?: string; repository?: string; manifestPath?: string; commitSha?: string; deploymentId?: string };
+  access: { projectProfile?: string; discoverability?: string };
+  compatibility: { schemaCompatibility?: string; deprecationPolicy?: string; breakingChangeApproval?: string };
+  support?: { contact?: string; runbook?: string };
+}
+
+export interface PermissionSummary {
+  principal: {
+    subject: string;
+    kind: string;
+    display_name: string;
+    groups: string[];
+    audiences: string[];
+  };
+  profile_registry_version: string;
+  profiles: { name: string; version: string; description: string; permissions: string[] }[];
+  permissions: string[];
+}
+
+export interface DeploymentRecord {
+  id: string;
+  workspaceId: string;
+  action: "plan" | "apply" | "rollback";
+  status: string;
+  initiator: string;
+  executedAs?: string;
+  createdAt: string;
+  updatedAt?: string;
+  targetRevision?: string | null;
+  rationale?: string | null;
+  planHash?: string | null;
+  summary?: string | null;
+  sourceCommit?: string | null;
+  sourceRepository?: string | null;
+  sourceManifestPath?: string | null;
+  processInstanceId?: string | null;
+  version?: number;
+}
+
+export interface DeploymentPlanStep {
+  stepId?: string;
+  assetId?: string;
+  operation?: string;
+  beforeState?: unknown;
+  afterState?: unknown;
+  [key: string]: unknown;
+}
+
+export interface DeploymentPlan {
+  deploymentId: string;
+  workspaceId: string;
+  planHash: string;
+  steps: DeploymentPlanStep[];
+  gateResult: {
+    allowed?: boolean;
+    reasons?: string[];
+    warnings?: string[];
+    trustGates?: Record<string, unknown>;
+    [key: string]: unknown;
+  };
+  summary?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkflowTask {
+  taskId: string;
+  processInstanceId: string;
+  processDefinitionKey: string;
+  processDefinitionVersion: number;
+  taskDefinitionKey: string;
+  name: string;
+  status: "open" | "claimed" | "completed";
+  assignee?: string;
+  candidateProfiles?: string[];
+  deploymentId?: string;
+  workspaceId?: string;
+  createdAt: string;
+  rationaleRequired?: boolean;
+}
+
+export interface AuditEvent {
+  event_id: string;
+  timestamp: string;
+  action: string;
+  outcome: string;
+  resource: { type: string; id: string };
+  initiator: { subject: string; kind: string };
+  executed_as: { subject: string; kind: string };
+  rationale?: string | null;
+  correlation_id?: string;
+}
+
+export interface ServicePrincipal {
+  name: string;
+  projectId: string;
+  purpose: "deploy" | "runtime" | "serve" | "custom";
+  projectProfile: string;
+  version?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TrustSnapshotCreate {
+  assetId: string;
+  observedAt: string;
+  sourceTimestamp?: string;
+  sourceSystem?: string;
+  lastSuccessfulRun?: string;
+  qualityStatus?: "passing" | "failing" | "unknown";
+  healthStatus?: "healthy" | "degraded" | "unhealthy" | "unknown";
+  runtimeUpstream?: string[];
+  checks?: { id: string; status: string; detail?: string }[];
+  metadata?: Record<string, unknown>;
+}
+
+export interface TrustSnapshot extends TrustSnapshotCreate {
+  id: string;
+  createdAt: string;
+}

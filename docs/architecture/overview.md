@@ -206,6 +206,30 @@ staged in the plan.
 - Cross-boundary flows are marked in D4 with `data_classification` and
   `resilience`, shown in red, and require security review.
 
+
+## Base working local reference
+
+The reference compose stack (`iac/compose.yaml`) runs PostgreSQL 16.9,
+Flowable OSS 8.0.0, the API, the deployer worker, a one-shot `bootstrap`
+container (migrations, profile sync and bundled BPMN definitions) and the built
+React/TypeScript UI on the shared `data-platform_default` network. It uses the
+platform Dex issuer/JWKS (`http://dex:5556`), Unity Catalog token exchange
+(`http://unitycatalog:8080/api/1.0/unity-control/auth/tokens`) and Iceberg REST
+(`http://unitycatalog:8080/api/2.1/unity-catalog/iceberg`). Local reference
+users (`alice@data-platform.local` builder, `bob@data-platform.local` deployer,
+`carol@data-platform.local` approver, `viewer@data-platform.local` viewer) are
+static Dex placeholders documented for local use only; product service
+principals (`product-orders-*`, `product-catalog-*`, `product-analytics-*`) use
+Dex client-credentials groups and backend-only credentials.
+
+A repeatable drill (`scripts/control-plane-e2e.py`) creates a new project,
+workspace, service-principal bindings and two linked database assets; records
+trust observations; requests a deterministic plan; requests apply and completes
+the Flowable approval task; verifies the created Unity Catalog/Iceberg tables
+and runtime SELECT grants; records a deployment trust observation; rolls back
+and verifies table/namespace removal; and deletes the project metadata. See
+README for commands.
+
 ## Staged roadmap
 
 The detailed multi-stage plan is in

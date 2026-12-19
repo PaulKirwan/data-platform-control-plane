@@ -117,6 +117,8 @@ def build_worker_services(settings: Settings):
         policy=DeploymentPolicy(),
         adapter=UnityCatalogAdapter(
             base_url=settings.unity_catalog_url,
+            iceberg_url=settings.unity_catalog_iceberg_url or None,
+            token_exchange_url=settings.unity_catalog_token_exchange_url,
             timeout=settings.deployment_adapter_timeout_seconds,
         ),
         broker=HttpServicePrincipalBroker(

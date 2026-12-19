@@ -235,3 +235,29 @@
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
   `docs/operations/observability-audit-contract.md`.
+
+## DEC-CP-013 — React/TypeScript UI with OIDC PKCE, RBAC-aware rendering and API-only workflow access
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Stage 5 delivers the workspace canvas, product catalog/trust cards,
+  deployment preview/approvals, task inbox/workflow timeline and access view.
+  The browser must never hold service-principal secrets or become an
+  authorization authority, and Flowable UI/IDM must not be exposed directly.
+- **Decision:** Build the UI as a React 18 + TypeScript + Vite SPA under
+  `src/ui/` using `@xyflow/react` for the drag-and-drop workspace canvas.
+  Human login uses OIDC Authorization Code + PKCE with a public client; tokens
+  are kept in browser session storage/memory only and never include product
+  service-principal credentials. All data/workflow operations call the
+  control-plane API through a typed OpenAPI-aligned client; UI permission checks
+  are UX projection only and the server remains authoritative. Task inbox and
+  deployment timeline use `/api/v1/workflows/*` and `/api/v1/deployments/*` only.
+  React escaping is used (no unsafe HTML injection), and semantic/accessible
+  controls plus loading/error/empty states are mandatory.
+- **Consequences:** Testable component/model suites (Vitest + Testing Library),
+  clear separation from server enforcement, and no direct Flowable exposure.
+  Browser XSS/token theft remains a residual risk mitigated by short-lived
+  tokens, session storage/no service secrets and server-side authorization.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`, `CMP-CANVAS`,
+  `CMP-DEPLOYVIEW`, `CMP-ACCESSVIEW`, `CMP-CATALOGVIEW`, `CMP-APICLIENT`,
+  `REL-CANVAS-IDP-01`, `REL-CANVAS-API-01..05`.

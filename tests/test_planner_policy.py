@@ -33,6 +33,7 @@ def test_desired_state_includes_governance_metadata_and_product_grant():
     assert state["schema"] == "orders"
     assert state["table"] == "orders"
     assert state["owner"] == "orders-team"
+    assert state["properties"]["control_plane.owner"] == "orders-team"
     assert state["properties"]["control_plane.classification"] == "internal"
     assert state["properties"]["control_plane.contract"] == "CONTRACT-ORDERS-DB"
     assert state["properties"]["control_plane.schema_version"] == "1.0.0"

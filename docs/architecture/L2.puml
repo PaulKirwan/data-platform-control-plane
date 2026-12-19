@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=4d26a1c06e7e6e8d2cb1fc83a46b14be2464573f83972779d592db78f4f9fcbe sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.9.0
+' d4-generated: model-sha256=0320ff826de45d442c7b48632962d491b33a39aa592044ba763dda9a1042e9a1 sidecar-sha256=89e49b7abdf6610c7f9d67f1e9c3163981ac7b7fd150dba5aff2fc339f42de87 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.9.0
 @startuml
 !include <C4/C4_Container>
 
@@ -23,7 +23,7 @@ hide stereotype
 
 System_Boundary(SYS_CONTROL_PLANE, "[SYS-CONTROL-PLANE] Data Platform Control Plane", $tags="d4_system") {
   Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
-  Container(SYS_CONTROL_PLANE_CNT_CANVAS, "[SYS-CONTROL-PLANE.CNT-CANVAS]\n**Control Plane Canvas UI (planned)**\n//Container: ui; React, TypeScript, Vite, React Flow//\n🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA", "", $tags="d4_container")
+  Container(SYS_CONTROL_PLANE_CNT_CANVAS, "[SYS-CONTROL-PLANE.CNT-CANVAS]\n**Control Plane Canvas UI**\n//Container: ui; React, TypeScript, Vite, React Flow//\n🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA", "", $tags="d4_container")
   ContainerDb(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane Metadata Store**\n//Container: database; PostgreSQL 16, SQL migrations//\n🏷️ Standards: PostgreSQL 16, ACID", "", $tags="d4_db")
   Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST", "", $tags="d4_container")
   Container(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW]\n**Workflow Engine**\n//Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16//\n🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x", "", $tags="d4_container")

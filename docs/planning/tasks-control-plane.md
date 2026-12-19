@@ -155,7 +155,7 @@
 
 ### [CP-T-042] Flowable workflow engine integration
 
-- **Status:** in-progress
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`, `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`
 - **Depends on:** CP-T-020, CP-T-041
 - **Acceptance:**
@@ -164,7 +164,20 @@
   - [x] Control-plane REST adapter: deploy definition, start process, query/complete human tasks, external worker fetch/lock/complete and fail (`src/control_plane/workflow/flowable.py`, `service.py`)
   - [x] Workflow-deployment-audit correlation, initiator/executed_as attribution, rationale enforcement and fail-closed engine outage with no auto-approval
   - [x] API endpoints for definition deployment, task inbox and task completion (`/api/v1/workflows/*`); no direct Flowable UI/IDM exposure
-  - [x] Integration tests for start -> human task -> external task apply/reject flow using a stateful Flowable REST stub (`tests/test_flowable.py`, `tests/test_workflows.py`, `tests/test_api_stage2.py`); live container smoke and React task inbox/timeline UI remain tracked in CP-T-050/Stage 8
+  - [x] Integration tests for start -> human task -> external task apply/reject flow using a stateful Flowable REST stub (`tests/test_flowable.py`, `tests/test_workflows.py`, `tests/test_api_stage2.py`); live Flowable OSS 8.0.0 compose smoke (definitions deployed via bootstrap, task approval, external-task apply/rollback) and React task inbox/timeline UI delivered under CP-T-050/CP-T-090
+
+### [CP-T-090] Base working control plane end-to-end lifecycle
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`, `CNT-API`, `CNT-DEPLOYER`, `CNT-WORKFLOW` / base local reference
+- **Depends on:** CP-T-040, CP-T-042, CP-T-050
+- **Acceptance:**
+  - [x] Service-principal registration/list, workspace deployment history, project teardown and durable bootstrap (migration + bundled BPMN definitions) API/CLI with RBAC, audit, OpenAPI 0.4.0 contract and tests
+  - [x] Compose reference stack starts UI, API, deployer, PostgreSQL 16.9, Flowable 8.0.0 and bootstrap on the shared data-platform network with migration/workflow bootstrap and OIDC/UC/keyvault wiring
+  - [x] Unity Catalog adapter exchanges product tokens, creates Iceberg namespaces/tables through Iceberg REST, normalizes observed owner/properties/grants for idempotent apply/update, and drops tables on rollback; engine handles approved external-task idempotency and rollback status preservation
+  - [x] React/TypeScript UI production build supports OIDC PKCE/password-reference login, creating a project/workspaces/service principals/assets, plan/apply/rollback, task inbox, trust cards and trust observations
+  - [x] Live end-to-end drill against data-platform Dex + Flowable + Unity Catalog: create project/workspace/service principals/assets, record trust observation, plan, request apply, approve via Flowable task, verify UC tables/grants, rollback and verify table/namespace removal; project metadata deleted; evidence recorded
+- **Notes:** Local reference uses Dex static users/product-principal clients with placeholder dev credentials and loops back over the `data-platform_default` network; production Dex federation/OpenBao hardening and platform OTLP trust feeds remain follow-ups.
 
 ## Stage 2+ (later increments)
 
@@ -207,10 +220,16 @@
 
 ### [CP-T-050] React/TypeScript canvas and trust-card UI
 
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.*` / `D4-T-EBE056C0`
-- **Acceptance:** workspace canvas, drag/drop assets/links, deployment preview/approvals, trust-card/catalog view, OIDC session and RBAC-aware UI.
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.*`, `REL-CANVAS-*` / `D4-T-EBE056C0`
 - **Depends on:** CP-T-021, CP-T-040
+- **Acceptance:**
+  - [x] React/TypeScript/Vite SPA under `src/ui/` with typed API client and OIDC Authorization Code + PKCE session
+  - [x] Drag/drop workspace canvas (assets by kind, source/destination links) with graph model validation
+  - [x] Catalog and product trust-card view with explicit freshness/quality/health/trust statuses and lineage/provenance
+  - [x] Deployment preview/plan/gate/status view and approval/task inbox with rationale enforcement and workflow timeline
+  - [x] Read-only access/profile/service-principal view; RBAC-aware UX projection and accessible/loading/error states
+  - [x] Vitest/Testing Library tests (20 passed) + TypeScript/Vite production build; D4 active annotations/evidence and docs updated before build
 
 ### [CP-T-060] Remaining asset adapters
 
@@ -234,10 +253,10 @@
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 21 |
-| Done | 16 |
-| In progress | 1 |
-| Todo | 4 |
+| Total tracked tasks | 22 |
+| Done | 19 |
+| In progress | 0 |
+| Todo | 3 |
 | Blocked | 0 |
 
 ## Done definition

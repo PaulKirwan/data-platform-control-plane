@@ -367,3 +367,42 @@ def test_task_completion_records_deployment_approval_and_releases_job(
     assert approvals[0]["processDefinitionVersion"] == 1
     assert approvals[0]["rationale"] == "reviewed"
     assert repo.get_deployment_job(job["id"])["status"] == "queued"
+
+
+def test_external_task_deployment_status_from_handler_is_preserved(
+    deployment_context,
+):
+    repo, workspace, deployment = deployment_context
+    service, fake, store = make_service(repo)
+    approver = principal("approver", ["platform-approvers"])
+    deployer = principal("deployer-user", ["product-deployers"])
+    product = principal(
+        "product-orders-deploy", ["product-deployers"], kind="service_principal"
+    )
+    service.deploy_bundled_definitions(approver)
+    service.start_approval_workflow(
+        deployer,
+        deployment_id=deployment["id"],
+        workspace_id=workspace["id"],
+        requested_action="rollback",
+        rationale="rollback rollout",
+    )
+    task = service.list_tasks(approver)[0]
+    service.complete_task(
+        approver, task["taskId"], decision="approve", rationale="rollback reviewed"
+    )
+    results = service.process_external_tasks(
+        worker_principal=product,
+        executed_as=product,
+        topic="deployment-apply",
+        worker_id="deployer-worker-1",
+        handler=lambda job: {"applied": False, "deploymentStatus": "rolled_back"},
+    )
+    assert results[0]["status"] == "completed"
+    assert repo.get_deployment(deployment["id"])["status"] == "rolled_back"
+    event = [
+        e
+        for e in store.list_recent()
+        if e["action"] == "workflow.external_task.completed"
+    ][-1]
+    assert event["metadata"]["deploymentStatus"] == "rolled_back"

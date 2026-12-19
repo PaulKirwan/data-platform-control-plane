@@ -159,7 +159,11 @@ system:
       standards:
         - "OIDC Authorization Code + PKCE"
         - "WCAG 2.2 AA"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
+      code_refs:
+        - "src/ui/package.json"
+        - "src/ui/src/App.tsx"
       components:
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
           name: "Drag-and-Drop Workspace Canvas"
@@ -167,35 +171,52 @@ system:
           type: "module"
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-050"]
+          code_refs:
+            - "src/ui/src/components/WorkspaceCanvas.tsx"
+            - "src/ui/src/model/workspaceModel.ts"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
           name: "Deployment Preview and Audit View"
           description: "Shows deterministic plan/apply/rollback previews, deployment history and the audit timeline for a workspace."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-050"]
+          code_refs:
+            - "src/ui/src/components/DeploymentPreview.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
           name: "Project Profile and Group View"
           description: "Displays the effective project profile, OIDC security-group mapping and product service principals for a project without exposing credentials."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-050"]
+          code_refs:
+            - "src/ui/src/components/AccessView.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
           name: "Product Catalog and Trust Card View"
           description: "User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-050"]
+          code_refs:
+            - "src/ui/src/components/CatalogTrustCard.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
           name: "Typed Control-Plane API Client"
           description: "OpenAPI-typed client with OIDC bearer-token handling that never persists service-principal secrets in the browser."
           type: "library"
           tech_stack: ["TypeScript", "OpenAPI Generator"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-050"]
+          code_refs:
+            - "src/ui/src/api/client.ts"
+            - "src/ui/src/auth/oidc.ts"
 
     - id: SYS-CONTROL-PLANE.CNT-API
       name: "Control Plane API"
@@ -483,7 +504,8 @@ system:
       protocol: "HTTPS / OIDC session"
       sync: true
       data_classification: "internal"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-APPROVER-CANVAS-01
       source: PER-APPROVER
       target: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
@@ -491,7 +513,8 @@ system:
       protocol: "HTTPS / OIDC session"
       sync: true
       data_classification: "internal"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-IDP-01
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
       target: EXT-IDP
@@ -500,7 +523,8 @@ system:
       sync: true
       data_classification: "confidential: identity tokens"
       resilience: "Fail closed on authentication failure"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-API-01
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
       target: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
@@ -508,7 +532,8 @@ system:
       protocol: "HTTPS / JSON"
       sync: true
       data_classification: "confidential: asset definitions and project profiles"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-API-02
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
       target: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
@@ -516,7 +541,8 @@ system:
       protocol: "HTTPS / JSON"
       sync: true
       data_classification: "confidential: deployment plans and audit history"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-API-03
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
       target: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
@@ -524,7 +550,8 @@ system:
       protocol: "HTTPS / JSON"
       sync: true
       data_classification: "confidential: access-control metadata"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-API-04
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
       target: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
@@ -532,7 +559,8 @@ system:
       protocol: "HTTPS / JSON"
       sync: true
       data_classification: "confidential: asset and deployment metadata"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-CANVAS-API-05
       source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
       target: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
@@ -540,7 +568,8 @@ system:
       protocol: "HTTPS / JSON"
       sync: true
       data_classification: "internal: catalog and product trust metadata"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-050"]
     - id: REL-GIT-API-01
       source: EXT-GIT
       target: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
@@ -634,7 +663,8 @@ system:
       sync: true
       data_classification: "internal: product trust and health signals"
       resilience: "Use last-known status with explicit stale indicator; publish/deploy gates fail closed on unavailable required checks"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-021", "CP-T-090"]
     - id: REL-API-API-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
       target: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS

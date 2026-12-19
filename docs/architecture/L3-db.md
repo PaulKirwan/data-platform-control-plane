@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=89e49b7abdf6610c7f9d67f1e9c3163981ac7b7fd150dba5aff2fc339f42de87 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.9.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
