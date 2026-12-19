@@ -213,7 +213,7 @@ system:
           tech_stack: ["TypeScript", "OpenAPI Generator"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050"]
+          plan_refs: ["CP-T-050", "CP-T-091"]
           code_refs:
             - "src/ui/src/api/client.ts"
             - "src/ui/src/auth/oidc.ts"

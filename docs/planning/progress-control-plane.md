@@ -8,6 +8,33 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — v0.4.1 browser login fix: API CORS allowlist and OIDC token backchannel
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-091` — Diagnosed browser login `NetworkError` as missing CORS headers on Dex `/token` and control-plane API. Added explicit FastAPI CORS middleware configured by `CORS_ALLOWED_ORIGINS` (default reference UI origins 8101/5173, no wildcard credentials, Authorization/Content-Type/If-Match/X-Correlation-ID/ETag exposure) and a public `POST /api/v1/auth/oidc/token` backchannel that exchanges the public-client PKCE code+verifier+redirectUri server-side at Dex, returns only minimal OAuth fields with `no-store`, validates/rejects extra/short/invalid fields, fails closed on IdP errors and never audits/logs verifiers or tokens.
+- [x] Updated UI OIDC client to use configurable `tokenEndpoint` (defaulting to the API backchannel in runtime config/public config.js) with JSON exchange while preserving direct token-endpoint support for tests/deployments; updated loadConfig/public config/compose env and OpenAPI 0.4.1 (`/api/v1/auth/oidc/token`, request/response schemas, auth tag), `DEC-CP-014`, README, sidecar plan_refs, views/tickets, planning EWP/execution/evidence.
+- [x] Added focused tests: CORS preflight and response allow/deny, token backchannel success/validation/failure/redaction/no-extra-fields, UI tokenEndpoint JSON exchange; full suite 135 pytest + 21 Vitest/build green; live browser-style PKCE exchange through the API backchannel and CORS preflight/authenticated API call verified against the rebuilt stack (`version 0.4.1`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Stage 6 remaining asset adapters (`CP-T-060`), Stage 7 physical targets (`CP-T-070`), Stage 8 hardening (`CP-T-080`).
+2. Platform follow-ups: automated trust observation feed, control-plane OTLP dashboards, production IdP/OpenBao hardening.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-05`: 135 pytest tests passed with PostgreSQL 16.9; 21 UI Vitest tests and tsc/Vite build passed; live CORS preflight (allowed origin 8101, denied evil origin), API token backchannel PKCE exchange through Dex, authenticated API call with CORS header and health version 0.4.1; D4 checks refreshed.
+
 ## 2026-12-19 — Base working control plane: UI, service-principal API, bootstrap, live UC/Flowable drill and rollback
 
 **Status after session:** on-track

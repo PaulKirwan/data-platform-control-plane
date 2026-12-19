@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=e8e98254d15a4e4dd94028f007c91f3939fb07c6798e7f297af39a0e5e00f1e9 sidecar-sha256=89e49b7abdf6610c7f9d67f1e9c3163981ac7b7fd150dba5aff2fc339f42de87 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=e8e98254d15a4e4dd94028f007c91f3939fb07c6798e7f297af39a0e5e00f1e9 sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.9.0 -->
 # [SYS-CONTROL-PLANE] Data Platform Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)

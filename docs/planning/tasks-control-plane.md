@@ -179,6 +179,17 @@
   - [x] Live end-to-end drill against data-platform Dex + Flowable + Unity Catalog: create project/workspace/service principals/assets, record trust observation, plan, request apply, approve via Flowable task, verify UC tables/grants, rollback and verify table/namespace removal; project metadata deleted; evidence recorded
 - **Notes:** Local reference uses Dex static users/product-principal clients with placeholder dev credentials and loops back over the `data-platform_default` network; production Dex federation/OpenBao hardening and platform OTLP trust feeds remain follow-ups.
 
+### [CP-T-091] Browser login CORS and OIDC public-client token backchannel
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT`, `CNT-API`, `REL-CANVAS-IDP-01`, `REL-CANVAS-API-04` / DEC-CP-014
+- **Depends on:** CP-T-050, CP-T-090
+- **Acceptance:**
+  - [x] Configured UI origins are allowlisted via FastAPI CORS middleware for preflight and responses (Authorization, Content-Type, If-Match, correlation headers; ETag exposed); disallowed origins receive no CORS allow header; no wildcard credentials
+  - [x] Public `POST /api/v1/auth/oidc/token` backchannel exchanges authorization code + PKCE verifier server-side at the configured Dex token endpoint, validates request fields/redirect URI, returns only minimal token fields, fails closed on IdP errors and never logs/exposes verifier/token/secrets
+  - [x] UI OIDC client uses the configured tokenEndpoint (default API backchannel) with JSON request while preserving the direct-token-endpoint test seam; live browser-style PKCE login and authenticated API call work with CORS headers
+  - [x] OpenAPI 0.4.1/contract/tests/docs/evidence updated; D4 gates green
+
 ## Stage 2+ (later increments)
 
 ### [CP-T-041] Evaluate workflow engines and select Flowable
@@ -253,8 +264,8 @@
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 22 |
-| Done | 19 |
+| Total tracked tasks | 23 |
+| Done | 20 |
 | In progress | 0 |
 | Todo | 3 |
 | Blocked | 0 |

@@ -564,3 +564,104 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T20:30:00Z"
+  - id: EWP-CONTROL-PLANE-05
+    title: "Browser login CORS allowlist and OIDC public-client token backchannel"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: |
+      Fix browser login and API fetches from the reference UI by adding an
+      explicit CORS allowlist to the control-plane API and a public-client
+      OIDC authorization-code token backchannel endpoint so the SPA completes
+      PKCE login without cross-origin calls to the Dex token endpoint.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-API
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+        - SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
+      relationships:
+        - REL-CANVAS-IDP-01
+        - REL-CANVAS-API-04
+    constraints:
+      - "CORS allows only configured UI origins; no wildcard origins with credentials and no cookie auth."
+      - "The backchannel accepts only public-client PKCE code/verifier/redirectUri; no client secret or service-principal credential is accepted or returned."
+      - "Verifier, tokens and Dex error details are never logged, audited or exposed in errors; IdP/validation failures fail closed."
+      - "OpenAPI contract, tests, docs, sidecar, views/tickets and evidence stay D4-first and green."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Add explicit CORS middleware configuration and tests"
+        status: done
+        acceptance: "Allowlisted UI origins receive preflight/response CORS headers for bearer API calls; disallowed origins receive none; no wildcard credentials."
+      - id: T-02
+        title: "Add public OIDC code exchange backchannel endpoint with fail-closed tests"
+        status: done
+        acceptance: "POST /api/v1/auth/oidc/token validates public fields, calls Dex server-side, returns minimal token response, maps errors fail-closed and never exposes secrets/tokens."
+      - id: T-03
+        title: "Update UI tokenEndpoint support, OpenAPI 0.4.1, live browser verification and evidence"
+        status: done
+        acceptance: "UI uses configured backchannel endpoint; OpenAPI/contract/tests/docs/evidence updated; live PKCE login and authenticated API preflight/call verified."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Allowlisted UI origins can perform browser preflight and authenticated API fetches; disallowed origins cannot."
+        verification: test
+      - id: AC-02
+        text: "Browser PKCE login completes via the API token backchannel without browser CORS against Dex /token."
+        verification: manual
+      - id: AC-03
+        text: "D4/contracts/tests/docs/evidence gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Control-plane pytest and UI Vitest/typecheck/build tests cover CORS, backchannel and tokenEndpoint"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live browser-style PKCE exchange through the API backchannel and CORS preflight/authenticated API call succeed"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "OpenAPI 0.4.1 and D4 compile/determinism/tickets/contracts/EWP/evidence/execution/assurance/conformance/linter pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T20:45:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T21:15:00Z"

@@ -25,9 +25,12 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from typing import Any, Mapping
+from urllib.parse import urlparse
 
+import httpx
 from fastapi import Body, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .. import __version__
@@ -444,6 +447,7 @@ def create_app(
     contract_validator: ContractValidator | None = None,
     deployment_engine: Any | None = None,
     secret_broker: Any | None = None,
+    oidc_token_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -554,7 +558,22 @@ def create_app(
             "sync and Flowable workflow tasks with audit and OTLP telemetry."
         ),
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_allowed_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "If-Match",
+            "X-Correlation-ID",
+            "Accept",
+        ],
+        expose_headers=["ETag"],
+    )
     app.state.settings = settings
+    app.state.oidc_token_transport = oidc_token_transport
     app.state.verifier = verifier
     app.state.profile_registry = registry
     app.state.authorizer = authorizer
@@ -641,6 +660,132 @@ def create_app(
             "version": __version__,
             "environment": current.environment,
         }
+
+    @app.post("/api/v1/auth/oidc/token")
+    def exchange_oidc_authorization_code(
+        request: Request,
+        response: Response,
+        payload: Any = Body(...),
+    ) -> dict[str, Any]:
+        body = _validate_payload(
+            payload,
+            allowed={"code", "codeVerifier", "redirectUri"},
+            required={"code", "codeVerifier", "redirectUri"},
+        )
+        errors: list[dict[str, str]] = []
+        code = body.get("code")
+        if not isinstance(code, str) or not code.strip() or len(code) > 4096:
+            errors.append({"path": "code", "message": "code is required"})
+        code_verifier = body.get("codeVerifier")
+        if (
+            not isinstance(code_verifier, str)
+            or len(code_verifier) < 43
+            or len(code_verifier) > 256
+        ):
+            errors.append(
+                {
+                    "path": "codeVerifier",
+                    "message": "codeVerifier must be a valid PKCE verifier",
+                }
+            )
+        redirect_uri = body.get("redirectUri")
+        parsed_redirect = (
+            urlparse(redirect_uri) if isinstance(redirect_uri, str) else None
+        )
+        if (
+            not isinstance(redirect_uri, str)
+            or not redirect_uri
+            or len(redirect_uri) > 2048
+            or parsed_redirect is None
+            or parsed_redirect.scheme not in ("http", "https")
+            or not parsed_redirect.hostname
+            or any(char.isspace() for char in redirect_uri)
+        ):
+            errors.append(
+                {
+                    "path": "redirectUri",
+                    "message": "redirectUri must be an http(s) URL",
+                }
+            )
+        if errors:
+            raise ValidationError(
+                "invalid OIDC token exchange request", details=errors
+            )
+        current: Settings = request.app.state.settings
+        token_url = f"{current.oidc_issuer.rstrip('/')}/token"
+        try:
+            with httpx.Client(
+                transport=request.app.state.oidc_token_transport,
+                timeout=5.0,
+            ) as client:
+                idp_response = client.post(
+                    token_url,
+                    data={
+                        "grant_type": "authorization_code",
+                        "code": code,
+                        "redirect_uri": redirect_uri,
+                        "client_id": current.oidc_client_id,
+                        "code_verifier": code_verifier,
+                    },
+                    headers={"Accept": "application/json"},
+                )
+        except httpx.HTTPError as exc:
+            raise ServiceUnavailableError(
+                "identity provider unavailable", code="auth_unavailable"
+            ) from exc
+        if idp_response.status_code >= 500:
+            raise ServiceUnavailableError(
+                "identity provider unavailable", code="auth_unavailable"
+            )
+        if idp_response.status_code >= 400:
+            raise AuthError(
+                401,
+                "OIDC authorization code exchange failed",
+                "oidc_token_exchange_failed",
+            )
+        try:
+            token_payload = idp_response.json()
+        except ValueError as exc:
+            raise AuthError(
+                401,
+                "OIDC authorization code exchange failed",
+                "oidc_token_exchange_failed",
+            ) from exc
+        if not isinstance(token_payload, Mapping):
+            raise AuthError(
+                401,
+                "OIDC authorization code exchange failed",
+                "oidc_token_exchange_failed",
+            )
+        access_token = token_payload.get("access_token")
+        if not isinstance(access_token, str) or not access_token:
+            raise AuthError(
+                401,
+                "OIDC authorization code exchange failed",
+                "oidc_token_exchange_failed",
+            )
+        raw_expiry = token_payload.get("expires_in", 300)
+        try:
+            expires_in = int(raw_expiry)
+        except (TypeError, ValueError):
+            expires_in = 300
+        if expires_in < 1:
+            expires_in = 300
+        token_response: dict[str, Any] = {
+            "access_token": access_token,
+            "token_type": (
+                str(token_payload.get("token_type"))
+                if isinstance(token_payload.get("token_type"), str)
+                and token_payload.get("token_type")
+                else "Bearer"
+            ),
+            "expires_in": expires_in,
+        }
+        scope = token_payload.get("scope")
+        if isinstance(scope, str):
+            token_response["scope"] = scope
+        response.headers["Cache-Control"] = "no-store"
+        return token_response
 
     @app.get("/api/v1/me/permissions")
     def me_permissions(

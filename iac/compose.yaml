@@ -94,6 +94,8 @@ services:
       DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:-change-me-control-plane-db}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
       OIDC_ISSUER: "${OIDC_ISSUER:-http://dex:5556}"
       OIDC_AUDIENCE: "${OIDC_AUDIENCE:-control-plane}"
+      OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-control-plane}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://127.0.0.1:8101,http://localhost:8101,http://127.0.0.1:5173,http://localhost:5173}"
       OIDC_JWKS_URL: "${OIDC_JWKS_URL:-http://dex:5556/keys}"
       OIDC_TOKEN_URL: "${OIDC_TOKEN_URL:-http://dex:5556/token}"
       UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog}"

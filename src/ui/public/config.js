@@ -7,5 +7,6 @@ window.__CONTROL_PLANE_CONFIG__ = {
     redirectUri: window.location.origin + "/callback",
     scopes: ["openid", "profile", "email", "groups"],
     audience: "control-plane",
+    tokenEndpoint: "http://127.0.0.1:8100/api/v1/auth/oidc/token",
   },
 };

@@ -6,6 +6,7 @@ export interface OidcConfig {
   redirectUri: string;
   scopes?: string[];
   audience?: string;
+  tokenEndpoint?: string;
 }
 
 export interface OidcSession {
@@ -115,21 +116,33 @@ export function createOidcClient(config: OidcConfig, deps: OidcDependencies = {}
       if (!verifier) {
         throw new Error("invalid OIDC state: missing PKCE verifier");
       }
-      const body = new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: redirectUri,
-        client_id: config.clientId,
-        code_verifier: verifier,
-      });
-      const response = await fetchImpl(`${issuer}/token`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          Accept: "application/json",
-        },
-        body: body.toString(),
-      });
+      const response = config.tokenEndpoint
+        ? await fetchImpl(config.tokenEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              code,
+              codeVerifier: verifier,
+              redirectUri,
+            }),
+          })
+        : await fetchImpl(`${issuer}/token`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              Accept: "application/json",
+            },
+            body: new URLSearchParams({
+              grant_type: "authorization_code",
+              code,
+              redirect_uri: redirectUri,
+              client_id: config.clientId,
+              code_verifier: verifier,
+            }).toString(),
+          });
       if (!response.ok) {
         throw new Error("token exchange failed");
       }

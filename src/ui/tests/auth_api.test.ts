@@ -95,6 +95,67 @@ describe("OIDC PKCE client", () => {
       oidc.completeLogin(`http://ui.test/callback?code=x&state=${encodeURIComponent(state ?? "")}`),
     ).rejects.toThrow(/token exchange failed/i);
   });
+
+  it("exchanges PKCE code through configured API token backchannel", async () => {
+    const storage = new Map<string, string>();
+    const storageMock = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storage.set(key, value);
+      },
+      removeItem: (key: string) => {
+        storage.delete(key);
+      },
+      clear: () => storage.clear(),
+      key: (index: number) => Array.from(storage.keys())[index] ?? null,
+      get length() {
+        return storage.size;
+      },
+    } as Storage;
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/auth")) {
+        return new Response("login", { status: 200 });
+      }
+      expect(String(url)).toBe("http://api.test/api/v1/auth/oidc/token");
+      expect(init?.method).toBe("POST");
+      expect((init?.headers as Record<string, string>)["Content-Type"]).toBe(
+        "application/json",
+      );
+      const requestBody = JSON.parse(String(init?.body)) as Record<string, string>;
+      expect(requestBody.code).toBe("code-from-dex");
+      expect(requestBody.redirectUri).toBe("http://ui.test/callback");
+      expect(requestBody.codeVerifier.length).toBeGreaterThanOrEqual(43);
+      expect(JSON.stringify(requestBody)).not.toContain("client_secret");
+      return new Response(
+        JSON.stringify({
+          access_token: "backchannel-user-token",
+          token_type: "Bearer",
+          expires_in: 300,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    const oidc = createOidcClient(
+      {
+        issuer: "http://idp.test",
+        clientId: "control-plane",
+        redirectUri: "http://ui.test/callback",
+        tokenEndpoint: "http://api.test/api/v1/auth/oidc/token",
+      },
+      {
+        fetchImpl: fetchMock as unknown as typeof fetch,
+        storage: storageMock,
+        now: () => 1000,
+      },
+    );
+    const loginUrl = await oidc.beginLogin();
+    const state = new URL(loginUrl).searchParams.get("state");
+    const session = await oidc.completeLogin(
+      `http://ui.test/callback?code=code-from-dex&state=${encodeURIComponent(state ?? "")}`,
+    );
+    expect(session.accessToken).toBe("backchannel-user-token");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("typed API client", () => {

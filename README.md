@@ -8,7 +8,7 @@ contracts, audit and observability are enforced by the control plane from the
 first API call.
 
 > **Status:** Stages 0–5 and the base working local reference are implemented
-> in v0.4.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> in v0.4.1: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
 > API, durable deployment jobs with deterministic plans/approvals/apply/rollback,
@@ -225,7 +225,10 @@ bash scripts/control-plane-up.sh    # or: docker compose -f iac/compose.yaml up 
 ```
 
 Open the UI at <http://127.0.0.1:8101> and sign in via the platform Dex
-reference user (for example `alice@data-platform.local` with password `password`, whose
+reference user. Browser PKCE token exchange goes through the control-plane API
+backchannel (`POST /api/v1/auth/oidc/token`), and the API allowlists the
+reference UI origins through CORS (`CORS_ALLOWED_ORIGINS`, `DEC-CP-014`);
+override both only together when changing the UI origin. (for example `alice@data-platform.local` with password `password`, whose
 local Dex groups include `product-builders`; `password` is a local-only
 placeholder), or use the password-grant API flow in scripts.
 Other reference users: `bob@data-platform.local` (deployer),

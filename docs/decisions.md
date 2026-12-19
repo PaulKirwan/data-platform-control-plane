@@ -261,3 +261,33 @@
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`, `CMP-CANVAS`,
   `CMP-DEPLOYVIEW`, `CMP-ACCESSVIEW`, `CMP-CATALOGVIEW`, `CMP-APICLIENT`,
   `REL-CANVAS-IDP-01`, `REL-CANVAS-API-01..05`.
+
+## DEC-CP-014 — CORS allowlist and server-side OIDC public-client token exchange for the browser UI
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The SPA is served on a loopback origin (reference
+  `http://127.0.0.1:8101`) and calls the API on another origin
+  (`http://127.0.0.1:8100`) with a bearer token. The platform Dex token
+  endpoint does not emit browser CORS headers for `/token`, so a browser PKCE
+  code exchange directly against Dex fails with a network error, and API
+  preflight requests are rejected without CORS middleware.
+- **Decision:** Add an explicit, configuration-driven API CORS allowlist
+  (`CORS_ALLOWED_ORIGINS`; no wildcard origins, no cookies/credentials mode)
+  for the reference UI origins and safe request/response headers. Provide a
+  public, unauthenticated `POST /api/v1/auth/oidc/token` backchannel that
+  accepts only `code`, `codeVerifier` and `redirectUri`, performs the
+  authorization-code exchange as the public `control-plane` client against the
+  configured Dex token endpoint server-side, returns only the minimal access
+  token response, fails closed on IdP/validation errors and never audits,
+  logs or stores the verifier or tokens. The SPA uses a configurable
+  `tokenEndpoint` (defaulting to the API backchannel) while retaining direct
+  endpoint support for tests/deployments where browser CORS is already
+  available.
+- **Consequences:** Browser PKCE login works without weakening token endpoint
+  CORS or introducing client secrets; API calls succeed from explicitly
+  allowlisted UI origins. The API becomes a thin backchannel for token
+  exchange, so its availability/rate limiting and production TLS/CSP follow
+  the API operational hardening.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT`,
+  `REL-CANVAS-IDP-01`, `REL-CANVAS-API-04`, `CP-T-091`.

@@ -121,3 +121,33 @@ requests:
     started_at: "2026-12-19T18:40:00Z"
     completed_at: "2026-12-19T20:30:00Z"
     notes: "Bounded base-working-control-plane delivery under AGENT-CONTROL-PLANE-BUILDER; only reference compose/test actions on loopback/local stack."
+
+  - id: RUN-CONTROL-PLANE-04
+    ewp: EWP-CONTROL-PLANE-05
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        status: done
+        result: "Added explicit API CORS allowlist and public OIDC authorization-code token backchannel, wired UI tokenEndpoint support, updated OpenAPI 0.4.1/docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui"
+        status: done
+        result: "135 control-plane pytest tests passed (including CORS/backchannel tests); 21 UI Vitest tests passed; TypeScript/Vite production build succeeded."
+      - type: run-lint
+        command: "python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml --check-content && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "OpenAPI 0.4.1 contract/UI/backend tests, live CORS/PKCE backchannel verification and D4 checks green."
+    approvals: []
+    evidence: [EVD-CONTROL-PLANE-05]
+    started_at: "2026-12-19T20:45:00Z"
+    completed_at: "2026-12-19T21:15:00Z"
+    notes: "Bounded browser-login CORS/backchannel fix under AGENT-CONTROL-PLANE-BUILDER."

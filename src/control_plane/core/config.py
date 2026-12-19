@@ -27,6 +27,13 @@ class Settings:
     oidc_algorithms: tuple[str, ...] = ("RS256",)
     oidc_groups_claim: str = "groups"
     oidc_leeway_seconds: int = 30
+    oidc_client_id: str = "control-plane"
+    cors_allowed_origins: tuple[str, ...] = (
+        "http://127.0.0.1:8101",
+        "http://localhost:8101",
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+    )
 
     project_profiles_path: str = str(DEFAULT_PROFILES_PATH)
     audit_log_path: str = ""
@@ -113,6 +120,15 @@ class Settings:
             ).split(",")
             if item.strip()
         )
+        cors_origins = tuple(
+            item.strip().rstrip("/")
+            for item in env(
+                "CORS_ALLOWED_ORIGINS",
+                "http://127.0.0.1:8101,http://localhost:8101,"
+                "http://127.0.0.1:5173,http://localhost:5173",
+            ).split(",")
+            if item.strip()
+        )
         return cls(
             service_name=env("CONTROL_PLANE_SERVICE_NAME", "control-plane-api"),
             environment=env("CONTROL_PLANE_ENVIRONMENT", "development"),
@@ -122,6 +138,11 @@ class Settings:
             oidc_algorithms=algorithms or ("RS256",),
             oidc_groups_claim=env("OIDC_GROUPS_CLAIM", "groups"),
             oidc_leeway_seconds=leeway,
+            oidc_client_id=env("OIDC_CLIENT_ID", "control-plane"),
+            cors_allowed_origins=cors_origins or (
+                "http://127.0.0.1:8101",
+                "http://localhost:8101",
+            ),
             project_profiles_path=env(
                 "PROJECT_PROFILES_PATH", str(DEFAULT_PROFILES_PATH)
             ),

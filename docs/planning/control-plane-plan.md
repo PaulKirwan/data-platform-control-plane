@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered in v0.4.0; Stages 6–8 open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered; browser login CORS/token backchannel fixed in v0.4.1; Stages 6–8 open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -500,6 +500,10 @@ can double-apply an approved job.
 - Add a repeatable live drill script that creates a new project, defines a
   workspace and assets, requests/approves plan+apply through Flowable, verifies
   the Unity Catalog table/grants, rolls back, verifies removal and tears down.
+- Browser login/API hardening (`CP-T-091`): allowlist configured UI origins via
+  API CORS middleware and add a public-client OIDC authorization-code token
+  backchannel so the SPA exchanges PKCE codes server-side without cross-origin
+  fetches to Dex `/token`, while API calls carry explicit CORS headers.
 
 **Verification / gate:** focused red→green tests for repository/API/adapter/
 engine/worker/UI; D4 checks/EWP/evidence updated; `docker compose` live e2e drill
@@ -580,6 +584,7 @@ relationship, external and person; filter by stage when filing.
       adapter, apply/rollback executor and per-step audit/telemetry evidence.
 - [x] Stage 5 canvas UI acceptance, accessibility and RBAC tests (Vitest 20 passed, tsc/vite production build; OIDC PKCE live login verified).
 - [x] Base working local reference: create project/workspace/assets/service principals, plan, approve/apply, verify UC tables/grants and rollback with namespace cleanup (`CP-T-090`; live `scripts/control-plane-e2e.py` drill).
+- [x] Browser login/API CORS allowlist and OIDC token backchannel (`CP-T-091`): explicit origin allowlist, public API token-exchange backchannel, UI tokenEndpoint support and live PKCE/CORS verification.
 - [ ] Stage 6+ adapters and physical target isolation gates.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 

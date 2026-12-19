@@ -1,7 +1,7 @@
 runtime_version: '1.0'
 system: SYS-CONTROL-PLANE
 environment: reference
-collected_at: '2026-12-19T17:24:15Z'
+collected_at: '2026-12-19T17:42:54Z'
 source:
   tool: scripts/collect-runtime.py
   version: 1.0.0
@@ -207,7 +207,7 @@ dependencies:
   protocol: PostgreSQL wire protocol / TLS
 contracts:
 - id: CONTRACT-CONTROL-PLANE-API
-  version: 0.4.0
+  version: 0.4.1
 - id: CONTRACT-CONTROL-PLANE-ASSET
   version: 0.2.0
 - id: CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
