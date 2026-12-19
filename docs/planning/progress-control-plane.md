@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Workspace and Catalog views (P2)
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-108` (D4-first) — Opened `EWP-CONTROL-PLANE-11`, pointed `CMP-CATALOGVIEW` at the new view and extended `CMP-CANVAS` in the sidecar, then recompiled before verification.
+- [x] `WorkspaceView`: the selected asset drives the context header, the distillation rail, the status pill and the detail panel (facts plus declared links); canvas nodes report selection and the canvas creates real asset drafts.
+- [x] `CatalogView`: product list with selection and search, trust card with the four-cell status matrix (trust, freshness, quality, health) and information tables for facts, lineage, Git/deployment provenance, access and support.
+- [x] Rail: the insight follows the selected asset or product; `Record observation` appears only with `trust.read`; the workspace keeps `Add asset` as the single primary action and the catalog makes `Record observation` the primary.
+- [x] `describeCard` added so a catalog product without a loaded asset definition still gets a factual insight; the superseded `CatalogTrustCard` component and its suite were removed.
+- [x] Verification: 89 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests pass; three-theme visual check of the workspace and catalog views (`docs/evidence/ui-theme/p2-*.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. `CP-T-109` Deployments (lifecycle rail, compact history, plan and gate verdict, approvals), Tasks and Access views.
+2. `CP-T-110` Responsive rules, shortcuts, reduced motion and state polish.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-12`: view tests, build, backend suite and the three-theme visual check.
+
 ## 2026-12-19 — DIKW application shell, distillation rail and command palette (P1)
 
 **Status after session:** on-track

@@ -43,7 +43,11 @@ export function describeAsset({
       signals: SIGNAL_LABELS.map((label) => ({ label, value: "unknown", tone: "muted" as Tone })),
     };
   }
+  return describeCard(card);
+}
 
+/** Insight for a product trust card on its own (catalog view). */
+export function describeCard(card: ProductTrustCard): Insight {
   const values = [card.trustStatus, card.freshnessStatus, card.qualityStatus, card.healthStatus];
   const signals: InsightSignal[] = SIGNAL_LABELS.map((label, index) => ({
     label,
@@ -51,7 +55,7 @@ export function describeAsset({
     tone: statusTone(values[index]),
   }));
   const tone = worstTone(signals.map((signal) => signal.tone));
-  const sentences = [`${asset.name} is ${card.trustStatus.replace(/-/g, " ")}.`];
+  const sentences = [`${card.name} is ${card.trustStatus.replace(/-/g, " ")}.`];
   const good = signals
     .filter((signal) => signal.tone === "ok" && signal.label !== "Trust")
     .map((signal) => `${signal.label.toLowerCase()} is ${signal.value}`);

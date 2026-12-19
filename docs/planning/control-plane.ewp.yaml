@@ -1133,3 +1133,88 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T22:29:37Z"
+  - id: EWP-CONTROL-PLANE-11
+    title: "Workspace and Catalog views (P2)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Turn the workspace and catalog sections into DIKW views: the
+      selected asset drives the context header and the distillation rail, the
+      asset detail and declared links render as information, the trust card
+      shows a status matrix, and the rail carries the insight and actions."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+      relationships:
+        - REL-CANVAS-API-01
+        - REL-CANVAS-API-05
+    constraints:
+      - "Views are projections of API facts; no stage, status or insight is shown without a signal."
+      - "The action accent stays on the single primary action per context."
+      - "Strict TDD: failing tests first for both views and for canvas selection."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Workspace view with asset selection and detail"
+        status: done
+        acceptance: "The selected asset drives the context header, distillation rail, status pill and detail panel; declared links render in a compact table; canvas nodes report selection."
+      - id: T-02
+        title: "Catalog view with the status matrix"
+        status: done
+        acceptance: "Product list with selection and search; trust card with the four-cell status matrix and information tables for facts, lineage, provenance, access and support."
+      - id: T-03
+        title: "Rail insight and actions"
+        status: done
+        acceptance: "The rail shows the insight for the selected asset and the contextual actions with one primary."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Selecting an asset updates the header, the rail stages, the detail panel and the rail insight."
+        verification: test
+      - id: AC-02
+        text: "The trust card shows trust, freshness, quality and health as a status matrix in all three themes."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for both views and canvas selection; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the workspace and catalog views"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:26:50Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:37:25Z"

@@ -5,7 +5,6 @@ import type {
   DeploymentPlan,
   DeploymentRecord,
   PermissionSummary,
-  ProductTrustCard,
   WorkflowTask,
 } from "../src/types";
 
@@ -49,7 +48,6 @@ vi.mock("@xyflow/react", () => ({
 
 import { AccessView } from "../src/components/AccessView";
 import { AssetNode } from "../src/components/AssetNode";
-import { CatalogTrustCard } from "../src/components/CatalogTrustCard";
 import { DeploymentPreview } from "../src/components/DeploymentPreview";
 import { TaskInbox } from "../src/components/TaskInbox";
 import { WorkspaceCanvas } from "../src/components/WorkspaceCanvas";
@@ -133,7 +131,7 @@ describe("WorkspaceCanvas", () => {
       "orders-db,raw-trips",
     );
     expect(screen.getByTestId("react-flow").getAttribute("data-edges")).toBe("1");
-    expect(screen.getByRole("heading", { name: /workspace canvas/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /topology/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /database/i }));
     expect(onAssetCreate).toHaveBeenCalledTimes(1);
     const draft = onAssetCreate.mock.calls[0][0] as AssetDefinition;
@@ -163,96 +161,6 @@ describe("WorkspaceCanvas", () => {
   });
 });
 
-const card = (overrides: Partial<ProductTrustCard> = {}): ProductTrustCard => ({
-  assetId: "orders-db",
-  projectId: "proj-1",
-  workspaceId: "ws-1",
-  name: "Orders Database",
-  description: "Governed orders data product",
-  kind: "database",
-  owner: "orders-team",
-  lifecycleStatus: "published",
-  discoverability: "catalog",
-  classification: "internal",
-  contract: "CONTRACT-ORDERS-DB",
-  schemaVersion: "1.0.0",
-  freshnessSla: "15 minutes",
-  freshnessStatus: "fresh",
-  lastSuccessfulRun: "2026-12-19T11:58:00Z",
-  qualityStatus: "passing",
-  healthStatus: "healthy",
-  trustStatus: "trusted",
-  lineage: {
-    declaredLinks: ["source:raw-trips"],
-    runtimeUpstream: ["raw-trips"],
-    provenanceFields: ["trip_id"],
-  },
-  provenance: {
-    provider: "github",
-    repository: "org/orders",
-    manifestPath: "control-plane/project.yaml",
-    commitSha: "a".repeat(40),
-    deploymentId: "dep-1",
-  },
-  access: { projectProfile: "viewer", discoverability: "catalog" },
-  compatibility: {
-    schemaCompatibility: "backward",
-    deprecationPolicy: "90 days notice",
-    breakingChangeApproval: "project-owner",
-  },
-  ...overrides,
-});
-
-describe("CatalogTrustCard", () => {
-  it("renders explicit trust statuses, provenance and filters by search", () => {
-    render(
-      <CatalogTrustCard
-        cards={[
-          card(),
-          card({
-            assetId: "stale-db",
-            name: "Stale Database",
-            owner: "analytics-team",
-            trustStatus: "untrusted",
-            freshnessStatus: "stale",
-            qualityStatus: "failing",
-            healthStatus: "degraded",
-          }),
-        ]}
-      />,
-    );
-    expect(screen.getByText("Orders Database")).toBeInTheDocument();
-    expect(screen.getByText(/trusted/i)).toBeInTheDocument();
-    expect(screen.getByText(/fresh/i)).toBeInTheDocument();
-    expect(screen.getByText(/passing/i)).toBeInTheDocument();
-    expect(screen.getByText(/healthy/i)).toBeInTheDocument();
-    expect(screen.getByText(/github/i)).toBeInTheDocument();
-    expect(screen.getByText(/source:raw-trips/i)).toBeInTheDocument();
-    expect(screen.getByText(/backward/i)).toBeInTheDocument();
-    const search = screen.getByLabelText(/search products/i);
-    fireEvent.change(search, { target: { value: "stale" } });
-    expect(screen.queryByText("Orders Database")).not.toBeInTheDocument();
-    expect(screen.getByText("Stale Database")).toBeInTheDocument();
-    expect(screen.getByText(/untrusted/i)).toBeInTheDocument();
-    expect(screen.getByText(/stale/i)).toBeInTheDocument();
-  });
-
-  it("renders loading, error and empty states with retry", async () => {
-    const onRetry = vi.fn();
-    const { rerender } = render(
-      <CatalogTrustCard cards={[]} loading={true} />,
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(/loading catalog/i);
-    rerender(
-      <CatalogTrustCard cards={[]} error="catalog unavailable" onRetry={onRetry} />,
-    );
-    expect(screen.getByRole("alert")).toHaveTextContent("catalog unavailable");
-    fireEvent.click(screen.getByRole("button", { name: /retry/i }));
-    expect(onRetry).toHaveBeenCalled();
-    rerender(<CatalogTrustCard cards={[]} />);
-    expect(screen.getByText(/no products match/i)).toBeInTheDocument();
-  });
-});
 
 const deployment: DeploymentRecord = {
   id: "dep-1",

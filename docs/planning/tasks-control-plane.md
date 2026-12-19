@@ -324,10 +324,14 @@
 
 ### [CP-T-108] Workspace and Catalog views (P2)
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `CMP-CATALOGVIEW`
 - **Depends on:** CP-T-107
-- **Acceptance:** topology canvas with dot grid and insight lines on nodes, compact run table, trust card with status matrix and insight summary, creation moved to dialogs; tests and three-theme visual check.
+- **Acceptance:**
+  - [x] Workspace view: the selected asset drives the context header, the 4-stage distillation rail, the status pill and the asset detail panel; declared links render in a compact table; canvas nodes report selection
+  - [x] Catalog view: product list with selection and search, trust card with the four-cell status matrix and information tables for facts, lineage, provenance, access and support
+  - [x] Rail insight and actions follow the selected asset or product, with one primary action per context
+  - [x] Tests for both views, canvas selection and the insight model; build; three-theme visual check
 
 ### [CP-T-109] Deployments, Tasks and Access views (P3)
 
@@ -348,9 +352,9 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 31 |
-| Done | 25 |
+| Done | 26 |
 | In progress | 0 |
-| Todo | 4 |
+| Todo | 2 |
 | Blocked | 0 |
 
 ## Done definition

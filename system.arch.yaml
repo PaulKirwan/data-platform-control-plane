@@ -167,14 +167,15 @@ system:
       components:
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
           name: "Drag-and-Drop Workspace Canvas"
-          description: "Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments."
+          description: "Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments. The workspace view binds the selected asset to the context header, the distillation rail, the status pill and the asset detail panel; every stage and status derives from API facts only."
           type: "module"
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050"]
+          plan_refs: ["CP-T-050", "CP-T-108"]
           code_refs:
             - "src/ui/src/components/WorkspaceCanvas.tsx"
+            - "src/ui/src/views/WorkspaceView.tsx"
             - "src/ui/src/model/workspaceModel.ts"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
           name: "Deployment Preview and Audit View"
@@ -198,14 +199,14 @@ system:
             - "src/ui/src/components/AccessView.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
           name: "Product Catalog and Trust Card View"
-          description: "User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy."
+          description: "User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy. Trust, freshness, quality and health render as a status matrix and the product list reports its selection to the action rail."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050"]
+          plan_refs: ["CP-T-050", "CP-T-108"]
           code_refs:
-            - "src/ui/src/components/CatalogTrustCard.tsx"
+            - "src/ui/src/views/CatalogView.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
           name: "Typed Control-Plane API Client"
           description: "OpenAPI-typed client with OIDC bearer-token handling that never persists service-principal secrets in the browser."

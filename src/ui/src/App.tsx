@@ -5,7 +5,6 @@ import { AccessView } from "./components/AccessView";
 import { ActionRail } from "./components/ActionRail";
 import type { RailAction, RailFact } from "./components/ActionRail";
 import { AppShell } from "./components/AppShell";
-import { CatalogTrustCard } from "./components/CatalogTrustCard";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteItem } from "./components/CommandPalette";
 import { ContextHeader } from "./components/ContextHeader";
@@ -16,14 +15,15 @@ import { NavRail } from "./components/NavRail";
 import { TaskInbox } from "./components/TaskInbox";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { TopBar } from "./components/TopBar";
-import { WorkspaceCanvas } from "./components/WorkspaceCanvas";
 import { loadConfig } from "./config";
-import { describeWorkspace } from "./model/insight";
+import { describeAsset, describeCard, describeWorkspace } from "./model/insight";
 import { hasPermission, PERMISSIONS } from "./model/permissions";
 import { SECTIONS } from "./model/sections";
 import type { SectionId } from "./model/sections";
 import { createAssetDraft } from "./model/workspaceModel";
 import { ALEMBIC_THEMES, setTheme } from "./theme";
+import { CatalogView } from "./views/CatalogView";
+import { WorkspaceView } from "./views/WorkspaceView";
 import type {
   AssetDefinition,
   AssetKind,
@@ -88,6 +88,8 @@ export default function App() {
   }, [oidc]);
 
   const [section, setSection] = useState<SectionId>("workspace");
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [dialog, setDialog] = useState<"project" | "workspace" | "asset" | null>(null);
   const [summary, setSummary] = useState<PermissionSummary | null>(null);
@@ -322,6 +324,7 @@ export default function App() {
     void refreshAssets(selectedWorkspaceId);
     void refreshDeployments(selectedWorkspaceId);
     setPendingDraft(null);
+    setSelectedAssetId(null);
     setDialog((current) => (current === "asset" ? null : current));
   }, [refreshAssets, refreshDeployments, selectedWorkspaceId]);
 
@@ -636,7 +639,18 @@ export default function App() {
   }));
 
   const workspaceCards = cards.filter((card) => card.workspaceId === selectedWorkspaceId);
-  const railInsight = selectedWorkspace
+  const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? null;
+  const selectedAssetCard =
+    workspaceCards.find((card) => card.assetId === selectedAssetId) ?? null;
+  const selectedCatalogCard =
+    cards.find((card) => card.assetId === selectedCardId) ?? cards[0] ?? null;
+  const appliedAssetIds =
+    plan && selectedDeployment && ["succeeded", "rolled_back"].includes(selectedDeployment.status)
+      ? plan.steps.map((step) => step.assetId).filter((id): id is string => Boolean(id))
+      : [];
+  const canObserve = hasPermission(permissions, "trust.read");
+
+  let railInsight = selectedWorkspace
     ? describeWorkspace({
         workspaceName: selectedWorkspace.name,
         assets,
@@ -644,6 +658,12 @@ export default function App() {
         deployments,
       })
     : null;
+  if (section === "workspace" && selectedAsset) {
+    railInsight = describeAsset({ asset: selectedAsset, card: selectedAssetCard });
+  }
+  if (section === "catalog" && selectedCatalogCard) {
+    railInsight = describeCard(selectedCatalogCard);
+  }
 
   const railActions: RailAction[] = [];
   if (section === "workspace" && canWrite) {
@@ -654,6 +674,24 @@ export default function App() {
       onClick: () => openAssetDialog("database"),
       disabled: !selectedWorkspaceId,
       reason: selectedWorkspaceId ? undefined : "Select a workspace first",
+    });
+  }
+  if (section === "workspace" && selectedAsset && canObserve) {
+    railActions.push({
+      id: "record-observation",
+      label: "Record observation",
+      kind: "secondary",
+      onClick: () => void handleTrustObservation(selectedAsset.id),
+      disabled: loading,
+    });
+  }
+  if (section === "catalog" && selectedCatalogCard && canObserve) {
+    railActions.push({
+      id: "record-observation",
+      label: "Record observation",
+      kind: "primary",
+      onClick: () => void handleTrustObservation(selectedCatalogCard.assetId),
+      disabled: loading,
     });
   }
   if (canWrite) {
@@ -682,6 +720,12 @@ export default function App() {
     { label: "Principals", value: String(servicePrincipals.length) },
     { label: "Permissions", value: String(permissions.length) },
   ];
+  if (section === "workspace" && selectedAsset) {
+    railFacts.push({ label: "Asset", value: selectedAsset.id });
+  }
+  if (section === "catalog" && selectedCatalogCard) {
+    railFacts.push({ label: "Product", value: selectedCatalogCard.assetId });
+  }
 
   const paletteItems: PaletteItem[] = [
     ...SECTIONS.map((item) => ({
@@ -797,56 +841,32 @@ export default function App() {
         ) : null}
 
         {section === "workspace" ? (
-          <>
-            <ContextHeader
-              title={selectedWorkspace?.name ?? "Workspace"}
-              kind="workspace"
-              meta={contextMeta}
-            />
-            {workspaceError ? (
-              <p role="alert" className="cp-alert">
-                {workspaceError}
-              </p>
-            ) : null}
-            {!selectedWorkspaceId ? (
-              <section className="cp-panel">
-                <p className="cp-empty">Create or select a project and workspace to start authoring assets.</p>
-              </section>
-            ) : (
-              <>
-                <label className="cp-field cp-inline-field">
-                  <span>Default asset service principal</span>
-                  <select
-                    aria-label="Default asset service principal"
-                    value={defaultPrincipal}
-                    onChange={(event) => setDefaultPrincipal(event.target.value)}
-                  >
-                    <option value="">Select a service principal</option>
-                    {servicePrincipals.map((principal) => (
-                      <option key={principal.name} value={principal.name}>
-                        {principal.name} ({principal.purpose})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <WorkspaceCanvas
-                  workspaceId={selectedWorkspaceId}
-                  assets={assets}
-                  permissions={permissions}
-                  loading={loading}
-                  error={workspaceError}
-                  onAssetCreate={(draft) => openAssetDialog(draft.kind)}
-                  onLinkCreate={(ownerAssetId, link) => void handleCreateLink(ownerAssetId, link)}
-                />
-              </>
-            )}
-          </>
+          <WorkspaceView
+            workspaceId={selectedWorkspaceId}
+            workspaceName={selectedWorkspace?.name ?? "Workspace"}
+            assets={assets}
+            card={selectedAssetCard}
+            appliedAssetIds={appliedAssetIds}
+            selectedAssetId={selectedAssetId}
+            onSelectAsset={setSelectedAssetId}
+            permissions={permissions}
+            loading={loading}
+            error={workspaceError}
+            onAddAsset={openAssetDialog}
+            onCreateLink={(ownerAssetId, link) => void handleCreateLink(ownerAssetId, link)}
+          />
         ) : null}
 
         {section === "catalog" ? (
           <>
             <ContextHeader title="Product catalog" meta={[{ label: "products", value: String(cards.length) }]} />
-            <CatalogTrustCard cards={cards} error={catalogError} onRetry={() => void loadCatalog()} />
+            <CatalogView
+              cards={cards}
+              error={catalogError}
+              onRetry={() => void loadCatalog()}
+              selectedAssetId={selectedCardId}
+              onSelect={setSelectedCardId}
+            />
           </>
         ) : null}
 
