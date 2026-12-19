@@ -1404,3 +1404,86 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T23:08:14Z"
+  - id: EWP-CONTROL-PLANE-14
+    title: "Deploy the redesigned control-plane UI to the reference stack"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Rebuild the control-plane UI image from the committed P0-P4
+      sources and recreate only the ui service of the reference compose stack,
+      then confirm the served build with a browser smoke check. No API,
+      database, workflow or deployer service is touched."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      relationships:
+        - REL-CANVAS-API-01
+        - REL-CANVAS-IDP-01
+    constraints:
+      - "Only the ui service is rebuilt and recreated; the API, database, workflow and deployer services keep running."
+      - "The deploy needs an approval from the platform team; the requester is recorded in the execution request."
+      - "No secrets are written to the repository or to the evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Rebuild the UI image"
+        status: done
+        acceptance: "docker compose build ui succeeds from the committed sources."
+      - id: T-02
+        title: "Recreate the ui service"
+        status: done
+        acceptance: "docker compose up -d ui recreates only the ui container and it reports healthy."
+      - id: T-03
+        title: "Smoke check the served build"
+        status: done
+        acceptance: "The served application renders the shell after an OIDC login, switches sections and logs no page errors."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The ui container serves the new build and is healthy."
+        verification: manual
+      - id: AC-02
+        text: "The other services were not restarted."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: manual
+        description: "Image id, container status before and after, and the browser smoke result"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/ui/**"
+          - "iac/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, run-tests, deploy]
+        deny: [delete, network]
+      approvals:
+        required_for: [deploy]
+        approvers: [data-platform-team]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:46:34Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:47:55Z"

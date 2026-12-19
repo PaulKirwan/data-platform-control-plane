@@ -370,3 +370,32 @@ requests:
     started_at: "2026-12-19T21:08:14Z"
     completed_at: "2026-12-19T23:08:14Z"
     notes: "P4 polish under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build at three widths and with reduced motion."
+  - id: RUN-CONTROL-PLANE-13
+    ewp: EWP-CONTROL-PLANE-14
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "128 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests passed on the committed sources before the image build."
+      - type: deploy
+        paths:
+          - "iac/compose.yaml"
+          - "src/ui/Dockerfile"
+        command: "docker compose -f iac/compose.yaml build ui && docker compose -f iac/compose.yaml up -d ui"
+        status: done
+        result: "Image data-platform-control-plane-ui rebuilt (sha256:b4d36edfe659542143ec583e5fbe2b980a3be933d57993b0b2db704477d9a654, previous sha256:88b0eed9e789df05b1a0502b3a92852a0030c3eb6f63fb1216f6634d4db4ad13) and the ui container recreated and healthy on 127.0.0.1:8101. The one-shot bootstrap dependency ran and exited 0 with no migrations; the API, database, workflow and deployer containers were not recreated."
+    approvals:
+      - id: APR-CONTROL-PLANE-01
+        approver: data-platform-team
+        status: approved
+        scope: [deploy]
+        created: "2026-12-19"
+        expires: "2026-12-26"
+        note: "The repository owner asked for the rebuild and deploy of the control-plane UI in this session."
+    evidence:
+      - EVD-CONTROL-PLANE-15
+    started_at: "2026-12-19T23:46:34Z"
+    completed_at: "2026-12-19T23:47:55Z"
+    notes: "UI-only redeploy of the reference compose stack; no other service is recreated."

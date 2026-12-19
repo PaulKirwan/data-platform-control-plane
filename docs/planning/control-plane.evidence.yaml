@@ -33,10 +33,10 @@ records:
     description: Observability and audit contract with event fields, metrics, SLOs,
       retention and fail-closed rules
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
     description: EWP packages and acceptance criteria baseline
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
     description: Agent execution request baseline
   - path: ../../system.arch.yaml
     sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
@@ -95,10 +95,10 @@ records:
     sha256: afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6
     description: Observability and audit contract implemented by Stage 2 surfaces
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
     description: Stage 2 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
     description: Agent execution request for bounded control-plane delivery
   - path: ../../system.arch.yaml
     sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
@@ -180,10 +180,10 @@ records:
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
     description: Architecture overview Stages 0-4 and secret broker layout
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
     description: Stage 3-4 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
     description: Execution requests for bounded builder runs
   - path: ../../system.arch.yaml
     sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
@@ -322,10 +322,10 @@ records:
     sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with active Stage 5/base-reference entities and relationships
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
     description: Completed EWP package for base working local reference
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
     description: Completed bounded agent execution request
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
@@ -418,10 +418,10 @@ records:
     sha256: 86a7966e7b5ec5f506e135e7761b07c456d56648567ee9249a81c7b10f33411a
     description: D4 sidecar with CP-T-091 plan_refs on API client
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
     description: Completed EWP package for browser login CORS/backchannel fix
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
     description: Completed execution request RUN-CONTROL-PLANE-04
   notes: Backchannel accepts only public PKCE code/verifier/redirectUri; no client
     secret/service credential or verifier/token is logged or audited. Production rate
@@ -479,11 +479,11 @@ records:
   - path: tasks-control-plane.md
     sha256: c2bdf31c49aa332e19b1724a813ef879a0963813da75422e19d144233e9608ee
   - path: progress-control-plane.md
-    sha256: c25cc13620ef22ea9ea8604edd9c1fef4272edef26a9e4fe2eb52861c20dc0ed
+    sha256: 25398574f910094d3f20fb99edf21d09947dc73568d5ec84dd03e46bd14df6cc
   - path: control-plane.ewp.yaml
-    sha256: 16915b47863c898a9fa80b6ff4c2c9408a0f8a1bec0cf36274ae69754be15309
+    sha256: 90821728a9c44c60ee5f0a63963d47f602cf5e4b496bdd5bf8abc8914189d361
   - path: control-plane.execution.yaml
-    sha256: 5e0382fd395d3bc8cb43548054ed47bec9e2ca8cd0cafafb308a87ee164d8b9b
+    sha256: 100e1cc63e087e02d2d659150a146c4bfd3a3998f6f0df908c486a51b13bc80e
   notes: D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption
     (EWP-CONTROL-PLANE-06).
 - id: EVD-CONTROL-PLANE-07
@@ -999,3 +999,41 @@ records:
   - path: ../evidence/ui-theme/p4-reduced-motion-palette.jpg
     sha256: 81b5a6beec096566665e52228b3d5e13fedcfc3b5f8ff55c66c8264f490d5ed3
   notes: P4 responsive rules, keyboard shortcuts, state polish and AA contrast (EWP-CONTROL-PLANE-13).
+- id: EVD-CONTROL-PLANE-15
+  type: manual
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-CANVAS
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    ewp:
+    - EWP-CONTROL-PLANE-14
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+  result: Image data-platform-control-plane-ui rebuilt from the committed sources
+    (sha256:b4d36edfe659542143ec583e5fbe2b980a3be933d57993b0b2db704477d9a654; previous
+    sha256:88b0eed9e789df05b1a0502b3a92852a0030c3eb6f63fb1216f6634d4db4ad13). The
+    ui container was recreated and reports healthy on 127.0.0.1:8101; the API, database,
+    workflow and deployer containers kept running and the one-shot bootstrap dependency
+    exited 0 with no migrations. The smoke check on the deployed origin signed in
+    through Dex, rendered the shell with the five sections, switched every section,
+    opened the command palette, found exactly one primary rail action and logged no
+    page errors.
+  provenance:
+    tool: docker compose + playwright
+    tool_version: docker compose 5.8.1 / playwright 1.66.1
+    generated_at: '2026-12-19T23:47:55Z'
+    sidecar_sha256: 4082494e6dc9250b8ca61dea8135b7cbf04b1402890beb50b3fa1a63173ea5ce
+  command: docker compose -f iac/compose.yaml build ui && docker compose -f iac/compose.yaml
+    up -d ui && browser smoke check at http://127.0.0.1:8101/
+  artifacts:
+  - path: ../../iac/compose.yaml
+    sha256: 99fe9cadc039d555d2534787493c5b814a8d93c81f49f0ffc86a0ad40390b2c7
+  - path: ../../src/ui/Dockerfile
+    sha256: e8e26ac2c823f5519bff2b4424b956e161991634bec4386dc2e70ecf468a31c0
+  - path: ../evidence/ui-theme/deploy-8101-workspace.jpg
+    sha256: b376002e9483b7d2f09bbf8baed480488b174e417b60b5592b4251f973b56b31
+  notes: UI-only redeploy of the reference compose stack under the platform team's
+    approval APR-CONTROL-PLANE-01.

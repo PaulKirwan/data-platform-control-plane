@@ -8,6 +8,33 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Deploy the redesigned control-plane UI to the reference stack
+
+**Status after session:** on-track — the redesign is live on the reference stack
+
+### Completed
+
+- [x] Opened `EWP-CONTROL-PLANE-14` and `RUN-CONTROL-PLANE-13` with the platform team's approval (`APR-CONTROL-PLANE-01`) before the action.
+- [x] Rebuilt the `data-platform-control-plane-ui` image from the committed P0–P4 sources and recreated only the `ui` service; the container is healthy on `http://127.0.0.1:8101/`.
+- [x] The one-shot bootstrap dependency ran and exited 0 with no migrations; the API, database, workflow and deployer containers were not recreated.
+- [x] Browser smoke check on the deployed origin: OIDC login, the five sections, the command palette and the single primary rail action, with no page errors (`docs/evidence/ui-theme/deploy-8101-workspace.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. The deployer container still reports unhealthy; that is pre-existing and unrelated to the UI.
+
+### Next Session
+
+1. Stage 6 adapters, or a design-guide update for the layout and component sections.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-15`: image ids, container status and the deployed smoke check.
+
 ## 2026-12-19 — Responsive rules, keyboard shortcuts and state polish (P4)
 
 **Status after session:** on-track — the DIKW redesign (P0–P4) is complete
