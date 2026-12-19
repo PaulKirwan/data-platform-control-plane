@@ -7,11 +7,11 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stage 0 design foundation in progress. The architecture sidecar,
-> rendered views, baseline contracts, governance policy, agent profile and
-> implementation plan are in the repository; all control-plane components are
-> `planned` until implementation starts. Projects are designed to be deployable
-> from GitHub or a similar Git provider as declarative manifests.
+> **Status:** Stage 0 design foundation in progress; Stage 1 identity, RBAC,
+> audit and telemetry baseline is implemented under `src/control_plane/`.
+> Architecture entities for later stages remain `planned` until built.
+> Projects are designed to be deployable from GitHub or a similar Git provider
+> as declarative manifests.
 
 ## Read next
 
@@ -58,6 +58,11 @@ first API call.
   provenance, Git/deployment provenance, access scope, compatibility/
   deprecation policy and support/runbook links. Publish/deploy gates fail
   closed when required trust data is missing or failing.
+- **Workflow orchestration:** Flowable Open Source 8.0.0 (BPMN 2.0) is the
+  process engine for approval, asset-lifecycle and policy workflows, with
+  versioned process definitions, human tasks via the React inbox and external
+  tasks executed by the deployment engine. Dagster remains the data-pipeline
+  orchestrator; Flowable is not exposed directly to browsers.
 - **Built-in observability and audit:** OTLP logs, metrics and traces plus
   immutable audit events for every mutation and deployment step.
 - **D4 architecture:** own `SYS-CONTROL-PLANE` sidecar; existing platform
@@ -109,14 +114,40 @@ python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml -
 The sidecar remains the source of truth; never hand-edit generated `.mmd`,
 `.drawio`, `.puml`, `.dsl` or `.md` artifacts under `docs/architecture/`.
 
+## Stage 1 baseline (implemented)
+
+The first build increment lives under `src/control_plane/`:
+
+- `identity.py` — OIDC JWT/JWKS validation, security-group claims, user vs
+  product service-principal identity;
+- `profiles.py` / `rbac.py` — versioned project profiles, security-group
+  mappings and server-side authorization;
+- `audit.py` — immutable audit records with `initiator`/`executed_as`,
+  project-profile versions, correlation IDs and secret redaction;
+- `telemetry.py` — fail-open OTLP logs/metrics/traces + FastAPI middleware;
+- `app.py` — FastAPI baseline (`/health`, `/api/v1/me/permissions`,
+  `/api/v1/access/check`, `/api/v1/audit/events`).
+
+Run the tests with:
+
+```bash
+pip install -r requirements-dev.txt
+python3 -m pytest -q
+```
+
+The task breakdown and progress log are in
+[`docs/planning/tasks-control-plane.md`](docs/planning/tasks-control-plane.md)
+and
+[`docs/planning/progress-control-plane.md`](docs/planning/progress-control-plane.md).
+
 ## Next steps
 
 1. Finish Stage 0: threat model, observability contract, EWP/evidence/execution
    baseline and `d4 assure`/conformance CI gate.
-2. Start Stage 1: OIDC user authentication, security-group → project-profile
-   authorization, product service-principal bindings and audit/OTLP baseline.
-3. See [the plan](docs/planning/control-plane-plan.md) for the complete staged
-   gates and acceptance criteria.
+2. Complete cross-project data-platform integration requirements (`CP-T-016`).
+3. Start Stage 2: PostgreSQL schema/migrations, Flowable workflow engine
+   integration, catalog/product trust endpoints and Git manifest sync.
+4. Continue per [the plan](docs/planning/control-plane-plan.md).
 
 ## License
 

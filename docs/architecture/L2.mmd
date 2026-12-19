@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=a25be367e3b068d4afe991d12e021d75c234fc8d48bff105a2d9e2ee3ea56a56 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.6.0
+%% d4-generated: model-sha256=a9708582c314b343161a91b288dad5fa3e33c2e37a2ed7eae6f03424425c6201 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.6.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -11,10 +11,11 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE["[SYS-CONTROL-PLANE] Data Platform Control Plane"]
-    SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API (planned)</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+    SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
     SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI (planned)</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
     SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store (planned)</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
     SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine (planned)</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
+    SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine (planned)</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
@@ -36,13 +37,15 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
   linkStyle 6 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-WORKFLOW-01]<br/>Start and advance BPMN<br/>approval/lifecycle workflows and…"| SYS_CONTROL_PLANE_CNT_WORKFLOW
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-IDP-01]<br/>🔒 Authenticate users with OIDC<br/>Authorization Code + PKCE (OIDC /…"| EXT_IDP
-  linkStyle 8 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-03]<br/>[REL-CANVAS-API-04]<br/>[REL-CANVAS-API-05]<br/>Edit projects, workspaces, assets…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>🔒 Plan and apply database assets<br/>through Unity Catalog and Iceberg…"| EXT_DATA_PLATFORM
-  linkStyle 10 stroke:#DC2626,stroke-width:2px,color:#DC2626
-  SYS_CONTROL_PLANE_CNT_DEPLOYER -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
   linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
-  SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-IDP-01]<br/>🔒 Obtain product service-principal<br/>tokens and validate scopes (OAuth…"| EXT_IDP
+  SYS_CONTROL_PLANE_CNT_DEPLOYER -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
   linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-IDP-01]<br/>🔒 Obtain product service-principal<br/>tokens and validate scopes (OAuth…"| EXT_IDP
+  linkStyle 13 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_WORKFLOW -->|"[REL-WORKFLOW-DB-01]<br/>Persist process definitions, runtime<br/>executions, human tasks and histor…"| SYS_CONTROL_PLANE_CNT_DB

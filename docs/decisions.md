@@ -144,3 +144,31 @@
   `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW`,
   `REL-CANVAS-API-05`, `REL-API-API-06`, `REL-API-DB-05`,
   `REL-API-DATAPLATFORM-02`.
+
+## DEC-CP-010 — Flowable Open Source 8.0.0 for approval/lifecycle workflows
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Deployment approvals, publishing, access requests, exceptions
+  and asset lifecycle need human tasks, wait states, escalation, delegation,
+  retries and auditable process state. Ad-hoc status columns in the API would
+  duplicate a workflow engine; Camunda 8 production self-managed licensing is
+  incompatible with the open-source reference stack; Temporal lacks a
+  BPMN/human-task model; Dagster/Airflow are data orchestrators, not approval
+  engines.
+- **Decision:** Use Flowable Open Source 8.0.0 (Apache-2.0; BPMN 2.0, CMMN,
+  DMN engines; PostgreSQL; JDK 17+/Spring Boot 4) as `CNT-WORKFLOW`.
+  Process definitions are versioned in Git and deployed through the
+  control-plane API. The API/deployer use Flowable REST and external tasks;
+  the React/TS task inbox and workflow timeline go through the control-plane
+  API; Flowable UI/IDM is not exposed. Process instances correlate to
+  deployment/audit IDs and record process-definition version on approvals.
+  Dagster remains the data-pipeline scheduler.
+- **Consequences:** Real BPMN semantics and auditability with an Apache-2.0
+  engine on existing PostgreSQL; adds a JVM/Spring service to operate, pin,
+  back up and upgrade. A narrow adapter boundary isolates Flowable so the
+  process engine can be upgraded or replaced without rewriting domain APIs.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW`,
+  `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`,
+  `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`,
+  `docs/planning/control-plane-plan.md` §2.2.

@@ -51,7 +51,13 @@ python3 tools/d4.py agents validate --agents d4.agents.yaml --strict
 python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets
 python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check
+python3 -m pytest -q
 ```
+
+Workflow orchestration: Flowable Open Source 8.0.0 (`CNT-WORKFLOW`) runs
+approval/lifecycle BPMN processes. Keep process definitions versioned, expose
+them only through the control-plane API/React task inbox, and never use
+Flowable for data-pipeline scheduling (Dagster remains the data orchestrator).
 
 The D4 v2.6 tooling reference is in [`tools/`](tools/) and
 [`schema/`](schema/); project roots live in `d4.config.yaml`.

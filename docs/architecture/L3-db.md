@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=c8f14cc0b3a52fdb5a7eb545ba55fdf1506730fb953f8bc7b418e241e37bd6b1 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=ae97812e4a91743cbe9c7cc23383acceef2d1fd6cc86c1a6524f3651e23b6f94 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -13,8 +13,8 @@ This component view focuses on **Control-Plane Metadata Store**. It shows the co
 
 - **System:** Data Platform Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 4 — 3 containers, 1 component
-- **Relationships:** 2; **boundary crossings:** 0
+- **Nodes:** 5 — 4 containers, 1 component
+- **Relationships:** 3; **boundary crossings:** 0
 
 ## Diagram
 
@@ -33,29 +33,33 @@ flowchart TD
   subgraph SYS_CONTROL_PLANE_CNT_DB["[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store"]
     SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema (planned)</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
   end
-  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API (planned)</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
   SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine (planned)</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
+  SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine (planned)</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
+  SYS_CONTROL_PLANE_CNT_WORKFLOW -->|"[REL-WORKFLOW-DB-01]<br/>Persist process definitions, runtime<br/>executions, human tasks and histor…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
 ```
 
 ## Nodes
 
 | ID | Name | Kind | Type / technology | Status | Standards |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | planned | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
+| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | active | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
 | `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | planned | PostgreSQL 16, ACID |
 | `[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]` | Versioned Control-Plane Schema | Component | module; PostgreSQL 16 | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` | Deployment Engine | Container | service; Python 3.12, OIDC client, Unity Catalog REST client | planned | OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST |
+| `[SYS-CONTROL-PLANE.CNT-WORKFLOW]` | Workflow Engine | Container | service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16 | planned | BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x |
 
 ### Node notes
 
 - **[SYS-CONTROL-PLANE.CNT-API] Control Plane API** — FastAPI service owning projects, workspaces, asset definitions, source/destination links, project profiles, approvals and deployment requests. Owner: data-platform-team
-- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans and audit index. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema** — Versioned relational model with constraints, migrations, optimistic locking and immutable deployment/audit records. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine** — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine** — Flowable Open Source BPMN 2.0 process engine for approval, asset lifecycle and policy workflows. Process definitions are versioned in Git; human tasks are exposed through the control-plane API/React inbox and external tasks are executed by the deployment engine. It is not a data pipeline scheduler—Dagster remains the data orchestrator. Owner: data-platform-team
 
 ## Relationships
 
@@ -63,3 +67,4 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `[REL-API-DB-01, REL-API-DB-02, REL-API-DB-03, REL-API-DB-04, REL-API-DB-05]` | [SYS-CONTROL-PLANE.CNT-API] Control Plane API | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance | PostgreSQL wire protocol / TLS | sync | planned |
 | `[REL-DEPLOYER-DB-01, REL-DEPLOYER-DB-02]` | [SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans | PostgreSQL wire protocol / TLS | sync | planned |
+| `[REL-WORKFLOW-DB-01]` | [SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine | [SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA] Versioned Control-Plane Schema | Persist process definitions, runtime executions, human tasks and history in the Flowable schema | PostgreSQL wire protocol / TLS | sync | planned |

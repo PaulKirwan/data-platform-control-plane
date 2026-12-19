@@ -1,0 +1,71 @@
+"""Configuration for the control-plane API baseline.
+
+All values come from environment variables with local-development defaults.
+OIDC and telemetry are fail-closed/fail-open respectively as documented in
+docs/architecture/overview.md and docs/planning/control-plane-plan.md.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_PROFILES_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "project_profiles.yaml"
+)
+
+
+@dataclass(frozen=True)
+class Settings:
+    service_name: str = "control-plane-api"
+    environment: str = "development"
+    arch_id: str = "SYS-CONTROL-PLANE.CNT-API"
+
+    oidc_issuer: str = "http://dex:5556"
+    oidc_audience: str = "control-plane"
+    oidc_jwks_url: str = "http://dex:5556/keys"
+    oidc_algorithms: tuple[str, ...] = ("RS256",)
+    oidc_groups_claim: str = "groups"
+    oidc_leeway_seconds: int = 30
+
+    project_profiles_path: str = str(DEFAULT_PROFILES_PATH)
+    audit_log_path: str = ""
+
+    otel_endpoint: str = "http://otel-collector:4318"
+    otel_timeout_seconds: float = 1.0
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        def env(name: str, default: str) -> str:
+            value = os.environ.get(name)
+            return default if value is None else value
+
+        algorithms = tuple(
+            item.strip()
+            for item in env("OIDC_ALGORITHMS", "RS256").split(",")
+            if item.strip()
+        )
+        try:
+            leeway = int(env("OIDC_LEEWAY_SECONDS", "30"))
+        except ValueError:
+            leeway = 30
+        try:
+            otel_timeout = float(env("OTEL_EXPORTER_OTLP_TIMEOUT", "1.0"))
+        except ValueError:
+            otel_timeout = 1.0
+        return cls(
+            service_name=env("CONTROL_PLANE_SERVICE_NAME", "control-plane-api"),
+            environment=env("CONTROL_PLANE_ENVIRONMENT", "development"),
+            oidc_issuer=env("OIDC_ISSUER", "http://dex:5556"),
+            oidc_audience=env("OIDC_AUDIENCE", "control-plane"),
+            oidc_jwks_url=env("OIDC_JWKS_URL", "http://dex:5556/keys"),
+            oidc_algorithms=algorithms or ("RS256",),
+            oidc_groups_claim=env("OIDC_GROUPS_CLAIM", "groups"),
+            oidc_leeway_seconds=leeway,
+            project_profiles_path=env(
+                "PROJECT_PROFILES_PATH", str(DEFAULT_PROFILES_PATH)
+            ),
+            audit_log_path=env("AUDIT_LOG_PATH", ""),
+            otel_endpoint=env("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-collector:4318"),
+            otel_timeout_seconds=otel_timeout,
+        )

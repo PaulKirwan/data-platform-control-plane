@@ -20,6 +20,7 @@ tags:
   - name: assets
   - name: catalog
   - name: deployments
+  - name: workflows
   - name: git
 paths:
   /health:
@@ -275,6 +276,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Deployment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/workflows/tasks:
+    get:
+      tags: [workflows]
+      operationId: listWorkflowTasks
+      summary: List Flowable human tasks visible to the caller's project profiles
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, claimed, completed]
+      responses:
+        "200":
+          description: Human workflow tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkflowTask"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/workflows/tasks/{taskId}/complete:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    post:
+      tags: [workflows]
+      operationId: completeWorkflowTask
+      summary: Complete a Flowable human approval/lifecycle task as the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCompletion"
+      responses:
+        "200":
+          description: Task completed and workflow advanced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowTask"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -809,6 +866,61 @@ components:
           type: string
         rationale:
           type: string
+    WorkflowTask:
+      type: object
+      additionalProperties: false
+      required:
+        - taskId
+        - processInstanceId
+        - processDefinitionKey
+        - processDefinitionVersion
+        - taskDefinitionKey
+        - name
+        - status
+        - createdAt
+      properties:
+        taskId:
+          type: string
+        processInstanceId:
+          type: string
+        processDefinitionKey:
+          type: string
+        processDefinitionVersion:
+          type: integer
+        taskDefinitionKey:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [open, claimed, completed]
+        assignee:
+          type: string
+        candidateProfiles:
+          type: array
+          items:
+            type: string
+        deploymentId:
+          type: string
+        workspaceId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        rationaleRequired:
+          type: boolean
+    TaskCompletion:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, reject]
+        rationale:
+          type: string
+        variables:
+          type: object
     Deployment:
       type: object
       additionalProperties: false
@@ -840,4 +952,6 @@ components:
         sourceRepository:
           type: string
         sourceManifestPath:
+          type: string
+        processInstanceId:
           type: string

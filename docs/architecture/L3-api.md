@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=adbcd04d60a0a16a480bb5c90fc546d84aeda28710bed63767e9b3fa19af531a sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=393a58b13fbb387957efabf1b2983b2ea17d6a647ffef76082012633e7570fe9 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-API] Control Plane API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-API`
@@ -13,8 +13,8 @@ This component view focuses on **Control Plane API**. It shows the container's c
 
 - **System:** Data Platform Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 14 — 3 containers, 8 components, 3 externals
-- **Relationships:** 20; **boundary crossings:** 5
+- **Nodes:** 15 — 4 containers, 8 components, 3 externals
+- **Relationships:** 21; **boundary crossings:** 5
 
 ## Diagram
 
@@ -31,13 +31,13 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_API["[SYS-CONTROL-PLANE.CNT-API] Control Plane API"]
-    SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code><br/><b>Audit and Telemetry Emitter (planned)</b><br/><i>[Component: library; Python 3.12, OpenTelemetry SDK]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code><br/><b>Audit and Telemetry Emitter</b><br/><i>[Component: library; Python 3.12, OpenTelemetry SDK]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]</code><br/><b>Project, Workspace and Product Catalog (planned)</b><br/><i>[Component: module; Python 3.12, Pydantic]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset and Product Trust Contract Validator (planned)</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code><br/><b>Deployment and Approval API (planned)</b><br/><i>[Component: module; Python 3.12, FastAPI]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code><br/><b>Git Project Manifest Sync (planned)</b><br/><i>[Component: module; Python 3.12, Git provider REST API, HMAC webhook verification]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine (planned)</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_TRUST["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code><br/><b>Product Trust and Health Service (planned)</b><br/><i>[Component: module; Python 3.12, OpenLineage, OpenTelemetry]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
@@ -45,6 +45,7 @@ flowchart TD
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI (planned)</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
   SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store (planned)</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
+  SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine (planned)</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_API sysBoundary
   style SYS_CONTROL_PLANE_CNT_API fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   EXT_GIT -->|"[REL-GIT-API-01]<br/>🔒 Deliver signed push and<br/>pull-request webhook events (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC
@@ -58,14 +59,15 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-02]<br/>Request deployment policy evaluation<br/>and approval decision (In-process)"| SYS_CONTROL_PLANE_CNT_API_CMP_POLICY
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-04]<br/>Resolve effective permissions for<br/>the user and product service…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-DB-02]<br/>Persist deployment jobs, approvals<br/>and rollback records (PostgreSQL…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-WORKFLOW-01]<br/>Start and advance BPMN<br/>approval/lifecycle workflows and…"| SYS_CONTROL_PLANE_CNT_WORKFLOW
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-GIT-01]<br/>🔒 Fetch project manifests at a<br/>pinned commit and open reviewable…"| EXT_GIT
-  linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 10 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-API-05]<br/>Import validated project manifests<br/>into the catalog at a pinned commit…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-DB-04]<br/>Store Git connection metadata,<br/>webhook delivery receipts and synce…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_API_CMP_RBAC -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
-  linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
-  SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DATAPLATFORM-02]<br/>🔒 Observe runtime freshness,<br/>quality, health and OpenLineage…"| EXT_DATA_PLATFORM
   linkStyle 13 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DATAPLATFORM-02]<br/>🔒 Observe runtime freshness,<br/>quality, health and OpenLineage…"| EXT_DATA_PLATFORM
+  linkStyle 14 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-API-06]<br/>Read asset definitions, links,<br/>contracts and deployment provenance…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DB-05]<br/>Persist trust snapshots, freshness<br/>and health status and lineage…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
@@ -81,17 +83,18 @@ flowchart TD
 | `[EXT-DATA-PLATFORM]` | Open Standards Data Platform | External | external_system | — | OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka |
 | `[EXT-GIT]` | Git Provider (GitHub or similar) | External | external_system | — | Git, GitHub App / signed webhooks, OIDC |
 | `[EXT-IDP]` | Platform OIDC Identity Provider | External | external_system | — | OIDC Core 1.0, OAuth 2.0 Client Credentials |
-| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | planned | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
-| `[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]` | Audit and Telemetry Emitter | Component | library; Python 3.12, OpenTelemetry SDK | planned | — |
+| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | active | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
+| `[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]` | Audit and Telemetry Emitter | Component | library; Python 3.12, OpenTelemetry SDK | active | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]` | Project, Workspace and Product Catalog | Component | module; Python 3.12, Pydantic | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]` | Asset and Product Trust Contract Validator | Component | module; Python 3.12, JSON Schema 2020-12 | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]` | Deployment and Approval API | Component | module; Python 3.12, FastAPI | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]` | Git Project Manifest Sync | Component | module; Python 3.12, Git provider REST API, HMAC webhook verification | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]` | Deployment Policy and Approval Engine | Component | module; Python 3.12 | planned | — |
-| `[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]` | Security Group and Project Profile Engine | Component | module; Python 3.12, OIDC / JWKS | planned | — |
+| `[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]` | Security Group and Project Profile Engine | Component | module; Python 3.12, OIDC / JWKS | active | — |
 | `[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]` | Product Trust and Health Service | Component | module; Python 3.12, OpenLineage, OpenTelemetry | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS]` | Control Plane Canvas UI | Container | ui; React, TypeScript, Vite, React Flow | planned | OIDC Authorization Code + PKCE, WCAG 2.2 AA |
 | `[SYS-CONTROL-PLANE.CNT-DB]` | Control-Plane Metadata Store | Container | database; PostgreSQL 16, SQL migrations | planned | PostgreSQL 16, ACID |
+| `[SYS-CONTROL-PLANE.CNT-WORKFLOW]` | Workflow Engine | Container | service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16 | planned | BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x |
 
 ### Node notes
 
@@ -108,25 +111,27 @@ flowchart TD
 - **[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Security Group and Project Profile Engine** — Maps OIDC group and audience claims to versioned project profiles, evaluates permissions on every request and binds product service principals to scoped profiles. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Product Trust and Health Service** — Builds user-facing product trust cards and catalog search by combining contract/compatibility metadata, declared source/destination links, runtime lineage/provenance, freshness/quality/health observations and project-profile access scope; evaluates publish/deploy trust gates. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI** — React and TypeScript single-page application for editing workspace topologies, reviewing deployment plans, managing project-profile views and inspecting audit history. Owner: data-platform-team
-- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans and audit index. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine** — Flowable Open Source BPMN 2.0 process engine for approval, asset lifecycle and policy workflows. Process definitions are versioned in Git; human tasks are exposed through the control-plane API/React inbox and external tasks are executed by the deployment engine. It is not a data pipeline scheduler—Dagster remains the data orchestrator. Owner: data-platform-team
 
 ## Relationships
 
 | Relationship IDs | From | To | Action | Protocol | Sync | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `[REL-GIT-API-01]` | [EXT-GIT] Git Provider (GitHub or similar) | [SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC] Git Project Manifest Sync | Deliver signed push and pull-request webhook events | HTTPS / JSON / HMAC SHA-256 | sync | planned |
-| `[REL-API-DATAPLATFORM-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT] Audit and Telemetry Emitter | [EXT-DATA-PLATFORM] Open Standards Data Platform | Emit OTLP logs, metrics, traces and audit events | OTLP/HTTP | async | planned |
+| `[REL-API-DATAPLATFORM-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT] Audit and Telemetry Emitter | [EXT-DATA-PLATFORM] Open Standards Data Platform | Emit OTLP logs, metrics, traces and audit events | OTLP/HTTP | async | active |
 | `[REL-API-DB-03]` | [SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT] Audit and Telemetry Emitter | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist immutable audit records and indexes | PostgreSQL wire protocol / TLS | sync | planned |
 | `[REL-API-API-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Project, Workspace and Product Catalog | [SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS] Asset and Product Trust Contract Validator | Validate asset definitions against kind schemas | In-process | sync | planned |
 | `[REL-API-DB-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Project, Workspace and Product Catalog | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist and query projects, workspaces, assets, links and deployment targets | PostgreSQL wire protocol / TLS | sync | planned |
 | `[REL-API-API-03]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT] Audit and Telemetry Emitter | Record deployment, approval and rollback events | In-process | sync | planned |
 | `[REL-API-API-02]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-API.CMP-POLICY] Deployment Policy and Approval Engine | Request deployment policy evaluation and approval decision | In-process | sync | planned |
-| `[REL-API-API-04]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Security Group and Project Profile Engine | Resolve effective permissions for the user and product service principal | In-process | sync | planned |
+| `[REL-API-API-04]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Security Group and Project Profile Engine | Resolve effective permissions for the user and product service principal | In-process | sync | active |
 | `[REL-API-DB-02]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist deployment jobs, approvals and rollback records | PostgreSQL wire protocol / TLS | sync | planned |
+| `[REL-API-WORKFLOW-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI] Deployment and Approval API | [SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine | Start and advance BPMN approval/lifecycle workflows and complete human and external tasks | REST / HTTPS / JSON | sync | planned |
 | `[REL-API-GIT-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC] Git Project Manifest Sync | [EXT-GIT] Git Provider (GitHub or similar) | Fetch project manifests at a pinned commit and open reviewable canvas pull requests | Git provider REST API / HTTPS | sync | planned |
 | `[REL-API-API-05]` | [SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC] Git Project Manifest Sync | [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Project, Workspace and Product Catalog | Import validated project manifests into the catalog at a pinned commit | In-process | sync | planned |
 | `[REL-API-DB-04]` | [SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC] Git Project Manifest Sync | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Store Git connection metadata, webhook delivery receipts and synced commit pins | PostgreSQL wire protocol / TLS | sync | planned |
-| `[REL-API-IDP-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Security Group and Project Profile Engine | [EXT-IDP] Platform OIDC Identity Provider | Validate bearer tokens and resolve group and scope claims | OIDC / HTTPS / JWKS | sync | planned |
+| `[REL-API-IDP-01]` | [SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Security Group and Project Profile Engine | [EXT-IDP] Platform OIDC Identity Provider | Validate bearer tokens and resolve group and scope claims | OIDC / HTTPS / JWKS | sync | active |
 | `[REL-API-DATAPLATFORM-02]` | [SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Product Trust and Health Service | [EXT-DATA-PLATFORM] Open Standards Data Platform | Observe runtime freshness, quality, health and OpenLineage provenance signals | HTTPS / JSON; OpenLineage / OTLP | sync | planned |
 | `[REL-API-API-06]` | [SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Product Trust and Health Service | [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Project, Workspace and Product Catalog | Read asset definitions, links, contracts and deployment provenance for trust cards | In-process | sync | planned |
 | `[REL-API-DB-05]` | [SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Product Trust and Health Service | [SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store | Persist trust snapshots, freshness and health status and lineage provenance | PostgreSQL wire protocol / TLS | sync | planned |

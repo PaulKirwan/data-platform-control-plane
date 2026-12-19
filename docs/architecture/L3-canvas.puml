@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=4b7d4aa960b98b8f40e5fc4466a55995dfd7122fa93160fe096c67dfdd09d3e5 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=plantuml generator=d4-compiler/2.6.0
+' d4-generated: model-sha256=b67e1e81332003c5356fd2af692c3f8eeca70fcdc9aaf5417b96e75e1e070514 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=plantuml generator=d4-compiler/2.6.0
 @startuml
 !include <C4/C4_Component>
 
@@ -31,7 +31,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_CANVAS, "[SYS-CONTROL-PLANE.CNT-CANVAS]
 System_Ext(EXT_IDP, "[EXT-IDP]\n**Platform OIDC Identity Provider**\n//External System//\n🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials", "", $tags="d4_ext")
 Person(PER_APPROVER, "[PER-APPROVER]\n**Platform Approver**\n//Person: internal_person//", $tags="d4_person_internal")
 Person(PER_BUILDER, "[PER-BUILDER]\n**Data Product Builder**\n//Person: internal_person//", $tags="d4_person_internal")
-Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API (planned)**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
+Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
 
 Rel(PER_APPROVER, SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW, "[REL-APPROVER-CANVAS-01]\nReview plans, approvals and audit\nhistory (HTTPS / OIDC session)", "HTTPS / OIDC session")
 Rel(PER_BUILDER, SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS, "[REL-BUILDER-CANVAS-01]\nDesign workspace topologies and\nrequest deployments (HTTPS / OIDC…", "HTTPS / OIDC session")

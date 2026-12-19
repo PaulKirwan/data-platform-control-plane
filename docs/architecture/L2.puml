@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=7574c83855a025175823d415f9b02d7fa7854e77a9e55a3711356650b95e574c sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.6.0
+' d4-generated: model-sha256=122230aa815ac4aeb9aac618ed067e0419b14e0fe1e760da8d899e69e9d72697 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.6.0
 @startuml
 !include <C4/C4_Container>
 
@@ -22,10 +22,11 @@ skinparam backgroundColor #F8FAFC
 hide stereotype
 
 System_Boundary(SYS_CONTROL_PLANE, "[SYS-CONTROL-PLANE] Data Platform Control Plane", $tags="d4_system") {
-  Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API (planned)**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
+  Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
   Container(SYS_CONTROL_PLANE_CNT_CANVAS, "[SYS-CONTROL-PLANE.CNT-CANVAS]\n**Control Plane Canvas UI (planned)**\n//Container: ui; React, TypeScript, Vite, React Flow//\n🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA", "", $tags="d4_container")
   ContainerDb(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane Metadata Store (planned)**\n//Container: database; PostgreSQL 16, SQL migrations//\n🏷️ Standards: PostgreSQL 16, ACID", "", $tags="d4_db")
   Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine (planned)**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST", "", $tags="d4_container")
+  Container(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW]\n**Workflow Engine (planned)**\n//Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16//\n🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x", "", $tags="d4_container")
 }
 System_Ext(EXT_DATA_PLATFORM, "[EXT-DATA-PLATFORM]\n**Open Standards Data Platform**\n//External System//\n🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka", "", $tags="d4_ext")
 System_Ext(EXT_GIT, "[EXT-GIT]\n**Git Provider (GitHub or similar)**\n//External System//\n🏷️ Standards: Git, GitHub App / signed webhooks, OIDC", "", $tags="d4_ext")
@@ -41,10 +42,12 @@ Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-01]\n�
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_WORKFLOW, "[REL-API-WORKFLOW-01]\nStart and advance BPMN\napproval/lifecycle workflows and…", "REST / HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, EXT_IDP, "[REL-CANVAS-IDP-01]\n🔒 Authenticate users with OIDC\nAuthorization Code + PKCE (OIDC /…", "OIDC / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API, "[REL-CANVAS-API-01]\n[REL-CANVAS-API-02]\n[REL-CANVAS-API-03]\n[REL-CANVAS-API-04]\n[REL-CANVAS-API-05]\nEdit projects, workspaces, assets…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-01]\n🔒 Plan and apply database assets\nthrough Unity Catalog and Iceberg…", "HTTPS / JSON", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_IDP, "[REL-DEPLOYER-IDP-01]\n🔒 Obtain product service-principal\ntokens and validate scopes (OAuth…", "OAuth 2.0 client credentials / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-01]\n[REL-DEPLOYER-DB-02]\nClaim deployment jobs and persist…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_WORKFLOW, SYS_CONTROL_PLANE_CNT_DB, "[REL-WORKFLOW-DB-01]\nPersist process definitions, runtime\nexecutions, human tasks and histor…", "PostgreSQL wire protocol / TLS")
 @enduml

@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=293ce217c541d919ddb23eee65aa0c91bbd495e0341fc46161fe6ee7a9920819 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=293ce217c541d919ddb23eee65aa0c91bbd495e0341fc46161fe6ee7a9920819 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -73,7 +73,7 @@ flowchart TD
 
 - **[EXT-DATA-PLATFORM] Open Standards Data Platform** — Existing platform runtime and control surfaces: Unity Catalog and Iceberg REST for database assets, Kafka/Apicurio for streams, OTel/Grafana/Metabase for observability and reports, Supabase for web interfaces, Dagster/Spark/Flink for pipelines and component runtime. Owner: data-platform-team
 - **[EXT-IDP] Platform OIDC Identity Provider** — Platform identity provider for human OIDC login and product service-principal client credentials; supplies group, audience and scope claims for authorization. Owner: data-platform-team
-- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans and audit index. Owner: data-platform-team
+- **[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store** — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine** — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY] Apply and Rollback Executor** — Executes approved plans idempotently in dependency order, records each adapter action and supports rollback to the prior revision. Owner: data-platform-team
 - **[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER] Database Adapter (Unity Catalog / Iceberg)** — First asset adapter: plans and provisions governed schemas, tables and grants through Unity Catalog and Iceberg REST as the product service principal. Owner: data-platform-team

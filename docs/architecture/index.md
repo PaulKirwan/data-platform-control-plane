@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=1ccef99d4f10c914099bb00f4588bf714db4aa5d9a9eb04b1c265acc2b006816 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=3afa6816baf9e4da2a1a4ad0f5b6223a63c2ef8e94ff84dcb469f4a2d4b9fc41 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE] Data Platform Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)
@@ -60,19 +60,24 @@ flowchart TD
 - [Component View — drawio](L3-canvas.drawio)
 - [Component View — drawio](L3-db.drawio)
 - [Component View — drawio](L3-deployer.drawio)
+- [Component View — drawio](L3-workflow.drawio)
 - [Component View — markdown](L3-api.md)
 - [Component View — markdown](L3-canvas.md)
 - [Component View — markdown](L3-db.md)
 - [Component View — markdown](L3-deployer.md)
+- [Component View — markdown](L3-workflow.md)
 - [Component View — mermaid](L3-api.mmd)
 - [Component View — mermaid](L3-canvas.mmd)
 - [Component View — mermaid](L3-db.mmd)
 - [Component View — mermaid](L3-deployer.mmd)
+- [Component View — mermaid](L3-workflow.mmd)
 - [Component View — plantuml](L3-api.puml)
 - [Component View — plantuml](L3-canvas.puml)
 - [Component View — plantuml](L3-db.puml)
 - [Component View — plantuml](L3-deployer.puml)
+- [Component View — plantuml](L3-workflow.puml)
 - [Component View — structurizr](L3-api.dsl)
 - [Component View — structurizr](L3-canvas.dsl)
 - [Component View — structurizr](L3-db.dsl)
 - [Component View — structurizr](L3-deployer.dsl)
+- [Component View — structurizr](L3-workflow.dsl)

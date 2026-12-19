@@ -1,0 +1,89 @@
+# Versioned project profiles and OIDC security-group bindings (Stage 1 baseline).
+#
+# Access is granted to security groups carried as OIDC claims (`groups`) and
+# mapped here to versioned permission collections. No user-specific overrides.
+# The server evaluates these permissions on every request; the UI is only a
+# projection. Project/workspace scoping is added in Stage 2 on top of profiles.
+version: "1.0"
+
+profiles:
+  viewer:
+    version: "1.0"
+    description: "Read-only catalog, asset and product trust visibility."
+    permissions:
+      - asset.read
+      - catalog.read
+      - trust.read
+  builder:
+    version: "1.0"
+    description: "Author projects, workspaces, assets, links and product trust declarations."
+    permissions:
+      - asset.read
+      - catalog.read
+      - trust.read
+      - asset.write
+      - asset.publish
+  runtime:
+    version: "1.0"
+    description: "Product runtime service principal: read product metadata and execute scoped data operations."
+    permissions:
+      - asset.read
+      - catalog.read
+      - trust.read
+      - database.write
+  deployer:
+    version: "1.0"
+    description: "Plan, apply and roll back approved deployments as a product deploy service principal."
+    permissions:
+      - asset.read
+      - catalog.read
+      - trust.read
+      - asset.deploy
+      - deployment.read
+      - deployment.plan
+      - deployment.apply
+      - deployment.rollback
+      - database.write
+  approver:
+    version: "1.0"
+    description: "Review deployment plans, approve privileged changes and inspect audit records."
+    permissions:
+      - asset.read
+      - catalog.read
+      - trust.read
+      - audit.read
+      - deployment.read
+      - deployment.approve
+  platform-admin:
+    version: "1.0"
+    description: "Platform administration for profiles, principal bindings and protected operations."
+    permissions:
+      - asset.read
+      - asset.write
+      - asset.publish
+      - asset.deploy
+      - catalog.read
+      - trust.read
+      - deployment.read
+      - deployment.plan
+      - deployment.apply
+      - deployment.approve
+      - deployment.rollback
+      - database.write
+      - audit.read
+      - profile.manage
+      - principal.manage
+
+group_bindings:
+  platform-viewers:
+    - viewer
+  product-builders:
+    - builder
+  product-runtimes:
+    - runtime
+  product-deployers:
+    - deployer
+  platform-approvers:
+    - approver
+  platform-admins:
+    - platform-admin

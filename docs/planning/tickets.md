@@ -1,19 +1,5 @@
 # D4 Work Breakdown
 
-## D4-T-EF91AD9A — [SYS-CONTROL-PLANE.CNT-API] Implement Control Plane API
-**Ticket ID:** `D4-T-EF91AD9A`
-**Type:** Epic
-**Status:** planned
-**Traceability:** `SYS-CONTROL-PLANE.CNT-API`
-**Description:** FastAPI service owning projects, workspaces, asset definitions, source/destination links, project profiles, approvals and deployment requests.
-**Standards:** OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x
-**Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-API` to the implementation.
-- [ ] Add a test referencing the ID.
-- [ ] Replace `D4-T-EF91AD9A` with the tracker ticket ID in `plan_refs` when filed.
-
 ## D4-T-EBE056C0 — [SYS-CONTROL-PLANE.CNT-CANVAS] Implement Control Plane Canvas UI
 **Ticket ID:** `D4-T-EBE056C0`
 **Type:** Epic
@@ -33,7 +19,7 @@
 **Type:** Epic
 **Status:** planned
 **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
-**Description:** PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans and audit index.
+**Description:** PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index.
 **Standards:** PostgreSQL 16, ACID
 **Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-DB`
 **Acceptance criteria:**
@@ -55,19 +41,6 @@
 - [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-DEPLOYER` to the implementation.
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-11CE8CA9` with the tracker ticket ID in `plan_refs` when filed.
-
-## D4-T-93F24FF2 — [SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT] Implement Audit and Telemetry Emitter
-**Ticket ID:** `D4-T-93F24FF2`
-**Type:** Story
-**Status:** planned
-**Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT`
-**Description:** Writes immutable audit records with initiator and executed-as identities and emits OTLP logs, metrics and traces for every control-plane operation.
-**Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT` to the implementation.
-- [ ] Add a test referencing the ID.
-- [ ] Replace `D4-T-93F24FF2` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-E701C7C7 — [SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG] Implement Project, Workspace and Product Catalog
 **Ticket ID:** `D4-T-E701C7C7`
@@ -133,19 +106,6 @@
 - [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-POLICY` to the implementation.
 - [ ] Add a test referencing the ID.
 - [ ] Replace `D4-T-A6CEB237` with the tracker ticket ID in `plan_refs` when filed.
-
-## D4-T-434A5776 — [SYS-CONTROL-PLANE.CNT-API.CMP-RBAC] Implement Security Group and Project Profile Engine
-**Ticket ID:** `D4-T-434A5776`
-**Type:** Story
-**Status:** planned
-**Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-RBAC`
-**Description:** Maps OIDC group and audience claims to versioned project profiles, evaluates permissions on every request and binds product service principals to scoped profiles.
-**Required annotation:** `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC` to the implementation.
-- [ ] Add a test referencing the ID.
-- [ ] Replace `D4-T-434A5776` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-405873A8 — [SYS-CONTROL-PLANE.CNT-API.CMP-TRUST] Implement Product Trust and Health Service
 **Ticket ID:** `D4-T-405873A8`
@@ -345,20 +305,6 @@
 - [ ] Add a contract/integration test named `Test_REL_API_API_03_Behaviour`.
 - [ ] Replace `D4-T-01F3FA32` with the tracker ticket ID in `plan_refs` when filed.
 
-## D4-T-FC249147 — [REL-API-API-04] Implement Resolve effective permissions for the user and product service principal
-**Ticket ID:** `D4-T-FC249147`
-**Type:** Integration Task
-**Status:** planned
-**Traceability:** `REL-API-API-04`
-**Description:** Resolve effective permissions for the user and product service principal from SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI to SYS-CONTROL-PLANE.CNT-API.CMP-RBAC; via In-process; synchronous; classification: confidential: access decisions
-**Required annotation:** `@arch-rel: REL-API-API-04`
-**Required test name:** `Test_REL_API_API_04_Behaviour`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-rel: REL-API-API-04` to the implementation.
-- [ ] Add a contract/integration test named `Test_REL_API_API_04_Behaviour`.
-- [ ] Replace `D4-T-FC249147` with the tracker ticket ID in `plan_refs` when filed.
-
 ## D4-T-07FBE972 — [REL-API-API-05] Implement Import validated project manifests into the catalog at a pinned commit
 **Ticket ID:** `D4-T-07FBE972`
 **Type:** Integration Task
@@ -386,20 +332,6 @@
 - [ ] Add `@arch-rel: REL-API-API-06` to the implementation.
 - [ ] Add a contract/integration test named `Test_REL_API_API_06_Behaviour`.
 - [ ] Replace `D4-T-9120ABB5` with the tracker ticket ID in `plan_refs` when filed.
-
-## D4-T-30383729 — [REL-API-DATAPLATFORM-01] Implement Emit OTLP logs, metrics, traces and audit events
-**Ticket ID:** `D4-T-30383729`
-**Type:** Integration Task
-**Status:** planned
-**Traceability:** `REL-API-DATAPLATFORM-01`
-**Description:** Emit OTLP logs, metrics, traces and audit events from SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT to EXT-DATA-PLATFORM; via OTLP/HTTP; asynchronous; classification: internal: telemetry and audit; resilience: Buffered exporter; telemetry failure does not block mutations
-**Required annotation:** `@arch-rel: REL-API-DATAPLATFORM-01`
-**Required test name:** `Test_REL_API_DATAPLATFORM_01_Behaviour`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-rel: REL-API-DATAPLATFORM-01` to the implementation.
-- [ ] Add a contract/integration test named `Test_REL_API_DATAPLATFORM_01_Behaviour`.
-- [ ] Replace `D4-T-30383729` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-E5F2EAAD — [REL-API-DATAPLATFORM-02] Implement Observe runtime freshness, quality, health and OpenLineage provenance signals
 **Ticket ID:** `D4-T-E5F2EAAD`
@@ -498,20 +430,6 @@
 - [ ] Add `@arch-rel: REL-API-GIT-01` to the implementation.
 - [ ] Add a contract/integration test named `Test_REL_API_GIT_01_Behaviour`.
 - [ ] Replace `D4-T-6978A1EE` with the tracker ticket ID in `plan_refs` when filed.
-
-## D4-T-63AF481A — [REL-API-IDP-01] Implement Validate bearer tokens and resolve group and scope claims
-**Ticket ID:** `D4-T-63AF481A`
-**Type:** Integration Task
-**Status:** planned
-**Traceability:** `REL-API-IDP-01`
-**Description:** Validate bearer tokens and resolve group and scope claims from SYS-CONTROL-PLANE.CNT-API.CMP-RBAC to EXT-IDP; via OIDC / HTTPS / JWKS; synchronous; classification: confidential: identity claims; resilience: Fail closed; cache JWKS and honor key rotation
-**Required annotation:** `@arch-rel: REL-API-IDP-01`
-**Required test name:** `Test_REL_API_IDP_01_Behaviour`
-**Acceptance criteria:**
-- [ ] Implement the behaviour described above.
-- [ ] Add `@arch-rel: REL-API-IDP-01` to the implementation.
-- [ ] Add a contract/integration test named `Test_REL_API_IDP_01_Behaviour`.
-- [ ] Replace `D4-T-63AF481A` with the tracker ticket ID in `plan_refs` when filed.
 
 ## D4-T-BB6EC652 — [REL-APPROVER-CANVAS-01] Implement Review plans, approvals and audit history
 **Ticket ID:** `D4-T-BB6EC652`

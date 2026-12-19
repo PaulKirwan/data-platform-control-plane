@@ -1,0 +1,219 @@
+# Tasks: PLAN-CONTROL-PLANE-01
+
+**Related:** [Plan](control-plane-plan.md) · [Progress log](progress-control-plane.md) · [D4 tickets](tickets.md) · [Architecture](../architecture/overview.md) · [Decisions](../decisions.md)
+
+**Status:** in-progress
+**Last updated:** 2026-12-19
+
+> Tasks are ordered bottom-up by stage. Each task maps to D4 sidecar IDs and/or
+> generated ticket IDs; implementation code lives under `src/`.
+
+## Current increment (Stage 1 identity/RBAC/audit/telemetry baseline)
+
+### [CP-T-002] Python package, configuration and test tooling
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API` / `D4-T-EF91AD9A`
+- **Depends on:** none
+- **Acceptance:**
+  - [x] `pyproject.toml`, `requirements.txt`, `requirements-dev.txt`
+  - [x] `src/control_plane/` package and environment settings
+  - [x] pytest configured with `src` root
+
+### [CP-T-010] OIDC bearer-token verification
+
+- **Status:** done
+- **Traceability:** `REL-API-IDP-01` / `D4-T-63AF481A`
+- **Depends on:** CP-T-002
+- **Acceptance:**
+  - [x] Verify JWT signature via JWKS, issuer, audience, expiry and allowed algorithms
+  - [x] Extract security-group claims and distinguish user vs product service-principal identity
+  - [x] Fail closed with 401/503; never retain raw tokens on the principal
+  - [x] Tests: `tests/test_identity.py` (`Test_REL_API_IDP_01_*`)
+
+### [CP-T-011] Versioned project profiles and server-side authorization
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-RBAC`, `REL-API-API-04` / `D4-T-434A5776`, `D4-T-FC249147`
+- **Depends on:** CP-T-010
+- **Acceptance:**
+  - [x] Versioned profile catalog in `config/project_profiles.yaml`
+  - [x] OIDC security-group → project-profile bindings; user and service principals use the same path
+  - [x] Server-side `require()` decisions with denied decision metadata
+  - [x] Tests: `tests/test_rbac.py` (`Test_REL_API_API_04_*`)
+
+### [CP-T-012] Immutable audit records and redaction
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT` / `D4-T-93F24FF2`
+- **Depends on:** CP-T-011
+- **Acceptance:**
+  - [x] Audit records include initiator, executed_as, project profiles, outcome, rationale, correlation ID
+  - [x] Memory and append-only JSONL stores
+  - [x] Secret/token redaction; no raw token persisted
+  - [x] Tests: `tests/test_audit.py`
+
+### [CP-T-013] OTLP logs, metrics, traces and audit emission
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT`, `REL-API-DATAPLATFORM-01` / `D4-T-30383729`
+- **Depends on:** CP-T-012
+- **Acceptance:**
+  - [x] Dependency-free OTLP/HTTP exporter for logs, metrics, traces and audit
+  - [x] Async bounded queue; fail-open when collector unavailable
+  - [x] FastAPI request middleware records HTTP telemetry
+  - [x] Tests: `tests/test_telemetry.py` (`Test_REL_API_DATAPLATFORM_01_*`)
+
+### [CP-T-014] FastAPI API baseline
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API` / `D4-T-EF91AD9A`
+- **Depends on:** CP-T-010, CP-T-011, CP-T-012, CP-T-013
+- **Acceptance:**
+  - [x] `/health` (public), `/api/v1/me/permissions`, `/api/v1/access/check`, `/api/v1/audit/events`
+  - [x] Auth failures 401 with `WWW-Authenticate`; permission denials 403 audited
+  - [x] RBAC-aware responses; no secrets or raw tokens returned
+  - [x] Tests: `tests/test_app.py`
+
+### [CP-T-015] Stage 1 test suite and CI wire-up
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API` / `D4-T-EF91AD9A`
+- **Depends on:** CP-T-014
+- **Acceptance:**
+  - [x] `pytest -q` green (21 tests)
+  - [x] CI installs `requirements-dev.txt` and runs tests
+  - [x] D4 annotations and tests active for implemented nodes/relationships
+
+### [CP-T-016] Cross-project data-platform D4 and integration requirements
+
+- **Status:** done
+- **Traceability:** `REL-API-IDP-01`, `REL-API-DATAPLATFORM-01`; data-platform `EXT-CONTROL-PLANE`
+- **Depends on:** CP-T-010, CP-T-013
+- **Acceptance:**
+  - [x] Data-platform sidecar models `EXT-CONTROL-PLANE` and planned OIDC/OTLP/UC flows
+  - [x] Data-platform docs record Dex security-group claims, product service-principal support, OTLP and UC adapter requirements (`docs/spikes/control-plane-integration.md`, `DEC-DP-029`)
+  - [x] Both repositories' D4 artifacts/docs refreshed and checks green
+
+## Stage 0 remaining (governance baseline)
+
+### [CP-T-001] Threat model and observability/audit contract
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE` / plan Stage 0
+- **Acceptance:**
+  - [ ] Threat model covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, deployment partial apply
+  - [ ] Observability/audit contract: event fields, metric names, SLOs, retention, redaction, fail-open/closed rules
+  - [ ] Linked from architecture overview and plan
+
+### [CP-T-003] EWP/evidence/execution baseline and conformance gate
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE` / plan Stage 0
+- **Acceptance:**
+  - [ ] Baseline EWP, evidence and execution artifacts validate
+  - [ ] `d4 assure` + `d4 conformance` run in CI with policy gate
+  - [ ] Stage 0 review recorded
+
+## Stage 2+ (next increments)
+
+### [CP-T-041] Evaluate workflow engines and select Flowable
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW`, `CNT-WORKFLOW.CMP-ENGINE` / plan §2.2, DEC-CP-010
+- **Depends on:** CP-T-011, CP-T-040 (planning)
+- **Acceptance:**
+  - [x] Compared Flowable Open Source, Temporal, Camunda 8, Dagster/Airflow, Bonita/jBPM/Activiti
+  - [x] Selected Flowable Open Source 8.0.0 (Apache-2.0 BPMN/DMN, PostgreSQL, REST/external tasks)
+  - [x] Modelled `CNT-WORKFLOW` in the sidecar with API and PostgreSQL relationships
+  - [x] Documented decision and architecture overview
+
+### [CP-T-042] Flowable workflow engine integration
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`, `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01`
+- **Depends on:** CP-T-020, CP-T-041
+- **Acceptance:**
+  - [ ] Pinned Flowable OSS 8.0.0 container and PostgreSQL schema/migrations
+  - [ ] Versioned BPMN definitions in Git for approval/lifecycle workflows; process-definition versioning
+  - [ ] Control-plane REST adapter: start process, query/complete human tasks, external task fetch/lock/complete
+  - [ ] React task inbox/workflow timeline via API; no direct Flowable UI/IDM exposure
+  - [ ] Workflow-deployment-audit correlation, initiator/executed_as attribution and fail-closed engine outage
+  - [ ] Integration tests for start → human task → external task → apply/rollback approval flow
+
+### [CP-T-020] PostgreSQL control-plane schema and migrations
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA` / `D4-T-C64CB140`
+- **Acceptance:** versioned schema for projects/workspaces/assets/links/profiles/principals/deployments/audit/trust snapshots; migrations and tests.
+- **D4 ticket:** `D4-T-5AFC7E59`
+
+### [CP-T-021] Product catalog / trust-card API and persistence
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-CONTRACTS` / `D4-T-E701C7C7`, `D4-T-405873A8`, `D4-T-6FE79C2A`
+- **Acceptance:** profile-scoped catalog search/trust card, explicit fresh/stale/unknown and quality/health statuses, publish/deploy gates.
+- **Depends on:** CP-T-020
+
+### [CP-T-022] Git project manifest sync and webhooks
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC` / `D4-T-C4D807AE`, `D4-T-6978A1EE`, `D4-T-0A745E2F`
+- **Acceptance:** signed webhook/polling, pinned commit import, canvas PR export, provider credential references only.
+- **Depends on:** CP-T-020
+
+### [CP-T-030] Kind-specific asset contracts and trust validation
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS` / `D4-T-6FE79C2A`
+- **Acceptance:** valid/invalid fixtures per asset kind; quality/SLA/compatibility/deprecation gates block publish/deploy.
+- **Depends on:** CP-T-021
+
+### [CP-T-040] Deployment engine, database adapter and rollback
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.*` / `D4-T-11CE8CA9`, `D4-T-8E26DDE8`, `D4-T-09796DAC`, `D4-T-8FA86472`, `D4-T-E93B29D5`, `D4-T-A9FCA265`
+- **Acceptance:** durable jobs, deterministic plans, approvals, apply/rollback under product service principal, Unity Catalog/Iceberg adapter, audit/telemetry per step.
+- **Depends on:** CP-T-020, CP-T-030
+
+### [CP-T-050] React/TypeScript canvas and trust-card UI
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.*` / `D4-T-EBE056C0`
+- **Acceptance:** workspace canvas, drag/drop assets/links, deployment preview/approvals, trust-card/catalog view, OIDC session and RBAC-aware UI.
+- **Depends on:** CP-T-021, CP-T-040
+
+### [CP-T-060] Remaining asset adapters
+
+- **Status:** todo
+- **Traceability:** Stage 6 assets (stream/logging/report/web/pipeline/component/agent tool)
+- **Acceptance:** each adapter follows plan/apply/rollback + service-principal + audit/telemetry + trust gate.
+
+### [CP-T-070] Deployment targets, physical isolation and multi-runtime
+
+- **Status:** todo
+- **Traceability:** Stage 7 deployment-target model
+- **Acceptance:** physical targets (multiple K8s or similar) with quotas/isolation, cross-workspace approvals and drills.
+
+### [CP-T-080] Operational hardening and release readiness
+
+- **Status:** todo
+- **Traceability:** Stage 8
+- **Acceptance:** SLOs/alerts, backup/restore, chaos drills, secret/key rotation, runbooks, final evidence bundle.
+
+## Summary
+
+| Metric | Count |
+| :--- | :--- |
+| Total tracked tasks | 21 |
+| Done | 9 |
+| In progress | 0 |
+| Todo | 12 |
+| Blocked | 0 |
+
+## Done definition
+
+- [ ] Task acceptance criteria checked with code/tests/docs
+- [ ] D4 sidecar statuses, annotations, tests and `plan_refs` updated and compiled
+- [ ] `d4_linter.py`, policy/contracts/agents/runtime checks and pytest pass
+- [ ] Docs, diagrams and tickets regenerated and committed

@@ -30,6 +30,7 @@ into the foundation rather than added after the UI.
 | Authorization | OIDC security groups → versioned project profiles. | Groups are the membership source; profiles are the permission collections; server-side enforcement only. |
 | Governance / observability | Embedded from Stage 0. | No deployment path, canvas write or identity operation bypasses contracts, policy, audit or telemetry. |
 | Project source and deployment | Projects are deployable from GitHub or a similar Git provider via declarative project manifests, signed webhooks/polling and commit-pinned deployments; canvas edits can open reviewable pull requests. | Git provides review, history, repeatability and CI integration; deployments carry repository/commit provenance; no secrets in manifests. |
+| Workflow engine | Flowable Open Source 8.0.0 (BPMN 2.0, Apache-2.0) as the process engine for approvals, lifecycle and policy workflows; API/deployer integrate via REST and external tasks, React provides the task inbox. | Open-source, PostgreSQL-backed BPMN engine with real human-task/approval semantics; avoids proprietary Camunda 8 production licensing, avoids building a custom approval state machine, and leaves Dagster as the data-pipeline orchestrator. |
 
 ## 2.1 User outcome: solve the "I don't trust this data" complaint
 
@@ -59,6 +60,30 @@ A product with missing, failing or unverifiable required trust signals is
 shown as untrusted/draft, and publish/deploy gates fail closed rather than
 presenting false confidence.
 
+## 2.2 Workflow engine decision
+
+Approval, publishing, access-request and lifecycle steps are workflows with
+human tasks, wait states, escalation, retries and audit requirements; they
+should not be implemented as ad-hoc status columns in the control-plane API.
+
+| Option | Fit | Decision |
+| :--- | :--- | :--- |
+| **Flowable Open Source 8.0.0** | Apache-2.0 BPMN/CMMN/DMN engines, PostgreSQL persistence, REST API, user tasks, compensation, external tasks; OSS edition has no bundled UI forms/apps after 7.0, but we already build the React UI. | **Chosen** for orchestration of approvals and asset lifecycle. |
+| Temporal | MIT server, Python SDK, durable code workflows; strong for service orchestration/retries but no BPMN/human-task inbox out of the box. | Rejected for first cut; revisit if code-first infrastructure orchestration dominates. |
+| Camunda 8 | Strong BPMN + Tasklist/Operate, but production self-managed use requires a commercial Enterprise licence; source-available licence not aligned with the open-source reference stack. | Rejected. |
+| Dagster/Airflow | Data pipeline scheduling/DAG orchestration; no native human approval/task semantics. | Keep Dagster strictly for data pipelines. |
+| Bonita / jBPM / Activiti | Heavier platform or legacy/embedded Java ecosystem. | Not selected now. |
+
+**Integration contract:** Flowable runs as `CNT-WORKFLOW` (BPMN 2.0 process
+definitions versioned in Git, PostgreSQL schema in `CNT-DB`, pinned image/digest
+and JDK 17/Spring Boot 4 baseline). The API/deployer start processes, query and
+complete human tasks and execute **Flowable external tasks** via REST; the
+React/TS task inbox and workflow timeline go through the control-plane API only
+(no direct Flowable UI/IDM exposure). User identity comes from OIDC through the
+API; service tasks execute under the product service principal; every process
+instance is correlated with deployment/audit IDs. Flowable DMN is optional for
+governed approval routing, not a replacement for the RBAC/policy engine.
+
 ## 3. Scope
 
 ### In Scope
@@ -73,7 +98,10 @@ presenting false confidence.
 - Product-aligned service-principal lifecycle/binding model.
 - Deterministic deployment planner, apply/rollback workflow and adapters.
 - Asset contract schemas and validation for all asset kinds.
-- React/TypeScript drag-and-drop canvas and deployment/audit views.
+- BPMN workflow orchestration (Flowable Open Source) for approvals, asset
+  lifecycle and access/exception workflows with human tasks and external tasks.
+- React/TypeScript drag-and-drop canvas, task inbox, trust cards and
+  deployment/audit views.
 - Audit, OTLP logs/metrics/traces and policy evidence from the first API step.
 - Logical isolation now; deployment-target abstraction for physical runtimes
   (e.g. multiple Kubernetes clusters) later.
@@ -99,6 +127,7 @@ presenting false confidence.
 | Design-baseline `runtime.yaml` | assurance | present (empty observation) | no |
 | Existing platform OIDC provider and platform APIs | external platform | existing in `data-platform` | for integration stages |
 | Git provider (GitHub or similar) with webhook/polling API and branch protection | external platform | required by project deployment contract | for Stage 2/4/5 |
+| Flowable Open Source 8.0.0 (BPMN 2.0; JDK 17+/Spring Boot 4) and PostgreSQL | workflow engine | selected; `CNT-WORKFLOW` planned | for Stage 2/4 integration |
 | EWP / evidence / execution baseline and conformance gate | governance | to complete in Stage 0 | no for design, yes for Stage 0 gate |
 | Threat model and observability contract | security / operations | to write in Stage 0 | no for design, yes for Stage 0 gate |
 
@@ -111,7 +140,9 @@ presenting false confidence.
     deployment API, audit/telemetry);
   - `CNT-DEPLOYER` (job worker, deterministic planner, apply/rollback,
     product service-principal broker, database adapter);
-  - `CNT-DB` (PostgreSQL metadata store schema);
+  - `CNT-WORKFLOW` (Flowable BPMN process engine for approvals and asset
+    lifecycle workflows, with external tasks executed by the deployer);
+  - `CNT-DB` (PostgreSQL metadata store schema, including the Flowable schema);
   - `EXT-IDP` (platform OIDC provider), `EXT-DATA-PLATFORM`
     (existing platform runtime/control surfaces) and `EXT-GIT` (GitHub or a
     similar Git provider hosting project manifests);
@@ -155,13 +186,13 @@ foundation must make the safe path the default path.
 - CI gates for compile drift, ticket freshness, contracts, agent profiles,
   runtime validation and boundary-aware lint.
 
-**D4 sidecar impact:** `SYS-CONTROL-PLANE` 28 nodes (4 containers, 19
-components, 3 externals, 2 persons) and 32 planned relationships; 31 render
+**D4 sidecar impact:** `SYS-CONTROL-PLANE` 30 nodes (5 containers, 20
+components, 3 externals, 2 persons) and 34 planned relationships; 36 render
 targets.
 
 **Verification / gate:**
 
-- `d4_doctor` clean; `compile-all --check` clean; determinism 31 targets
+- `d4_doctor` clean; `compile-all --check` clean; determinism 36 targets
   byte-identical; linter 0 errors; policy/contracts/agents/runtime validate;
   tickets fresh; cross-boundary flows (9) reviewed and recorded.
 - Stage 0 complete when EWP/evidence/execution baseline, threat model and
@@ -231,21 +262,29 @@ be safe or testable.
   stale/unknown indicator instead of inventing health.
 - Define workspace/environment model: project → workspace → environment →
   deployment target (logical now; physical target reference later).
+- Add the Flowable workflow engine integration: pinned Flowable OSS image and
+  PostgreSQL schema, versioned BPMN process definitions in Git, REST adapter
+  for starting processes, querying/completing human tasks and fetching/
+  completing external tasks; correlate workflow instances with deployment and
+  audit IDs.
 - Add optimistic concurrency/versioning for assets and workspaces.
 - Seed a reference workspace and asset graph in tests.
 
 **D4 sidecar impact:** `CNT-API.CMP-CATALOG`, `CMP-CONTRACTS`, `CMP-TRUST`,
-`CMP-GITSYNC`, `CMP-DEPLOYAPI`, `CNT-DB.CMP-SCHEMA` and
-`CNT-CANVAS.CMP-CATALOGVIEW` become implementation-bearing; relationships
-`REL-API-GIT-01`, `REL-GIT-API-01`, `REL-CANVAS-API-05`,
-`REL-API-API-06`, `REL-API-DB-05`, `REL-API-DATAPLATFORM-02`,
+`CMP-GITSYNC`, `CMP-DEPLOYAPI`, `CNT-WORKFLOW.CMP-ENGINE`,
+`CNT-DB.CMP-SCHEMA` and `CNT-CANVAS.CMP-CATALOGVIEW` become
+implementation-bearing; relationships `REL-API-GIT-01`, `REL-GIT-API-01`,
+`REL-CANVAS-API-05`, `REL-API-API-06`, `REL-API-WORKFLOW-01`,
+`REL-WORKFLOW-DB-01`, `REL-API-DB-05`, `REL-API-DATAPLATFORM-02`,
 `REL-CANVAS-API-*`, `REL-API-API-*`, `REL-API-DB-*`.
 
 **Verification / gate:** migrations apply cleanly; API contract tests; graph
 validation tests; manifest import round-trip at a pinned commit; catalog search
 returns only profile-visible assets; trust card renders required fields and
-marks stale/unknown status; audit/telemetry coverage on mutations; D4
-annotations and tests; `compile-all --check` and linter green.
+marks stale/unknown status; a versioned BPMN process can be started, a human
+task completed via API and an external task completed by the worker; workflow
+instance/deployment/audit IDs correlate; audit/telemetry coverage on mutations;
+D4 annotations and tests; `compile-all --check` and linter green.
 
 ### Stage 3 — Asset contracts and validation
 
@@ -288,8 +327,13 @@ idempotently and reversibly.
   failure recording; no second scheduler.
 - Deterministic plan engine: diff desired vs observed state, ordered
   dependency graph, policy check, plan hash and human-reviewable summary.
-- Approval flow: plan statuses, separation of duties, approver identity,
-  immutable approval record.
+- Approval flow implemented as versioned Flowable BPMN processes: deployment
+  plan submitted -> trust/policy checks -> human approval task(s) in the React
+  inbox -> approval recorded -> apply/rollback external tasks executed by the
+  deployer. Approval records include approver identity, task ID, process
+  instance ID, process definition version, correlation/deployment ID and
+  immutable audit record. Flowable runs `CNT-WORKFLOW` on PostgreSQL with a
+  one-way adapter from API/deployer (no direct browser access to Flowable UI).
 - Trust gate in plan/apply: block plan/apply when required freshness, quality
   or compatibility checks fail (respecting `deploymentGate`), show trust-card
   warnings, and record the gate result in the plan/audit record.
@@ -305,8 +349,10 @@ idempotently and reversibly.
 - Database adapter (first): Unity Catalog / Iceberg REST schema/table/grant
   operations with classification, contract and DQ enforcement.
 
-**D4 sidecar impact:** `CNT-DEPLOYER.*` and `REL-DEPLOYER-*` become active;
-database adapter is the first implementation proof of `CNT-DEPLOYER.CMP-DBADAPTER`.
+**D4 sidecar impact:** `CNT-DEPLOYER.*`, `CNT-WORKFLOW.CMP-ENGINE` and
+`REL-DEPLOYER-*`, `REL-API-WORKFLOW-01`, `REL-WORKFLOW-DB-01` become active;
+database adapter is the first implementation proof of
+`CNT-DEPLOYER.CMP-DBADAPTER`.
 
 **Verification / gate:** plan/apply/rollback tests against ephemeral or
 sandbox UC/Iceberg target; RBAC/permission-denied tests; idempotency tests
@@ -326,6 +372,11 @@ governance.
   deployment-target selector.
 - Deployment preview: ordered plan, policy checks, required approvals, rollback
   point, source repository/commit and audit/telemetry links.
+- Workflow/task inbox and workflow timeline: list human tasks assigned through
+  project profiles, claim/complete with rationale, show approval history,
+  process definition version, external-task progress and links to deployment/
+  audit records; workflows are served via the control-plane API, never direct
+  Flowable UI/IDM access from the browser.
 - Product catalog and trust card view: searchable products, owner/contract/
   classification, freshness/last-successful-run, quality and health status,
   lineage/provenance, Git/deployment provenance, access scope, compatibility/
@@ -405,7 +456,11 @@ operable, documented service.
 
 **Changes:**
 
-- Runbooks, on-call/owner map, SLOs and alerts for API/worker/DB/IdP/adapters.
+- Runbooks, on-call/owner map, SLOs and alerts for API/worker/DB/workflow
+  engine/IdP/adapters.
+- Flowable image/JDK/Spring upgrade, schema migration, process-definition
+  versioning and in-flight instance migration/rollback plan; backup/restore of
+  Flowable + control-plane schemas.
 - Secret rotation, key rotation and break-glass procedures (with audit).
 - Backup/restore and disaster-recovery tests.
 - Capacity/latency and concurrency tests; migration/upgrade playbook.
@@ -498,6 +553,10 @@ relationship, external and person; filter by stage when filing.
 | Git provider outage blocks deployment sync | Retry/backoff, polling fallback, cached last-known manifests; deployments reference already-pinned commits; operational runbook. |
 | Trust card shows stale/misleading health or false confidence | Store source timestamps and explicit `unknown`/`stale` states; fail closed on unavailable required gates; tests for missing/failing trust data. |
 | Breaking schema/contract change breaks consumers | Compatibility mode and breaking-change approval enforced before publish/deploy; deprecation policy and contract compatibility checks in Stage 3. |
+| Flowable JVM/Spring upgrade coupling and operational overhead | Pin Flowable/OSS image digest, JDK 17/Spring Boot 4 baseline; keep integration behind narrow REST/external-task adapter; CI version/upgrade tests; backup/restore and runbook in Stage 8. |
+| Workflow engine outage blocks approvals or deployments | Fail closed with no auto-approval/back-door; correlate and retry idempotently; surface engine health in trust/deployment state; restore from PostgreSQL backup. |
+| Process definition drift or BPMN sprawl | Version BPMN definitions in Git with review; constrain to an approved BPMN subset; process version recorded on approvals/deployments; no direct Flowable UI edits. |
+| Confusing workflow engine with data scheduler | Explicit boundary: Flowable handles human/approval/lifecycle workflows; Dagster remains the data-pipeline orchestrator. |
 
 ## 12. Stage 0 checklist and next actions
 
@@ -512,6 +571,8 @@ relationship, external and person; filter by stage when filing.
       sidecar with trust snapshot and runtime-observation flows.
 - [x] `EXT-GIT` and `CNT-API.CMP-GITSYNC` modelled in the D4 sidecar with
       signed-webhook and manifest-sync flows.
+- [x] Workflow engine evaluated; Flowable Open Source 8.0.0 selected and
+      modelled as `CNT-WORKFLOW` with API/external-task and PostgreSQL flows.
 - [x] README, MIT license, architecture overview and decision log.
 - [ ] Threat model and observability/audit contract written.
 - [ ] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`

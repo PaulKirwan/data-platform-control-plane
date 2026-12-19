@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=a8e7debdad214936129310ed4caa9b8a17ce94630394d9f2ac18205764ae293c sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=mermaid generator=d4-compiler/2.6.0
+%% d4-generated: model-sha256=1a067708043303fff7087ea072fef165a26c45a11cf9302bc3ccf1ca0239ce56 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=mermaid generator=d4-compiler/2.6.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -20,7 +20,7 @@ flowchart TD
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   PER_APPROVER["<code>[PER-APPROVER]</code><br/><b>Platform Approver</b><br/><i>[Person: internal_person]</i>"]:::personInternal
   PER_BUILDER["<code>[PER-BUILDER]</code><br/><b>Data Product Builder</b><br/><i>[Person: internal_person]</i>"]:::personInternal
-  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API (planned)</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_CANVAS sysBoundary
   style SYS_CONTROL_PLANE_CNT_CANVAS fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW

@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=e1a6da79ae2483aff01360f718057d32ac1307cf7dab9ab2915692381b535452 sidecar-sha256=731506c7c12f7e41421e224a68bc046cc2f06fafbcab90dba612e8d479e6aa3b theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
+<!-- d4-generated: model-sha256=103896b18bd9d1dd49c5677dc02264ba0f5d8443a22d2ebbf104da5708ec93e4 sidecar-sha256=7d8c36a5b328ddc74e48efa6cb8f0d547b1c57e81cf64dcbb0a47a572aac3b6f theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.6.0 -->
 # [SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -40,7 +40,7 @@ flowchart TD
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   PER_APPROVER["<code>[PER-APPROVER]</code><br/><b>Platform Approver</b><br/><i>[Person: internal_person]</i>"]:::personInternal
   PER_BUILDER["<code>[PER-BUILDER]</code><br/><b>Data Product Builder</b><br/><i>[Person: internal_person]</i>"]:::personInternal
-  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API (planned)</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_CANVAS sysBoundary
   style SYS_CONTROL_PLANE_CNT_CANVAS fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW
@@ -61,7 +61,7 @@ flowchart TD
 | `[EXT-IDP]` | Platform OIDC Identity Provider | External | external_system | — | OIDC Core 1.0, OAuth 2.0 Client Credentials |
 | `[PER-APPROVER]` | Platform Approver | Person | internal_person | — | — |
 | `[PER-BUILDER]` | Data Product Builder | Person | internal_person | — | — |
-| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | planned | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
+| `[SYS-CONTROL-PLANE.CNT-API]` | Control Plane API | Container | service; Python 3.12, FastAPI, Pydantic, PostgreSQL client | active | OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS]` | Control Plane Canvas UI | Container | ui; React, TypeScript, Vite, React Flow | planned | OIDC Authorization Code + PKCE, WCAG 2.2 AA |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]` | Project Profile and Group View | Component | module; React, TypeScript | planned | — |
 | `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]` | Typed Control-Plane API Client | Component | library; TypeScript, OpenAPI Generator | planned | — |

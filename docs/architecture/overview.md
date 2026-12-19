@@ -21,7 +21,8 @@ and deploys them onto the existing `EXT-DATA-PLATFORM` runtime:
 | `CNT-CANVAS` | `ui` | React/TypeScript SPA: drag-and-drop workspace canvas, deployment preview/audit view, project-profile view, typed API client. |
 | `CNT-API` | `service` | FastAPI service: project/workspace/asset catalog, security-group/project-profile RBAC, policy and approvals, contract validation, deployment API, audit/telemetry. |
 | `CNT-DEPLOYER` | `service` | Durable job worker, deterministic plan engine, apply/rollback executor, product service-principal broker and asset adapters (database adapter first). |
-| `CNT-DB` | `database` | PostgreSQL metadata store: versioned schema for catalog, profiles, principal bindings, deployments, approvals and audit index. |
+| `CNT-WORKFLOW` | `service` | Flowable Open Source 8.0.0 BPMN process engine for approvals, asset lifecycle and policy workflows; human tasks via API/React inbox, external tasks via deployer/REST. |
+| `CNT-DB` | `database` | PostgreSQL metadata store: versioned schema for catalog, profiles, principal bindings, deployments, approvals, workflow state and audit index. |
 
 External systems are the platform OIDC identity provider (`EXT-IDP`), the
 existing Open Standards Data Platform (`EXT-DATA-PLATFORM`) and the
@@ -109,10 +110,14 @@ false confidence.
 1. The builder assembles assets and links in a workspace (directly or via a
    Git manifest); the API validates contracts, product trust declarations,
    graph integrity and permissions before persisting.
-2. A deployment request creates a durable job. The deployer plans a
-   deterministic desired-vs-observed diff, policy checks it, evaluates trust/
-   quality/SLA/compatibility gates and stores the plan hash.
-3. Required approvals are recorded with approver identity.
+2. A deployment request creates a durable job and starts a versioned Flowable
+   BPMN workflow correlated to the deployment/audit IDs. The deployer plans a
+   deterministic desired-vs-observed diff, policy checks it, evaluates
+   trust/quality/SLA/compatibility gates and stores the plan hash.
+3. Required human approvals are Flowable user tasks exposed only through the
+   control-plane API/React task inbox, recorded with approver identity, task ID
+   and process definition version; service/apply steps are Flowable external
+   tasks completed by the deployer under the product service principal.
 4. Approved plans are applied idempotently in dependency order under the
    product service principal, with rollback checkpoints.
 5. The first adapter targets databases (Unity Catalog / Iceberg REST). Later
@@ -138,6 +143,28 @@ GitOps-style review and reproducibility:
 5. Canvas edits can generate a manifest and open a reviewable pull request via
    the Git provider connection; direct canvas API edits remain possible where
    policy allows and are still audited.
+
+## Workflow orchestration (Flowable)
+
+Approval and lifecycle workflows are executed by **Flowable Open Source
+8.0.0** (`CNT-WORKFLOW`, Apache-2.0, BPMN 2.0, PostgreSQL persistence,
+JDK 17+/Spring Boot 4). We chose Flowable over Camunda 8 (production
+self-managed licensing), Temporal (no BPMN/human task inbox out of the box),
+and Dagster/Airflow (data pipeline scheduling, not human approvals).
+
+- BPMN process definitions are versioned in Git and deployed through the
+  control-plane API; process definition version is recorded on approvals and
+  deployments.
+- The control-plane API/deployer interact with Flowable via REST; human tasks
+  are rendered in the React/TS task inbox through the API and completed via
+  the API; service steps use Flowable external tasks fetched/completed by the
+  deployer. The Flowable UI/IDM is not exposed directly to browsers.
+- User identity comes from OIDC through the API; service tasks execute under
+  the product service principal; every workflow instance correlates to
+  deployment and audit IDs; workflow state/tasks/history live in the
+  control-plane PostgreSQL schema.
+- Dagster remains the data-pipeline orchestrator; Flowable never schedules
+  data jobs.
 
 ## Isolation and deployment targets
 

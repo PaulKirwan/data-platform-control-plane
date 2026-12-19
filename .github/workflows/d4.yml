@@ -51,6 +51,10 @@ jobs:
           python3 tools/d4.py runtime validate \
             --runtime runtime.yaml --arch system.arch.yaml \
             --contracts d4.contracts.yaml
+      - name: Run control-plane tests
+        run: |
+          pip install -r requirements-dev.txt
+          python3 -m pytest -q
       - name: Lint the model (pull request boundary audit)
         if: github.event_name == 'pull_request'
         run: |
