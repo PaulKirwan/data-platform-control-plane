@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=e7f13db9631ca6dbe6190389087f8a31fc8df42fe0529afea589c90ab72028b0 sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=e7f13db9631ca6dbe6190389087f8a31fc8df42fe0529afea589c90ab72028b0 sidecar-sha256=190c5de9243de64faac694c21fe2803fee36282f49fa736361e3018f1df13a3f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS` · **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -11,7 +11,7 @@
 
 This component view focuses on **Control Plane Canvas UI**. It shows the container's components, collapsed sibling containers, and direct external/person dependencies.
 
-- **System:** Data Platform Control Plane
+- **System:** Alembic Control Plane
 - **View:** L3 — Component View
 - **Nodes:** 10 — 2 containers, 5 components, 1 external, 2 persons
 - **Relationships:** 8; **boundary crossings:** 1
@@ -20,15 +20,15 @@ This component view focuses on **Control Plane Canvas UI**. It shows the contain
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef external fill:#E2E8F0,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_CANVAS["[SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI"]
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]</code><br/><b>Project Profile and Group View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
@@ -42,7 +42,7 @@ flowchart TD
   PER_BUILDER["<code>[PER-BUILDER]</code><br/><b>Data Product Builder</b><br/><i>[Person: internal_person]</i>"]:::personInternal
   SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_CANVAS sysBoundary
-  style SYS_CONTROL_PLANE_CNT_CANVAS fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  style SYS_CONTROL_PLANE_CNT_CANVAS fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW -->|"[REL-CANVAS-API-03]<br/>Read effective project profiles,<br/>group mappings and principal…"| SYS_CONTROL_PLANE_CNT_API
@@ -56,15 +56,16 @@ flowchart TD
 
 ## Legend
 
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #94A3B8; color:#1E293B">System boundary</span>
-<span class="d4-chip" style="background:#E2E8F0; border:1.5px solid #94A3B8; color:#334155">External system</span>
-<span class="d4-chip" style="background:#EFF6FF; border:1.5px solid #60A5FA; color:#1D4ED8">Person (internal)</span>
-<span class="d4-chip" style="background:#EFF6FF; border:1.5px solid #60A5FA; color:#1D4ED8">Container</span>
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #38BDF8; color:#0369A1">Component</span>
+<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #64748B; color:#0F172A">System boundary</span>
+<span class="d4-chip" style="background:#E2E8F0; border:1.5px solid #64748B; color:#334155">External system</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #60A5FA; color:#1E3A8A">Person (internal)</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #2563EB; color:#0F172A">Container</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #0284C7; color:#0F172A">Component</span>
 <span class="d4-chip" style="border:1.5px solid #DC2626; color:#DC2626">🔒 Cross-boundary</span> — requires security review.
 
 ## Nodes
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
     <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
@@ -142,6 +143,7 @@ flowchart TD
     </tr>
   </tbody>
 </table>
+</div>
 
 ### Node notes
 
@@ -158,9 +160,10 @@ flowchart TD
 
 ## Relationships
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>
+    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -169,8 +172,6 @@ flowchart TD
       <td>Deployment Preview and Audit View<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
       <td>Review plans, approvals and audit history</td>
       <td>HTTPS / OIDC session</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-BUILDER-CANVAS-01]</code></td>
@@ -178,8 +179,6 @@ flowchart TD
       <td>Drag-and-Drop Workspace Canvas<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code></span></td>
       <td>Design workspace topologies and request deployments</td>
       <td>HTTPS / OIDC session</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-03]</code></td>
@@ -187,8 +186,6 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Read effective project profiles, group mappings and principal bindings</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-04]</code></td>
@@ -196,8 +193,6 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Send typed authenticated requests and map API responses</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-IDP-01]</code></td>
@@ -205,8 +200,6 @@ flowchart TD
       <td>Platform OIDC Identity Provider<br><span class="d4-muted"><code>[EXT-IDP]</code></span></td>
       <td>Authenticate users with OIDC Authorization Code + PKCE</td>
       <td>OIDC / HTTPS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-01]</code></td>
@@ -214,8 +207,6 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Edit projects, workspaces, assets and source/destination links</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-05]</code></td>
@@ -223,8 +214,6 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Browse products and trust cards with freshness, lineage, compatibility and access scope</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-02]</code></td>
@@ -232,11 +221,10 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Request plans, apply/rollback and inspect deployment audit history</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>
+</div>
 
 ## Boundary crossings
 

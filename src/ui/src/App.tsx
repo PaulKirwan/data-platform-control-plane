@@ -547,7 +547,7 @@ export default function App() {
     return (
       <main className="cp-login">
         <section className="cp-login-card" aria-labelledby="login-heading">
-          <h1 id="login-heading">Data Platform Control Plane</h1>
+          <h1 id="login-heading">Alembic Control Plane</h1>
           <p>
             Sign in with your OIDC identity to author governed data products, request approvals and
             deploy to the data platform. Browser sessions never hold product service-principal
@@ -576,7 +576,7 @@ export default function App() {
     <div className="cp-app">
       <header className="cp-topbar">
         <div>
-          <h1>Data Platform Control Plane</h1>
+          <h1>Alembic Control Plane</h1>
           <p className="cp-muted">
             {summary ? (
               <>

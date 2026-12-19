@@ -93,7 +93,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.9.0"
+VERSION = "2.11.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")

@@ -214,7 +214,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Compare a runtime snapshot with declared architecture (v1.7)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-drift/2.9.0")
+                        version="d4-drift/2.11.0")
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--arch", action="append", default=[],
                         help="architecture sidecar; repeat for each system")

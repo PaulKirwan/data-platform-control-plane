@@ -1,6 +1,6 @@
 # Project Agent Instructions
 
-This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.9.0).
+This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.11.0).
 
 ## Read first
 
@@ -82,5 +82,5 @@ approval/lifecycle BPMN processes. Keep process definitions versioned, expose
 them only through the control-plane API/React task inbox, and never use
 Flowable for data-pipeline scheduling (Dagster remains the data orchestrator).
 
-The D4 v2.9 tooling reference is in [`tools/`](tools/) and
+The D4 v2.11 tooling reference is in [`tools/`](tools/) and
 [`schema/`](schema/); project roots live in `d4.config.yaml`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.9.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.11.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -502,11 +502,34 @@ def _label_clears_segments(cx: float, cy: float, width: float, height: float,
     return True
 
 
-def _label_offsets(height: float, steps: int) -> List[float]:
-    offset_step = height / 2 + 6
+# Placement ladder rungs (v2.9, retuned v2.10): (label variant, offset cap in
+# label heights). The standard range is ±2 label heights and the wide range
+# ±4 (the review's suggested ~2 label heights, doubled at the low end to
+# avoid compacting ordinary labels); the 8/16/24 rungs are escape rungs
+# tried only when no rung within the wide cap finds a clear slot.
+PLACEMENT_LADDER: Tuple[Tuple[str, float], ...] = (
+    ("full", 2.0), ("compact", 2.0),
+    ("full", 4.0), ("compact", 4.0),
+    ("full", 8.0), ("compact", 8.0),
+    ("full", 16.0), ("compact", 16.0),
+    ("full", 24.0), ("compact", 24.0),
+)
+
+
+def _label_offsets(height: float, cap_heights: float) -> List[float]:
+    """Perpendicular offsets within ``cap_heights`` label heights (v2.10).
+
+    Candidates grow outwards from the path in fine steps (4 px or height/8)
+    and are bounded by a multiple of the label height, so a bigger label
+    never gets a proportionally larger search radius by accident.
+    """
+    cap = cap_heights * height
+    step = max(4.0, height / 8.0)
     offsets = [0.0]
-    for index in range(1, steps + 1):
-        offsets.extend([-index * offset_step, index * offset_step])
+    index = 1
+    while index * step <= cap + 1e-6:
+        offsets.extend([-index * step, index * step])
+        index += 1
     return offsets
 
 
@@ -520,157 +543,242 @@ def _label_ratio_candidates() -> List[float]:
 def find_label_slot(route, layout, width: float, height: float,
                     placed: Sequence[Any] = (),
                     segments: Sequence[Tuple[int, int, int, int]] = (),
-                    offset_steps: int = 8
+                    offset_cap: float = 8.0,
+                    bounds: Any = None
                     ) -> Optional[Tuple[float, float, float]]:
     """Find a label slot clearing every node and placed label (budget-aware
     placement, v2.9).
 
+    ``offset_cap`` bounds the perpendicular search in label heights (v2.10).
     Prefers slots that also clear nearby edge segments; returns None when
     no candidate clears nodes and placed labels at this label size and
-    offset range, so the caller can retry with wider offsets or a smaller
-    label before degrading.
+    offset range, so the caller can retry with another label variant or
+    range before degrading.
     """
     points = [route.source_port, *route.points, route.target_port]
     node_boxes = [node.box for node in layout.nodes.values()
                   if node.role != "boundary"]
     obstacles = node_boxes + list(placed)
     candidates = _label_ratio_candidates()
-    offsets = _label_offsets(height, offset_steps)
+    offsets = _label_offsets(height, offset_cap)
 
-    def search(active_segments, obstacles):
-        for ratio in candidates:
-            x, y, dx, dy = _path_segment(points, ratio)
-            if dy == 0 and dx != 0:
-                for offset in offsets:
-                    cy = y + offset
-                    if (_label_clears(x, cy, width, height, obstacles)
-                            and _label_clears_segments(
-                                x, cy, width, height, active_segments)):
-                        return ratio, 0.0, offset
-            elif dx == 0 and dy != 0:
-                for offset in offsets:
-                    cx = x + offset
-                    if (_label_clears(cx, y, width, height, obstacles)
-                            and _label_clears_segments(
-                                cx, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-            else:
-                for offset in offsets:
-                    if (_label_clears(x + offset, y, width, height, obstacles)
-                            and _label_clears_segments(
-                                x + offset, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-                    if (_label_clears(x, y + offset, width, height, obstacles)
-                            and _label_clears_segments(
-                                x, y + offset, width, height, active_segments)):
-                        return ratio, 0.0, offset
-        return None
-
-    preferred = search(segments, obstacles)
+    preferred = _search_label_slot(
+        points, candidates, offsets, width, height, obstacles, segments,
+        bounds)
     if preferred is not None:
         return preferred
-    return search((), obstacles)
+    return _search_label_slot(
+        points, candidates, offsets, width, height, obstacles, (), bounds)
+
+
+def _label_in_bounds(cx: float, cy: float, width: float, height: float,
+                     bounds: Any) -> bool:
+    """True when the label box stays inside ``bounds`` (v2.10)."""
+    return (cx - width / 2 >= bounds.x
+            and cx + width / 2 <= bounds.x + bounds.width
+            and cy - height / 2 >= bounds.y
+            and cy + height / 2 <= bounds.y + bounds.height)
+
+
+def _search_label_slot(points, candidates, offsets, width: float,
+                       height: float, obstacles: Sequence[Any],
+                       active_segments: Sequence[Any],
+                       bounds: Any = None
+                       ) -> Optional[Tuple[float, float, float]]:
+    """Search path ratios and offsets for a label box clearing obstacles
+    (and, when ``bounds`` is given, staying inside the content bounds)."""
+    def fits(cx: float, cy: float) -> bool:
+        if bounds is not None and not _label_in_bounds(
+                cx, cy, width, height, bounds):
+            return False
+        return True
+
+    for ratio in candidates:
+        x, y, dx, dy = _path_segment(points, ratio)
+        if dy == 0 and dx != 0:
+            for offset in offsets:
+                cy = y + offset
+                if (fits(x, cy)
+                        and _label_clears(x, cy, width, height, obstacles)
+                        and _label_clears_segments(
+                            x, cy, width, height, active_segments)):
+                    return ratio, 0.0, offset
+        elif dx == 0 and dy != 0:
+            for offset in offsets:
+                cx = x + offset
+                if (fits(cx, y)
+                        and _label_clears(cx, y, width, height, obstacles)
+                        and _label_clears_segments(
+                            cx, y, width, height, active_segments)):
+                    return ratio, offset, 0.0
+        else:
+            for offset in offsets:
+                if (fits(x + offset, y)
+                        and _label_clears(x + offset, y, width, height,
+                                          obstacles)
+                        and _label_clears_segments(
+                            x + offset, y, width, height, active_segments)):
+                    return ratio, offset, 0.0
+                if (fits(x, y + offset)
+                        and _label_clears(x, y + offset, width, height,
+                                          obstacles)
+                        and _label_clears_segments(
+                            x, y + offset, width, height, active_segments)):
+                    return ratio, 0.0, offset
+    return None
 
 
 def choose_label_position(route, layout, width: float, height: float,
                           placed: Sequence[Any] = (),
                           segments: Sequence[Tuple[int, int, int, int]] = (),
-                          offset_steps: int = 8
+                          offset_cap: float = 8.0,
+                          avoid: Sequence[Any] = ()
                           ) -> Tuple[float, float, float, bool]:
     """Pick a path point and offset that clears nodes, labels, and edges.
 
     Returns ``(ratio, offset_x, offset_y, shared_anchor)``. The caller should
     prefer the budget-aware ladder over this last-resort wrapper: it first
     uses ``find_label_slot`` across label variants/offset ranges and only
-    falls back here when nothing clears nodes and placed labels.
+    falls back here when nothing clears nodes and placed labels. ``avoid``
+    boxes (for example the edge's endpoint nodes, v2.9.1) are preferred
+    obstacles in the last-resort passes so degradation does not cover the
+    edge's own endpoints while another clear-of-placed slot exists.
     """
     points = [route.source_port, *route.points, route.target_port]
     placed_boxes = list(placed)
+    avoid_boxes = list(avoid)
     candidates = _label_ratio_candidates()
-    offsets = _label_offsets(height, offset_steps)
+    offsets = _label_offsets(height, offset_cap)
 
     slot = find_label_slot(route, layout, width, height, placed, segments,
-                           offset_steps)
+                           offset_cap)
     if slot is not None:
         return *slot, False
 
-    # Last resort (v2.6.1): never co-locate two labels on one anchor. Prefer
-    # a slot that still clears the labels placed so far even if it must
-    # cross a node; warn when even that is impossible.
-    def clears_placed(active_segments: Sequence[Any]):
-        for ratio in candidates:
-            x, y, dx, dy = _path_segment(points, ratio)
-            if dy == 0 and dx != 0:
-                for offset in offsets:
-                    cy = y + offset
-                    if (_label_clears(x, cy, width, height, placed_boxes)
-                            and _label_clears_segments(
-                                x, cy, width, height, active_segments)):
-                        return ratio, 0.0, offset
-            elif dx == 0 and dy != 0:
-                for offset in offsets:
-                    cx = x + offset
-                    if (_label_clears(cx, y, width, height, placed_boxes)
-                            and _label_clears_segments(
-                                cx, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-            else:
-                for offset in offsets:
-                    if (_label_clears(x + offset, y, width, height,
-                                      placed_boxes)
-                            and _label_clears_segments(
-                                x + offset, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-                    if (_label_clears(x, y + offset, width, height,
-                                      placed_boxes)
-                            and _label_clears_segments(
-                                x, y + offset, width, height, active_segments)):
-                        return ratio, 0.0, offset
-        return None
-
-    shared = clears_placed(())
+    # Last resort (v2.6.1, refined v2.9.1): never co-locate two labels on
+    # one anchor. Prefer a slot that clears the placed labels plus the avoid
+    # boxes (endpoint nodes), then placed labels alone, even if it must
+    # cross another node; warn when even that is impossible.
+    if avoid_boxes:
+        preferred = _search_label_slot(
+            points, candidates, offsets, width, height,
+            placed_boxes + avoid_boxes, ())
+        if preferred is not None:
+            return *preferred, False
+    shared = _search_label_slot(
+        points, candidates, offsets, width, height, placed_boxes, ())
     if shared is not None:
         return *shared, False
     return 0.5, 0.0, 0.0, True
+
+
+def _anatomy_active(theme: Dict[str, Any]) -> bool:
+    """True when the theme sets the v2.11 anatomy tokens (id_size/id_text/
+    label_align left) that switch Draw.io node labels to styled spans."""
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    layout = theme.get("layout") or {}
+    return bool(typo.get("id_size") is not None
+                or palette.get("id_text") is not None
+                or layout.get("label_align") == "left")
+
+
+def drawio_html_label(entity: Dict[str, Any],
+                      theme: Dict[str, Any]) -> str:
+    """Draw.io node label HTML.
+
+    Without anatomy tokens this is the shared HTML label (contract §6.2).
+    With them the four parts become styled spans: a small muted monospace
+    ID, the title at ``title_size``/``title_weight``, a muted stereotype and
+    standards line — keeping the same four-part content invariant.
+    """
+    if not _anatomy_active(theme):
+        return html_label(entity, escape=False).replace("<br/>", "<br>")
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    cls = visual_class(entity)
+    palette_key = {
+        "sysBoundary": "system_boundary", "container": "container",
+        "datastore": "datastore", "queue": "queue", "cache": "cache",
+        "component": "component", "external": "external",
+        "personInternal": "person_internal",
+        "personExternal": "person_external", "deprecated": "deprecated",
+    }.get(cls, "component")
+    text_color = palette[palette_key]["text"]
+    id_size = typo.get("id_size") or typo.get("code_size", 11)
+    id_text = palette.get("id_text") or text_color
+    title_size = typo.get("title_size", typo.get("body_size", 12))
+    title_weight = typo.get("title_weight", 700)
+    body = typo.get("body_size", 12)
+    st_size = max(9.0, float(body) - 1)
+    lines: List[str] = []
+    for role, text in node_parts(entity):
+        if role in ("boundary", "id"):
+            lines.append(
+                f'<span style="font-family:monospace;'
+                f'font-size:{_num(id_size)}px;color:{id_text}">'
+                f"{text}</span>")
+        elif role == "title":
+            lines.append(
+                f'<span style="font-size:{_num(title_size)}px;'
+                f'font-weight:{int(title_weight)}">{text}</span>')
+        elif role == "stereotype":
+            lines.append(
+                f'<span style="font-size:{_num(st_size)}px;'
+                f'color:{id_text}">[{text}]</span>')
+        else:  # standards
+            lines.append(
+                f'<span style="font-size:{_num(id_size)}px;'
+                f'color:{id_text}">🏷️ {text}</span>')
+    return "<br>".join(lines)
 
 
 def place_edge_label(route, layout,
                      full_lines: List[str], compact_lines: List[str],
                      placed_labels: Sequence[Any],
                      other_segments: Sequence[Tuple[int, int, int, int]],
-                     body_scale: float
+                     body_scale: float,
+                     avoid: Sequence[Any] = (),
+                     bounds: Any = None
                      ) -> Tuple[List[str], float, float, float, bool]:
     """Budget-aware label placement ladder (v2.9, contract §7.3).
 
-    Tries, in order: the full label at the standard offset range, the full
-    label at a wider range, the compact ID-only label at the standard range,
-    the compact label at the wider range. Every rung guarantees clearance of
-    all nodes and placed labels (and prefers edge-segment clearance). Only
-    when all rungs fail does it fall back to the last-resort position and
-    report ``degraded=True`` so the caller can warn.
+    Tries the ``PLACEMENT_LADDER`` rungs in order (v2.10: full then compact
+    within ±1 label height, then ±2, then the wider escape rungs). Every
+    rung guarantees clearance of all nodes and placed labels (and prefers
+    edge-segment clearance). Only when all rungs fail does it fall back to
+    the last-resort position and report ``degraded=True`` so the caller can
+    warn.
 
     Returns ``(label_lines, ratio, offset_x, offset_y, degraded)``.
     """
-    def slot(lines: List[str], steps: int):
+    max_cap = max(cap for _, cap in PLACEMENT_LADDER)
+
+    def slot(lines: List[str], cap: float):
         width = max(len(line) for line in lines) * 6.5 * body_scale
         height = len(lines) * 16 * body_scale
-        max_shift = max(width, height) + steps * (height / 2 + 6) + 20
+        max_shift = max(width, height) + cap * height + 8 * (height / 2 + 6) + 20
         nearby = _segments_near(route, other_segments, max_shift)
+        # Prefer slots that stay inside the content bounds (v2.10) so labels
+        # do not expand the published canvas when an in-bounds slot exists.
         found = find_label_slot(
             route, layout, width, height, placed_labels, nearby,
-            offset_steps=steps)
+            offset_cap=cap, bounds=bounds)
+        if found is None and bounds is not None:
+            found = find_label_slot(
+                route, layout, width, height, placed_labels, nearby,
+                offset_cap=cap)
         return found, width, height, nearby
 
-    for lines, steps in ((full_lines, 8), (compact_lines, 8),
-                         (full_lines, 16), (compact_lines, 16),
-                         (full_lines, 24), (compact_lines, 24)):
-        found, _, _, _ = slot(lines, steps)
+    for variant, cap in PLACEMENT_LADDER:
+        lines = full_lines if variant == "full" else compact_lines
+        found, _, _, _ = slot(lines, cap)
         if found is not None:
             return lines, found[0], found[1], found[2], False
-    _, width, height, nearby = slot(compact_lines, 24)
+    _, width, height, nearby = slot(compact_lines, max_cap)
     result = choose_label_position(
         route, layout, width, height, placed_labels, nearby,
-        offset_steps=24)
+        offset_cap=max_cap, avoid=avoid)
     return compact_lines, result[0], result[1], result[2], True
 
 
@@ -755,7 +863,13 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         cid = f"n-{sanitize_alias(entity['id'])}"
         cls = visual_class(entity)
         style = styles[cls] + "html=1;whiteSpace=wrap;"
-        label = esc_attr(html_label(entity, escape=False).replace("<br/>", "<br>"))
+        label = esc_attr(drawio_html_label(entity, theme))
+        layout_tokens = theme.get("layout") or {}
+        if layout_tokens.get("label_align") == "left":
+            pad = layout_tokens.get("node_padding")
+            pad = 8 if pad is None else pad
+            style += (f"align=left;spacingLeft={_num(pad)};"
+                      f"spacingRight={_num(pad)};")
         if (cls in ("personInternal", "personExternal")
                 and theme["shapes"].get("person") == "actor"):
             # Fixed-size glyph (contract §7.1): horizontally centered,
@@ -776,9 +890,17 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 f'<mxGeometry x="{glyph_x}" y="{y}" '
                 f'width="{width}" height="{height}" as="geometry"/>'
                 f"</mxCell>")
+            actor_label_style = styles[cls + "Label"]
+            if layout_tokens.get("label_align") == "left":
+                pad = layout_tokens.get("node_padding")
+                pad = 8 if pad is None else pad
+                actor_label_style = actor_label_style.replace(
+                    "align=center;",
+                    f"align=left;spacingLeft={_num(pad)};"
+                    f"spacingRight={_num(pad)};")
             cells.append(
                 f'        <mxCell id="l-{sanitize_alias(entity["id"])}" '
-                f'value="{label}" style="{styles[cls + "Label"]}" '
+                f'value="{label}" style="{actor_label_style}" '
                 f'vertex="1" parent="{parent}">'
                 f'<mxGeometry x="{x}" y="{y + height}" '
                 f'width="{box.width}" height="{box.height - height}" '
@@ -826,16 +948,88 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         key: _route_segments(route) for key, route in routes.items()
     }
     placed_labels: List[Box] = []
-    for edge in edges:
+    layout_boxes = [node.box for node in layout.nodes.values()]
+    label_bounds = None
+    if layout_boxes:
+        bx = min(box.x for box in layout_boxes)
+        by = min(box.y for box in layout_boxes)
+        label_bounds = Box(
+            bx, by,
+            max(box.right for box in layout_boxes) - bx,
+            max(box.bottom for box in layout_boxes) - by,
+        )
+    label_placements: Dict[int, Tuple[List[str], float, float, float, bool]] = {}
+    # Pre-place all edge labels (v2.10): labels are placed largest-first so
+    # big aggregated labels claim the space near their edges before smaller
+    # labels fill the gaps around them.
+    label_inputs: List[Tuple[int, Dict[str, Any], Any, List[str], List[str]]] = []
+    for index, edge in enumerate(edges):
+        route_key = (edge["source"], edge["target"],
+                     tuple(edge["rel_ids"]))
+        max_chars = int(theme["layout"].get("label_max_chars", 36))
+        full_lines = edge_label_lines(
+            edge,
+            max_chars=max_chars,
+            max_lines=int(theme["layout"].get("label_max_lines", 3)),
+            max_action_chars=int(
+                theme["layout"].get("label_max_action_chars", 72)),
+        )
+        compact_lines = edge_compact_label_lines(edge, max_chars)
+        label_inputs.append(
+            (index, edge, routes.get(route_key), full_lines, compact_lines))
+    placement_order = sorted(
+        label_inputs,
+        key=lambda item: (-len(item[3]),
+                          -max(len(line) for line in item[3]),
+                          item[0]),
+    )
+    for index, edge, route, full_lines, compact_lines in placement_order:
+        if route is None:
+            label_placements[index] = (full_lines, 0.5, 0.0, 0.0, False)
+            continue
+        route_key = (edge["source"], edge["target"], tuple(edge["rel_ids"]))
+        other_segments = [
+            segment
+            for key, route_segments in segments_by_key.items()
+            if key != route_key
+            for segment in route_segments
+        ]
+        endpoint_boxes = [
+            node.box for node in (layout.nodes.get(edge["source"]),
+                                  layout.nodes.get(edge["target"]))
+            if node is not None and node.role != "boundary"
+        ]
+        lines, position, dx, dy, degraded = place_edge_label(
+            route, layout, full_lines, compact_lines, placed_labels,
+            other_segments, body_scale, avoid=endpoint_boxes,
+            bounds=label_bounds)
+        label_placements[index] = (lines, position, dx, dy, degraded)
+        path_points = [route.source_port, *route.points, route.target_port]
+        center_x, center_y = _path_point(path_points, position)
+        width = max(len(line) for line in lines) * 6.5 * body_scale
+        height = len(lines) * 16 * body_scale
+        placed_labels.append(Box(
+            x=center_x + dx - width / 2 - 4,
+            y=center_y + dy - height / 2 - 4,
+            width=width + 8,
+            height=height + 8,
+        ))
+    for index, edge in enumerate(edges):
         eid = "e-" + "-".join(edge["rel_ids"]).lower()
         routing = "orthogonalEdgeStyle" if theme["edges"]["routing"] == "orthogonal" else "none"
         rounded = 1 if theme["edges"]["rounded"] else 0
+        edges_tokens = theme.get("edges") or {}
+        label_bg = edges_tokens.get("label_background") or "#FFFFFF"
         style = f"edgeStyle={routing};rounded={rounded};html=1;whiteSpace=wrap;"
-        style += "labelBackgroundColor=#FFFFFF;"
+        style += f"labelBackgroundColor={label_bg};"
         family = theme["typography"].get("font_family") or []
         if family:
             style += f"fontFamily={','.join(family)};"
         style += f"fontSize={_num(theme['typography']['body_size'])};"
+        if edges_tokens.get("stroke"):
+            style += f"strokeColor={edges_tokens['stroke']};"
+        if edges_tokens.get("width"):
+            style += f"strokeWidth={_num(edges_tokens['width'])};"
         route_key = (edge["source"], edge["target"],
                      tuple(edge["rel_ids"]))
         route = routes.get(route_key)
@@ -874,48 +1068,15 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             dep = theme["palette"]["deprecated"]
             style += (f"dashed=1;strokeColor={dep['stroke']};"
                       f"fontColor={dep['text']};")
-        max_chars = int(theme["layout"].get("label_max_chars", 36))
-        full_lines = edge_label_lines(
-            edge,
-            max_chars=max_chars,
-            max_lines=int(theme["layout"].get("label_max_lines", 3)),
-            max_action_chars=int(
-                theme["layout"].get("label_max_action_chars", 72)),
-        )
-        compact_lines = edge_compact_label_lines(edge, max_chars)
-        label_lines = full_lines
+        label_lines, label_position, offset_x, offset_y, degraded = \
+            label_placements[index]
         full_label = drawio_full_label(edge)
-        label_position = 0.5
-        offset_x = offset_y = 0.0
-        if route is not None:
-            other_segments = [
-                segment
-                for key, route_segments in segments_by_key.items()
-                if key != route_key
-                for segment in route_segments
-            ]
-            label_lines, label_position, offset_x, offset_y, degraded = \
-                place_edge_label(
-                    route, layout, full_lines, compact_lines, placed_labels,
-                    other_segments, body_scale)
-            if degraded and warnings is not None:
-                warnings.append(
-                    "edge label placement found no clear slot at this "
-                    "theme's label budget and degraded to an overlapping "
-                    "anchor; the view is too dense for the theme (split "
-                    "the view or tighten the label budget)")
-            path_points = [route.source_port, *route.points,
-                           route.target_port]
-            center_x, center_y = _path_point(path_points, label_position)
-            label_width = (max(len(line) for line in label_lines)
-                           * 6.5 * body_scale)
-            label_height = len(label_lines) * 16 * body_scale
-            placed_labels.append(Box(
-                x=center_x + offset_x - label_width / 2 - 4,
-                y=center_y + offset_y - label_height / 2 - 4,
-                width=label_width + 8,
-                height=label_height + 8,
-            ))
+        if degraded and warnings is not None:
+            warnings.append(
+                "edge label placement found no clear slot at this "
+                "theme's label budget and degraded to an overlapping "
+                "anchor; the view is too dense for the theme (split "
+                "the view or tighten the label budget)")
         label_html = "<br>".join(label_lines)
         label = esc_attr(label_html)
         geometry = '<mxGeometry relative="1" as="geometry"/>'
@@ -934,7 +1095,10 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             f'target="{cell_ref(edge["target"])}">'
             f'{geometry}</mxCell>')
         label_style = ("edgeLabel;html=1;align=center;verticalAlign=middle;"
-                       "resizable=0;points=[];labelBackgroundColor=#FFFFFF;")
+                       f"resizable=0;points=[];labelBackgroundColor={label_bg};")
+        if edges_tokens.get("label_border"):
+            label_style += (f"labelBorderColor={edges_tokens['label_border']};"
+                            "labelBorderWidth=1;")
         family = theme["typography"].get("font_family") or []
         if family:
             label_style += f"fontFamily={','.join(family)};"
@@ -1550,11 +1714,15 @@ def markdown_legend_section(nodes: List[Dict[str, Any]],
 
 
 def markdown_node_sections(nodes: List[Dict[str, Any]],
-                           edges: List[Dict[str, Any]]) -> List[str]:
+                           edges: List[Dict[str, Any]],
+                           rels_by_id: Optional[Dict[str, Dict[str, Any]]]
+                           = None) -> List[str]:
     names = {n["id"]: n.get("name", "") for n in nodes}
+    rels_by_id = rels_by_id or {}
     show_status = any(md_node_status(n) != "—" and n.get("status", "active")
                       != "active" for n in nodes)
     show_standards = any(n.get("standards") for n in nodes)
+    show_technology = any(n.get("tech_stack") for n in nodes)
 
     def kind_cell(node: Dict[str, Any]) -> str:
         kind = md_node_kind(node)
@@ -1568,9 +1736,11 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
     lines = [
         "## Nodes",
         "",
+        '<div class="d4-table-wrap">',
         '<table class="d4-table">',
         "  <thead>",
-        "    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th>"
+        "    <tr><th>ID</th><th>Name</th><th>Kind</th>"
+        + ("<th>Technology</th>" if show_technology else "")
         + ("<th>Status</th>" if show_status else "")
         + ("<th>Standards</th>" if show_standards else "")
         + "</tr>",
@@ -1584,8 +1754,9 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
             f'      <td class="d4-id"><code>[{esc(node["id"])}]</code></td>',
             f"      <td>{esc(node.get('name', ''))}</td>",
             f"      <td>{esc(kind_cell(node))}</td>",
-            f"      <td>{esc(technology)}</td>",
         ]
+        if show_technology:
+            cells.append(f"      <td>{esc(technology)}</td>")
         if show_status:
             cells.append(
                 f'      <td class="d4-status">{esc(md_node_status(node))}'
@@ -1594,7 +1765,7 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
             standards = ", ".join(node.get("standards") or [])
             cells.append(f'      <td class="d4-std">{esc(standards)}</td>')
         lines.append("    <tr>\n" + "\n".join(cells) + "\n    </tr>")
-    lines.extend(["  </tbody>", "</table>", ""])
+    lines.extend(["  </tbody>", "</table>", "</div>", ""])
 
     notes = [n for n in nodes if n.get("description") or n.get("owner")]
     if notes:
@@ -1608,14 +1779,31 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
                 head += f" — {esc(node['description'])}"
             lines.append(head)
 
+    # One row per relationship (v2.8, completed v2.10): each row uses the
+    # relationship's own label, protocol, sync mode and status — not the
+    # aggregated edge values — and columns constant across the view are
+    # omitted.
+    rows: List[Tuple[str, Dict[str, Any], Dict[str, Any]]] = []
+    for edge in edges:
+        for rel_id in edge["rel_ids"]:
+            rel = rels_by_id.get(rel_id, {})
+            rows.append((rel_id, edge, rel))
+    show_sync = len({bool(r.get("sync", True))
+                     for _, _, r in rows}) > 1
+    show_rel_status = len({r.get("status", "active")
+                           for _, _, r in rows}) > 1
     lines.extend([
         "",
         "## Relationships",
         "",
+        '<div class="d4-table-wrap">',
         '<table class="d4-table">',
         "  <thead>",
         "    <tr><th>Relationship</th><th>From</th><th>To</th>"
-        "<th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>",
+        "<th>Action</th><th>Protocol</th>"
+        + ("<th>Sync</th>" if show_sync else "")
+        + ("<th>Status</th>" if show_rel_status else "")
+        + "</tr>",
         "  </thead>",
         "  <tbody>",
     ])
@@ -1626,21 +1814,26 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
                 f'<span class="d4-muted"><code>[{esc(node_id)}]</code>'
                 "</span>")
 
-    for edge in edges:
-        for rel_id in edge["rel_ids"]:
-            action = "; ".join(edge["labels"])
-            protocol = "; ".join(edge["protocols"]) or "—"
-            lines.append(
-                "    <tr>\n"
-                f'      <td class="d4-id"><code>[{esc(rel_id)}]</code></td>\n'
-                f"      <td>{endpoint('', edge['source'])}</td>\n"
-                f"      <td>{endpoint('', edge['target'])}</td>\n"
-                f"      <td>{esc(action)}</td>\n"
-                f"      <td>{esc(protocol)}</td>\n"
-                f"      <td>{'sync' if edge['sync'] else 'async'}</td>\n"
-                f"      <td class=\"d4-status\">{esc(edge['status'])}</td>\n"
-                "    </tr>")
-    lines.extend(["  </tbody>", "</table>", ""])
+    for rel_id, edge, rel in rows:
+        action = rel.get("label") or "; ".join(edge["labels"])
+        protocol = rel.get("protocol") or "—"
+        cells = [
+            f'      <td class="d4-id"><code>[{esc(rel_id)}]</code></td>',
+            f"      <td>{endpoint('', edge['source'])}</td>",
+            f"      <td>{endpoint('', edge['target'])}</td>",
+            f"      <td>{esc(action)}</td>",
+            f"      <td>{esc(protocol)}</td>",
+        ]
+        if show_sync:
+            cells.append(
+                f"      <td>{'sync' if rel.get('sync', True) else 'async'}"
+                "</td>")
+        if show_rel_status:
+            cells.append(
+                f'      <td class="d4-status">'
+                f"{esc(rel.get('status', 'active'))}</td>")
+        lines.append("    <tr>\n" + "\n".join(cells) + "\n    </tr>")
+    lines.extend(["  </tbody>", "</table>", "</div>", ""])
 
     crossings = [e for e in edges if e["cross_boundary"]]
     if crossings:
@@ -1649,10 +1842,11 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
                       "security review.", ""])
         for edge in crossings:
             for rel_id in edge["rel_ids"]:
+                rel = rels_by_id.get(rel_id, {})
+                action = rel.get("label") or "; ".join(edge["labels"])
                 lines.append(
                     f"- **`[{esc(rel_id)}]`** {esc(edge['source'])} → "
-                    f"{esc(edge['target'])} — "
-                    f"{esc('; '.join(edge['labels']))}"
+                    f"{esc(edge['target'])} — {esc(action)}"
                 )
     return lines
 
@@ -1740,7 +1934,11 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         "",
     ])
     lines.extend(markdown_legend_section(nodes, edges, level, theme))
-    lines.extend(markdown_node_sections(nodes, edges))
+    rels_by_id = {
+        rel.get("id"): rel
+        for rel in (model.get("system", {}).get("relationships", []) or [])
+    }
+    lines.extend(markdown_node_sections(nodes, edges, rels_by_id))
     return "\n".join(lines) + "\n"
 
 

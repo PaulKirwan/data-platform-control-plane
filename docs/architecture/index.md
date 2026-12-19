@@ -1,5 +1,5 @@
-<!-- d4-generated: model-sha256=e8e98254d15a4e4dd94028f007c91f3939fb07c6798e7f297af39a0e5e00f1e9 sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.9.0 -->
-# [SYS-CONTROL-PLANE] Data Platform Control Plane — Architecture
+<!-- d4-generated: model-sha256=954dc2c2d4c4e6ba6e29134ee451a5d33195e35f15b18fc20f709f6061f35a3a sidecar-sha256=190c5de9243de64faac694c21fe2803fee36282f49fa736361e3018f1df13a3f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
+# [SYS-CONTROL-PLANE] Alembic Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)
 
@@ -9,18 +9,18 @@
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef external fill:#E2E8F0,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  SYS_CONTROL_PLANE["[SYS-CONTROL-PLANE] Data Platform Control Plane"]:::sysBoundary
-  EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
+  SYS_CONTROL_PLANE["[SYS-CONTROL-PLANE] Alembic Control Plane"]:::sysBoundary
+  EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Alembic</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   PER_APPROVER["<code>[PER-APPROVER]</code><br/><b>Platform Approver</b><br/><i>[Person: internal_person]</i>"]:::personInternal

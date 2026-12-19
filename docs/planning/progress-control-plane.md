@@ -8,6 +8,35 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-095` — Vendored the D4 v2.11.0 compiler, linter and schema (`tools/`, `d4_linter.py`, `schema/`); updated the version references in `AGENTS.md`, `README.md` and the coding standards.
+- [x] Renamed the product to Alembic in display names only: sidecar `system.name` and the data-platform external, hand-written docs (README, overview, decisions, plan, standards), OpenAPI/API title, UI document title and login/header text. Traceability IDs, repository names and infrastructure identifiers are unchanged; no test asserted the old names.
+- [x] Adopted the D4 v2.11 anatomy candidate as the project theme (`themes/anatomy.yaml`: white class cards on a tinted canvas, reader-first left-aligned anatomy, chip edge labels, muted slate connectors) with `node_width: 340` for long IDs and `node_height: 120` so wrapped stereotype/standards lines fit; `d4.config.yaml` points at it.
+- [x] Regenerated all 36 artifacts and tickets; `compile-all --check` 36 fresh, determinism 36 OK, linter 0 errors / 9 warnings (the two `D4-L058` vertical-fit warnings from the first anatomy compile are resolved by the node height), doctor ok, policy/contracts/agents/runtime 0 errors, 135 pytest and 21 UI Vitest tests green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Apply the same D4 v2.11.0 upgrade, Alembic rename and anatomy theme to the data-platform repository.
+2. Control-plane UI theme layer and restyle against `docs/planning/alembic-design-system-theme-specification.md` (sections 1–4 are complete; section 5 onward is still missing).
+3. Stage 6 remaining asset adapters (`CP-T-060`), Stage 7 physical targets (`CP-T-070`), Stage 8 hardening (`CP-T-080`).
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-06`: D4 v2.11.0 upgrade, rename and anatomy theme verification (compile freshness, determinism, linter, policy/contracts/agents/runtime, pytest, UI tests).
+
 ## 2026-12-19 — v0.4.1 browser login fix: API CORS allowlist and OIDC token backchannel
 
 **Status after session:** on-track

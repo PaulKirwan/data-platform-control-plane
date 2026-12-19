@@ -1,16 +1,16 @@
-' d4-generated: model-sha256=94290cf114dcbe1e4941d5b8d20a9c477e1b2c3a075ff1b6c0284bb7ba0c8a75 sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=plantuml generator=d4-compiler/2.9.0
+' d4-generated: model-sha256=94290cf114dcbe1e4941d5b8d20a9c477e1b2c3a075ff1b6c0284bb7ba0c8a75 sidecar-sha256=190c5de9243de64faac694c21fe2803fee36282f49fa736361e3018f1df13a3f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-WORKFLOW target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
-AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#94A3B8", $fontColor="#1E293B")
-AddElementTag("d4_container", $bgColor="#EFF6FF", $borderColor="#60A5FA", $fontColor="#1D4ED8")
-AddElementTag("d4_db", $bgColor="#EEF2FF", $borderColor="#818CF8", $fontColor="#3730A3", $shape=Cylinder())
-AddElementTag("d4_queue", $bgColor="#FFF1F2", $borderColor="#FB7185", $fontColor="#BE123C", $shape=Queue())
-AddElementTag("d4_cache", $bgColor="#F0FDFA", $borderColor="#2DD4BF", $fontColor="#0F766E", $shape=Cylinder())
-AddElementTag("d4_component", $bgColor="#F8FAFC", $borderColor="#38BDF8", $fontColor="#0369A1")
-AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#94A3B8", $fontColor="#334155")
-AddElementTag("d4_person_internal", $bgColor="#EFF6FF", $borderColor="#60A5FA", $fontColor="#1D4ED8")
-AddElementTag("d4_person_external", $bgColor="#FFFBEB", $borderColor="#FBBF24", $fontColor="#B45309")
+AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#64748B", $fontColor="#0F172A")
+AddElementTag("d4_container", $bgColor="#FFFFFF", $borderColor="#2563EB", $fontColor="#0F172A")
+AddElementTag("d4_db", $bgColor="#FFFFFF", $borderColor="#4F46E5", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FFFFFF", $borderColor="#DB2777", $fontColor="#0F172A", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#FFFFFF", $borderColor="#0D9488", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#FFFFFF", $borderColor="#0284C7", $fontColor="#0F172A")
+AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#64748B", $fontColor="#334155")
+AddElementTag("d4_person_internal", $bgColor="#FFFFFF", $borderColor="#60A5FA", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FFFBEB", $borderColor="#F59E0B", $fontColor="#78350F")
 AddElementTag("d4_deprecated", $bgColor="#F8FAFC", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
 AddRelTag("async", $lineStyle=DashedLine())
 AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=2)
@@ -18,7 +18,7 @@ AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=D
 skinparam defaultFontName Inter
 skinparam ArrowFontName Inter
 skinparam defaultFontSize 12
-skinparam backgroundColor #F8FAFC
+skinparam backgroundColor #F1F5F9
 hide stereotype
 
 Container_Boundary(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW] Workflow Engine", $tags="d4_system") {

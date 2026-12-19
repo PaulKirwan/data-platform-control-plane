@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=cd45a48d691aac7b9596d837341506f06e9927e3cc04356ef7554226d95f1c4b sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=7a0ca159946a4be8316cf492e4142c4a28bb51522835e2631c3613da13c18442 sidecar-sha256=190c5de9243de64faac694c21fe2803fee36282f49fa736361e3018f1df13a3f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-API` · **Traceability:** `SYS-CONTROL-PLANE.CNT-API`
@@ -11,7 +11,7 @@
 
 This component view focuses on **Control Plane API**. It shows the container's components, collapsed sibling containers, and direct external/person dependencies.
 
-- **System:** Data Platform Control Plane
+- **System:** Alembic Control Plane
 - **View:** L3 — Component View
 - **Nodes:** 15 — 4 containers, 8 components, 3 externals
 - **Relationships:** 21; **boundary crossings:** 5
@@ -20,15 +20,15 @@ This component view focuses on **Control Plane API**. It shows the container's c
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef external fill:#E2E8F0,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_API["[SYS-CONTROL-PLANE.CNT-API] Control Plane API"]
     SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code><br/><b>Audit and Telemetry Emitter</b><br/><i>[Component: library; Python 3.12, OpenTelemetry SDK]</i>"]:::component
@@ -40,14 +40,14 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_TRUST["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code><br/><b>Product Trust and Health Service</b><br/><i>[Component: module; Python 3.12, OpenLineage, OpenTelemetry]</i>"]:::component
   end
-  EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
+  EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Alembic</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
   SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_API sysBoundary
-  style SYS_CONTROL_PLANE_CNT_API fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  style SYS_CONTROL_PLANE_CNT_API fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
   EXT_GIT -->|"[REL-GIT-API-01]<br/>🔒 Deliver signed push and<br/>pull-request webhook events (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT -.->|"[REL-API-DATAPLATFORM-01]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
@@ -78,16 +78,17 @@ flowchart TD
 
 ## Legend
 
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #94A3B8; color:#1E293B">System boundary</span>
-<span class="d4-chip" style="background:#E2E8F0; border:1.5px solid #94A3B8; color:#334155">External system</span>
-<span class="d4-chip" style="background:#EFF6FF; border:1.5px solid #60A5FA; color:#1D4ED8">Container</span>
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #38BDF8; color:#0369A1">Component</span>
-<span class="d4-chip" style="background:#EEF2FF; border:1.5px solid #818CF8; color:#3730A3">Datastore</span>
+<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #64748B; color:#0F172A">System boundary</span>
+<span class="d4-chip" style="background:#E2E8F0; border:1.5px solid #64748B; color:#334155">External system</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #2563EB; color:#0F172A">Container</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #0284C7; color:#0F172A">Component</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #4F46E5; color:#0F172A">Datastore</span>
 <span class="d4-chip" style="border:1.5px solid #DC2626; color:#DC2626">🔒 Cross-boundary</span> — requires security review.
 Dashed connectors are asynchronous (open arrowhead).
 
 ## Nodes
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
     <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
@@ -95,7 +96,7 @@ Dashed connectors are asynchronous (open arrowhead).
   <tbody>
     <tr>
       <td class="d4-id"><code>[EXT-DATA-PLATFORM]</code></td>
-      <td>Open Standards Data Platform</td>
+      <td>Alembic</td>
       <td>External · External System</td>
       <td></td>
       <td class="d4-std">OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka</td>
@@ -200,10 +201,11 @@ Dashed connectors are asynchronous (open arrowhead).
     </tr>
   </tbody>
 </table>
+</div>
 
 ### Node notes
 
-- **Open Standards Data Platform** `[EXT-DATA-PLATFORM]` · owner: data-platform-team — Existing platform runtime and control surfaces: Unity Catalog and Iceberg REST for database assets, Kafka/Apicurio for streams, OTel/Grafana/Metabase for observability and reports, Supabase for web interfaces, Dagster/Spark/Flink for pipelines and component runtime.
+- **Alembic** `[EXT-DATA-PLATFORM]` · owner: data-platform-team — Existing platform runtime and control surfaces: Unity Catalog and Iceberg REST for database assets, Kafka/Apicurio for streams, OTel/Grafana/Metabase for observability and reports, Supabase for web interfaces, Dagster/Spark/Flink for pipelines and component runtime.
 - **Git Provider (GitHub or similar)** `[EXT-GIT]` · owner: organization — Organization Git provider (GitHub or GitHub-compatible/enterprise Git service) hosting versioned project manifests, branch protection and pull-request review workflows. Project definitions are deployed from a pinned commit; webhooks or polling trigger sync.
 - **Platform OIDC Identity Provider** `[EXT-IDP]` · owner: data-platform-team — Platform identity provider for human OIDC login and product service-principal client credentials; supplies group, audience and scope claims for authorization.
 - **Control Plane API** `[SYS-CONTROL-PLANE.CNT-API]` · owner: data-platform-team — FastAPI service owning projects, workspaces, asset definitions, source/destination links, project profiles, approvals and deployment requests.
@@ -221,9 +223,10 @@ Dashed connectors are asynchronous (open arrowhead).
 
 ## Relationships
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>
+    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -233,16 +236,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deliver signed push and pull-request webhook events</td>
       <td>HTTPS / JSON / HMAC SHA-256</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DATAPLATFORM-01]</code></td>
       <td>Audit and Telemetry Emitter<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code></span></td>
-      <td>Open Standards Data Platform<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
       <td>Emit OTLP logs, metrics, traces and audit events</td>
       <td>OTLP/HTTP</td>
       <td>async</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-03]</code></td>
@@ -251,7 +252,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Persist immutable audit records and indexes</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-01]</code></td>
@@ -260,7 +260,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Validate asset definitions against kind schemas</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-01]</code></td>
@@ -269,7 +268,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Persist and query projects, workspaces, assets, links and deployment targets</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-03]</code></td>
@@ -278,7 +276,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Record deployment, approval and rollback events</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-02]</code></td>
@@ -287,7 +284,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Request deployment policy evaluation and approval decision</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-04]</code></td>
@@ -296,7 +292,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Resolve effective permissions for the user and product service principal</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-02]</code></td>
@@ -305,7 +300,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Persist deployment jobs, approvals and rollback records</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-WORKFLOW-01]</code></td>
@@ -314,7 +308,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Start and advance BPMN approval/lifecycle workflows and complete human and external tasks</td>
       <td>REST / HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-GIT-01]</code></td>
@@ -323,7 +316,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Fetch project manifests at a pinned commit and open reviewable canvas pull requests</td>
       <td>Git provider REST API / HTTPS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-05]</code></td>
@@ -332,7 +324,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Import validated project manifests into the catalog at a pinned commit</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-04]</code></td>
@@ -341,7 +332,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Store Git connection metadata, webhook delivery receipts and synced commit pins</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-IDP-01]</code></td>
@@ -350,16 +340,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Validate bearer tokens and resolve group and scope claims</td>
       <td>OIDC / HTTPS / JWKS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DATAPLATFORM-02]</code></td>
       <td>Product Trust and Health Service<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code></span></td>
-      <td>Open Standards Data Platform<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
       <td>Observe runtime freshness, quality, health and OpenLineage provenance signals</td>
       <td>HTTPS / JSON; OpenLineage / OTLP</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-06]</code></td>
@@ -368,7 +356,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Read asset definitions, links, contracts and deployment provenance for trust cards</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-05]</code></td>
@@ -377,7 +364,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Persist trust snapshots, freshness and health status and lineage provenance</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-01]</code></td>
@@ -386,25 +372,22 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Edit projects, workspaces, assets and source/destination links</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-02]</code></td>
       <td>Control Plane Canvas UI<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code></span></td>
       <td>Deployment and Approval API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code></span></td>
-      <td>Request plans, apply/rollback and inspect deployment audit history; Send typed authenticated requests and map API responses</td>
+      <td>Request plans, apply/rollback and inspect deployment audit history</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-04]</code></td>
       <td>Control Plane Canvas UI<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code></span></td>
       <td>Deployment and Approval API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code></span></td>
-      <td>Request plans, apply/rollback and inspect deployment audit history; Send typed authenticated requests and map API responses</td>
+      <td>Send typed authenticated requests and map API responses</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-03]</code></td>
@@ -413,7 +396,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Read effective project profiles, group mappings and principal bindings</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-05]</code></td>
@@ -422,10 +404,10 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Browse products and trust cards with freshness, lineage, compatibility and access scope</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>
+</div>
 
 ## Boundary crossings
 

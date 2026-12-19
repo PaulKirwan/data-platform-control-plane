@@ -1,4 +1,4 @@
-# Reference local compose stack for the Data Platform Control Plane.
+# Reference local compose stack for the Alembic Control Plane.
 #
 # Starts PostgreSQL, Flowable OSS 8.0.0, the control-plane API/deployer, a
 # one-shot bootstrap (migrations + profile sync + bundled BPMN definitions)

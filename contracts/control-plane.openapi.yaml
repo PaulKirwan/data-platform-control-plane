@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Open Standards Data Platform Control Plane API
+  title: Alembic Control Plane API
   version: 0.4.1
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.

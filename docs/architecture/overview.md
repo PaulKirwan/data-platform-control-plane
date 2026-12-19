@@ -1,4 +1,4 @@
-# Architecture Overview — Data Platform Control Plane
+# Architecture Overview — Alembic Control Plane
 
 The source of truth for this design is [`../../system.arch.yaml`](../../system.arch.yaml).
 Compiled views live under `docs/architecture/`; start with the generated
@@ -19,7 +19,7 @@ Compiled views live under `docs/architecture/`; start with the generated
 
 ## System boundary
 
-`SYS-CONTROL-PLANE` (Data Platform Control Plane) is a separate system with
+`SYS-CONTROL-PLANE` (Alembic Control Plane) is a separate system with
 its own D4 sidecar and repository. It composes governed data-product assets
 and deploys them onto the existing `EXT-DATA-PLATFORM` runtime:
 
@@ -32,7 +32,7 @@ and deploys them onto the existing `EXT-DATA-PLATFORM` runtime:
 | `CNT-DB` | `database` | PostgreSQL metadata store: versioned schema for catalog, profiles, principal bindings, deployments, approvals, workflow state and audit index. |
 
 External systems are the platform OIDC identity provider (`EXT-IDP`), the
-existing Open Standards Data Platform (`EXT-DATA-PLATFORM`) and the
+existing Alembic (`EXT-DATA-PLATFORM`) and the
 organization Git provider (`EXT-GIT`: GitHub or a similar service hosting
 project manifests). Human actors are the Data Product Builder (`PER-BUILDER`)
 and Platform Approver (`PER-APPROVER`).

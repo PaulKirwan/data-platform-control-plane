@@ -76,7 +76,8 @@
         "person_internal": {"$ref": "#/$defs/nodeStyle"},
         "person_external": {"$ref": "#/$defs/nodeStyle"},
         "deprecated": {"$ref": "#/$defs/nodeStyle"},
-        "cross_boundary": {"$ref": "#/$defs/crossBoundaryStyle"}
+        "cross_boundary": {"$ref": "#/$defs/crossBoundaryStyle"},
+        "id_text": {"$ref": "#/$defs/color"}
       }
     },
     "typography": {
@@ -90,6 +91,7 @@
         "title_size": {"type": "number", "exclusiveMinimum": 0},
         "body_size": {"type": "number", "exclusiveMinimum": 0},
         "code_size": {"type": "number", "exclusiveMinimum": 0},
+        "id_size": {"type": "number", "exclusiveMinimum": 0},
         "title_weight": {
           "type": "integer",
           "minimum": 100,
@@ -115,7 +117,9 @@
         "display_width": {"type": "number", "minimum": 0},
         "label_max_chars": {"type": "integer", "minimum": 8},
         "label_max_lines": {"type": "integer", "minimum": 1},
-        "label_max_action_chars": {"type": "integer", "minimum": 8}
+        "label_max_action_chars": {"type": "integer", "minimum": 8},
+        "label_align": {"type": "string", "enum": ["center", "left"]},
+        "node_padding": {"type": "number", "minimum": 0}
       }
     },
     "edges": {
@@ -126,7 +130,11 @@
         "rounded": {"type": "boolean"},
         "sync_arrow": {"type": "string", "enum": ["filled", "open"]},
         "async_arrow": {"type": "string", "enum": ["open"]},
-        "async_dash": {"type": "string", "minLength": 1}
+        "async_dash": {"type": "string", "minLength": 1},
+        "stroke": {"$ref": "#/$defs/color"},
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "label_background": {"$ref": "#/$defs/color"},
+        "label_border": {"$ref": "#/$defs/color"}
       }
     },
     "shapes": {

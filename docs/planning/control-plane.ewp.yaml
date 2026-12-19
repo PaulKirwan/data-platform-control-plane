@@ -665,3 +665,104 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T21:15:00Z"
+  - id: EWP-CONTROL-PLANE-06
+    title: "D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Bring the control plane onto D4 v2.11.0 (budget-aware label placement,
+      page template, reader-profile consistency and the endpoint text-band gate),
+      rename the product to Alembic in display names only, and adopt the D4 v2.11
+      anatomy candidate as the project theme."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components: []
+      relationships: []
+    constraints:
+      - "Display names only: traceability IDs, repository names and infrastructure identifiers are unchanged."
+      - "Vendored D4 tooling matches upstream v2.11.0 without local modifications."
+      - "Theme tokens come from the upstream anatomy candidate plus node width/height overrides; semantic invariants are untouched."
+      - "All generated artifacts are regenerated, deterministic and fresh; the linter reports no errors."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Vendor D4 v2.11.0 compiler, linter and schema"
+        status: done
+        acceptance: "tools/, d4_linter.py and schema/ match upstream v2.11.0 and the version references in AGENTS/README/standards are updated."
+      - id: T-02
+        title: "Rename display names to Alembic"
+        status: done
+        acceptance: "Sidecar names, hand-written docs, OpenAPI/API title and UI titles say Alembic; IDs and infrastructure identifiers are unchanged."
+      - id: T-03
+        title: "Adopt the anatomy candidate theme"
+        status: done
+        acceptance: "themes/anatomy.yaml is the configured project theme, loads under the v2.11 theme schema and keeps D4-L058 vertical fit clean."
+      - id: T-04
+        title: "Regenerate artifacts and validate"
+        status: done
+        acceptance: "compile-all --check fresh, determinism OK, linter 0 errors, policy/contracts/agents/runtime/EWP/evidence/execution valid, pytest and UI tests green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Vendored D4 tooling is v2.11.0 and the project compiles, lints and validates."
+        verification: ci
+      - id: AC-02
+        text: "No old product display names remain outside generated artifacts and traceability IDs are unchanged."
+        verification: manual
+      - id: AC-03
+        text: "Generated diagrams use the anatomy theme with no D4-L058 vertical-fit warnings."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: ci
+        description: "D4 doctor, compile freshness, determinism, tickets, policy, contracts, agents, runtime, linter and EWP/evidence/execution validation pass"
+        required: true
+      - id: EVR-02
+        type: test
+        description: "Control-plane pytest and UI Vitest suites pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "tools/**"
+          - "schema/**"
+          - "themes/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.config.yaml"
+          - "d4_linter.py"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T17:48:33Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:38:33Z"

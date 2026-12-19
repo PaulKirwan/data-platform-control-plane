@@ -151,3 +151,36 @@ requests:
     started_at: "2026-12-19T20:45:00Z"
     completed_at: "2026-12-19T21:15:00Z"
     notes: "Bounded browser-login CORS/backchannel fix under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-05
+    ewp: EWP-CONTROL-PLANE-06
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "tools/**"
+          - "schema/**"
+          - "d4_linter.py"
+          - "themes/**"
+          - "d4.config.yaml"
+          - "system.arch.yaml"
+          - "contracts/**"
+          - "docs/**"
+          - "src/**"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Vendored D4 v2.11.0; renamed display names to Alembic; adopted themes/anatomy.yaml; regenerated artifacts and tickets; updated planning, EWP and evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui"
+        status: done
+        result: "135 control-plane pytest tests passed; 21 UI Vitest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets && python3 tools/d4.py policy validate --policy d4.policy.yaml && python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml --check-content && python3 tools/d4.py agents validate --agents d4.agents.yaml --strict && python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml"
+        status: done
+        result: "Doctor ok; 36 artifacts fresh and deterministic; linter 0 errors / 9 warnings; policy, contracts, agents and runtime 0 errors."
+    approvals: []
+    evidence: [EVD-CONTROL-PLANE-06]
+    started_at: "2026-12-19T17:48:33Z"
+    completed_at: "2026-12-19T18:38:33Z"
+    notes: "D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption under AGENT-CONTROL-PLANE-BUILDER."

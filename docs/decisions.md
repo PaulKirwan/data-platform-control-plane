@@ -1,4 +1,4 @@
-# Architecture Decisions — Data Platform Control Plane
+# Architecture Decisions — Alembic Control Plane
 
 ## DEC-CP-001 — Separate repository with its own D4 sidecar
 

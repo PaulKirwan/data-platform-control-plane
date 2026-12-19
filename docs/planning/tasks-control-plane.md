@@ -260,12 +260,25 @@
 - **Traceability:** Stage 8
 - **Acceptance:** SLOs/alerts, backup/restore, chaos drills, secret/key rotation, runbooks, final evidence bundle.
 
+## Platform alignment (2026-12-19)
+
+### [CP-T-095] D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE` / `EWP-CONTROL-PLANE-06`
+- **Depends on:** CP-T-001, CP-T-003
+- **Acceptance:**
+  - [x] Vendored D4 compiler, linter and schema match upstream v2.11.0 (`tools/`, `d4_linter.py`, `schema/`)
+  - [x] Display names renamed to Alembic in the sidecar, hand-written docs, OpenAPI title and UI; traceability IDs and infrastructure identifiers unchanged
+  - [x] `themes/anatomy.yaml` (v2.11 anatomy candidate plus node width/height overrides) is the project theme in `d4.config.yaml`
+  - [x] All 36 artifacts regenerated, deterministic and fresh; linter 0 errors; policy/contracts/agents/runtime/EWP/evidence/execution validate; pytest and UI tests green
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 23 |
-| Done | 20 |
+| Total tracked tasks | 24 |
+| Done | 21 |
 | In progress | 0 |
 | Todo | 3 |
 | Blocked | 0 |

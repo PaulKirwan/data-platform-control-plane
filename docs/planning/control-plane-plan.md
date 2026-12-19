@@ -1,4 +1,4 @@
-# Plan: Data Platform Control Plane — Multi-Product Asset and Deployment Control Plane
+# Plan: Alembic Control Plane — Multi-Product Asset and Deployment Control Plane
 
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
@@ -175,7 +175,7 @@ foundation must make the safe path the default path.
 
 **Changes:**
 
-- D4 project scaffold (initially v2.6, upgraded to v2.9.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
+- D4 project scaffold (initially v2.6, upgraded to v2.11.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
 - Baseline contracts (`CONTRACT-CONTROL-PLANE-ASSET`,
   `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
@@ -611,7 +611,10 @@ relationship, external and person; filter by stage when filing.
 
 ## 12. Stage 0 checklist and next actions
 
-- [x] D4 tooling scaffolded and upgraded to v2.9.0 and vendored in repo.
+- [x] D4 tooling scaffolded and upgraded to v2.11.0 and vendored in repo.
+- [x] Product display names renamed to Alembic (traceability IDs, repository names and
+      infrastructure identifiers unchanged) and the D4 v2.11 anatomy candidate adopted
+      as the project theme (`themes/anatomy.yaml`).
 - [x] Own `SYS-CONTROL-PLANE` sidecar with planned containers/components/
       externals/persons/relationships and render targets.
 - [x] Generated architecture views (Mermaid/Draw.io/PlantUML/Structurizr/

@@ -1,4 +1,4 @@
-# Agent Engineering and Coding Standards — Data Platform Control Plane
+# Agent Engineering and Coding Standards — Alembic Control Plane
 
 These instructions apply to every human and agent contributing to
 `data-platform-control-plane`. They complement `AGENTS.md`, `system.arch.yaml`
@@ -14,7 +14,7 @@ and the architecture decisions in `docs/decisions.md`.
 - Flowable Open Source 8.0.0 BPMN/DMN on Java 17 / Spring Boot 4 (workflow
   engine, planned)
 - Docker Compose and Git-hosted declarative project manifests
-- D4 v2.9 architecture/documentation and traceability
+- D4 v2.11 architecture/documentation and traceability
 
 - **D4-first is mandatory:** before building, deploying or running verification
   for any behavioral or architecture change, update the D4 sidecar

@@ -2,7 +2,7 @@ schema_version: "1.0"
 
 system:
   id: SYS-CONTROL-PLANE
-  name: "Data Platform Control Plane"
+  name: "Alembic Control Plane"
   description: "Multi-product control plane for defining, governing and deploying platform data products and assets through a workspace canvas with OIDC user and product service-principal identity."
   owner: "data-platform-team"
   standards:
@@ -464,7 +464,7 @@ system:
         - "OIDC Core 1.0"
         - "OAuth 2.0 Client Credentials"
     - id: EXT-DATA-PLATFORM
-      name: "Open Standards Data Platform"
+      name: "Alembic"
       description: "Existing platform runtime and control surfaces: Unity Catalog and Iceberg REST for database assets, Kafka/Apicurio for streams, OTel/Grafana/Metabase for observability and reports, Supabase for web interfaces, Dagster/Spark/Flink for pipelines and component runtime."
       type: "external_system"
       owner: "data-platform-team"

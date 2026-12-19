@@ -1,4 +1,4 @@
-# Governance policy for the Data Platform Control Plane (D4 v2.6, policy 1.0).
+# Governance policy for the Alembic Control Plane (D4 v2.6, policy 1.0).
 #
 # SYS-CONTROL-PLANE is classified high: it defines governed data-product assets
 # and deploys them while brokering product service-principal identities. Start

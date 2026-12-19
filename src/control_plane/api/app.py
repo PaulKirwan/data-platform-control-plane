@@ -550,7 +550,7 @@ def create_app(
         )
 
     app = FastAPI(
-        title="Data Platform Control Plane API",
+        title="Alembic Control Plane API",
         version=__version__,
         description=(
             "Control-plane API: OIDC identity, security-group/project-profile "

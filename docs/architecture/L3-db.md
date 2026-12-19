@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=6816c021e0eeb8213f762442ca35ff6a8e3069c3d524150cab60efd96e987979 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=190c5de9243de64faac694c21fe2803fee36282f49fa736361e3018f1df13a3f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -11,7 +11,7 @@
 
 This component view focuses on **Control-Plane Metadata Store**. It shows the container's components, collapsed sibling containers, and direct external/person dependencies.
 
-- **System:** Data Platform Control Plane
+- **System:** Alembic Control Plane
 - **View:** L3 — Component View
 - **Nodes:** 5 — 4 containers, 1 component
 - **Relationships:** 3; **boundary crossings:** 0
@@ -20,15 +20,15 @@ This component view focuses on **Control-Plane Metadata Store**. It shows the co
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef external fill:#E2E8F0,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_DB["[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store"]
     SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
@@ -37,7 +37,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
-  style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_WORKFLOW -->|"[REL-WORKFLOW-DB-01]<br/>Persist process definitions, runtime<br/>executions, human tasks and histor…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
@@ -45,13 +45,14 @@ flowchart TD
 
 ## Legend
 
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #94A3B8; color:#1E293B">System boundary</span>
-<span class="d4-chip" style="background:#EFF6FF; border:1.5px solid #60A5FA; color:#1D4ED8">Container</span>
-<span class="d4-chip" style="background:#EEF2FF; border:1.5px solid #818CF8; color:#3730A3">Datastore</span>
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #38BDF8; color:#0369A1">Component</span>
+<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #64748B; color:#0F172A">System boundary</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #2563EB; color:#0F172A">Container</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #4F46E5; color:#0F172A">Datastore</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #0284C7; color:#0F172A">Component</span>
 
 ## Nodes
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
     <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
@@ -94,6 +95,7 @@ flowchart TD
     </tr>
   </tbody>
 </table>
+</div>
 
 ### Node notes
 
@@ -105,73 +107,60 @@ flowchart TD
 
 ## Relationships
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>
+    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th></tr>
   </thead>
   <tbody>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-01]</code></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance</td>
+      <td>Persist and query projects, workspaces, assets, links and deployment targets</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-02]</code></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance</td>
+      <td>Persist deployment jobs, approvals and rollback records</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-03]</code></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance</td>
+      <td>Persist immutable audit records and indexes</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-04]</code></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance</td>
+      <td>Store Git connection metadata, webhook delivery receipts and synced commit pins</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-DB-05]</code></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Persist and query projects, workspaces, assets, links and deployment targets; Persist deployment jobs, approvals and rollback records; Persist immutable audit records and indexes; Store Git connection metadata, webhook delivery receipts and synced commit pins; Persist trust snapshots, freshness and health status and lineage provenance</td>
+      <td>Persist trust snapshots, freshness and health status and lineage provenance</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-01]</code></td>
       <td>Deployment Engine<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans</td>
+      <td>Claim deployment jobs and persist progress</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-02]</code></td>
       <td>Deployment Engine<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
-      <td>Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans</td>
+      <td>Read desired and observed state and write deterministic plans</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-WORKFLOW-DB-01]</code></td>
@@ -179,9 +168,8 @@ flowchart TD
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
       <td>Persist process definitions, runtime executions, human tasks and history in the Flowable schema</td>
       <td>PostgreSQL wire protocol / TLS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>
+</div>
 

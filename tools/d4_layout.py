@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from d4_model import node_parts  # noqa: E402
+from d4_readability import BUDGETS  # noqa: E402
 
 Point = Tuple[int, int]
 
@@ -553,6 +554,9 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
     max_layer_width = int(tokens.get("max_layer_width", 1600))
     outer_max_height = int(tokens.get("outer_max_height", 1200))
     outer_max_width = int(tokens.get("outer_max_width", 0))
+    body_size = float(((theme or {}).get("typography") or {}).get(
+        "body_size", 12) or 12)
+    viewport_scale = body_size / 12.0
 
     by_id = {node["id"]: node for node in nodes}
     heights = node_heights(nodes, theme, node_height)
@@ -656,13 +660,26 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
             side_pitch = max((heights[node] for node in members),
                              default=node_height) + gap_y
             side_rows_per_column = max(1, outer_max_height // side_pitch)
-            if outer_max_width > 0:
-                # Width cap (v2.7): wrap outer columns by width as well as
-                # height, so a declared display width can narrow views with
-                # many outer nodes even when columns grow taller.
+            if outer_max_width > 0 and members:
+                # Width cap (v2.7, height-aware v2.10): wrap outer columns by
+                # width as well as height, but never stack the columns past
+                # the scaled hard-viewport height budget (048/052 items 3+4
+                # interact) — add columns back instead of growing taller.
                 max_columns = max(1, outer_max_width // (node_width + gap_x))
-                side_rows_per_column = max(
-                    side_rows_per_column, -(-len(members) // max_columns))
+                needed_rows = -(-len(members) // max_columns)
+                budget_height = int(
+                    BUDGETS.get(level, BUDGETS[2])["hard_height"]
+                    * viewport_scale)
+                tallest = max(heights[node] for node in members)
+                allowed_rows = 1 + max(0, int(
+                    (budget_height - margin - base_y - tallest)
+                    // side_pitch))
+                if needed_rows <= allowed_rows:
+                    side_rows_per_column = max(side_rows_per_column,
+                                               needed_rows)
+                else:
+                    columns_needed = -(-len(members) // max(1, allowed_rows))
+                    side_rows_per_column = -(-len(members) // columns_needed)
             columns = [members[start:start + side_rows_per_column]
                        for start in range(0, len(members),
                                           side_rows_per_column)]
