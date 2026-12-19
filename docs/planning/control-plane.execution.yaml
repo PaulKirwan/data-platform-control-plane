@@ -214,3 +214,23 @@ requests:
     started_at: "2026-12-19T17:58:47Z"
     completed_at: "2026-12-19T19:13:47Z"
     notes: "Theme layer and restyle under AGENT-CONTROL-PLANE-BUILDER; visual verification used a local preview build on 127.0.0.1:5173, not a container restart."
+  - id: RUN-CONTROL-PLANE-07
+    ewp: EWP-CONTROL-PLANE-08
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "docs/**"
+        status: done
+        result: "Wrote the UX design document and the static prototype with screenshots; updated plan, tasks and progress."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; linter 0 errors (design-only increment, no sidecar or code change)."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-09
+    started_at: "2026-12-19T19:36:08Z"
+    completed_at: "2026-12-19T20:16:08Z"
+    notes: "Design-only increment under AGENT-CONTROL-PLANE-BUILDER; no application code touched."

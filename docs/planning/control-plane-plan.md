@@ -422,6 +422,27 @@ expressed.
   `EWP-CONTROL-PLANE-07` and the three-theme visual evidence under
   `docs/evidence/ui-theme/`.
 
+### Stage 5.2 — DIKW UX redesign (design delivered — CP-T-105)
+
+**Problem:** The canvas UI has a token layer but a single-page layout: top tabs,
+an always-visible selector panel with inline creation forms, no contextual
+actions and no keyboard navigation. The revised design-system specification
+requires the DIKW layout, the 4-stage rail, one action accent, compact raw
+layers and a command palette.
+
+**Changes (planned, test-first):**
+
+- P0 token and theme-layer migration to the revised specification; zero-flash
+  theme script; font and status-token decisions.
+- P1 app shell: top bar with breadcrumbs, left nav rail, contextual action
+  rail, context header with the DIKW rail, command palette.
+- P2 Workspace and Catalog views; P3 Deployments, Tasks and Access views;
+  P4 responsive rules, keyboard shortcuts and state polish.
+- **Verification:** design review of `docs/planning/alembic-ux-design.md` and
+  the prototype; per-phase Vitest coverage; three-theme visual checks; D4 gates.
+- **Delivered:** the guide review, the UX design document and the static
+  prototype with screenshots (`docs/planning/ux-prototype/`).
+
 ### Stage 6 — Additional asset adapters
 
 **Problem:** Expand product coverage after the deployment pattern is proven by

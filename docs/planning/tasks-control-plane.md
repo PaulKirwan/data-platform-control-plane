@@ -287,14 +287,62 @@
   - [x] Visual check of every view in the three themes; planning, EWP, evidence and execution artifacts updated
 - **Notes:** The canvas nodes rendered as empty boxes because the `asset` node type had no renderer; `AssetNode` fixes that (TDD). Layout hierarchy and DIKW signature components wait for the missing sections of the specification.
 
+## UX redesign (2026-12-19)
+
+### [CP-T-105] UX design for the revised design system
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS` / `EWP-CONTROL-PLANE-08`
+- **Depends on:** CP-T-100
+- **Acceptance:**
+  - [x] Review of `docs/planning/alembic-design-system-specification.md` against the implemented theme layer: token deltas, new rules and conflicts recorded
+  - [x] UX design document with information architecture, app shell, DIKW mapping, component specs, screen specs, keyboard/accessibility, responsive rules, migration and phased plan
+  - [x] Static prototype with the five views, command palette and three themes, plus screenshots
+- **Notes:** Open questions (dark first visit, superseded guide, prototype location, phase order) are listed in the design document.
+
+### [CP-T-106] Token and theme-layer migration (P0)
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME` / `DEC-CP-015`
+- **Depends on:** CP-T-105
+- **Acceptance:** tokens renamed to the revised specification, spacing/density/transition tokens added, status backgrounds derived, zero-flash script in `index.html`, theme API aligned, tests updated.
+
+### [CP-T-107] App shell, DIKW rail and command palette (P1)
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `CMP-THEME`
+- **Depends on:** CP-T-106
+- **Acceptance:** top bar with breadcrumbs, left nav rail, contextual action rail, context header with the 4-stage rail, `Cmd+K` palette with keyboard navigation; tests for shell state, rail states and palette behaviour.
+
+### [CP-T-108] Workspace and Catalog views (P2)
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `CMP-CATALOGVIEW`
+- **Depends on:** CP-T-107
+- **Acceptance:** topology canvas with dot grid and insight lines on nodes, compact run table, trust card with status matrix and insight summary, creation moved to dialogs; tests and three-theme visual check.
+
+### [CP-T-109] Deployments, Tasks and Access views (P3)
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW`, `CMP-ACCESSVIEW`
+- **Depends on:** CP-T-108
+- **Acceptance:** lifecycle rail, compact history with row selection, plan and gate verdict, approvals, task inbox with rationale, access view; read-only and permission-denied states; tests.
+
+### [CP-T-110] Responsive rules, keyboard shortcuts and state polish (P4)
+
+- **Status:** todo
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
+- **Depends on:** CP-T-109
+- **Acceptance:** breakpoints per the design, section shortcuts, reduced motion, skeleton/empty/error/success states, accessibility checks.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 25 |
-| Done | 22 |
+| Total tracked tasks | 31 |
+| Done | 23 |
 | In progress | 0 |
-| Todo | 3 |
+| Todo | 8 |
 | Blocked | 0 |
 
 ## Done definition

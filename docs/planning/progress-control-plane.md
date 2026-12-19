@@ -8,6 +8,33 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — UX design for the revised design system
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-105` — Reviewed `docs/planning/alembic-design-system-specification.md` against the implemented theme layer: token renames (`--bg-surface-subtle`, `--border-default`, `--status-ok/warn/error`, `--dikw-action-fg`, `--font-insight`, `--grid-dot-color`), new scale tokens, zero-flash initialisation, the removal of the `prefers-color-scheme` fallback, the DIKW layout rules, the 4-stage rail, the single action accent rule and the `Cmd+K` palette requirement.
+- [x] Wrote `docs/planning/alembic-ux-design.md`: review and conflicts, principles, information architecture, app shell, DIKW mapping, component specs, five screen specs, keyboard and accessibility, responsive rules, token migration, phased implementation plan and open questions.
+- [x] Built a static prototype (`docs/planning/ux-prototype/index.html`) with the app shell, the five views, the command palette and the three themes, plus eight screenshots.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- Open questions in the design document: dark first visit (`prefers-color-scheme`), whether to mark the earlier theme specification superseded, whether to keep the prototype in the repository, and the phase order.
+
+### Next Session
+
+1. `CP-T-106` token and theme-layer migration once the open questions are answered.
+2. `CP-T-107` app shell, DIKW rail and command palette.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-09`: design review and prototype verification (three themes, five views, command palette).
+
 ## 2026-12-19 — Alembic design-system theme layer and canvas UI restyle
 
 **Status after session:** on-track

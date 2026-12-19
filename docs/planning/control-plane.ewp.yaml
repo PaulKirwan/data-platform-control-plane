@@ -862,3 +862,84 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T19:13:47Z"
+  - id: EWP-CONTROL-PLANE-08
+    title: "UX design for the revised Alembic design system"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Review the revised design-system specification against the
+      implemented theme layer and design the control-plane UX it implies
+      (DIKW layout, 4-stage rail, single action accent, command palette),
+      with a reviewable prototype."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Design only: no application code, API client or authorization changes."
+      - "The revised specification is authoritative; conflicts are recorded, not silently resolved."
+      - "The prototype is a design artefact without tests or backend."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Review the revised specification against the implemented theme layer"
+        status: done
+        acceptance: "Token deltas, new rules and conflicts are listed with recommendations."
+      - id: T-02
+        title: "Write the UX design document"
+        status: done
+        acceptance: "Information architecture, shell, DIKW mapping, component and screen specs, keyboard, responsive, migration and phased plan are covered."
+      - id: T-03
+        title: "Build the static prototype and capture evidence"
+        status: done
+        acceptance: "Five views, command palette and three themes render from one file; screenshots are stored with the design."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The design covers every rule in the revised specification or records it as an open question."
+        verification: manual
+      - id: AC-02
+        text: "The prototype demonstrates the shell, the DIKW rail, one primary action per context and the palette in all three themes."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: manual
+        description: "Design review notes and prototype screenshots in the three themes"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T19:36:08Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T20:16:08Z"
