@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-contracts.schema.json",
+  "title": "D4 contract references (contracts_version 1.0)",
+  "description": "Standard-neutral references from D4 architecture elements to external interface, event, data, or schema contracts. v1.4 validates existence, identity, ownership, and architecture references; it does not parse contract contents.",
+  "type": "object",
+  "required": ["contracts_version", "contracts"],
+  "additionalProperties": false,
+  "properties": {
+    "contracts_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/contract"}
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^CONTRACT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "architectureId": {
+      "type": "string",
+      "pattern": "^(SYS-[A-Z0-9]+(-[A-Z0-9]+)*|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+\\.CMP-[A-Z0-9-]+|EXT-[A-Z0-9]+(-[A-Z0-9]+)*|PER-[A-Z0-9]+(-[A-Z0-9]+)*|REL-[A-Z0-9]+(-[A-Z0-9]+)*)$"
+    },
+    "contract": {
+      "type": "object",
+      "required": ["id", "kind", "version", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {
+          "type": "string",
+          "enum": ["openapi", "asyncapi", "json-schema", "odcs",
+                   "protobuf", "other"]
+        },
+        "path": {"type": "string", "minLength": 1},
+        "uri": {"type": "string", "format": "uri"},
+        "version": {"type": "string", "minLength": 1},
+        "owner": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "applies_to": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/architectureId"},
+          "uniqueItems": true
+        }
+      },
+      "oneOf": [
+        {"required": ["path"], "not": {"required": ["uri"]}},
+        {"required": ["uri"], "not": {"required": ["path"]}}
+      ]
+    }
+  }
+}

@@ -1,0 +1,449 @@
+# Plan: Data Platform Control Plane — Multi-Product Asset and Deployment Control Plane
+
+**Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
+
+**Plan ID:** PLAN-CONTROL-PLANE-01
+**Status:** in-progress (design foundation complete; implementation stages open)
+**Author:** data-platform-team
+**Date:** 2026-12-19
+**Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
+
+## 1. Objective
+
+Create a multi-product control plane that lets product teams define, govern and
+deploy data-platform assets — databases, streams, logging pipelines, reports,
+web interfaces, pipelines, components and agent tools — through a drag-and-drop
+workspace canvas, with projects deployable from GitHub or a similar Git
+provider, and enterprise governance, security, identity and observability built
+into the foundation rather than added after the UI.
+
+## 2. Decisions already made
+
+| Decision | Choice | Rationale |
+| :--- | :--- | :--- |
+| Repository and D4 boundary | New repository `data-platform-control-plane` with its own `SYS-CONTROL-PLANE` D4 sidecar; the existing platform is `EXT-DATA-PLATFORM`. | Independent lifecycle and release cadence; clear ownership; the existing platform remains the runtime/data plane. |
+| UI stack | React + TypeScript. | Mature drag-and-drop ecosystem (React Flow class of tools), typed API client, testable state model. |
+| First deployment adapter | Database — Unity Catalog / Iceberg REST. | Proves desired-state planning, service-principal execution, contracts, governance and rollback on the platform's core asset type. |
+| Isolation model | Logical security isolation per project/workspace first; physical isolation later through deployment targets. | Allows one control plane and one metadata store to manage many products now, while modelling multiple Kubernetes clusters or similar runtimes as future deployment targets. |
+| Human identity | OIDC user identity. | Every human action is attributed to a user; token carries group/audience claims. |
+| System-task identity | Product-aligned service principals; a product may have more than one principal (deploy, runtime, serve). | Runtime work is never performed as a human; principals are scoped to a project/workspace and project profile. |
+| Authorization | OIDC security groups → versioned project profiles. | Groups are the membership source; profiles are the permission collections; server-side enforcement only. |
+| Governance / observability | Embedded from Stage 0. | No deployment path, canvas write or identity operation bypasses contracts, policy, audit or telemetry. |
+| Project source and deployment | Projects are deployable from GitHub or a similar Git provider via declarative project manifests, signed webhooks/polling and commit-pinned deployments; canvas edits can open reviewable pull requests. | Git provides review, history, repeatability and CI integration; deployments carry repository/commit provenance; no secrets in manifests. |
+
+## 3. Scope
+
+### In Scope
+
+- Multi-product project/workspace/asset/link model with versioned state.
+- Git-deployable project manifests from GitHub or similar Git providers
+  (signed webhooks/polling, pinned commit, reviewable canvas pull requests).
+- OIDC identity, security-group mapping and project-profile authorization.
+- Product-aligned service-principal lifecycle/binding model.
+- Deterministic deployment planner, apply/rollback workflow and adapters.
+- Asset contract schemas and validation for all asset kinds.
+- React/TypeScript drag-and-drop canvas and deployment/audit views.
+- Audit, OTLP logs/metrics/traces and policy evidence from the first API step.
+- Logical isolation now; deployment-target abstraction for physical runtimes
+  (e.g. multiple Kubernetes clusters) later.
+
+### Out of Scope
+
+- Replacing existing platform services (Unity Catalog, Kafka, Dex, OTel,
+  Grafana, Metabase, Supabase, Dagster, Spark, Flink) or building a second
+  scheduler/metastore.
+- Arbitrary free-form SQL or shell execution from the canvas.
+- Runtime secrets in the browser, sidecar, docs or git history.
+- Production physical multi-cluster deployment until Stage 7.
+- Advanced cost/trade-off workflows and external marketplace features.
+
+## 4. Prerequisites and dependencies
+
+| Dependency | Type | Status | Blocker? |
+| :--- | :--- | :--- | :--- |
+| `SYS-CONTROL-PLANE` D4 sidecar and generated architecture views | repo architecture | done in Stage 0 foundation | no |
+| `CONTRACT-CONTROL-PLANE-ASSET` and `CONTRACT-CONTROL-PLANE-API` baseline contracts | contract | draft 0.1.0 present | no |
+| `d4.policy.yaml` (`SYS-CONTROL-PLANE` high tier) | governance | present | no |
+| `AGENT-CONTROL-PLANE-BUILDER` declarative agent profile | governance | present | no |
+| Design-baseline `runtime.yaml` | assurance | present (empty observation) | no |
+| Existing platform OIDC provider and platform APIs | external platform | existing in `data-platform` | for integration stages |
+| Git provider (GitHub or similar) with webhook/polling API and branch protection | external platform | required by project deployment contract | for Stage 2/4/5 |
+| EWP / evidence / execution baseline and conformance gate | governance | to complete in Stage 0 | no for design, yes for Stage 0 gate |
+| Threat model and observability contract | security / operations | to write in Stage 0 | no for design, yes for Stage 0 gate |
+
+## 5. Architecture baseline already established
+
+- `system.arch.yaml` declares `SYS-CONTROL-PLANE` with:
+  - `CNT-CANVAS` (React/TypeScript UI; canvas, deployment/audit view,
+    access view, typed API client);
+  - `CNT-API` (FastAPI control plane; catalog, RBAC, policy, contracts,
+    deployment API, audit/telemetry);
+  - `CNT-DEPLOYER` (job worker, deterministic planner, apply/rollback,
+    product service-principal broker, database adapter);
+  - `CNT-DB` (PostgreSQL metadata store schema);
+  - `EXT-IDP` (platform OIDC provider), `EXT-DATA-PLATFORM`
+    (existing platform runtime/control surfaces) and `EXT-GIT` (GitHub or a
+    similar Git provider hosting project manifests);
+  - `CNT-API.CMP-GITSYNC` (Git project manifest sync: signed webhooks,
+    polling, pinned-commit import and canvas pull requests);
+  - `PER-BUILDER` and `PER-APPROVER` human roles.
+- All control-plane containers/components/relationships are `planned` until
+  implementation begins; D4 identifies them for tickets and code/test
+  annotations.
+- Generated architecture views are under `docs/architecture/`:
+  `index.md`, `L1.*`, `L2.*`, and `L3-{api,canvas,deployer,db}.*` in Mermaid,
+  Draw.io, PlantUML, Structurizr and Markdown.
+- Contracts: `contracts/asset.schema.json` (asset definition baseline),
+  `contracts/project-manifest.schema.json` (Git-hosted project manifest) and
+  `contracts/control-plane.openapi.yaml` (API baseline).
+- `docs/decisions.md` records the architecture decisions behind the plan.
+
+## 6. Phases
+
+### Stage 0 — Governance, security and architecture foundation (in progress)
+
+**Problem:** A control plane that becomes a deployment path without contracts,
+identity design, policy and audit becomes privileged technical debt. The
+foundation must make the safe path the default path.
+
+**Changes:**
+
+- D4 v2.6 project scaffold, own `SYS-CONTROL-PLANE` sidecar and diagrams.
+- Baseline contracts (`CONTRACT-CONTROL-PLANE-ASSET`,
+  `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
+  (`d4.agents.yaml`) and design runtime snapshot (`runtime.yaml`).
+- Write threat model and observability/audit contract (Stage 0 remaining).
+- Establish EWP / evidence / execution baseline and turn on D4 assurance and
+  conformance gates in CI (Stage 0 remaining).
+- CI gates for compile drift, ticket freshness, contracts, agent profiles,
+  runtime validation and boundary-aware lint.
+
+**D4 sidecar impact:** `SYS-CONTROL-PLANE` containers, components, externals,
+persons and 24 planned relationships; 31 render targets.
+
+**Verification / gate:**
+
+- `d4_doctor` clean; `compile-all --check` clean; determinism 33 targets
+  byte-identical; linter 0 errors; policy/contracts/agents/runtime validate;
+  tickets fresh; cross-boundary flows (6) reviewed and recorded.
+- Stage 0 complete when EWP/evidence/execution baseline, threat model and
+  observability contract are present and conformance gate is active.
+
+### Stage 1 — Identity, authorization, audit and telemetry baseline
+
+**Problem:** Every later feature depends on knowing who acted, what identity
+executed, and which permissions allowed it.
+
+**Changes:**
+
+- OIDC user login (Authorization Code + PKCE) for the canvas; bearer token
+  validation via JWKS/userinfo with issuer/expiry/audience checks.
+- Security groups from OIDC claims mapped to versioned **project profiles**
+  (permission collections such as `asset.read`, `asset.write`, `asset.deploy`,
+  `deployment.approve`, `database.write`, `audit.read`).
+- Product-aligned service principals modelled in the metadata store:
+  multiple principals per product (e.g. deploy/runtime/serve), each bound to a
+  workspace/project and a project profile; client-credentials tokens only in
+  backend/deployer workers, never in the browser.
+- Server-side permission checks on every API route; UI reflects permissions
+  but is never the authority.
+- Immutable audit records carrying `initiator` (user or service principal),
+  `executed_as` (the product principal), project profile, action, resource and
+  rationale.
+- OTLP logs, metrics, traces and audit events emitted with correlation IDs
+  from the first endpoint.
+
+**D4 sidecar impact:** `CNT-CANVAS.CMP-APICLIENT`/`CMP-ACCESSVIEW`,
+`CNT-API.CMP-RBAC`, `CMP-AUDIT`, `CNT-DEPLOYER.CMP-SPBROKER`,
+`CNT-DB.CMP-SCHEMA`; relationships `REL-*-IDP-*`,
+`REL-CANVAS-API-*`, `REL-API-*`, `REL-DEPLOYER-*`.
+
+**Verification / gate:**
+
+- Unit/integration RBAC tests: anonymous → 401, wrong group/profile → 403,
+  allowed profile → 200/201; audit records for every mutation; telemetry visible
+  in OTLP pipeline; no service-principal secret ever returned by UI/API.
+
+### Stage 2 — Control-plane substrate and asset model
+
+**Problem:** The canvas needs a typed, versioned domain model before it can
+be safe or testable.
+
+**Changes:**
+
+- PostgreSQL schema and migrations for projects, workspaces, assets,
+  source/destination links, project profiles, security-group mappings,
+  product service-principal bindings, environments, deployment targets,
+  deployments/plans, approvals and audit index.
+- Git project source model: connected provider (GitHub/GitLab/generic),
+  repository, branch/path, pinned commit SHA, sync/webhook receipts and
+  provider credentials references (secret store references only, never
+  inline secrets or manifest content).
+- Implement the declarative `Project` manifest contract
+  (`contracts/project-manifest.schema.json`): parse, validate and import
+  projects/workspaces/assets/service-principal declarations from a pinned
+  commit; expose sync/webhook endpoints from the OpenAPI contract.
+- API for CRUD, graph validation and deployment plan preview, aligned with
+  `contracts/control-plane.openapi.yaml`.
+- Define workspace/environment model: project → workspace → environment →
+  deployment target (logical now; physical target reference later).
+- Add optimistic concurrency/versioning for assets and workspaces.
+- Seed a reference workspace and asset graph in tests.
+
+**D4 sidecar impact:** `CNT-API.CMP-CATALOG`, `CMP-CONTRACTS`, `CMP-GITSYNC`,
+`CMP-DEPLOYAPI`, `CNT-DB.CMP-SCHEMA` become implementation-bearing; relationships
+`REL-API-GIT-01`, `REL-GIT-API-01`, `REL-CANVAS-API-*`, `REL-API-API-*`,
+`REL-API-DB-*`.
+
+**Verification / gate:** migrations apply cleanly; API contract tests; graph
+validation tests; manifest import round-trip at a pinned commit; audit/telemetry
+coverage on mutations; D4 annotations and tests; `compile-all --check` and
+linter green.
+
+### Stage 3 — Asset contracts and validation
+
+**Problem:** Assets must satisfy governance requirements before they can be
+planned or deployed.
+
+**Changes:**
+
+- Kind-specific schemas extending `contracts/asset.schema.json` for database,
+  stream, logging, report, web interface, pipeline, component and agent tool.
+- Enforce naming/ownership/classification/freshness SLA/schema version/
+  contract ID/project profile/service-principal binding; reject dangling
+  source/destination links and missing DQ/quarantine paths where required.
+- Publish validation errors with machine-readable field paths and audit the
+  rejection; policy checks run before any plan is persisted.
+- Add contract tests and example valid/invalid fixtures.
+
+**D4 sidecar impact:** `CNT-API.CMP-CONTRACTS`, `CMP-POLICY`; contracts in
+`d4.contracts.yaml` and `docs/planning/*.ewp.yaml`.
+
+**Verification / gate:** valid fixtures accepted; every invalid fixture
+rejected with the right error; contract validation and evidence recorded.
+
+### Stage 4 — Deployment engine and database adapter
+
+**Problem:** Defining assets is only useful when changes can be applied safely,
+idempotently and reversibly.
+
+**Changes:**
+
+- Durable deployment jobs in PostgreSQL; job worker leases, retries and
+  failure recording; no second scheduler.
+- Deterministic plan engine: diff desired vs observed state, ordered
+  dependency graph, policy check, plan hash and human-reviewable summary.
+- Approval flow: plan statuses, separation of duties, approver identity,
+  immutable approval record.
+- Apply/rollback executor: idempotent step execution, progress recording,
+  rollback to prior revision, audit and telemetry per step.
+- Product service-principal broker obtains scoped client-credentials tokens
+  per product/principal for runtime work (`executed_as` recorded).
+- Git-sourced deployments: accept a project manifest from a GitHub or similar
+  provider via verified signed webhook or polling, pin the resolved commit SHA,
+  validate/contract-check, plan and apply through the same approval path;
+  record repository, commit SHA and manifest path on every deployment and audit
+  record. Optionally report deployment status back to the provider.
+- Database adapter (first): Unity Catalog / Iceberg REST schema/table/grant
+  operations with classification, contract and DQ enforcement.
+
+**D4 sidecar impact:** `CNT-DEPLOYER.*` and `REL-DEPLOYER-*` become active;
+database adapter is the first implementation proof of `CNT-DEPLOYER.CMP-DBADAPTER`.
+
+**Verification / gate:** plan/apply/rollback tests against ephemeral or
+sandbox UC/Iceberg target; RBAC/permission-denied tests; idempotency tests
+(second apply is a no-op); Git manifest deployment from a pinned commit with
+signature verification and commit provenance; audit and telemetry assertions;
+database adapter end-to-end evidence recorded.
+
+### Stage 5 — React/TypeScript canvas UX
+
+**Problem:** Users need to author and review topologies without bypassing
+governance.
+
+**Changes:**
+
+- React/TypeScript SPA: project/workspace switcher, asset palette by kind,
+  drag-and-drop canvas, source/destination link editor, environment and
+  deployment-target selector.
+- Deployment preview: ordered plan, policy checks, required approvals, rollback
+  point, source repository/commit and audit/telemetry links.
+- Git workflow: export the current project/workspace manifest and open a
+  reviewable pull request against the configured Git provider connection (or
+  switch to direct/manual mode where no Git connection is configured); browser
+  never holds provider secrets.
+- Project profile/group view (read-only effective permissions and bound
+  service principals; no credentials).
+- Typed OpenAPI client with OIDC bearer tokens; RBAC-aware rendering; optimistic
+  UI updates with server validation errors surfaced.
+- Accessibility and usability baseline; browser tests for core flows.
+
+**D4 sidecar impact:** `CNT-CANVAS` components become active; UI tests and
+annotations added.
+
+**Verification / gate:** UI tests for drag/drop/link/edit/plan/apply/rollback
+preview; RBAC UI tests; accessibility checks; no client-side permission bypass;
+audit/telemetry coverage.
+
+### Stage 6 — Additional asset adapters
+
+**Problem:** Expand product coverage after the deployment pattern is proven by
+the database adapter.
+
+**Changes (each follows the same plan/apply/rollback + service-principal +
+audit/telemetry contract):**
+
+- Stream → Kafka topics and Apicurio schema registration.
+- Logging sink → OTel collector routes, observability tables and Grafana
+  dashboards.
+- Report → Grafana dashboards / Metabase questions.
+- Web interface → static nginx/Supabase-backed app.
+- Pipeline → Dagster jobs + Spark/Flink runtime.
+- Component → FastAPI service/container.
+- Agent tool → read-only allow-listed tool contract.
+- Git provider adapters: GitHub App/API + webhook (first-class) and a generic
+  Git/GitLab-compatible provider adapter; secrets stored only in the control
+  plane's secret store and referenced by connection ID.
+
+**D4 sidecar impact:** new adapter components / relationships as each adapter is
+designed; contracts extended per kind.
+
+**Verification / gate:** per-adapter sandbox tests, idempotency, rollback,
+permission and audit/telemetry coverage.
+
+### Stage 7 — Environment abstraction, physical isolation and multi-runtime
+
+**Problem:** Projects eventually need isolation across multiple Kubernetes
+clusters or similar runtimes — not just logical database scoping.
+
+**Changes:**
+
+- Formalize `DeploymentTarget` as logical or physical runtime target
+  (compose, Kubernetes cluster, managed runtime) with capability/region
+  metadata, credentials reference (never inline secrets) and health.
+- Workspace-to-target mapping and scheduling; namespace/project isolation,
+  resource quotas and network policy hooks.
+- Cross-workspace source/destination links require explicit approval and
+  contract/classification checks.
+- Multi-runtime registration and target smoke validation; logical workspaces
+  can move to or be pinned to physical targets.
+- Backup/restore, chaos/failure drills and capacity/latency checks for control
+  plane and managed targets.
+
+**D4 sidecar impact:** add deployment-target / runtime adapter components and
+relationships; update diagrams and contracts.
+
+**Verification / gate:** multi-environment and physical isolation tests,
+permission boundary tests, failover/drill evidence, operational runbooks.
+
+### Stage 8 — Operational hardening and release readiness
+
+**Problem:** Enterprise readiness requires proof under failure and an
+operable, documented service.
+
+**Changes:**
+
+- Runbooks, on-call/owner map, SLOs and alerts for API/worker/DB/IdP/adapters.
+- Secret rotation, key rotation and break-glass procedures (with audit).
+- Backup/restore and disaster-recovery tests.
+- Capacity/latency and concurrency tests; migration/upgrade playbook.
+- Final security review of cross-boundary flows and evidence closure.
+
+**Verification / gate:** release checklist, evidence bundle, policy
+conformance, zero unwaived errors, documented residual risks.
+
+## 7. Identity and access model (cross-cutting detail)
+
+```text
+Human user
+  └─ OIDC login (Authorization Code + PKCE)
+       └─ security groups in OIDC claims
+            └─ project profile assignment
+                 └─ permissions checked server-side per action
+
+Product task / system action
+  └─ product service principal (could be multiple per product:
+       deploy / runtime / serve)
+       └─ client-credentials token (backend/deployer only)
+            └─ scoped to project/workspace profile
+                 └─ executes work; audit records executed_as = principal
+```
+
+- Every mutating action is auditable as `initiator` → `executed_as` with the
+  project profile used.
+- Profiles are versioned collections of permissions, not user IDs; adding a
+  security group is an explicit, reviewed mapping change.
+- No direct user-specific overrides; no browser-held service-principal secrets.
+- Cross-project/cross-workspace access goes through explicit group/profile
+  grants and, where data moves, approved source/destination links.
+
+## 8. Observability and security baseline
+
+- **Audit:** immutable records for project/workspace/asset/profile/link/
+  deployment/approval/identity changes, with actor, principal, outcome,
+  correlation ID and rationale.
+- **Telemetry:** OTLP logs/metrics/traces from API and deployer; traces wrap
+  plan/apply/rollback and adapter calls; no PII or secrets in attributes.
+- **Metrics:** request latency/errors, authorization denials, plan/apply
+  duration and failures, rollback rate, job queue depth, adapter error rate.
+- **Security:** fail-closed authorization and IdP errors; least-privilege
+  profiles; secrets only via environment/secret store; classification and
+  resilience metadata required for cross-boundary flows; security review for
+  changes to `EXT-*` relationships.
+- **Governance:** contracts/policy/evidence checked in CI; `d4 policy`,
+  `d4 conformance`, `d4 assure`, and drift checks are release gates.
+
+## 9. Work breakdown
+
+The D4 compiler produced [`tickets.md`](tickets.md) from the planned sidecar
+entities. Ticket IDs (`D4-T-*`) are stable local IDs until filed in a tracker;
+write real tracker IDs back into `plan_refs` in `system.arch.yaml` as stages
+are approved. Generated tickets cover every planned container, component,
+relationship, external and person; filter by stage when filing.
+
+## 10. Rollout and verification
+
+- [ ] CI pipeline: compile drift, determinism, tickets freshness, contracts,
+      agents, runtime validation, policy validation, boundary-aware lint.
+- [ ] Stage 0 completion: threat model, observability contract, EWP/evidence/
+      execution baseline, assurance + conformance gate.
+- [ ] Stage 1 identity/audit/telemetry acceptance tests green.
+- [ ] Stage 2/3 API, DB, contract tests, Git manifest import and D4
+      annotations green.
+- [ ] Stage 4 database adapter plan/apply/rollback evidence and
+      Git-commit-pinned deployment test.
+- [ ] Stage 5 canvas UI acceptance, accessibility and RBAC tests.
+- [ ] Stage 6+ adapters and physical target isolation gates.
+- [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
+
+## 11. Risks and mitigations
+
+| Risk | Mitigation |
+| :--- | :--- |
+| Control plane becomes a privileged bypass around platform governance | Enforce contracts/policy before plans; all execution via product service principals; audit every step; conformance gate. |
+| Confused deputy between user identity and service-principal identity | Explicit `initiator` vs `executed_as`; no human token used for system tasks; client-credentials tokens only in backend. |
+| UI leaks service-principal credentials or permissions diverge from server | Server-side authorization only; no credentials in browser; RBAC tests and UI read-only views. |
+| Deployer partially applies a plan | Idempotent steps, plan hash, durable job state, rollback checkpoints, retry/failure tests. |
+| Logical isolation inadequate for sensitive products | Deployment-target abstraction and Stage 7 physical isolation; classification/profile gates from Stage 1. |
+| Contract drift across asset kinds | JSON Schema versioning + D4 contracts; reject invalid assets before planning; fixtures/contract tests. |
+| Multi-runtime complexity arrives before the core is stable | Stage 7 deferred; target model included in Stage 2 schema, adapters limited to database first. |
+| IdP outage blocks all operations | Fail-closed behavior documented; token/JWKS caching; operational runbook/SLO in Stage 8. |
+| Spoofed/replayed Git webhooks or secret leakage in Git manifests | HMAC/signature verification, replay window, pinned commit SHA, provider credential references only; secret scanning/required checks in Git provider; no secrets in manifests. |
+| Git provider outage blocks deployment sync | Retry/backoff, polling fallback, cached last-known manifests; deployments reference already-pinned commits; operational runbook. |
+
+## 12. Stage 0 checklist and next actions
+
+- [x] D4 v2.6 tooling scaffolded and vendored in repo.
+- [x] Own `SYS-CONTROL-PLANE` sidecar with planned containers/components/
+      externals/persons/relationships and render targets.
+- [x] Generated architecture views (Mermaid/Draw.io/PlantUML/Structurizr/
+      Markdown/index) and tickets under `docs/`.
+- [x] Baseline asset, project-manifest and API contracts; policy high-tier
+      assignment; agent profile; design runtime snapshot.
+- [x] `EXT-GIT` and `CNT-API.CMP-GITSYNC` modelled in the D4 sidecar with
+      signed-webhook and manifest-sync flows.
+- [x] README, MIT license, architecture overview and decision log.
+- [ ] Threat model and observability/audit contract written.
+- [ ] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`
+      CI gate.
+- [ ] Stage 0 design review; then start Stage 1 identity/RBAC/audit/telemetry.

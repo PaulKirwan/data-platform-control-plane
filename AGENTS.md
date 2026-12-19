@@ -1,0 +1,54 @@
+# Project Agent Instructions
+
+This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.6.0).
+
+## Read first
+
+- [Implementation plan](docs/planning/control-plane-plan.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Architecture decisions](docs/decisions.md)
+- [D4 skill](https://github.com/PaulKirwan/d4-docs/blob/main/skills/d4/SKILL.md)
+- [`system.arch.yaml`](system.arch.yaml)
+
+## Rules
+
+- The `.arch.yaml` sidecar is the source of truth. Never hand-edit generated
+  `.mmd`, `.drawio`, `.puml`, `.dsl`, `.md` or `.svg` artifacts under
+  `docs/architecture/`.
+- Build from the bottom up: governance, identity, contracts, audit and
+  observability are gates for every stage — never bolt them on after a UI
+  feature.
+- Identity model: human interaction uses OIDC **user identity**; product system
+  tasks execute as product-aligned **service principals** (potentially multiple
+  per product). Authorization is always server-side via OIDC **security groups
+  mapped to versioned project profiles**; never rely on client-side permission
+  checks.
+- Projects must remain deployable from GitHub or a similar Git provider:
+  declarative project manifests, signed webhooks or polling, pinned commit SHA,
+  and deployment/audit provenance. No credentials/webhook secrets in manifests,
+  browser code, git, docs or the sidecar.
+- All mutations and deployments must be auditable (`initiator` vs
+  `executed_as`) and emit OTLP logs, metrics and traces without blocking core
+  operations on telemetry failures.
+- Keep IDs, statuses, types, and annotations consistent with the D4
+  specification. Planned entities are exempt from code/test annotations until
+  implementation begins; active entities require annotations and tests.
+- Do not commit secrets, tokens, customer data or provider credentials.
+
+## Commands
+
+```bash
+python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
+python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml
+python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
+python3 scripts/check-determinism.py --arch system.arch.yaml
+python3 tools/d4.py policy validate --policy d4.policy.yaml
+python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml --check-content
+python3 tools/d4.py agents validate --agents d4.agents.yaml --strict
+python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
+python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets
+python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check
+```
+
+The D4 v2.6 tooling reference is in [`tools/`](tools/) and
+[`schema/`](schema/); project roots live in `d4.config.yaml`.

@@ -1,0 +1,114 @@
+# Sidecar Starter: `system.arch.yaml`
+
+**Related:** [Specification](../specification.md) · [Docs index](../README.md) · [Template index](README.md) · [Diagram-driven spec](diagram-driven-spec-template.md) · [Code annotations](code-annotation-boilerplate.md)
+
+Boilerplate for a **new** D4 system, conforming to `../specification.md`
+v1.0.0. Copy to the repository root as `system.arch.yaml` (or pass any path via
+the linter's `--arch`), fill in the placeholders, then compile the diagrams with
+`tools/d4_compile.py`.
+
+> **Taxonomy (§2.2–§2.3):** `SYS-<NAME>` · `SYS-<NAME>.CNT-<NAME>` ·
+> `SYS-<NAME>.CNT-<NAME>.CMP-<NAME>` · `EXT-<NAME>` · `PER-<NAME>` ·
+> `REL-<SRC>-<TGT>-<NN>`. Names are uppercase ASCII letters, digits, and hyphens;
+> no leading/trailing hyphen, no consecutive hyphens.
+
+```yaml
+schema_version: "1.0"   # MAJOR.MINOR; major mismatch fails, 1.0 frozen for v1.0
+
+system:
+  id: SYS-{{NAME}}
+  name: "{{Human-readable system name}}"
+  description: "{{One-sentence purpose}}"
+  owner: "{{team-name}}"
+  standards:
+    - "{{e.g. PCI-DSS v4.0}}"
+
+  # Compiled-view targets (§2.7). format: mermaid | drawio | plantuml | structurizr | markdown | architecture-index
+  # zoom_level 1|2|3 is required.
+  # focus is REQUIRED for zoom_level: 3 and MUST be absent for levels 1 and 2.
+  render_targets:
+    - format: "mermaid"
+      output: "docs/architecture-L1.mmd"
+      zoom_level: 1
+    - format: "mermaid"
+      output: "docs/architecture-L2.mmd"
+      zoom_level: 2
+    - format: "mermaid"
+      output: "docs/architecture-L3-{{cnt}}.mmd"
+      zoom_level: 3
+      focus: "SYS-{{NAME}}.CNT-{{CNT}}"
+    - format: "markdown"
+      output: "docs/architecture-L1.md"
+      zoom_level: 1
+    - format: "architecture-index"
+      output: "docs/architecture-README.md"
+      zoom_level: 1
+
+  # Human actors (PER-<NAME>). Persons carry NO status in v1.0.
+  persons:
+    - id: PER-{{ROLE}}
+      name: "{{Human-readable actor name}}"
+      description: "{{Role}}"
+      type: external_person   # external_person | internal_person
+
+  # Deployable/runnable units (CNT-<NAME>).
+  containers:
+    - id: SYS-{{NAME}}.CNT-{{CNT}}
+      name: "{{Container name}}"
+      type: "service"         # service | gateway | ui | database | queue | cache
+      tech_stack: ["{{Go}}", "{{PostgreSQL 16}}"]
+      owner: "{{team-name}}"
+      standards: ["{{ACID}}"]
+      status: active          # active (default) | planned | deprecated
+      components:
+        - id: SYS-{{NAME}}.CNT-{{CNT}}.CMP-{{CMP}}
+          name: "{{Component name}}"
+          description: "{{What it does}}"
+          type: "service"     # service | module | job | library | gateway
+          tech_stack: ["{{Go}}"]
+          code_refs:
+            - "src/{{path}}"
+          plan_refs:
+            - "{{TICKET-ID}}"
+          status: active      # containers, components, relationships only
+
+  # External systems (EXT-<NAME>). Externals carry NO status in v1.0.
+  externals:
+    - id: EXT-{{NAME}}
+      name: "{{External system name}}"
+      type: "external_saas"   # external_saas | external_system
+      sla: "{{99.9%}}"
+      owner: "{{vendor / owning team}}"
+      standards: ["{{PCI-DSS Level 1}}"]
+
+  # Directed flows (REL-<SRC>-<TGT>-<NN>). Endpoint abbreviations (§2.3.2):
+  #   CNT-* -> container name (CNT-API -> API)
+  #   CMP-* -> CONTAINING container name (SYS-PAY.CNT-API.CMP-ROUTER -> API)
+  #   EXT-* -> external name (EXT-STRIPE -> STRIPE)
+  #   PER-* -> person name (PER-OPERATOR -> OPERATOR)
+  # SYS-* MUST NOT be an endpoint. source MUST NOT equal target.
+  relationships:
+    - id: REL-{{SRC}}-{{TGT}}-01
+      source: SYS-{{NAME}}.CNT-{{SRC}}        # or ...CMP-{{CMP}}
+      target: EXT-{{TGT}}
+      label: "{{Action verb phrase}}"          # label, never name
+      protocol: "{{HTTPS / JSON}}"
+      sync: true                               # default true; false = async
+      data_classification: "restricted: {{PII, Financial}}"
+      # recommended vocabulary: public | internal | confidential | restricted
+      # categories may follow a colon, e.g. "restricted: PII, Financial"
+      resilience: "{{Circuit Breaker + Exponential Backoff}}"
+      status: active                           # planned | active | deprecated
+      plan_refs: ["{{TICKET-ID}}"]             # optional ticket IDs
+```
+
+## Starter Checklist
+
+- [ ] IDs are globally unique **across every sidecar linted in one run** (§2.3.3)
+- [ ] Relationship IDs: abbreviation rules above; `<NN>` zero-padded `01`–`99`, scoped to the ordered abbreviation pair; an `API-API` pair is valid for intra-container component links
+- [ ] No `SYS-*` relationship endpoint, no self-edges; every `source`/`target` resolves **in the same sidecar** (cross-sidecar relationships are out of scope for v1.0)
+- [ ] `type` declared on every container, component, external, and person, using only the allowed enum values (§2.5)
+- [ ] `status` on containers, components, and relationships only — never on `SYS`, `EXT`, or `PER`
+- [ ] Every `active` entity has an annotation plan; `planned` is exempt from the Orphan Check; `deprecated` IDs are kept reserved and MUST NOT be reused (§2.3.3)
+- [ ] `render_targets` outputs are unique within the sidecar (paths resolve relative to the sidecar's directory); L3 targets carry `focus`
+- [ ] Relationships with exactly one `EXT-*` endpoint (cross-boundary) flagged for security review (§5.7)

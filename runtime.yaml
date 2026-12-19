@@ -1,0 +1,25 @@
+# Design-baseline runtime snapshot (runtime_version 1.0).
+#
+# All control-plane containers and components are planned until Stage 1+ code
+# is implemented. This empty observation records the initial design baseline for
+# drift/dashboards; replace it with a real collector snapshot when services run.
+runtime_version: "1.0"
+system: SYS-CONTROL-PLANE
+environment: design
+collected_at: "2026-12-19T12:00:00Z"
+source:
+  tool: d4-init
+  version: "2.6.0"
+  notes: "Initial design baseline; all declared control-plane components are planned and not yet deployed."
+components: []
+dependencies: []
+contracts:
+  - id: CONTRACT-CONTROL-PLANE-ASSET
+    version: "0.1.0"
+    observed_at: "2026-12-19T12:00:00Z"
+  - id: CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    version: "0.1.0"
+    observed_at: "2026-12-19T12:00:00Z"
+  - id: CONTRACT-CONTROL-PLANE-API
+    version: "0.1.0"
+    observed_at: "2026-12-19T12:00:00Z"

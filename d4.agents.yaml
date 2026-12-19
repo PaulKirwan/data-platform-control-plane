@@ -1,0 +1,40 @@
+# Governed agent profiles (agents_version 1.0).
+#
+# Profiles are declarative and do not grant runtime access. Deployment and
+# delete actions require human approval from the platform team.
+agents_version: "1.0"
+
+agents:
+  - id: AGENT-CONTROL-PLANE-BUILDER
+    name: Control Plane Builder
+    owner: data-platform-team
+    capabilities: [read, write, run-tests, run-lint, deploy]
+    repositories:
+      - data-platform-control-plane
+      - data-platform
+    paths:
+      allow:
+        - src/**
+        - apps/**
+        - contracts/**
+        - docs/**
+        - tests/**
+        - system.arch.yaml
+        - d4.config.yaml
+        - d4.policy.yaml
+        - d4.contracts.yaml
+        - d4.agents.yaml
+        - README.md
+        - AGENTS.md
+      deny:
+        - "**/secrets/**"
+        - "**/.env"
+        - "**/*.pem"
+        - "**/*.key"
+    actions:
+      allow: [read, write, run-tests, run-lint, deploy]
+      deny: [delete, network]
+    approvals:
+      required_for: [deploy]
+      approvers: [data-platform-team]
+    notes: "Builder profile for the control-plane design and implementation stages; no live platform mutations without approval."

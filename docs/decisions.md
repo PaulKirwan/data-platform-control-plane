@@ -1,0 +1,121 @@
+# Architecture Decisions — Data Platform Control Plane
+
+## DEC-CP-001 — Separate repository with its own D4 sidecar
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The control plane has a different lifecycle, risk profile and UI
+  stack from the existing data platform, while remaining tightly coupled to its
+  runtime APIs.
+- **Decision:** Implement the control plane in its own repository,
+  `data-platform-control-plane`, with its own `SYS-CONTROL-PLANE` D4 sidecar.
+  Model the existing platform as `EXT-DATA-PLATFORM` and the OIDC provider as
+  `EXT-IDP`.
+- **Consequences:** Independent versioning and governance; cross-system
+  integration is explicit at the external boundary. Cross-repository D4
+  registry/system-map can be added later if needed.
+- **Traceability:** `SYS-CONTROL-PLANE`, `EXT-DATA-PLATFORM`, `EXT-IDP`.
+
+## DEC-CP-002 — React and TypeScript canvas UI
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The product requires a drag-and-drop workspace canvas, typed
+  asset/link editing and deployment/audit views with RBAC-aware rendering.
+- **Decision:** Build the canvas as a React + TypeScript SPA using a mature
+  graph/canvas library (React Flow class), with an OpenAPI-typed API client.
+- **Consequences:** Strong client-side typing and testability; UI remains a
+  projection — authorization and validation are server-side only.
+
+## DEC-CP-003 — Separate user and product service-principal identities
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Control-plane users design and approve changes; product system
+  tasks must execute without impersonating humans or carrying human tokens.
+- **Decision:** Human interaction uses the OIDC user identity. System tasks run
+  as product-aligned service principals; a product may have more than one
+  principal (e.g. deploy, runtime, serve). Audit records capture both
+  `initiator` and `executed_as`.
+- **Consequences:** Clear non-repudiation and least privilege; token/credential
+  management is confined to backend services and never exposed to the browser.
+- **Traceability:** `PER-BUILDER`, `PER-APPROVER`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT`, `EXT-IDP`.
+
+## DEC-CP-004 — OIDC security groups mapped to versioned project profiles
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Access must scale across many products and be manageable by
+  enterprise identity groups without direct user-by-user edits.
+- **Decision:** OIDC group/audience claims are mapped to versioned **project
+  profiles** — collections of permissions. All access (user and service
+  principal) flows through security-group/profile assignments enforced
+  server-side.
+- **Consequences:** Group membership is managed in the IdP; permission changes
+  are reviewed mappings in the control plane; no client-side authorization.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-RBAC`.
+
+## DEC-CP-005 — Logical isolation first, physical deployment targets later
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Logical project/workspace segregation satisfies the initial
+  multi-product requirement, but products may later require separate runtimes
+  (e.g. multiple Kubernetes clusters).
+- **Decision:** Model workspaces with logical security segregation and include
+  an environment/deployment-target abstraction from the beginning. Add
+  physical runtime targets and isolation in Stage 7.
+- **Consequences:** Early schema and API account for targets; no rewrite when
+  physical isolation and multi-cluster scheduling arrive.
+- **Traceability:** `CNT-API.CMP-CATALOG`, `CNT-DB.CMP-SCHEMA`.
+
+## DEC-CP-006 — Database adapter first
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The deployment engine needs a proving adapter for contracts,
+  planning, idempotency, rollback, and service-principal execution.
+- **Decision:** Implement the database asset adapter first, targeting Unity
+  Catalog / Iceberg REST, before adding stream, logging, report, web interface,
+  pipeline, component and agent-tool adapters.
+- **Consequences:** Proves governed desired-state deployment on the platform's
+  core asset type; additional adapters reuse the same execution contract.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER`.
+
+## DEC-CP-007 — Governance, security and observability embedded from Stage 0
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** A privileged deployment control plane without contracts,
+  policy, audit and identity foundations is enterprise risk.
+- **Decision:** Establish D4 architecture, contracts, policy, agent profile,
+  audit model and OTLP telemetry plan before building the canvas; all stages
+  include explicit gates and evidence.
+- **Consequences:** Slower initial UI progress, but every later feature lands on
+  a governed, auditable and observable foundation.
+- **Traceability:** `SYS-CONTROL-PLANE`, `CONTRACT-CONTROL-PLANE-ASSET`,
+  `CONTRACT-CONTROL-PLANE-API`, `d4.policy.yaml`, `docs/planning/control-plane-plan.md`.
+
+## DEC-CP-008 — Projects deployable from GitHub or similar Git providers
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** Projects must be deployable from GitHub or a similar Git
+  provider so definitions have review, history and reproducible commits.
+- **Decision:** Represent every project as a declarative `Project` manifest
+  (`contracts/project-manifest.schema.json`) stored in Git. The control plane
+  connects to GitHub or a generic Git provider, receives signed webhooks or
+  polls, imports manifests at a pinned commit SHA, validates contracts/policy
+  and plans/applies through the normal approval path. Deployments and audit
+  records retain repository, commit and manifest path provenance. Canvas edits
+  can export a manifest and open a reviewable pull request through the
+  configured provider connection; secrets stay outside manifests.
+- **Consequences:** Git review can gate deployment inputs and rollback is
+  reproducible by commit; requires a Git provider integration component
+  (`CNT-API.CMP-GITSYNC`), webhook signature verification and secret-managed
+  provider connections.
+- **Traceability:** `EXT-GIT`, `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
+  `REL-GIT-API-01`, `REL-API-GIT-01`,
+  `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`.

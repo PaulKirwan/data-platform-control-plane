@@ -1,0 +1,28 @@
+---
+description: D4 specification, documentation, compiler, and linter rules
+alwaysApply: true
+---
+
+# D4 Rules
+
+Read the canonical guide [AGENTS.md](../../AGENTS.md) first.
+
+## Sources of truth
+
+- [D4 index](../../docs/README.md)
+- [Specification](../../docs/specification.md)
+- [Compiler contract](../../docs/compiler.md)
+- [Linter contract](../../docs/linter.md)
+- [Tooling reference](../../docs/tooling.md)
+- [Plan](../../docs/internal/plan-v1.md)
+- [Tasks](../../docs/internal/tasks-v1.md)
+- [Templates](../../templates/documents/README.md)
+
+## Invariants
+
+- The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
+  diagrams or tickets.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, Markdown pages, and architecture indexes.
+- The spec is normative; templates are advisory. The pre-v1.0 linter is not
+  normative.
+- Keep links current and do not commit secrets or unrelated `.obsidian/` state.

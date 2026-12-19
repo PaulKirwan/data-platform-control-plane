@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-agents.schema.json",
+  "title": "D4 agent profiles (agents_version 1.0)",
+  "description": "Declarative agent capabilities, repositories, paths, actions, and approval requirements. Profiles do not grant runtime access.",
+  "type": "object",
+  "required": ["agents_version", "agents"],
+  "additionalProperties": false,
+  "properties": {
+    "agents_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "agents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/agent"}
+    }
+  },
+  "$defs": {
+    "action": {
+      "type": "string",
+      "enum": ["read", "write", "run-tests", "run-lint", "deploy", "delete",
+               "network"]
+    },
+    "agent": {
+      "type": "object",
+      "required": ["id", "name", "owner", "capabilities", "repositories"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^AGENT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "name": {"type": "string", "minLength": 1},
+        "owner": {"type": "string", "minLength": 1},
+        "capabilities": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/action"},
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "repositories": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            },
+            "deny": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/action"},
+              "uniqueItems": true
+            },
+            "deny": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/action"},
+              "uniqueItems": true
+            }
+          }
+        },
+        "approvals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required_for": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/action"},
+              "uniqueItems": true
+            },
+            "approvers": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true
+            }
+          }
+        },
+        "model": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# D4 exceptions template (exceptions_version 1.0).
+#
+# Copy to `docs/planning/<slug>.exceptions.yaml` and replace the placeholders.
+# Exceptions are time-bounded accepted deviations. They never modify the model
+# or evidence records. Validate with:
+#   python3 tools/d4.py exceptions validate --exceptions <file>
+exceptions_version: "1.0"
+
+exceptions:
+  - id: EXC-{{SLUG}}-01
+    finding: D4-G050          # finding code to accept
+    subject: SYS-{{NAME}}.CNT-{{CONTAINER}}
+    owner: "{{team-name}}"
+    reason: "{{Why this deviation is accepted}}"
+    created: "{{YYYY-MM-DD}}"
+    expires: "{{YYYY-MM-DD}}"
+    approved_by: "{{approver}}"
+    notes: "{{optional context}}"

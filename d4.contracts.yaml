@@ -1,0 +1,37 @@
+# D4 contract references (contracts_version 1.0).
+#
+# These contracts are design baselines for the control plane; extend them
+# through the plan's staged increments and validate with:
+#   python3 tools/d4.py contracts validate --contracts d4.contracts.yaml \
+#     --arch system.arch.yaml --check-content
+contracts_version: "1.0"
+
+contracts:
+  - id: CONTRACT-CONTROL-PLANE-ASSET
+    kind: json-schema
+    path: contracts/asset.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Common control-plane asset definition contract: identity, ownership, classification, freshness SLA, schema version and identity bindings."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    kind: json-schema
+    path: contracts/project-manifest.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Declarative Git-hosted project manifest: metadata, project profile, product service principals and workspaces/assets deployable from a pinned GitHub or similar commit."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+  - id: CONTRACT-CONTROL-PLANE-API
+    kind: openapi
+    path: contracts/control-plane.openapi.yaml
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Control-plane HTTP API for projects, workspaces, assets, deployments and health, secured by OIDC bearer tokens."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API
+      - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT

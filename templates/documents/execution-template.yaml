@@ -1,0 +1,25 @@
+# D4 execution request template (execution_version 1.0).
+#
+# Copy to `docs/planning/<slug>.execution.yaml` and replace the placeholders.
+# `d4 execute check` is a pre-flight boundary check; it never runs commands.
+# Validate with:
+#   python3 tools/d4.py execute check --execution <file> \
+#     --agents d4.agents.yaml --ewp <file.ewp.yaml>
+execution_version: "1.0"
+
+requests:
+  - id: RUN-{{SLUG}}-01
+    ewp: EWP-{{SLUG}}-01
+    agent: AGENT-{{SLUG}}
+    status: requested
+    actions:
+      - type: write
+        paths:
+          - "src/{{path}}"
+        status: pending
+      - type: run-tests
+        command: "python3 -m pytest tests -q"
+        status: pending
+    approvals: []
+    evidence: []
+    notes: "{{optional context}}"

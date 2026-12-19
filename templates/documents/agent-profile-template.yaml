@@ -1,0 +1,28 @@
+# D4 agent profile template (agents_version 1.0).
+#
+# Copy to `d4.agents.yaml` and replace the placeholders. Profiles are
+# declarative; they do not grant runtime access. Validate with:
+#   python3 tools/d4.py agents validate --agents d4.agents.yaml
+agents_version: "1.0"
+
+agents:
+  - id: AGENT-{{SLUG}}
+    name: "{{Agent name}}"
+    owner: "{{team-name}}"
+    capabilities: [read, write, run-tests, run-lint]
+    repositories:
+      - "{{repo}}"
+    paths:
+      allow:
+        - "src/**"
+        - "tests/**"
+      deny:
+        - "**/secrets/**"
+    actions:
+      allow: [read, write, run-tests, run-lint]
+      deny: [deploy, delete, network]
+    approvals:
+      required_for: [deploy, delete]
+      approvers: ["{{approver}}"]
+    model: "{{optional model/framework}}"
+    notes: "{{optional context}}"

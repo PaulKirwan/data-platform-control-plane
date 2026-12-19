@@ -1,0 +1,18 @@
+# D4 contract reference template (contracts_version 1.0).
+#
+# Copy to `d4.contracts.yaml` and replace the placeholders. Use `path` for a
+# local contract file or `uri` for an external reference; exactly one is
+# required. Validate with:
+#   python3 tools/d4.py contracts validate --contracts d4.contracts.yaml \
+#     --arch system.arch.yaml
+contracts_version: "1.0"
+
+contracts:
+  - id: CONTRACT-{{SLUG}}
+    kind: openapi           # openapi | asyncapi | json-schema | odcs | protobuf | other
+    path: contracts/{{slug}}.openapi.yaml
+    version: "{{1.0.0}}"
+    owner: "{{team-name}}"
+    description: "{{What the contract covers}}"
+    applies_to:
+      - SYS-{{NAME}}.CNT-{{CONTAINER}}

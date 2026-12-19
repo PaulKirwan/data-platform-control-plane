@@ -1,0 +1,53 @@
+# Governance policy for the Data Platform Control Plane (D4 v2.6, policy 1.0).
+#
+# SYS-CONTROL-PLANE is classified high: it defines governed data-product assets
+# and deploys them while brokering product service-principal identities. Start
+# with a 40-warning total budget and tighten after the first assurance baseline
+# adds deployment findings. Validate with:
+#   python3 tools/d4.py policy validate --policy d4.policy.yaml
+policy_version: "1.0"
+
+default_tier: low
+
+tiers:
+  low:
+    required_sections: []
+    max_errors: 0
+    max_warnings: null
+    max_snapshot_age_hours: null
+  medium:
+    required_sections:
+      - scan
+      - contracts
+    max_errors: 0
+    max_warnings: 25
+    max_snapshot_age_hours: null
+  high:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 40
+    max_snapshot_age_hours: 24
+  critical:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 0
+    max_snapshot_age_hours: 4
+
+systems:
+  - id: SYS-CONTROL-PLANE
+    tier: high
+    owner: data-platform-team
+    rationale: "Defines governed data-product assets and executes deployments while issuing product-scoped service-principal identities."
+    notes: "Tighten warning budgets as the Stage 0 design and Stage 1 identity baseline settle; critical tier is reserved for production cutover."

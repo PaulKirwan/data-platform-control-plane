@@ -1,0 +1,63 @@
+# Control-plane project theme (theme_version 1.0) based on the D4 v2.6 default.
+# Overrides: wider nodes for long control-plane IDs and print-friendly
+# cross-boundary edges.
+#
+# Semantic invariants (ID badges, anatomy, status suffixes, async dashes,
+# cross-boundary alerts) are not themeable.
+theme_version: "1.0"
+name: default
+extends: default
+
+palette:
+  system_boundary: {fill: "#F8FAFC", stroke: "#94A3B8", text: "#1E293B", border_width: 1.5}
+  container: {fill: "#EFF6FF", stroke: "#60A5FA", text: "#1D4ED8", border_width: 1.5}
+  datastore: {fill: "#EEF2FF", stroke: "#818CF8", text: "#3730A3", border_width: 1.5}
+  queue: {fill: "#FFF1F2", stroke: "#FB7185", text: "#BE123C", border_width: 1.5}
+  cache: {fill: "#F0FDFA", stroke: "#2DD4BF", text: "#0F766E", border_width: 1.5}
+  component: {fill: "#F8FAFC", stroke: "#38BDF8", text: "#0369A1", border_width: 1.25}
+  external: {fill: "#E2E8F0", stroke: "#94A3B8", text: "#334155", border_width: 1.5}
+  person_internal: {fill: "#EFF6FF", stroke: "#60A5FA", text: "#1D4ED8", border_width: 1.5}
+  person_external: {fill: "#FFFBEB", stroke: "#FBBF24", text: "#B45309", border_width: 1.5}
+  deprecated: {fill: "#F8FAFC", stroke: "#CBD5E1", text: "#64748B", border_width: 1.5}
+  cross_boundary: {stroke: "#DC2626", text: "#DC2626", width: 2}
+
+typography:
+  font_family: ["Inter", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"]
+  title_size: 14
+  body_size: 12
+  code_size: 11
+  title_weight: 700
+
+layout:
+  node_width: 340
+  node_height: 100
+  gap_x: 40
+  gap_y: 60
+  boundary_padding: 40
+  outside_x: 680
+  outside_gap: 60
+  max_layer_width: 1600
+  outer_max_height: 1200
+  label_max_chars: 36
+  label_max_lines: 3
+  label_max_action_chars: 72
+
+edges:
+  routing: orthogonal
+  rounded: true
+  sync_arrow: filled
+  async_arrow: open
+  async_dash: "4 2"
+
+shapes:
+  container: rounded_rectangle
+  datastore: cylinder
+  queue: hexagon
+  cache: cylinder
+  component: rounded_rectangle
+  external: rounded_rectangle
+  person: actor
+  system_boundary: boundary
+
+canvas:
+  background: "#F8FAFC"

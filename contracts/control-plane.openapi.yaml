@@ -1,0 +1,553 @@
+openapi: 3.1.0
+info:
+  title: Open Standards Data Platform Control Plane API
+  version: 0.1.0
+  description: >-
+    Design contract for the multi-product control plane. Human users
+    authenticate with OIDC user tokens; system tasks execute under
+    product-aligned service principals. Authorisation is derived from OIDC
+    security groups mapped to versioned project profiles. This contract is a
+    baseline for Stage 1-2 implementation.
+servers:
+  - url: http://127.0.0.1:8100
+    description: Loopback reference endpoint (planned)
+security:
+  - oidcBearer: []
+tags:
+  - name: health
+  - name: projects
+  - name: workspaces
+  - name: assets
+  - name: deployments
+  - name: git
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /api/v1/projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      responses:
+        "200":
+          description: Projects visible to the caller
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [projects]
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectCreate"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/projects/{projectId}/workspaces:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      tags: [workspaces]
+      operationId: listWorkspaces
+      responses:
+        "200":
+          description: Workspaces in the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [workspaces]
+      operationId: createWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceCreate"
+      responses:
+        "201":
+          description: Workspace created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/workspaces/{workspaceId}/assets:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    get:
+      tags: [assets]
+      operationId: listAssets
+      responses:
+        "200":
+          description: Assets in the workspace
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Asset"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [assets]
+      operationId: createAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Asset"
+      responses:
+        "201":
+          description: Asset definition created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/workspaces/{workspaceId}/deployments:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      tags: [deployments]
+      operationId: requestDeployment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeploymentRequest"
+      responses:
+        "202":
+          description: Deployment request accepted for deterministic planning and optional apply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/deployments/{deploymentId}:
+    parameters:
+      - name: deploymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    get:
+      tags: [deployments]
+      operationId: getDeployment
+      responses:
+        "200":
+          description: Deployment plan, status and audit metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/project-syncs:
+    post:
+      tags: [git]
+      operationId: syncProjectFromGit
+      description: >-
+        Import a declarative project manifest from GitHub or a similar Git
+        provider at a pinned ref/commit and optionally request a plan or apply.
+        Git provider credentials and webhook secrets are referenced through
+        configured connections, never stored in project manifests.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectSyncRequest"
+      responses:
+        "202":
+          description: Git project sync accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectSync"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/v1/git/webhooks/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [github, gitlab, generic]
+      - name: X-Hub-Signature-256
+        in: header
+        required: false
+        description: HMAC signature header used by GitHub-compatible providers.
+        schema:
+          type: string
+    post:
+      tags: [git]
+      operationId: receiveGitWebhook
+      security: []
+      description: >-
+        Receive a signed push or pull-request webhook from a Git provider.
+        Signature verification; unsigned or replayed events are rejected. The
+        endpoint only enqueues a commit-pinned sync or plan request.
+      responses:
+        "202":
+          description: Webhook accepted for commit-pinned sync
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+components:
+  securitySchemes:
+    oidcBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        OIDC access token for a human user or a product service principal.
+        Group and audience claims are mapped to project profiles; mutations
+        record both initiator and executed-as identities.
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Security group or project profile does not permit the action
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Resource already exists
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ValidationError:
+      description: Contract or policy validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        version:
+          type: string
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+    Project:
+      type: object
+      additionalProperties: false
+      required: [id, name, owner, projectProfile]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        owner:
+          type: string
+        projectProfile:
+          type: string
+        workspaceIds:
+          type: array
+          items:
+            type: string
+        source:
+          $ref: "#/components/schemas/ProjectSource"
+    ProjectSource:
+      type: object
+      additionalProperties: false
+      required: [provider, repository, manifestPath]
+      properties:
+        provider:
+          type: string
+          enum: [github, gitlab, generic]
+        repository:
+          type: string
+        manifestPath:
+          type: string
+        defaultBranch:
+          type: string
+        lastSyncedCommit:
+          type: string
+    ProjectSyncRequest:
+      type: object
+      additionalProperties: false
+      required: [provider, repository, ref, manifestPath, action]
+      properties:
+        provider:
+          type: string
+          enum: [github, gitlab, generic]
+        repository:
+          type: string
+        ref:
+          type: string
+          description: Branch, tag or commit SHA; the resolved commit SHA is pinned for deployment.
+        manifestPath:
+          type: string
+        action:
+          type: string
+          enum: [sync, plan, apply]
+        rationale:
+          type: string
+    ProjectSync:
+      type: object
+      additionalProperties: false
+      required: [id, provider, repository, commitSha, action, status, createdAt]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        provider:
+          type: string
+          enum: [github, gitlab, generic]
+        repository:
+          type: string
+        commitSha:
+          type: string
+        manifestPath:
+          type: string
+        action:
+          type: string
+          enum: [sync, plan, apply]
+        status:
+          type: string
+          enum: [queued, syncing, synced, planned, applied, failed]
+        createdAt:
+          type: string
+          format: date-time
+        deploymentId:
+          type: string
+    ProjectCreate:
+      type: object
+      additionalProperties: false
+      required: [name, owner, projectProfile]
+      properties:
+        name:
+          type: string
+        owner:
+          type: string
+        projectProfile:
+          type: string
+    Workspace:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, name, environment, logicalIsolation]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        name:
+          type: string
+        environment:
+          type: string
+        logicalIsolation:
+          type: boolean
+        deploymentTargetId:
+          type: string
+    WorkspaceCreate:
+      type: object
+      additionalProperties: false
+      required: [name, environment, logicalIsolation]
+      properties:
+        name:
+          type: string
+        environment:
+          type: string
+        logicalIsolation:
+          type: boolean
+        deploymentTargetId:
+          type: string
+    Asset:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - kind
+        - workspaceId
+        - owner
+        - classification
+        - freshnessSla
+        - schemaVersion
+        - contract
+        - projectProfile
+        - servicePrincipal
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        kind:
+          type: string
+          enum: [database, stream, logging, report, web_interface, pipeline, component, agent_tool]
+        workspaceId:
+          type: string
+        owner:
+          type: string
+        classification:
+          type: string
+          enum: [public, internal, confidential, restricted]
+        freshnessSla:
+          type: string
+        schemaVersion:
+          type: string
+        contract:
+          type: string
+        projectProfile:
+          type: string
+        servicePrincipal:
+          type: string
+        configuration:
+          type: object
+    DeploymentRequest:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [plan, apply, rollback]
+        targetRevision:
+          type: string
+        rationale:
+          type: string
+    Deployment:
+      type: object
+      additionalProperties: false
+      required: [id, workspaceId, action, status, initiator, createdAt]
+      properties:
+        id:
+          type: string
+        workspaceId:
+          type: string
+        action:
+          type: string
+          enum: [plan, apply, rollback]
+        status:
+          type: string
+          enum: [queued, planning, planned, awaiting_approval, applying, applied, failed, rolled_back]
+        initiator:
+          type: string
+        executedAs:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        planHash:
+          type: string
+        summary:
+          type: string
+        sourceCommit:
+          type: string
+        sourceRepository:
+          type: string
+        sourceManifestPath:
+          type: string

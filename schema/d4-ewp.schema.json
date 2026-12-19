@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-ewp.schema.json",
+  "title": "D4 Engineering Work Packages (ewp_version 1.0)",
+  "description": "Bounded, traceable engineering work referencing stable D4 architecture and contract identities. EWPs are a separate artifact; the .arch.yaml sidecar schema is unchanged.",
+  "type": "object",
+  "required": [
+    "ewp_version",
+    "packages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ewp_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/package"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^EWP-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"
+    },
+    "contractId": {
+      "type": "string",
+      "pattern": "^CONTRACT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "architectureId": {
+      "type": "string",
+      "pattern": "^(SYS-[A-Z0-9]+(-[A-Z0-9]+)*|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+\\.CMP-[A-Z0-9-]+|EXT-[A-Z0-9]+(-[A-Z0-9]+)*|PER-[A-Z0-9]+(-[A-Z0-9]+)*|REL-[A-Z0-9]+(-[A-Z0-9]+)*)$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "in-progress",
+            "done",
+            "blocked"
+          ]
+        },
+        "acceptance": {
+          "type": "string"
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^AC-[0-9]{2}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "type": "string",
+          "enum": [
+            "test",
+            "lint",
+            "contract",
+            "manual",
+            "ci"
+          ]
+        }
+      }
+    },
+    "evidenceRequirement": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EVR-[0-9]{2}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "test",
+            "lint",
+            "contract",
+            "scan",
+            "manual",
+            "ci"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "deny": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write",
+                  "run-tests",
+                  "run-lint",
+                  "deploy",
+                  "delete",
+                  "network"
+                ]
+              }
+            },
+            "deny": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write",
+                  "run-tests",
+                  "run-lint",
+                  "deploy",
+                  "delete",
+                  "network"
+                ]
+              }
+            }
+          }
+        },
+        "enforcement": {
+          "type": "string",
+          "enum": [
+            "declarative"
+          ],
+          "default": "declarative",
+          "description": "Declarative only in v1.4; execution enforcement is v1.6."
+        },
+        "approvals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required_for": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write",
+                  "run-tests",
+                  "run-lint",
+                  "deploy",
+                  "delete",
+                  "network"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "systems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/architectureId"
+          },
+          "uniqueItems": true
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/architectureId"
+          },
+          "uniqueItems": true
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/architectureId"
+          },
+          "uniqueItems": true
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/architectureId"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status",
+        "owner",
+        "created",
+        "updated",
+        "intent",
+        "architecture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "approved",
+            "in-progress",
+            "completed",
+            "rejected"
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created": {
+          "$ref": "#/$defs/date"
+        },
+        "updated": {
+          "$ref": "#/$defs/date"
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "$ref": "#/$defs/architecture"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contractId"
+          },
+          "uniqueItems": true
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          }
+        },
+        "evidence_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRequirement"
+          }
+        },
+        "permissions": {
+          "$ref": "#/$defs/permissions"
+        },
+        "plan_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rejection_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "actor",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved",
+                  "in-progress",
+                  "completed",
+                  "rejected"
+                ]
+              },
+              "to": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "approved",
+                  "in-progress",
+                  "completed",
+                  "rejected"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approval": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "to": {
+                      "const": "rejected"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rejected"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rejection_reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "approved",
+                  "in-progress",
+                  "completed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "acceptance_criteria",
+              "evidence_requirements"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+# D4 evidence record template (evidence_version 1.0).
+#
+# Copy to `docs/planning/<slug>.evidence.yaml` and replace the placeholders.
+# Local artifact `path` values are relative to this evidence file, not the repo
+# root. For an evidence file in `docs/planning/`, use `../spikes/...` or
+# `../../apps/...` for repository files. `d4 evidence record` computes these
+# paths and hashes for you.
+# Validate with:
+#   python3 tools/d4.py evidence validate --evidence <file> \
+#     --arch system.arch.yaml --ewp <file.ewp.yaml> --contracts d4.contracts.yaml
+evidence_version: "1.0"
+
+records:
+  - id: EVD-{{SLUG}}-01
+    type: test              # test | lint | contract | scan | manual | ci
+    status: pass            # pass | fail | partial | not-applicable
+    subject:
+      architecture:
+        - SYS-{{NAME}}.CNT-{{CONTAINER}}
+      ewp:
+        - EWP-{{SLUG}}-01
+      contracts:
+        - CONTRACT-{{SLUG}}
+    command: "{{exact command}}"
+    result: "{{observed result}}"
+    provenance:
+      # For a script verifier: tool: compose/verify-registry.sh
+      # and tool_version: "git:<short-sha>" or "script-YYYY-MM-DD".
+      tool: "{{tool}}"
+      tool_version: "{{version}}"
+      generated_at: "{{YYYY-MM-DDTHH:MM:SSZ}}"
+      sidecar_sha256: "{{64-hex}}"
+    artifacts:
+      - path: "artifacts/{{artifact}}"
+        sha256: "{{64-hex}}"
+        description: "{{what the artifact proves}}"
+    notes: "{{caveats}}"

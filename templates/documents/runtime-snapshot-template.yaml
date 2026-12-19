@@ -1,0 +1,42 @@
+# D4 runtime snapshot template (runtime_version 1.0).
+#
+# Copy to `runtime.yaml` (or `<system>.runtime.yaml`) and populate it from an
+# external collector. D4 validates and compares snapshots; it never collects
+# live runtime data. Validate with:
+#   python3 tools/d4.py runtime validate --runtime runtime.yaml \
+#     --arch system.arch.yaml --contracts d4.contracts.yaml
+runtime_version: "1.0"
+system: SYS-{{SYSTEM}}
+environment: "{{production|staging|development}}"
+collected_at: "{{2026-01-01T00:00:00Z}}"
+source:
+  tool: "{{collector name}}"
+  version: "{{collector version}}"
+  notes: "{{optional collector/mapping note; e.g. technology omitted because the inventory has no mapping}}"
+
+components:
+  - id: SYS-{{SYSTEM}}.CNT-{{CONTAINER}}
+    name: "{{Container name}}"
+    version: "{{observed version}}"
+    instances: 1
+    status: running       # running | degraded | stopped | unknown
+    observed_at: "{{2026-01-01T00:00:00Z}}"
+    technology: "{{declared tech_stack value}}"
+    attributes: {}
+  - id: SYS-{{SYSTEM}}.CNT-{{CONTAINER}}.CMP-{{COMPONENT}}
+    name: "{{Component name}}"
+    version: "{{observed version}}"
+    instances: 1
+    status: running
+    technology: "{{declared tech_stack value}}"
+
+dependencies:
+  - source: SYS-{{SYSTEM}}.CNT-{{CONTAINER}}.CMP-{{COMPONENT}}
+    target: SYS-{{SYSTEM}}.CNT-{{TARGET}}
+    protocol: "{{SQL / TLS}}"
+    observed_at: "{{2026-01-01T00:00:00Z}}"
+
+contracts:
+  - id: CONTRACT-{{SLUG}}
+    version: "{{observed version}}"
+    observed_at: "{{2026-01-01T00:00:00Z}}"

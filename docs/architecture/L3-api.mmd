@@ -1,0 +1,48 @@
+%% d4-generated: model-sha256=92065e6877d80f599bd76ebd42bcb84d35ae3a2cbfb7616ff1ea7b12b62f830b sidecar-sha256=eb2237259b5e9fe264e927d37b4a3decd8b3b138fd91b19691dfc2a401bb7a12 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=mermaid generator=d4-compiler/2.6.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  subgraph SYS_CONTROL_PLANE_CNT_API["[SYS-CONTROL-PLANE.CNT-API] Control Plane API"]
+    SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT]</code><br/><b>Audit and Telemetry Emitter (planned)</b><br/><i>[Component: library; Python 3.12, OpenTelemetry SDK]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]</code><br/><b>Project, Workspace and Asset Catalog (planned)</b><br/><i>[Component: module; Python 3.12, Pydantic]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset Contract Validator (planned)</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code><br/><b>Deployment and Approval API (planned)</b><br/><i>[Component: module; Python 3.12, FastAPI]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code><br/><b>Git Project Manifest Sync (planned)</b><br/><i>[Component: module; Python 3.12, Git provider REST API, HMAC webhook verification]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine (planned)</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
+  end
+  EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
+  EXT_GIT["<code>[EXT-GIT]</code><br/><b>Git Provider (GitHub or similar)</b><br/><i>[External System]</i><br/>🏷️ Standards: Git, GitHub App / signed webhooks, OIDC"]:::external
+  EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
+  SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI (planned)</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
+  SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store (planned)</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
+  class SYS_CONTROL_PLANE_CNT_API sysBoundary
+  style SYS_CONTROL_PLANE_CNT_API fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  EXT_GIT -->|"[REL-GIT-API-01]<br/>🔒 Deliver signed push and<br/>pull-request webhook events (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC
+  linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT -.->|"[REL-API-DATAPLATFORM-01]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
+  linkStyle 1 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT -->|"[REL-API-DB-03]<br/>Persist immutable audit records and<br/>indexes (PostgreSQL wire protocol /…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG -->|"[REL-API-API-01]<br/>Validate asset definitions against<br/>kind schemas (In-process)"| SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS
+  SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG -->|"[REL-API-DB-01]<br/>Persist and query projects,<br/>workspaces, assets, links and…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-03]<br/>Record deployment, approval and<br/>rollback events (In-process)"| SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT
+  SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-02]<br/>Request deployment policy evaluation<br/>and approval decision (In-process)"| SYS_CONTROL_PLANE_CNT_API_CMP_POLICY
+  SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-04]<br/>Resolve effective permissions for<br/>the user and product service…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC
+  SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-DB-02]<br/>Persist deployment jobs, approvals<br/>and rollback records (PostgreSQL…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-GIT-01]<br/>🔒 Fetch project manifests at a<br/>pinned commit and open reviewable…"| EXT_GIT
+  linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-API-05]<br/>Import validated project manifests<br/>into the catalog at a pinned commit…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
+  SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-DB-04]<br/>Store Git connection metadata,<br/>webhook delivery receipts and synce…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_RBAC -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
+  linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-04]<br/>Request plans, apply/rollback and…"| SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-03]<br/>Read effective project profiles,<br/>group mappings and principal…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC

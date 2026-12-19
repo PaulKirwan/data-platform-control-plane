@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-policy.schema.json",
+  "title": "D4 governance policy (policy_version 1.0)",
+  "description": "Risk tiers, system assignments, and tier conformance requirements for D4 v2.0 operational conformance. v2.2 adds optional per-code (max_warnings_by_code) and per-section (max_section_warnings) warning budgets; sidecars and assurance reports remain unchanged; policy is a separate versioned artifact.",
+  "type": "object",
+  "required": ["policy_version", "default_tier", "tiers"],
+  "additionalProperties": false,
+  "properties": {
+    "policy_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "default_tier": {"$ref": "#/$defs/tierName"},
+    "tiers": {
+      "type": "object",
+      "required": ["low", "medium", "high", "critical"],
+      "additionalProperties": false,
+      "properties": {
+        "low": {"$ref": "#/$defs/tier"},
+        "medium": {"$ref": "#/$defs/tier"},
+        "high": {"$ref": "#/$defs/tier"},
+        "critical": {"$ref": "#/$defs/tier"}
+      }
+    },
+    "systems": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/system"},
+      "default": []
+    }
+  },
+  "$defs": {
+    "tierName": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "sectionName": {
+      "type": "string",
+      "enum": [
+        "scan",
+        "contracts",
+        "ewp",
+        "evidence",
+        "execution",
+        "drift",
+        "diff",
+        "registry"
+      ]
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required_sections": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sectionName"},
+          "uniqueItems": true,
+          "default": []
+        },
+        "max_errors": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "max_warnings": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "default": null
+        },
+        "max_warnings_by_code": {
+          "type": "object",
+          "propertyNames": {"pattern": "^D4-G[0-9]{3}$"},
+          "additionalProperties": {"type": "integer", "minimum": 0},
+          "default": {}
+        },
+        "max_section_warnings": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/sectionName"},
+          "additionalProperties": {"type": "integer", "minimum": 0},
+          "default": {}
+        },
+        "max_snapshot_age_hours": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "default": null
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "required": ["id", "tier"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^SYS-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "tier": {"$ref": "#/$defs/tierName"},
+        "owner": {"type": "string"},
+        "rationale": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

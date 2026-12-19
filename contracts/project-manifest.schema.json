@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/project-manifest.schema.json",
+  "title": "Control Plane Project Manifest",
+  "description": "Declarative Git-hosted project definition consumed by Git Project Manifest Sync. A project and its workspaces/assets can be deployed from GitHub or a similar Git provider by pinning a commit SHA, running policy/contract validation and planning through the control plane. No secrets are stored in the manifest; service principals are referenced by name and resolved from the identity provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {
+      "const": "control-plane.data-platform/v1alpha1"
+    },
+    "kind": {
+      "const": "Project"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,62}$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectProfile", "workspaces"],
+      "properties": {
+        "projectProfile": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Default minimum project profile for project access; security groups are mapped to profiles in the control plane."
+        },
+        "servicePrincipals": {
+          "type": "array",
+          "description": "Product-aligned service principals required by the project; credentials are never stored in Git.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "purpose", "projectProfile"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,62}$"
+              },
+              "purpose": {
+                "type": "string",
+                "enum": ["deploy", "runtime", "serve", "custom"]
+              },
+              "projectProfile": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "workspaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "environment", "assets"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,62}$"
+              },
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "deploymentTarget": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Logical or physical deployment target reference; absent means the default logical target."
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "$ref": "asset.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

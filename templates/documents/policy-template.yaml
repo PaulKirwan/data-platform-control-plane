@@ -1,0 +1,62 @@
+# D4 governance policy template (policy_version 1.0).
+#
+# Copy to `d4.policy.yaml`, replace placeholders, and tune tier requirements to
+# your organization's risk appetite. `d4 conformance` evaluates existing
+# assurance reports against this policy; D4 does not re-run validators or
+# remediate findings.
+#
+# Validate with:
+#   python3 tools/d4.py policy validate --policy d4.policy.yaml
+policy_version: "1.0"
+
+default_tier: "{{low|medium|high|critical}}"
+
+tiers:
+  low:
+    required_sections: []
+    max_errors: 0
+    max_warnings: null
+    max_snapshot_age_hours: null
+  medium:
+    required_sections:
+      - scan
+      - contracts
+    max_errors: 0
+    max_warnings: 25
+    max_snapshot_age_hours: null
+  high:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 5
+    # Optional v2.2 scoped budgets: cap warnings by diagnostic code and by
+    # assurance section so known debt in one category cannot hide a new
+    # warning in another. Omit both keys to use the total budget only.
+    max_warnings_by_code:
+      D4-G0xx: 0  # "{{diagnostic code}}: {{budget}}"
+    max_section_warnings:
+      contracts: 0  # "{{assurance section}}: {{budget}}"
+    max_snapshot_age_hours: 24
+  critical:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 0
+    max_snapshot_age_hours: 4
+
+systems:
+  - id: SYS-{{NAME}}
+    tier: "{{low|medium|high|critical}}"
+    owner: "{{owner-team}}"
+    rationale: "{{why this system has this risk tier}}"
+    notes: "{{optional context}}"

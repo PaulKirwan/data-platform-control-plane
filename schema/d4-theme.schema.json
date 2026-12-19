@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-theme.schema.json",
+  "title": "D4 diagram theme (theme_version 1.0)",
+  "description": "Project theme for D4 diagram rendering. Semantic visual invariants remain normative; this schema validates presentation tokens only.",
+  "type": "object",
+  "required": ["theme_version", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "theme_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extends": {
+      "type": "string",
+      "enum": ["default"]
+    },
+    "palette": {
+      "$ref": "#/$defs/palette"
+    },
+    "typography": {
+      "$ref": "#/$defs/typography"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    },
+    "edges": {
+      "$ref": "#/$defs/edges"
+    },
+    "shapes": {
+      "$ref": "#/$defs/shapes"
+    },
+    "canvas": {
+      "$ref": "#/$defs/canvas"
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "nodeStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fill": {"$ref": "#/$defs/color"},
+        "stroke": {"$ref": "#/$defs/color"},
+        "text": {"$ref": "#/$defs/color"},
+        "border_width": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "crossBoundaryStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stroke": {"$ref": "#/$defs/color"},
+        "text": {"$ref": "#/$defs/color"},
+        "width": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system_boundary": {"$ref": "#/$defs/nodeStyle"},
+        "container": {"$ref": "#/$defs/nodeStyle"},
+        "datastore": {"$ref": "#/$defs/nodeStyle"},
+        "queue": {"$ref": "#/$defs/nodeStyle"},
+        "cache": {"$ref": "#/$defs/nodeStyle"},
+        "component": {"$ref": "#/$defs/nodeStyle"},
+        "external": {"$ref": "#/$defs/nodeStyle"},
+        "person_internal": {"$ref": "#/$defs/nodeStyle"},
+        "person_external": {"$ref": "#/$defs/nodeStyle"},
+        "deprecated": {"$ref": "#/$defs/nodeStyle"},
+        "cross_boundary": {"$ref": "#/$defs/crossBoundaryStyle"}
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font_family": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "title_size": {"type": "number", "exclusiveMinimum": 0},
+        "body_size": {"type": "number", "exclusiveMinimum": 0},
+        "code_size": {"type": "number", "exclusiveMinimum": 0},
+        "title_weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900,
+          "multipleOf": 100
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node_width": {"type": "number", "minimum": 1},
+        "node_height": {"type": "number", "minimum": 1},
+        "gap_x": {"type": "number", "minimum": 0},
+        "gap_y": {"type": "number", "minimum": 0},
+        "boundary_padding": {"type": "number", "minimum": 0},
+        "outside_x": {"type": "number", "minimum": 0},
+        "outside_gap": {"type": "number", "minimum": 0},
+        "max_layer_width": {"type": "number", "minimum": 1},
+        "outer_max_height": {"type": "number", "minimum": 1},
+        "display_width": {"type": "number", "minimum": 0},
+        "label_max_chars": {"type": "integer", "minimum": 8},
+        "label_max_lines": {"type": "integer", "minimum": 1},
+        "label_max_action_chars": {"type": "integer", "minimum": 8}
+      }
+    },
+    "edges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "routing": {"type": "string", "enum": ["orthogonal", "straight"]},
+        "rounded": {"type": "boolean"},
+        "sync_arrow": {"type": "string", "enum": ["filled", "open"]},
+        "async_arrow": {"type": "string", "enum": ["open"]},
+        "async_dash": {"type": "string", "minLength": 1}
+      }
+    },
+    "shapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container": {
+          "type": "string",
+          "enum": ["rounded_rectangle", "rectangle"]
+        },
+        "datastore": {
+          "type": "string",
+          "enum": ["cylinder", "rectangle"]
+        },
+        "queue": {
+          "type": "string",
+          "enum": ["hexagon", "rectangle"]
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["cylinder", "rectangle"]
+        },
+        "component": {
+          "type": "string",
+          "enum": ["rectangle", "rounded_rectangle"]
+        },
+        "external": {
+          "type": "string",
+          "enum": ["rectangle", "rounded_rectangle"]
+        },
+        "person": {
+          "type": "string",
+          "enum": ["actor", "rectangle"]
+        },
+        "system_boundary": {
+          "type": "string",
+          "enum": ["boundary", "rounded_rectangle"]
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {"$ref": "#/$defs/color"}
+      }
+    }
+  }
+}

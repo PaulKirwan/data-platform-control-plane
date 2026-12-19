@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/asset.schema.json",
+  "title": "Control Plane Asset Definition",
+  "description": "Common contract for assets authored in a control-plane workspace. Asset-kind-specific adapters extend this shape in later stages; every asset must declare ownership, classification, freshness, schema version, plan/profile policy and product identity bindings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "workspaceId",
+    "owner",
+    "classification",
+    "freshnessSla",
+    "schemaVersion",
+    "contract",
+    "projectProfile",
+    "servicePrincipal"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,62}$",
+      "description": "Stable workspace-scoped asset identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "database",
+        "stream",
+        "logging",
+        "report",
+        "web_interface",
+        "pipeline",
+        "component",
+        "agent_tool"
+      ]
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"]
+    },
+    "freshnessSla": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Maximum acceptable staleness, for example '5 minutes' or 'daily 06:00 UTC'."
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "contract": {
+      "type": "string",
+      "minLength": 1,
+      "description": "D4 contract ID describing the interface or data contract for this asset."
+    },
+    "projectProfile": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Minimum project profile required to view or manage this asset."
+    },
+    "servicePrincipal": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Product-aligned service principal identity used by scheduled/system tasks; multiple principals may be bound at project scope."
+    },
+    "configuration": {
+      "type": "object",
+      "description": "Kind-specific desired state interpreted by the matching deployment adapter."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quarantine": {
+          "type": "string",
+          "description": "Target for rejected or malformed records."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "targetAssetId"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["source", "destination"]
+        },
+        "targetAssetId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,62}$"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

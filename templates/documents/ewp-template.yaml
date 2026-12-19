@@ -1,0 +1,57 @@
+# D4 Engineering Work Package template (ewp_version 1.0).
+#
+# Copy to `docs/planning/<slug>.ewp.yaml` and replace the placeholders.
+# Validate with:
+#   python3 tools/d4.py ewp validate --ewp <file> --arch system.arch.yaml \
+#     --contracts d4.contracts.yaml
+ewp_version: "1.0"
+
+packages:
+  - id: EWP-{{SLUG}}-01
+    title: "{{Bounded change title}}"
+    status: draft            # draft | approved | in-progress | completed | rejected
+    owner: "{{team-name}}"
+    created: "{{YYYY-MM-DD}}"
+    updated: "{{YYYY-MM-DD}}"
+    intent: |
+      {{What problem must be solved, and why is this bounded?}}
+    architecture:
+      systems:
+        - SYS-{{NAME}}
+      containers:
+        - SYS-{{NAME}}.CNT-{{CONTAINER}}
+      components: []
+      relationships: []
+    constraints:
+      - "{{What must not change or be violated}}"
+    contracts:
+      - CONTRACT-{{SLUG}}
+    tasks:
+      - id: T-01
+        title: "{{Task}}"
+        status: todo
+        acceptance: "{{How the task is accepted}}"
+    acceptance_criteria:
+      - id: AC-01
+        text: "{{What constitutes success}}"
+        verification: test   # test | lint | contract | manual | ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "{{What evidence is required}}"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "{{repo}}"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+        deny:
+          - "**/secrets/**"
+      actions:
+        allow: [read, write, run-tests]
+        deny: [deploy, delete]
+    plan_refs:
+      - "{{tracker-id}}"

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/d4-docs/schema/d4-runtime.schema.json",
+  "title": "D4 runtime snapshot (runtime_version 1.0)",
+  "description": "Point-in-time observations collected by external tools and ingested by D4 v1.7. D4 validates and compares snapshots; it never collects live runtime data.",
+  "type": "object",
+  "required": ["runtime_version", "environment", "collected_at", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "runtime_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "system": {
+      "type": "string",
+      "pattern": "^SYS-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "environment": {"type": "string", "minLength": 1},
+    "collected_at": {"type": "string", "format": "date-time"},
+    "source": {
+      "type": "object",
+      "required": ["tool"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/component"}
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/dependency"}
+    },
+    "contracts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/contract"}
+    }
+  },
+  "$defs": {
+    "componentId": {
+      "type": "string",
+      "pattern": "^(SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+\\.CMP-[A-Z0-9-]+)$"
+    },
+    "endpointId": {
+      "type": "string",
+      "pattern": "^(SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+|SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+\\.CMP-[A-Z0-9-]+|EXT-[A-Z0-9]+(-[A-Z0-9]+)*|PER-[A-Z0-9]+(-[A-Z0-9]+)*)$"
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/componentId"},
+        "name": {"type": "string"},
+        "version": {"type": "string"},
+        "instances": {"type": "integer", "minimum": 0},
+        "status": {
+          "type": "string",
+          "enum": ["running", "degraded", "stopped", "unknown"]
+        },
+        "observed_at": {"type": "string", "format": "date-time"},
+        "technology": {"type": "string"},
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "required": ["source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"$ref": "#/$defs/endpointId"},
+        "target": {"$ref": "#/$defs/endpointId"},
+        "protocol": {"type": "string"},
+        "observed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["id", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CONTRACT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "version": {"type": "string", "minLength": 1},
+        "observed_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

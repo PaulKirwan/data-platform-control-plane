@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PaulKirwan/d4-docs/main/schema/d4-arch.schema.json",
+  "title": "D4 sidecar (schema_version 1.0)",
+  "description": "JSON Schema for D4 .arch.yaml sidecars per specification.md v2.6.0 §2. Cross-field rules (unique IDs across the lint run, resolvable endpoints, no self-edges, status applicability, same-sidecar relationships, unique render_targets.output) are enforced by the compiler and linter.",
+  "type": "object",
+  "required": ["schema_version", "system"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "MAJOR.MINOR; a major mismatch MUST fail, a minor mismatch SHOULD warn",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "system": { "$ref": "#/$defs/system" }
+  },
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "idSYS": { "type": "string", "pattern": "^SYS-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+    "idCNT": { "type": "string", "pattern": "^SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+$" },
+    "idCMP": { "type": "string", "pattern": "^SYS-[A-Z0-9-]+\\.CNT-[A-Z0-9-]+\\.CMP-[A-Z0-9-]+$" },
+    "idEXT": { "type": "string", "pattern": "^EXT-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+    "idPER": { "type": "string", "pattern": "^PER-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+    "idREL": {
+      "type": "string",
+      "pattern": "^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"
+    },
+    "standards": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "planRefs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "status": { "enum": ["planned", "active", "deprecated"] },
+    "system": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idSYS" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "owner": { "type": "string" },
+        "standards": { "$ref": "#/$defs/standards" },
+        "render_targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/render_target" },
+          "uniqueItems": true
+        },
+        "containers": { "type": "array", "items": { "$ref": "#/$defs/container" } },
+        "externals": { "type": "array", "items": { "$ref": "#/$defs/external" } },
+        "persons": { "type": "array", "items": { "$ref": "#/$defs/person" } },
+        "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } }
+      }
+    },
+    "container": {
+      "type": "object",
+      "required": ["id", "name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idCNT" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "type": { "enum": ["service", "gateway", "ui", "database", "queue", "cache"] },
+        "tech_stack": { "$ref": "#/$defs/standards" },
+        "owner": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "standards": { "$ref": "#/$defs/standards" },
+        "plan_refs": { "$ref": "#/$defs/planRefs" },
+        "code_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "components": { "type": "array", "items": { "$ref": "#/$defs/component" } }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idCMP" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "type": { "enum": ["service", "module", "job", "library", "gateway"] },
+        "tech_stack": { "$ref": "#/$defs/standards" },
+        "owner": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "standards": { "$ref": "#/$defs/standards" },
+        "plan_refs": { "$ref": "#/$defs/planRefs" },
+        "code_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "external": {
+      "type": "object",
+      "required": ["id", "name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idEXT" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "type": { "enum": ["external_saas", "external_system"] },
+        "sla": { "type": "string" },
+        "owner": { "type": "string" },
+        "standards": { "$ref": "#/$defs/standards" },
+        "plan_refs": { "$ref": "#/$defs/planRefs" }
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": ["id", "name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idPER" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "type": { "enum": ["internal_person", "external_person"] },
+        "owner": { "type": "string" },
+        "standards": { "$ref": "#/$defs/standards" },
+        "plan_refs": { "$ref": "#/$defs/planRefs" }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["id", "source", "target", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idREL" },
+        "source": {
+          "anyOf": [
+            { "$ref": "#/$defs/idCNT" },
+            { "$ref": "#/$defs/idCMP" },
+            { "$ref": "#/$defs/idEXT" },
+            { "$ref": "#/$defs/idPER" }
+          ],
+          "description": "Resolvable CNT/CMP/EXT/PER ID in the same sidecar; SYS is not a valid endpoint"
+        },
+        "target": {
+          "anyOf": [
+            { "$ref": "#/$defs/idCNT" },
+            { "$ref": "#/$defs/idCMP" },
+            { "$ref": "#/$defs/idEXT" },
+            { "$ref": "#/$defs/idPER" }
+          ],
+          "description": "Resolvable CNT/CMP/EXT/PER ID in the same sidecar; SYS is not a valid endpoint"
+        },
+        "label": { "$ref": "#/$defs/name" },
+        "description": { "type": "string" },
+        "protocol": { "type": "string" },
+        "sync": { "type": "boolean" },
+        "data_classification": { "type": "string" },
+        "resilience": { "type": "string" },
+        "status": { "$ref": "#/$defs/status" },
+        "plan_refs": { "$ref": "#/$defs/planRefs" }
+      }
+    },
+    "render_target": {
+      "type": "object",
+      "required": ["format", "output", "zoom_level"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "enum": ["mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index"] },
+        "output": {
+          "type": "string",
+          "description": "Path relative to the sidecar directory, or a {docs}/... path resolved through d4.config.yaml docs_dir; unique within the sidecar",
+          "pattern": "^(\\{docs\\}/)?[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+        },
+        "zoom_level": { "enum": [1, 2, 3] },
+        "focus": {
+          "$ref": "#/$defs/idCNT",
+          "description": "Required for zoom_level 3, forbidden for levels 1 and 2"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "zoom_level": { "const": 3 } }, "required": ["zoom_level"] },
+          "then": { "required": ["focus"] }
+        },
+        {
+          "if": { "properties": { "zoom_level": { "enum": [1, 2] } }, "required": ["zoom_level"] },
+          "then": { "not": { "required": ["focus"] } }
+        }
+      ]
+    }
+  }
+}

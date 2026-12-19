@@ -1,0 +1,135 @@
+# Architecture Overview — Data Platform Control Plane
+
+The source of truth for this design is [`../../system.arch.yaml`](../../system.arch.yaml).
+Compiled views live under `docs/architecture/`; start with the generated
+[`index.md`](index.md) or read the rendered
+[`L2.md`](L2.md) container view and the component views
+[`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
+[`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
+
+> All control-plane components are currently `planned`. The D4 sidecar is the
+> architecture source of truth; the generated diagrams are compiled views.
+
+## System boundary
+
+`SYS-CONTROL-PLANE` (Data Platform Control Plane) is a separate system with
+its own D4 sidecar and repository. It composes governed data-product assets
+and deploys them onto the existing `EXT-DATA-PLATFORM` runtime:
+
+| Container | Type | Responsibility |
+| :--- | :--- | :--- |
+| `CNT-CANVAS` | `ui` | React/TypeScript SPA: drag-and-drop workspace canvas, deployment preview/audit view, project-profile view, typed API client. |
+| `CNT-API` | `service` | FastAPI service: project/workspace/asset catalog, security-group/project-profile RBAC, policy and approvals, contract validation, deployment API, audit/telemetry. |
+| `CNT-DEPLOYER` | `service` | Durable job worker, deterministic plan engine, apply/rollback executor, product service-principal broker and asset adapters (database adapter first). |
+| `CNT-DB` | `database` | PostgreSQL metadata store: versioned schema for catalog, profiles, principal bindings, deployments, approvals and audit index. |
+
+External systems are the platform OIDC identity provider (`EXT-IDP`), the
+existing Open Standards Data Platform (`EXT-DATA-PLATFORM`) and the
+organization Git provider (`EXT-GIT`: GitHub or a similar service hosting
+project manifests). Human actors are the Data Product Builder (`PER-BUILDER`)
+and Platform Approver (`PER-APPROVER`).
+
+`CNT-API.CMP-GITSYNC` connects the control plane to `EXT-GIT`: it verifies
+signed webhooks or polls configured repositories, imports declarative project
+manifests at a pinned commit SHA and can open reviewable pull requests for
+canvas-authored changes.
+
+## Multi-product model
+
+The control plane manages many products in one service:
+
+- **Project** — a product/initiative boundary with owner, project profile and
+  security-group assignments.
+- **Workspace** — an editable/deployable canvas inside a project, mapped to a
+  logical environment; may reference a deployment target.
+- **Asset** — a governed node on the workspace canvas. Supported kinds:
+  `database`, `stream`, `logging`, `report`, `web_interface`, `pipeline`,
+  `component`, `agent_tool`.
+- **Link** — a directed source/destination relationship between assets, with
+  protocol and data classification.
+- **Asset contract** — every asset declares owner, classification, freshness
+  SLA, schema version, contract ID, required project profile and a product
+  service principal (`contracts/asset.schema.json`).
+
+## Identity and access model
+
+Two principal planes are deliberately separated:
+
+1. **User identity** — humans authenticate through `EXT-IDP` using OIDC
+   Authorization Code + PKCE. The API validates bearer tokens and resolves
+   group/scope claims. User identity initiates and approves actions.
+2. **Product service principals** — scheduled/system tasks execute as
+   product-aligned service principals. A product may have several (for example
+   deploy, runtime and serve). Client-credentials tokens are obtained and used
+   only by the backend/deployer, never exposed in the browser. Audit records
+   keep both `initiator` and `executed_as`.
+
+Authorization is entirely server-side:
+
+```text
+OIDC security group / claim
+        ↓ mapping
+versioned project profile (collection of permissions)
+        ↓
+API/deployer permission check → allow or 403 + audit
+```
+
+## Deployment lifecycle
+
+1. The builder assembles assets and links in a workspace; the API validates
+   contracts, graph integrity and permissions before persisting.
+2. A deployment request creates a durable job. The deployer plans a
+   deterministic desired-vs-observed diff, policy checks it and stores the
+   plan hash.
+3. Required approvals are recorded with approver identity.
+4. Approved plans are applied idempotently in dependency order under the
+   product service principal, with rollback checkpoints.
+5. The first adapter targets databases (Unity Catalog / Iceberg REST). Later
+   adapters follow the same plan/apply/rollback pattern.
+
+## Deployable from GitHub or similar Git providers
+
+A project can be authored on the canvas or as a declarative manifest in Git
+(`contracts/project-manifest.schema.json`). The Git path is designed for
+GitOps-style review and reproducibility:
+
+1. `EXT-GIT` delivers a signed push/pull-request webhook, or the control plane
+   polls the configured repository when webhooks are unavailable.
+2. `CNT-API.CMP-GITSYNC` verifies the signature/replay window, resolves a
+   branch/tag to a **pinned commit SHA**, fetches the manifest path and records
+   the delivery/sync provenance.
+3. The manifest is validated against contracts and project profiles, imported
+   into the catalog at that commit, and can request a plan or apply through the
+   standard approval flow.
+4. Deployments and audit records retain repository, commit SHA and manifest
+   path. Provider credentials are referenced from a secret store and never
+   stored in the manifest, sidecar or browser.
+5. Canvas edits can generate a manifest and open a reviewable pull request via
+   the Git provider connection; direct canvas API edits remain possible where
+   policy allows and are still audited.
+
+## Isolation and deployment targets
+
+Logical security segregation per project/workspace is the starting point.
+Workspaces reference a deployment-target abstraction from the start so that
+multiple physical runtimes — for example multiple Kubernetes clusters or
+similar environments — can be added later without changing the asset or
+permission model. Physical isolation, quotas and cross-workspace approvals are
+staged in the plan.
+
+## Observability, audit and security baseline
+
+- Every mutation and deployment step produces an immutable audit record with
+  actor, principal, project profile, outcome and correlation ID.
+- OTLP logs, metrics and traces are emitted to the platform observability
+  pipeline; telemetry failures never block core mutations.
+- Authorization and IdP failures fail closed; secrets/credentials stay outside
+  the browser, sidecar and git.
+- Cross-boundary flows are marked in D4 with `data_classification` and
+  `resilience`, shown in red, and require security review.
+
+## Staged roadmap
+
+The detailed multi-stage plan is in
+[`../planning/control-plane-plan.md`](../planning/control-plane-plan.md) and the
+architectural choices are recorded in [`../decisions.md`](../decisions.md).
