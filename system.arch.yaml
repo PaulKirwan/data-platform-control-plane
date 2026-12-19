@@ -12,7 +12,7 @@ system:
     - "OpenTelemetry 1.x"
     - "JSON Schema 2020-12"
     - "PostgreSQL 16"
-    - "D4 2.6.0"
+    - "D4 2.9.0"
 
   render_targets:
     - format: "architecture-index"

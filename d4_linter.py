@@ -53,7 +53,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-VERSION = "2.6.0"
+VERSION = "2.9.0"
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 
@@ -948,14 +948,17 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
                 add("D4-L062", "warning",
                     f"{out_path}: effective body font size is "
                     f"{effective:.1f}px at display width {display_width} "
-                    f"(natural {canvas_width:.0f}px, scale {scale:.2f}); "
-                    "tighten the layout wrap or use a reader profile so "
-                    "text stays >= 9px", path)
+                    f"(natural {canvas_width:.0f}px including edge labels, "
+                    f"scale {scale:.2f}; geometry-based estimate); tighten "
+                    "the layout wrap or use a reader profile so text stays "
+                    ">= 9px", path)
     for severity, message in density_findings(
         int(level) if level in (1, 2, 3) else 2,
         len(expected_nodes), len(expected_rels),
         canvas_width, canvas_height,
         override=budget_override,
+        body_size=float((theme.get("typography") or {}).get(
+            "body_size", 12) or 12),
     ):
         add("D4-L057", severity, f"{out_path}: {message}", path)
 

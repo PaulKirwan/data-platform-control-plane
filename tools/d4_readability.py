@@ -36,10 +36,16 @@ def budget_for(level: int,
 def density_findings(level: int, node_count: int, edge_count: int,
                      width: Optional[int] = None,
                      height: Optional[int] = None,
-                     override: Optional[Dict[str, Any]] = None
+                     override: Optional[Dict[str, Any]] = None,
+                     body_size: float = 12.0
                      ) -> List[Tuple[str, str]]:
     """Return (severity, message) density findings for one view."""
     budget = budget_for(level, override)
+    # The hard viewport scales with the theme type scale (v2.7): a larger
+    # body size legitimately produces taller/wider views.
+    viewport_scale = body_size / 12.0
+    budget["hard_width"] = int(budget["hard_width"] * viewport_scale)
+    budget["hard_height"] = int(budget["hard_height"] * viewport_scale)
     findings: List[Tuple[str, str]] = []
     if node_count > budget["hard_nodes"]:
         findings.append(("error",

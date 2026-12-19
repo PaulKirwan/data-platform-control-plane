@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.6.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.9.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -66,12 +66,14 @@ from d4_model import (  # noqa: E402
     canonical_json,
     check_schema_version,
     collect_entities,
+    edge_compact_label_lines,
     edge_label,
     edge_label_lines,
     is_cross_boundary,
     load_sidecar_file,
     model_sha256,
     node_label,
+    EXTERNAL_TYPE_LABEL,
     node_parts,
     placeholder_count,
     provenance_header,
@@ -500,26 +502,43 @@ def _label_clears_segments(cx: float, cy: float, width: float, height: float,
     return True
 
 
-def choose_label_position(route, layout, width: float, height: float,
-                          placed: Sequence[Any] = (),
-                          segments: Sequence[Tuple[int, int, int, int]] = ()
-                          ) -> Tuple[float, float, float]:
-    """Pick a path point and offset that clears nodes, labels, and edges."""
-    points = [route.source_port, *route.points, route.target_port]
-    obstacles = [node.box for node in layout.nodes.values()
-                 if node.role != "boundary"] + list(placed)
+def _label_offsets(height: float, steps: int) -> List[float]:
+    offset_step = height / 2 + 6
+    offsets = [0.0]
+    for index in range(1, steps + 1):
+        offsets.extend([-index * offset_step, index * offset_step])
+    return offsets
+
+
+def _label_ratio_candidates() -> List[float]:
     candidates = [0.5]
     for index in range(1, 51):
         candidates.extend([0.5 - index * 0.01, 0.5 + index * 0.01])
-    offset_step = height / 2 + 6
-    offsets = [0.0]
-    for index in range(1, 9):
-        offsets.extend([-index * offset_step, index * offset_step])
+    return [ratio for ratio in candidates if 0.0 <= ratio <= 1.0]
 
-    def search(active_segments):
+
+def find_label_slot(route, layout, width: float, height: float,
+                    placed: Sequence[Any] = (),
+                    segments: Sequence[Tuple[int, int, int, int]] = (),
+                    offset_steps: int = 8
+                    ) -> Optional[Tuple[float, float, float]]:
+    """Find a label slot clearing every node and placed label (budget-aware
+    placement, v2.9).
+
+    Prefers slots that also clear nearby edge segments; returns None when
+    no candidate clears nodes and placed labels at this label size and
+    offset range, so the caller can retry with wider offsets or a smaller
+    label before degrading.
+    """
+    points = [route.source_port, *route.points, route.target_port]
+    node_boxes = [node.box for node in layout.nodes.values()
+                  if node.role != "boundary"]
+    obstacles = node_boxes + list(placed)
+    candidates = _label_ratio_candidates()
+    offsets = _label_offsets(height, offset_steps)
+
+    def search(active_segments, obstacles):
         for ratio in candidates:
-            if not 0.0 <= ratio <= 1.0:
-                continue
             x, y, dx, dy = _path_segment(points, ratio)
             if dy == 0 and dx != 0:
                 for offset in offsets:
@@ -547,14 +566,112 @@ def choose_label_position(route, layout, width: float, height: float,
                         return ratio, 0.0, offset
         return None
 
-    preferred = search(segments)
+    preferred = search(segments, obstacles)
     if preferred is not None:
         return preferred
-    # Edge-line avoidance is best-effort; never regress node/label clearance.
-    fallback = search(())
-    if fallback is not None:
-        return fallback
-    return 0.5, 0.0, 0.0
+    return search((), obstacles)
+
+
+def choose_label_position(route, layout, width: float, height: float,
+                          placed: Sequence[Any] = (),
+                          segments: Sequence[Tuple[int, int, int, int]] = (),
+                          offset_steps: int = 8
+                          ) -> Tuple[float, float, float, bool]:
+    """Pick a path point and offset that clears nodes, labels, and edges.
+
+    Returns ``(ratio, offset_x, offset_y, shared_anchor)``. The caller should
+    prefer the budget-aware ladder over this last-resort wrapper: it first
+    uses ``find_label_slot`` across label variants/offset ranges and only
+    falls back here when nothing clears nodes and placed labels.
+    """
+    points = [route.source_port, *route.points, route.target_port]
+    placed_boxes = list(placed)
+    candidates = _label_ratio_candidates()
+    offsets = _label_offsets(height, offset_steps)
+
+    slot = find_label_slot(route, layout, width, height, placed, segments,
+                           offset_steps)
+    if slot is not None:
+        return *slot, False
+
+    # Last resort (v2.6.1): never co-locate two labels on one anchor. Prefer
+    # a slot that still clears the labels placed so far even if it must
+    # cross a node; warn when even that is impossible.
+    def clears_placed(active_segments: Sequence[Any]):
+        for ratio in candidates:
+            x, y, dx, dy = _path_segment(points, ratio)
+            if dy == 0 and dx != 0:
+                for offset in offsets:
+                    cy = y + offset
+                    if (_label_clears(x, cy, width, height, placed_boxes)
+                            and _label_clears_segments(
+                                x, cy, width, height, active_segments)):
+                        return ratio, 0.0, offset
+            elif dx == 0 and dy != 0:
+                for offset in offsets:
+                    cx = x + offset
+                    if (_label_clears(cx, y, width, height, placed_boxes)
+                            and _label_clears_segments(
+                                cx, y, width, height, active_segments)):
+                        return ratio, offset, 0.0
+            else:
+                for offset in offsets:
+                    if (_label_clears(x + offset, y, width, height,
+                                      placed_boxes)
+                            and _label_clears_segments(
+                                x + offset, y, width, height, active_segments)):
+                        return ratio, offset, 0.0
+                    if (_label_clears(x, y + offset, width, height,
+                                      placed_boxes)
+                            and _label_clears_segments(
+                                x, y + offset, width, height, active_segments)):
+                        return ratio, 0.0, offset
+        return None
+
+    shared = clears_placed(())
+    if shared is not None:
+        return *shared, False
+    return 0.5, 0.0, 0.0, True
+
+
+def place_edge_label(route, layout,
+                     full_lines: List[str], compact_lines: List[str],
+                     placed_labels: Sequence[Any],
+                     other_segments: Sequence[Tuple[int, int, int, int]],
+                     body_scale: float
+                     ) -> Tuple[List[str], float, float, float, bool]:
+    """Budget-aware label placement ladder (v2.9, contract §7.3).
+
+    Tries, in order: the full label at the standard offset range, the full
+    label at a wider range, the compact ID-only label at the standard range,
+    the compact label at the wider range. Every rung guarantees clearance of
+    all nodes and placed labels (and prefers edge-segment clearance). Only
+    when all rungs fail does it fall back to the last-resort position and
+    report ``degraded=True`` so the caller can warn.
+
+    Returns ``(label_lines, ratio, offset_x, offset_y, degraded)``.
+    """
+    def slot(lines: List[str], steps: int):
+        width = max(len(line) for line in lines) * 6.5 * body_scale
+        height = len(lines) * 16 * body_scale
+        max_shift = max(width, height) + steps * (height / 2 + 6) + 20
+        nearby = _segments_near(route, other_segments, max_shift)
+        found = find_label_slot(
+            route, layout, width, height, placed_labels, nearby,
+            offset_steps=steps)
+        return found, width, height, nearby
+
+    for lines, steps in ((full_lines, 8), (compact_lines, 8),
+                         (full_lines, 16), (compact_lines, 16),
+                         (full_lines, 24), (compact_lines, 24)):
+        found, _, _, _ = slot(lines, steps)
+        if found is not None:
+            return lines, found[0], found[1], found[2], False
+    _, width, height, nearby = slot(compact_lines, 24)
+    result = choose_label_position(
+        route, layout, width, height, placed_labels, nearby,
+        offset_steps=24)
+    return compact_lines, result[0], result[1], result[2], True
 
 
 def _port_style_exact(box, point: Tuple[int, int], side: str,
@@ -588,7 +705,8 @@ def _glyph_port_style(glyph_box: Box, point: Tuple[int, int],
 
 def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                   model: Dict[str, Any], level: int, focus: Optional[str],
-                  theme: Optional[Dict[str, Any]] = None) -> str:
+                  theme: Optional[Dict[str, Any]] = None,
+                  warnings: Optional[List[str]] = None) -> str:
     theme = theme or DEFAULT_THEME
     styles = drawio_styles(theme)
     sys_id = model["system"]["id"]
@@ -605,6 +723,8 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         boundary_entity = None
 
     layout = layout_diagram(nodes, edges, level, focus, theme)
+    body_scale = float((theme.get("typography") or {}).get(
+        "body_size", 12) or 12) / 12.0
 
     cells: List[str] = []
     cells.append('        <mxCell id="0"/>')
@@ -754,18 +874,17 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             dep = theme["palette"]["deprecated"]
             style += (f"dashed=1;strokeColor={dep['stroke']};"
                       f"fontColor={dep['text']};")
-        label_html = drawio_edge_label(
+        max_chars = int(theme["layout"].get("label_max_chars", 36))
+        full_lines = edge_label_lines(
             edge,
-            max_chars=int(theme["layout"].get("label_max_chars", 36)),
+            max_chars=max_chars,
             max_lines=int(theme["layout"].get("label_max_lines", 3)),
             max_action_chars=int(
                 theme["layout"].get("label_max_action_chars", 72)),
         )
+        compact_lines = edge_compact_label_lines(edge, max_chars)
+        label_lines = full_lines
         full_label = drawio_full_label(edge)
-        label = esc_attr(label_html)
-        label_lines = label_html.split("<br>")
-        label_width = max(len(line) for line in label_lines) * 6.5
-        label_height = len(label_lines) * 16
         label_position = 0.5
         offset_x = offset_y = 0.0
         if route is not None:
@@ -775,23 +894,30 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 if key != route_key
                 for segment in route_segments
             ]
-            max_shift = (
-                max(label_width, label_height)
-                + 8 * (label_height / 2 + 6) + 20
-            )
-            nearby = _segments_near(route, other_segments, max_shift)
-            label_position, offset_x, offset_y = choose_label_position(
-                route, layout, label_width, label_height, placed_labels,
-                nearby)
+            label_lines, label_position, offset_x, offset_y, degraded = \
+                place_edge_label(
+                    route, layout, full_lines, compact_lines, placed_labels,
+                    other_segments, body_scale)
+            if degraded and warnings is not None:
+                warnings.append(
+                    "edge label placement found no clear slot at this "
+                    "theme's label budget and degraded to an overlapping "
+                    "anchor; the view is too dense for the theme (split "
+                    "the view or tighten the label budget)")
             path_points = [route.source_port, *route.points,
                            route.target_port]
             center_x, center_y = _path_point(path_points, label_position)
+            label_width = (max(len(line) for line in label_lines)
+                           * 6.5 * body_scale)
+            label_height = len(label_lines) * 16 * body_scale
             placed_labels.append(Box(
                 x=center_x + offset_x - label_width / 2 - 4,
                 y=center_y + offset_y - label_height / 2 - 4,
                 width=label_width + 8,
                 height=label_height + 8,
             ))
+        label_html = "<br>".join(label_lines)
+        label = esc_attr(label_html)
         geometry = '<mxGeometry relative="1" as="geometry"/>'
         if route is not None and route.points:
             points = "".join(
@@ -1366,61 +1492,168 @@ def markdown_review_sections(nodes: List[Dict[str, Any]],
     return lines
 
 
+def markdown_view_label(level: int) -> str:
+    return {1: "System Context", 2: "Container View",
+            3: "Component View"}[level]
+
+
+VISUAL_CLASS_LABELS = {
+    "sysBoundary": ("System boundary", "system_boundary"),
+    "container": ("Container", "container"),
+    "datastore": ("Datastore", "datastore"),
+    "queue": ("Queue", "queue"),
+    "cache": ("Cache", "cache"),
+    "component": ("Component", "component"),
+    "external": ("External system", "external"),
+    "personInternal": ("Person (internal)", "person_internal"),
+    "personExternal": ("Person (external)", "person_external"),
+    "deprecated": ("Deprecated element", "deprecated"),
+}
+
+PERSON_TYPE_LABELS = {"internal_person": "internal",
+                      "external_person": "external"}
+
+
+def markdown_legend_section(nodes: List[Dict[str, Any]],
+                            edges: List[Dict[str, Any]], level: int,
+                            theme: Dict[str, Any]) -> List[str]:
+    """Class legend (050 item 7): one theme-styled chip per visual class
+    present in the view, plus edge semantics when applicable."""
+    palette = theme["palette"]
+    present: List[str] = []
+    for node in nodes:
+        cls = visual_class(node)
+        if cls not in present:
+            present.append(cls)
+    if level in (2, 3) and "sysBoundary" not in present:
+        # The boundary cluster is styled even when the boundary entity is
+        # not a listed node (L2 system, L3 focus container).
+        present.insert(0, "sysBoundary")
+    lines = ["## Legend", ""]
+    for cls in present:
+        label, key = VISUAL_CLASS_LABELS[cls]
+        style = palette[key]
+        lines.append(
+            f'<span class="d4-chip" style="background:{style["fill"]}; '
+            f'border:1.5px solid {style["stroke"]}; color:{style["text"]}">'
+            f"{label}</span>")
+    if any(edge["cross_boundary"] for edge in edges):
+        cross = palette["cross_boundary"]
+        lines.append(
+            f'<span class="d4-chip" style="border:1.5px solid '
+            f'{cross["stroke"]}; color:{cross["text"]}">🔒 '
+            "Cross-boundary</span> — requires security review.")
+    if any(not edge["sync"] for edge in edges):
+        lines.append("Dashed connectors are asynchronous (open arrowhead).")
+    lines.append("")
+    return lines
+
+
 def markdown_node_sections(nodes: List[Dict[str, Any]],
                            edges: List[Dict[str, Any]]) -> List[str]:
     names = {n["id"]: n.get("name", "") for n in nodes}
+    show_status = any(md_node_status(n) != "—" and n.get("status", "active")
+                      != "active" for n in nodes)
+    show_standards = any(n.get("standards") for n in nodes)
+
+    def kind_cell(node: Dict[str, Any]) -> str:
+        kind = md_node_kind(node)
+        raw_type = node.get("type", "")
+        if node.get("kind") == "PER":
+            type_label = PERSON_TYPE_LABELS.get(raw_type, raw_type)
+        else:
+            type_label = EXTERNAL_TYPE_LABEL.get(raw_type, raw_type)
+        return f"{kind} · {type_label}" if type_label else kind
+
     lines = [
         "## Nodes",
         "",
-        "| ID | Name | Kind | Type / technology | Status | Standards |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        '<table class="d4-table">',
+        "  <thead>",
+        "    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th>"
+        + ("<th>Status</th>" if show_status else "")
+        + ("<th>Standards</th>" if show_standards else "")
+        + "</tr>",
+        "  </thead>",
+        "  <tbody>",
     ]
     for node in nodes:
-        standards = ", ".join(node.get("standards") or []) or "—"
-        lines.append(
-            f"| `{md_cell('[' + node['id'] + ']')}` | {md_cell(node.get('name', ''))} "
-            f"| {md_node_kind(node)} | {md_cell(md_node_type(node))} "
-            f"| {md_node_status(node)} | {md_cell(standards)} |"
-        )
+        tech = node.get("tech_stack") or []
+        technology = ", ".join(tech) if tech else ""
+        cells = [
+            f'      <td class="d4-id"><code>[{esc(node["id"])}]</code></td>',
+            f"      <td>{esc(node.get('name', ''))}</td>",
+            f"      <td>{esc(kind_cell(node))}</td>",
+            f"      <td>{esc(technology)}</td>",
+        ]
+        if show_status:
+            cells.append(
+                f'      <td class="d4-status">{esc(md_node_status(node))}'
+                "</td>")
+        if show_standards:
+            standards = ", ".join(node.get("standards") or [])
+            cells.append(f'      <td class="d4-std">{esc(standards)}</td>')
+        lines.append("    <tr>\n" + "\n".join(cells) + "\n    </tr>")
+    lines.extend(["  </tbody>", "</table>", ""])
+
     notes = [n for n in nodes if n.get("description") or n.get("owner")]
     if notes:
-        lines.extend(["", "### Node notes", ""])
+        lines.extend(["### Node notes", ""])
         for node in notes:
-            bits = []
-            if node.get("description"):
-                bits.append(md_cell(node["description"]))
+            head = (f"- **{esc(node.get('name', ''))}** "
+                    f"`[{node['id']}]`")
             if node.get("owner"):
-                bits.append(f"Owner: {md_cell(node['owner'])}")
-            lines.append(f"- **{md_node_ref(node)}** — " + " ".join(bits))
+                head += f" · owner: {esc(node['owner'])}"
+            if node.get("description"):
+                head += f" — {esc(node['description'])}"
+            lines.append(head)
+
     lines.extend([
         "",
         "## Relationships",
         "",
-        "| Relationship IDs | From | To | Action | Protocol | Sync | Status |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        '<table class="d4-table">',
+        "  <thead>",
+        "    <tr><th>Relationship</th><th>From</th><th>To</th>"
+        "<th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>",
+        "  </thead>",
+        "  <tbody>",
     ])
+
+    def endpoint(name: str, node_id: str) -> str:
+        display = names.get(node_id, "") or node_id
+        return (f"{esc(display)}<br>"
+                f'<span class="d4-muted"><code>[{esc(node_id)}]</code>'
+                "</span>")
+
     for edge in edges:
-        rels = ", ".join(edge["rel_ids"])
-        source = f"[{edge['source']}] {names.get(edge['source'], '')}".strip()
-        target = f"[{edge['target']}] {names.get(edge['target'], '')}".strip()
-        action = "; ".join(edge["labels"])
-        protocol = "; ".join(edge["protocols"]) or "—"
-        lines.append(
-            f"| `[{md_cell(rels)}]` | {md_cell(source)} | {md_cell(target)} "
-            f"| {md_cell(action)} | {md_cell(protocol)} "
-            f"| {'sync' if edge['sync'] else 'async'} | {edge['status']} |"
-        )
+        for rel_id in edge["rel_ids"]:
+            action = "; ".join(edge["labels"])
+            protocol = "; ".join(edge["protocols"]) or "—"
+            lines.append(
+                "    <tr>\n"
+                f'      <td class="d4-id"><code>[{esc(rel_id)}]</code></td>\n'
+                f"      <td>{endpoint('', edge['source'])}</td>\n"
+                f"      <td>{endpoint('', edge['target'])}</td>\n"
+                f"      <td>{esc(action)}</td>\n"
+                f"      <td>{esc(protocol)}</td>\n"
+                f"      <td>{'sync' if edge['sync'] else 'async'}</td>\n"
+                f"      <td class=\"d4-status\">{esc(edge['status'])}</td>\n"
+                "    </tr>")
+    lines.extend(["  </tbody>", "</table>", ""])
+
     crossings = [e for e in edges if e["cross_boundary"]]
     if crossings:
-        lines.extend(["", "## Boundary crossings", "",
+        lines.extend(["## Boundary crossings", "",
                       "These relationships cross the system boundary and require "
                       "security review.", ""])
         for edge in crossings:
-            rels = ", ".join(edge["rel_ids"])
-            lines.append(
-                f"- **[{md_cell(rels)}]** {md_cell(edge['source'])} → "
-                f"{md_cell(edge['target'])} — {md_cell('; '.join(edge['labels']))}"
-            )
+            for rel_id in edge["rel_ids"]:
+                lines.append(
+                    f"- **`[{esc(rel_id)}]`** {esc(edge['source'])} → "
+                    f"{esc(edge['target'])} — "
+                    f"{esc('; '.join(edge['labels']))}"
+                )
     return lines
 
 
@@ -1429,7 +1662,8 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                     arch_path: str, out_path: str,
                     theme: Optional[Dict[str, Any]] = None,
                     docs_dir: str = DEFAULT_DOCS_DIR,
-                    project_root: Optional[str] = None) -> str:
+                    project_root: Optional[str] = None,
+                    view_name: Optional[str] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "markdown", level, focus, theme=theme)
@@ -1467,23 +1701,32 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         )
         raw_link = os.path.relpath(raw_abs, start=out_dir)
 
-    view_name = {1: "System Context", 2: "Container View", 3: "Component View"}[level]
+    view_label = markdown_view_label(level)
     title_id = sys_node["id"] if level < 3 else focus
     title_name = sys_node.get("name", "")
     if level == 3:
         focus_node = next((n for n in nodes if n["id"] == focus), None)
         if focus_node:
             title_name = focus_node.get("name", "")
-    title = f"[{title_id}] {title_name} — L{level} {view_name}"
+    # 050 item 1: `Name — View` with the ID as a metadata chip; filtered
+    # views append the view name so two pages never share an H1.
+    title = f"{title_name} — L{level} {view_label}"
+    if view_name and view_name != view_label:
+        title += f" — {view_name}"
+    metadata = f"**View:** L{level} {view_label}"
+    if view_name and view_name != view_label:
+        metadata += f" · **Named view:** {view_name}"
+    if focus:
+        metadata += f" · **Focus:** `{focus}`"
+    metadata += f" · **Traceability:** `{title_id}`"
     lines = [
         f"<!-- {header} -->",
         f"# {title}",
         "",
-        f"**View:** L{level} {view_name} · **Focus:** "
-        f"{('`' + focus + '`') if focus else '—'}",
+        metadata,
         "",
         f"**Sidecar:** [`{os.path.basename(arch_path)}`]({sidecar_link})"
-        + (f" · **Raw Mermaid:** [`{os.path.basename(raw_link)}`]({raw_link})"
+        + (f" · **Mermaid source:** [`{os.path.basename(raw_link)}`]({raw_link})"
            if raw_link else ""),
         "",
         "> Generated by D4. Do not edit this page; edit the sidecar and recompile.",
@@ -1496,6 +1739,7 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         "```",
         "",
     ])
+    lines.extend(markdown_legend_section(nodes, edges, level, theme))
     lines.extend(markdown_node_sections(nodes, edges))
     return "\n".join(lines) + "\n"
 
@@ -1831,12 +2075,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(msg, file=sys.stderr)
         return 2
 
+    render_warnings: List[str] = []
     if args.target == "mermaid":
         content = render_mermaid(nodes, edges, model, args.level, args.focus,
                                  theme=theme)
     elif args.target == "drawio":
         content = render_drawio(nodes, edges, model, args.level, args.focus,
-                                theme=theme)
+                                theme=theme, warnings=render_warnings)
     elif args.target == "plantuml":
         content = render_plantuml(nodes, edges, model, args.level, args.focus,
                                   theme=theme)
@@ -1848,6 +2093,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             nodes, edges, model, args.level, args.focus,
             args.arch, args.out, theme=theme, docs_dir=docs_dir,
             project_root=project_root,
+            view_name=(view.name if view is not None else None),
         )
     else:
         content = render_architecture_index(
@@ -1875,11 +2121,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             "model_sha256": model_sha256(model, args.target, args.level, args.focus),
             "theme": theme["name"] if theme else "default",
             "view": view.id if view else None,
-            "warnings": theme_warnings,
+            "warnings": theme_warnings + render_warnings,
             "out": args.out,
         }))
     else:
-        for warning in theme_warnings:
+        for warning in theme_warnings + render_warnings:
             print(f"warning: {warning}", file=sys.stderr)
     return 0
 

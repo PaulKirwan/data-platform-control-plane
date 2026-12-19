@@ -14,7 +14,7 @@ and the architecture decisions in `docs/decisions.md`.
 - Flowable Open Source 8.0.0 BPMN/DMN on Java 17 / Spring Boot 4 (workflow
   engine, planned)
 - Docker Compose and Git-hosted declarative project manifests
-- D4 v2.6 architecture/documentation and traceability
+- D4 v2.9 architecture/documentation and traceability
 
 ## 2. Strict TDD: red → green → refactor
 

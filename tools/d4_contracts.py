@@ -185,7 +185,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Validate D4 contract references (v1.4)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-contracts/2.6.0")
+                        version="d4-contracts/2.9.0")
     sub = parser.add_subparsers(dest="command")
     validate = sub.add_parser("validate", help="validate d4.contracts.yaml")
     validate.add_argument("--contracts", required=True)

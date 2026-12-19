@@ -27,8 +27,8 @@
       "provenance": {
         "tool": "pytest",
         "tool_version": "9.2.0",
-        "generated_at": "2026-12-19T15:24:48Z",
-        "sidecar_sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad"
+        "generated_at": "2026-12-19T15:49:36Z",
+        "sidecar_sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93"
       },
       "artifacts": [
         {
@@ -53,7 +53,7 @@
         },
         {
           "path": "../../system.arch.yaml",
-          "sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad",
+          "sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93",
           "description": "D4 sidecar with active Stage 0-2 entities"
         },
         {
@@ -112,8 +112,8 @@
       "provenance": {
         "tool": "pytest",
         "tool_version": "9.2.0",
-        "generated_at": "2026-12-19T15:24:48Z",
-        "sidecar_sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad"
+        "generated_at": "2026-12-19T15:49:36Z",
+        "sidecar_sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93"
       },
       "artifacts": [
         {
@@ -138,7 +138,7 @@
         },
         {
           "path": "../../system.arch.yaml",
-          "sha256": "37d7f94000b881ad1a63190c25889dca63b546ffa2656269e37825b91f847dad",
+          "sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93",
           "description": "D4 sidecar with active Stage 2 substrate entities and code refs"
         },
         {
@@ -173,7 +173,7 @@
         },
         {
           "path": "../../docs/planning/control-plane-plan.md",
-          "sha256": "30f00c474a736ce52296c386de69f11488cdcdf06993eb5a84658085c4bfd902",
+          "sha256": "3e3ef76972d640772b74a97d879f0e946c16861a51d4e33b07e4d4b5efe349be",
           "description": "Multi-stage plan with Stage 0-2 status updates"
         },
         {

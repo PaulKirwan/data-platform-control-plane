@@ -552,6 +552,7 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
     min_boundary_height = 400
     max_layer_width = int(tokens.get("max_layer_width", 1600))
     outer_max_height = int(tokens.get("outer_max_height", 1200))
+    outer_max_width = int(tokens.get("outer_max_width", 0))
 
     by_id = {node["id"]: node for node in nodes}
     heights = node_heights(nodes, theme, node_height)
@@ -655,6 +656,13 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
             side_pitch = max((heights[node] for node in members),
                              default=node_height) + gap_y
             side_rows_per_column = max(1, outer_max_height // side_pitch)
+            if outer_max_width > 0:
+                # Width cap (v2.7): wrap outer columns by width as well as
+                # height, so a declared display width can narrow views with
+                # many outer nodes even when columns grow taller.
+                max_columns = max(1, outer_max_width // (node_width + gap_x))
+                side_rows_per_column = max(
+                    side_rows_per_column, -(-len(members) // max_columns))
             columns = [members[start:start + side_rows_per_column]
                        for start in range(0, len(members),
                                           side_rows_per_column)]

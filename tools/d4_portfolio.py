@@ -327,7 +327,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Roll up D4 registry, assurance reports, and runtime snapshots (v1.7)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-portfolio/2.6.0")
+                        version="d4-portfolio/2.9.0")
     parser.add_argument("--registry", required=True)
     parser.add_argument("--assurance", action="append", default=[],
                         help="assurance JSON report; repeat per report")

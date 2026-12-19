@@ -263,7 +263,8 @@ def _path_midpoint(points: Sequence[Point]) -> Point:
 
 
 def canvas_size(path: str | Path) -> Tuple[float, float]:
-    """Bounding size of every vertex and waypoint in a Draw.io file."""
+    """Bounding size of every vertex, waypoint, and edge label in a
+    Draw.io file (v2.7 includes edge-label boxes for published bounds)."""
     vertices, edges = parse_drawio(path)
     max_x = 0.0
     max_y = 0.0
@@ -274,6 +275,24 @@ def canvas_size(path: str | Path) -> Tuple[float, float]:
         for x, y in edge.points:
             max_x = max(max_x, x)
             max_y = max(max_y, y)
+        # Edge labels can extend past the routed path; include their
+        # estimated boxes so geometry-based bounds track published bounds.
+        lines = _plain_text(edge.label or edge.value)
+        if not lines:
+            continue
+        if len(edge.points) >= 2:
+            midpoint = _path_point(edge.points, edge.label_position)
+        else:
+            source = vertices.get(edge.source)
+            target = vertices.get(edge.target)
+            if source is None or target is None:
+                continue
+            midpoint = ((source.box.cx + target.box.cx) / 2,
+                        (source.box.cy + target.box.cy) / 2)
+        width = max(len(line) for line in lines) * 6.5
+        height = len(lines) * 16.0
+        max_x = max(max_x, midpoint[0] + edge.label_offset[0] + width / 2)
+        max_y = max(max_y, midpoint[1] + edge.label_offset[1] + height / 2)
     return max_x, max_y
 
 

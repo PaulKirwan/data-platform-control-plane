@@ -111,6 +111,7 @@
         "outside_gap": {"type": "number", "minimum": 0},
         "max_layer_width": {"type": "number", "minimum": 1},
         "outer_max_height": {"type": "number", "minimum": 1},
+        "outer_max_width": {"type": "number", "minimum": 0},
         "display_width": {"type": "number", "minimum": 0},
         "label_max_chars": {"type": "integer", "minimum": 8},
         "label_max_lines": {"type": "integer", "minimum": 1},

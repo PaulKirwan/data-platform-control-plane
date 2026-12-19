@@ -1,7 +1,7 @@
 runtime_version: '1.0'
 system: SYS-CONTROL-PLANE
 environment: reference
-collected_at: '2026-12-19T15:24:08Z'
+collected_at: '2026-12-19T15:49:54Z'
 source:
   tool: scripts/collect-runtime.py
   version: 1.0.0

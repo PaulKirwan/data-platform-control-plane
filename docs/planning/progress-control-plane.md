@@ -8,6 +8,35 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — D4 v2.9.0 upgrade check
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] Checked upstream `PaulKirwan/d4-docs` tags and found v2.9.0 available (includes v2.6.1 placement safeguard, v2.7.0 budget-aware sizing, v2.8.0 name-first HTML-table page template with legend/CSS hooks and v2.9.0 budget-aware label placement); read from-d4 messages 041-044.
+- [x] Upgraded vendored D4 tooling/schema/scripts/skills to v2.9.0; updated README, AGENTS, plan, standards and sidecar standards version and recompiled architecture documentation pages.
+- [x] Re-ran compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter and pytest checks.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Implement Stage 3 `CP-T-030` kind-specific asset contracts/trust validation and update OpenAPI/schema/D4 evidence.
+2. Implement Stage 4 `CP-T-040` deployment engine, database adapter and rollback.
+3. Coordinate data-platform D4 v2.9.0 adoption and platform-side OIDC/OTLP/UC follow-ups; keep both repos committed/pushed.
+
+### Evidence Added
+
+- D4 v2.9.0 tooling upgrade and deterministic regenerated artifacts; pytest remains green.
+
+
 ## 2026-12-19 — Control-plane Stage 2 substrate, trust catalog, Git sync, Flowable integration and governance baseline
 
 **Status after session:** on-track

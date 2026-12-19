@@ -93,7 +93,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.6.0"
+VERSION = "2.9.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")
@@ -794,6 +794,19 @@ def edge_label_lines(edge: Dict[str, Any], max_chars: int = 36,
     remaining = max(1, max_lines - len(prefix))
     body = _wrap_words(suffix, max_chars, remaining)
     return prefix + body
+
+
+def edge_compact_label_lines(edge: Dict[str, Any],
+                             max_chars: int = 36) -> List[str]:
+    """ID-only edge label for dense placement (v2.9): keeps every
+    relationship ID visible with the minimum footprint; the cross-boundary
+    lock stays on the first line and the full label stays in the renderer
+    tooltip."""
+    lines = _rel_prefix_lines(edge["rel_ids"], max_chars)
+    if edge["cross_boundary"] and lines:
+        lines = list(lines)
+        lines[0] = f"{lines[0]} 🔒"
+    return lines
 
 
 def is_cross_boundary(src: str, tgt: str) -> bool:
