@@ -1,19 +1,14 @@
-:root {
-  color-scheme: light;
-  --cp-bg: #f5f7fb;
-  --cp-surface: #ffffff;
-  --cp-border: #d6dce8;
-  --cp-text: #1c2434;
-  --cp-muted: #5b677c;
-  --cp-primary: #1d4ed8;
-  --cp-primary-contrast: #ffffff;
-  --cp-danger: #b42318;
-  --cp-success-bg: #e8f5ec;
-  --cp-warn-bg: #fff6df;
-  --cp-error-bg: #fdecea;
-  --cp-radius: 10px;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
+/* Component styles for the Alembic control plane.
+ *
+ * Every colour, font and radius comes from the design tokens in
+ * styles/themes.css (optical-prism | mission-control | architectural-atelier).
+ * No colour literals belong in this file; the theme test enforces it.
+ *
+ * "Earned colour": data layers stay muted and monospaced (--dikw-data,
+ * --font-mono), structure uses borders (--border-*), the insight accent marks
+ * selection and focus (--dikw-insight), and the action accent is reserved for
+ * primary actions and alerts (--dikw-action, --status-*).
+ */
 
 * {
   box-sizing: border-box;
@@ -21,8 +16,10 @@
 
 body {
   margin: 0;
-  background: var(--cp-bg);
-  color: var(--cp-text);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -31,6 +28,8 @@ h3,
 h4 {
   margin: 0 0 0.45rem;
   line-height: 1.25;
+  font-family: var(--font-heading);
+  color: var(--text-primary);
 }
 
 h1 {
@@ -49,12 +48,23 @@ p {
   margin: 0.35rem 0;
 }
 
+a {
+  color: var(--dikw-insight);
+}
+
 code {
-  background: #eef2f8;
-  border-radius: 5px;
+  background: var(--dikw-data-bg);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
   padding: 0.08rem 0.3rem;
+  font-family: var(--font-mono);
   font-size: 0.86em;
   word-break: break-word;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dikw-insight);
+  outline-offset: 2px;
 }
 
 .cp-login {
@@ -66,11 +76,11 @@ code {
 
 .cp-login-card {
   max-width: 34rem;
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-radius);
+  background: var(--bg-surface-elevated);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 2rem;
-  box-shadow: 0 10px 30px rgba(28, 36, 52, 0.08);
+  box-shadow: var(--shadow-card);
   display: grid;
   gap: 0.75rem;
 }
@@ -93,9 +103,9 @@ code {
 }
 
 .cp-panel {
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border);
-  border-radius: var(--cp-radius);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1rem;
   display: grid;
   gap: 0.9rem;
@@ -108,9 +118,9 @@ code {
 }
 
 .cp-tab {
-  border: 1px solid var(--cp-border);
-  background: var(--cp-surface);
-  color: var(--cp-text);
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   border-radius: 999px;
   padding: 0.45rem 0.9rem;
   cursor: pointer;
@@ -118,23 +128,46 @@ code {
 }
 
 .cp-tab.is-active {
-  background: var(--cp-primary);
-  border-color: var(--cp-primary);
-  color: var(--cp-primary-contrast);
+  background: var(--dikw-insight-bg);
+  border-color: var(--dikw-insight);
+  color: var(--dikw-insight);
+}
+
+.cp-theme-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cp-theme-option {
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cp-theme-option.is-active {
+  border-color: var(--dikw-insight);
+  background: var(--dikw-insight-bg);
+  color: var(--dikw-insight);
 }
 
 .cp-button {
-  border: 1px solid var(--cp-border);
-  background: var(--cp-surface);
-  color: var(--cp-text);
-  border-radius: 7px;
+  border: var(--border-width) solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
   padding: 0.45rem 0.75rem;
   cursor: pointer;
   font: inherit;
 }
 
 .cp-button:hover:not(:disabled) {
-  border-color: var(--cp-primary);
+  background: var(--bg-surface-muted);
 }
 
 .cp-button:disabled {
@@ -143,14 +176,23 @@ code {
 }
 
 .cp-button-primary {
-  background: var(--cp-primary);
-  border-color: var(--cp-primary);
-  color: var(--cp-primary-contrast);
+  background: var(--dikw-action);
+  border-color: var(--dikw-action);
+  color: var(--text-inverse);
+}
+
+.cp-button-primary:hover:not(:disabled) {
+  background: var(--dikw-action-hover);
+  border-color: var(--dikw-action-hover);
 }
 
 .cp-button-danger {
-  border-color: var(--cp-danger);
-  color: var(--cp-danger);
+  border-color: var(--status-error);
+  color: var(--status-error);
+}
+
+.cp-button-danger:hover:not(:disabled) {
+  background: var(--status-error-bg);
 }
 
 .cp-actions {
@@ -165,42 +207,43 @@ code {
 }
 
 .cp-muted {
-  color: var(--cp-muted);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
 .cp-alert,
 .cp-notice {
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   padding: 0.55rem 0.75rem;
   margin: 0;
+  border: var(--border-width) solid transparent;
 }
 
 .cp-alert {
-  background: var(--cp-error-bg);
-  color: #7a271a;
-  border: 1px solid #f4c7c3;
+  background: var(--status-error-bg);
+  color: var(--status-error);
+  border-color: color-mix(in srgb, var(--status-error) 35%, transparent);
 }
 
 .cp-notice {
-  background: var(--cp-success-bg);
-  color: #14532d;
-  border: 1px solid #b7dfc3;
+  background: var(--status-healthy-bg);
+  color: var(--status-healthy);
+  border-color: color-mix(in srgb, var(--status-healthy) 35%, transparent);
 }
 
 .cp-empty {
-  color: var(--cp-muted);
+  color: var(--text-muted);
   padding: 0.9rem;
-  background: #f8fafc;
-  border: 1px dashed var(--cp-border);
-  border-radius: 7px;
+  background: var(--bg-surface-muted);
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-md);
 }
 
 .cp-field {
   display: grid;
   gap: 0.25rem;
   font-size: 0.88rem;
-  color: var(--cp-muted);
+  color: var(--text-secondary);
 }
 
 .cp-field input,
@@ -210,11 +253,11 @@ code {
 .cp-inline-form select,
 .cp-form-grid input {
   font: inherit;
-  color: var(--cp-text);
-  border: 1px solid var(--cp-border);
-  border-radius: 7px;
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
   padding: 0.42rem 0.55rem;
-  background: var(--cp-surface);
+  background: var(--bg-surface);
 }
 
 .cp-form-grid {
@@ -241,11 +284,83 @@ code {
   width: 100%;
 }
 
+/* Workspace canvas: map the React Flow variables to Alembic tokens so the
+   library surface follows the active theme. */
 .cp-canvas {
   height: 440px;
-  border: 1px solid var(--cp-border);
-  border-radius: 8px;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  --xy-background-color: var(--bg-surface);
+  --xy-node-background-color-default: var(--bg-surface);
+  --xy-node-border-default: var(--border-width) solid var(--border-strong);
+  --xy-node-color-default: var(--text-primary);
+  --xy-edge-stroke-default: var(--dikw-data);
+  --xy-edge-stroke-selected-default: var(--dikw-insight);
+  --xy-edge-label-color-default: var(--text-secondary);
+  --xy-edge-label-background-color-default: var(--bg-surface);
+  --xy-handle-background-color-default: var(--dikw-data);
+  --xy-handle-border-color-default: var(--bg-surface);
+  --xy-controls-button-background-color-default: var(--bg-surface);
+  --xy-controls-button-background-color-hover-default: var(--bg-surface-muted);
+  --xy-controls-button-color-default: var(--text-secondary);
+  --xy-controls-button-border-color-default: var(--border-subtle);
+}
+
+.cp-asset-node {
+  min-width: 170px;
+  max-width: 230px;
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.6rem;
+  display: grid;
+  gap: 0.3rem;
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.cp-asset-node.is-selected {
+  border-color: var(--dikw-insight);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dikw-insight) 22%, transparent);
+}
+
+.cp-asset-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.cp-asset-node-name {
+  font-weight: 600;
+}
+
+.cp-asset-node-kind {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  white-space: nowrap;
+}
+
+.cp-asset-node-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.cp-asset-node-meta code {
+  font-size: 0.95em;
+}
+
+.cp-canvas .react-flow__background circle,
+.cp-canvas .react-flow__background path {
+  fill: var(--canvas-grid-color);
+  stroke: var(--canvas-grid-color);
 }
 
 .cp-palette {
@@ -261,8 +376,8 @@ code {
 }
 
 .cp-badge-muted {
-  background: #edf1f7;
-  color: var(--cp-muted);
+  background: var(--bg-surface-muted);
+  color: var(--text-muted);
 }
 
 .cp-status {
@@ -277,22 +392,22 @@ code {
 .cp-status-freshness-fresh,
 .cp-status-quality-passing,
 .cp-status-health-healthy {
-  background: var(--cp-success-bg);
-  color: #14532d;
+  background: var(--status-healthy-bg);
+  color: var(--status-healthy);
 }
 
 .cp-status-trust-trusted-with-warnings,
 .cp-status-health-degraded,
 .cp-status-freshness-stale {
-  background: var(--cp-warn-bg);
-  color: #7a4b00;
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
 }
 
 .cp-status-trust-untrusted,
 .cp-status-quality-failing,
 .cp-status-health-unhealthy {
-  background: var(--cp-error-bg);
-  color: #7a271a;
+  background: var(--status-error-bg);
+  color: var(--status-error);
 }
 
 .cp-status-trust-draft,
@@ -301,8 +416,8 @@ code {
 .cp-status-health-unknown,
 .cp-status-task,
 .cp-status-deployment {
-  background: #edf1f7;
-  color: var(--cp-muted);
+  background: var(--bg-surface-muted);
+  color: var(--text-muted);
 }
 
 .cp-catalog-grid {
@@ -332,9 +447,9 @@ code {
 .cp-deployment-item {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--cp-border);
-  background: var(--cp-surface);
-  border-radius: 8px;
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
   padding: 0.6rem;
   display: grid;
   gap: 0.2rem;
@@ -345,13 +460,13 @@ code {
 
 .cp-product-item.is-selected,
 .cp-deployment-item.is-selected {
-  border-color: var(--cp-primary);
-  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+  border-color: var(--dikw-insight);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dikw-insight) 18%, transparent);
 }
 
 .cp-trust-card {
-  border: 1px solid var(--cp-border);
-  border-radius: 8px;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 0.9rem;
   display: grid;
   gap: 0.8rem;
@@ -366,7 +481,7 @@ code {
 
 .cp-detail-grid dt {
   font-size: 0.78rem;
-  color: var(--cp-muted);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -384,22 +499,36 @@ code {
 
 .cp-table caption {
   text-align: left;
-  color: var(--cp-muted);
+  color: var(--text-muted);
   padding-bottom: 0.35rem;
 }
 
 .cp-table th,
 .cp-table td {
-  border-bottom: 1px solid var(--cp-border);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   text-align: left;
   padding: 0.45rem;
   vertical-align: top;
   word-break: break-word;
 }
 
+.cp-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Numeric KPIs, timestamps, row counts and table columns never jitter. */
+.cp-table th,
+.cp-table td,
+.cp-detail-grid dd,
+.cp-status,
+.cp-badge {
+  font-variant-numeric: tabular-nums;
+}
+
 .cp-task {
-  border: 1px solid var(--cp-border);
-  border-radius: 8px;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 0.8rem;
   display: grid;
   gap: 0.6rem;
@@ -418,23 +547,23 @@ code {
 }
 
 .cp-hint {
-  color: var(--cp-muted);
+  color: var(--text-muted);
   font-size: 0.84rem;
 }
 
 .cp-gate {
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   padding: 0.55rem 0.7rem;
   display: grid;
   gap: 0.25rem;
 }
 
 .cp-gate.is-allowed {
-  background: var(--cp-success-bg);
+  background: var(--status-healthy-bg);
 }
 
 .cp-gate.is-blocked {
-  background: var(--cp-error-bg);
+  background: var(--status-error-bg);
 }
 
 .cp-gate ul {
@@ -449,7 +578,8 @@ code {
 }
 
 .cp-chip {
-  background: #edf1f7;
+  background: var(--dikw-data-bg);
+  color: var(--dikw-data);
 }
 
 .cp-task,
@@ -462,6 +592,6 @@ code {
 }
 
 .cp-row {
-  border-bottom: 1px solid var(--cp-border);
+  border-bottom: var(--border-width) solid var(--border-subtle);
   padding: 0.4rem 0;
 }

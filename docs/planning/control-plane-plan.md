@@ -399,6 +399,29 @@ governance.
 preview; RBAC UI tests; accessibility checks; no client-side permission bypass;
 audit/telemetry coverage.
 
+### Stage 5.1 — Alembic design system for the canvas UI (complete — CP-T-100)
+
+**Problem:** The canvas UI has a single hand-tuned palette and no theme
+surface, so the Alembic identity (Data → Information → Insight → Action) and
+the three end-user themes from the design-system specification are not
+expressed.
+
+**Changes:**
+
+- Token layer (`src/ui/src/styles/themes.css`) with `optical-prism`,
+  `mission-control` and `architectural-atelier`; theme module and switcher
+  (`CMP-THEME`, `REL-CANVAS-THEME-01`); token-only component styling with the
+  DIKW accent mapping; tabular numerals for metrics; specification fonts.
+- **Verification:** Vitest coverage for the theme module, switcher and the
+  token-only rule; pytest and UI suites green; visual check of every view in
+  the three themes; D4 gates green.
+- Layout hierarchy and DIKW signature components wait for the missing
+  sections of the specification.
+- **Delivered:** `themes.css`, `theme.ts`, `ThemeSwitcher`, `AssetNode`, the
+  token-only `styles.css`, bundled specification fonts, `DEC-CP-015`,
+  `EWP-CONTROL-PLANE-07` and the three-theme visual evidence under
+  `docs/evidence/ui-theme/`.
+
 ### Stage 6 — Additional asset adapters
 
 **Problem:** Expand product coverage after the deployment pattern is proven by

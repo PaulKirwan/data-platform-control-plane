@@ -184,3 +184,33 @@ requests:
     started_at: "2026-12-19T17:48:33Z"
     completed_at: "2026-12-19T18:38:33Z"
     notes: "D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-06
+    ewp: EWP-CONTROL-PLANE-07
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "src/ui/index.html"
+          - "src/ui/package.json"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added themes.css, theme.ts, ThemeSwitcher and AssetNode; restyled styles.css to tokens; bundled the specification fonts; modelled CMP-THEME and REL-CANVAS-THEME-01 in the sidecar; recorded DEC-CP-015 and the planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "38 UI Vitest tests passed (theme module, switcher, token-only rule, asset node); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-07
+      - EVD-CONTROL-PLANE-08
+    started_at: "2026-12-19T17:58:47Z"
+    completed_at: "2026-12-19T19:13:47Z"
+    notes: "Theme layer and restyle under AGENT-CONTROL-PLANE-BUILDER; visual verification used a local preview build on 127.0.0.1:5173, not a container restart."

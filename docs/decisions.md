@@ -291,3 +291,40 @@
   the API operational hardening.
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT`,
   `REL-CANVAS-IDP-01`, `REL-CANVAS-API-04`, `CP-T-091`.
+
+## DEC-CP-015 — Alembic design system: three end-user themes, token-only styling and earned colour
+
+**Date:** 2026-12-19
+
+**Context:** The canvas UI shipped with one hand-tuned light palette
+(`--cp-*` custom properties in `styles.css`). The Alembic design-system
+specification (`docs/planning/alembic-design-system-theme-specification.md`,
+sections 1–4) defines the brand metaphor (Data → Information → Insight →
+Action), three end-user switchable themes, the complete CSS token set and the
+font loading rules. Sections 5 onward (layout hierarchy and DIKW signature
+components) are not written yet.
+
+**Decision:** Adopt the specification's token layer now:
+
+- `src/ui/src/styles/themes.css` holds the three themes verbatim as CSS custom
+  properties scoped to `data-theme` on `<html>` (`optical-prism` default,
+  `mission-control`, `architectural-atelier`).
+- The selection persists in `localStorage` under `alembic-theme` and falls back
+  to `optical-prism`, or `mission-control` on a first visit when
+  `prefers-color-scheme: dark` is set.
+- Component styling consumes tokens only; no colour literals outside
+  `themes.css`. "Earned colour" is enforced by mapping the DIKW accents: data
+  layers stay muted and monospaced, structure uses borders, insight accents
+  highlight insights, and the action accent is reserved for primary actions,
+  alerts and CTAs.
+- Numeric KPIs, timestamps and table columns use `font-variant-numeric:
+  tabular-nums`.
+- Layout and component rules wait for the missing sections; this decision covers
+  the theme layer and the restyle of the existing views only.
+
+**Consequences:** The UI gains a theme switch and a consistent token surface
+that the remaining specification sections can build on. Tests assert the theme
+module behaviour and that no colour literal lives outside `themes.css`. The
+sidecar models the layer as `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME` with
+`REL-CANVAS-THEME-01`.
+

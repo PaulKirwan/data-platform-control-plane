@@ -5,6 +5,7 @@ import { AccessView } from "./components/AccessView";
 import { CatalogTrustCard } from "./components/CatalogTrustCard";
 import { DeploymentPreview } from "./components/DeploymentPreview";
 import { TaskInbox } from "./components/TaskInbox";
+import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { WorkspaceCanvas } from "./components/WorkspaceCanvas";
 import { loadConfig } from "./config";
 import { hasPermission, PERMISSIONS } from "./model/permissions";
@@ -565,6 +566,7 @@ export default function App() {
             Local reference users are provisioned in the platform Dex provider; use the configured
             OIDC issuer <code>{config.oidc.issuer}</code>.
           </p>
+          <ThemeSwitcher />
         </section>
       </main>
     );
@@ -589,6 +591,7 @@ export default function App() {
           </p>
         </div>
         <div className="cp-actions">
+          <ThemeSwitcher />
           <button type="button" className="cp-button" onClick={handleLogout}>
             Sign out
           </button>
@@ -703,7 +706,7 @@ export default function App() {
                   </option>
                 ))}
               </select>
-              <button type="submit" className="cp-button" disabled={loading}>
+              <button type="submit" className="cp-button cp-button-primary" disabled={loading}>
                 Create project
               </button>
             </form>

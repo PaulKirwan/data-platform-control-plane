@@ -8,6 +8,38 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Alembic design-system theme layer and canvas UI restyle
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-100` (D4-first) — Modelled the theme layer in the sidecar (`SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME`, `REL-CANVAS-THEME-01`), recorded `DEC-CP-015`, added `EWP-CONTROL-PLANE-07` and recompiled before writing UI code.
+- [x] Token layer: `src/ui/src/styles/themes.css` carries the specification's three themes verbatim (`optical-prism`, `mission-control`, `architectural-atelier`); `theme.ts` resolves, applies and persists `data-theme` (`alembic-theme`, `prefers-color-scheme` fallback) and `ThemeSwitcher` is wired into the login card and the top bar.
+- [x] Restyle: `styles.css` consumes tokens only (a test fails on any colour literal outside `themes.css`), the DIKW accents are applied (action accent for primary actions and alerts, insight accent for selection and focus, muted monospace data layer), numeric content uses tabular numerals, the React Flow canvas variables map to tokens, and the specification fonts are bundled with `@fontsource`.
+- [x] Fixed a real defect found in the visual check: canvas nodes rendered as empty boxes because the `asset` node type had no renderer. `AssetNode` (name, kind chip, mono id, owner, handles) is registered with `nodeTypes`, covered by tests first.
+- [x] Tests and verification: 38 UI Vitest tests, TypeScript/Vite build and 135 pytest tests green; every view inspected in the three themes against a local preview build on `127.0.0.1:5173` after the reference e2e drill (`--keep`) populated a project; evidence under `docs/evidence/ui-theme/`.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- The design-system specification stops mid-sentence at section 5, so layout hierarchy and the DIKW signature components are not implemented.
+- The running `control-plane-ui` container still serves the previous build; serving the new UI on `127.0.0.1:8101` needs an image rebuild and restart (a deploy action).
+
+### Next Session
+
+1. Rebuild and restart the UI container, then re-run the three-theme check on `127.0.0.1:8101`.
+2. Implement the layout hierarchy and DIKW components once the specification sections exist.
+3. Stage 6 remaining asset adapters (`CP-T-060`), Stage 7 physical targets (`CP-T-070`), Stage 8 hardening (`CP-T-080`).
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-07`: UI and backend test suites plus the production build.
+- `EVD-CONTROL-PLANE-08`: three-theme visual verification of every view and the reference e2e drill.
+
 ## 2026-12-19 — D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme
 
 **Status after session:** on-track

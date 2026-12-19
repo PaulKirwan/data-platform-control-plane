@@ -15,15 +15,18 @@ vi.mock("@xyflow/react", () => ({
     nodes,
     edges,
     onConnect,
+    nodeTypes,
   }: {
     nodes: { id: string; data: { asset: AssetDefinition } }[];
     edges: unknown[];
     onConnect: (connection: { source: string; target: string }) => void;
+    nodeTypes?: Record<string, unknown>;
   }) => (
     <div
       data-testid="react-flow"
       data-nodes={nodes.map((node) => node.id).join(",")}
       data-edges={edges.length}
+      data-nodetypes={Object.keys(nodeTypes ?? {}).join(",")}
     >
       <button
         type="button"
@@ -37,9 +40,12 @@ vi.mock("@xyflow/react", () => ({
   ),
   Background: () => <div data-testid="background" />,
   Controls: () => <div data-testid="controls" />,
+  Handle: ({ type }: { type: string }) => <span data-testid={`handle-${type}`} />,
+  Position: { Left: "left", Right: "right", Top: "top", Bottom: "bottom" },
 }));
 
 import { AccessView } from "../src/components/AccessView";
+import { AssetNode } from "../src/components/AssetNode";
 import { CatalogTrustCard } from "../src/components/CatalogTrustCard";
 import { DeploymentPreview } from "../src/components/DeploymentPreview";
 import { TaskInbox } from "../src/components/TaskInbox";
@@ -61,7 +67,36 @@ const asset = (id: string, links: AssetDefinition["links"] = []): AssetDefinitio
   links,
 });
 
+describe("AssetNode", () => {
+  it("renders the asset name, kind, owner and id", () => {
+    render(<AssetNode data={{ asset: asset("orders-db") }} />);
+    expect(screen.getByTestId("asset-node")).toBeInTheDocument();
+    expect(screen.getByText("Asset orders-db")).toBeInTheDocument();
+    expect(screen.getByText("database")).toBeInTheDocument();
+    expect(screen.getByText("orders-team")).toBeInTheDocument();
+    expect(screen.getByText("orders-db")).toBeInTheDocument();
+  });
+
+  it("marks the selected node and renders nothing without an asset", () => {
+    const { rerender } = render(<AssetNode data={{ asset: asset("orders-db") }} selected />);
+    expect(screen.getByTestId("asset-node")).toHaveClass("is-selected");
+    rerender(<AssetNode data={{}} />);
+    expect(screen.queryByTestId("asset-node")).not.toBeInTheDocument();
+  });
+});
+
 describe("WorkspaceCanvas", () => {
+  it("registers the asset node type so nodes render their asset", () => {
+    render(
+      <WorkspaceCanvas
+        workspaceId="ws-1"
+        assets={[asset("orders-db")]}
+        permissions={["asset.read"]}
+      />,
+    );
+    expect(screen.getByTestId("react-flow").getAttribute("data-nodetypes")).toBe("asset");
+  });
+
   it("renders graph, creates drafts from palette and links connections", () => {
     const onAssetCreate = vi.fn();
     const onLinkCreate = vi.fn();

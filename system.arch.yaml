@@ -217,6 +217,18 @@ system:
           code_refs:
             - "src/ui/src/api/client.ts"
             - "src/ui/src/auth/oidc.ts"
+        - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+          name: "Design System Theme Layer"
+          description: "Alembic design-system tokens for the three end-user themes (optical-prism, mission-control, architectural-atelier), theme persistence in localStorage and the theme switch used by every canvas view."
+          type: "module"
+          tech_stack: ["React", "TypeScript", "CSS custom properties"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-100"]
+          code_refs:
+            - "src/ui/src/theme.ts"
+            - "src/ui/src/components/ThemeSwitcher.tsx"
+            - "src/ui/src/styles/themes.css"
 
     - id: SYS-CONTROL-PLANE.CNT-API
       name: "Control Plane API"
@@ -570,6 +582,15 @@ system:
       data_classification: "internal: catalog and product trust metadata"
       status: active
       plan_refs: ["CP-T-050"]
+    - id: REL-CANVAS-THEME-01
+      source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+      target: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      label: "Apply design-system tokens and the selected theme to the canvas views"
+      protocol: "CSS custom properties / DOM"
+      sync: true
+      data_classification: "public: presentation only"
+      status: active
+      plan_refs: ["CP-T-100"]
     - id: REL-GIT-API-01
       source: EXT-GIT
       target: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC

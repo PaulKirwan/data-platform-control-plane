@@ -766,3 +766,99 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T18:38:33Z"
+  - id: EWP-CONTROL-PLANE-07
+    title: "Alembic design-system theme layer and canvas UI restyle"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Adopt the Alembic design-system token layer (three end-user themes,
+      theme persistence and switching, DIKW accent mapping, tabular numerals and
+      specification fonts) and restyle the existing canvas views to consume
+      tokens only, with tests first."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Tokens come from the design-system specification sections 1-4; layout and component rules wait for the missing sections."
+      - "No colour literals outside themes.css; authorization stays server-side and the UI remains a projection."
+      - "Theme persistence uses localStorage key alembic-theme with an optical-prism default and a prefers-color-scheme fallback."
+      - "Strict TDD: failing tests first for the theme module, the switcher and the token-only rule."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Token layer and theme module"
+        status: done
+        acceptance: "themes.css carries the three themes; theme.ts applies, persists and restores data-theme; ThemeSwitcher is wired into the app shell."
+      - id: T-02
+        title: "Restyle existing views to tokens"
+        status: done
+        acceptance: "All cp-* rules consume tokens, DIKW accents are applied, numeric elements use tabular-nums and the specification fonts are loaded."
+      - id: T-03
+        title: "Tests and visual verification"
+        status: done
+        acceptance: "Vitest covers the theme module, the switcher and the token-only rule; every view is checked in the three themes; pytest and UI suites are green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The three themes render and switch, and the selection survives a reload."
+        verification: test
+      - id: AC-02
+        text: "No colour literal exists outside themes.css."
+        verification: test
+      - id: AC-03
+        text: "D4 gates, pytest and the UI suite pass; planning and evidence artifacts are updated."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest theme/switcher/token-only tests and the pytest suite pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Every view is inspected in optical-prism, mission-control and architectural-atelier"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 doctor, compile freshness, determinism, linter, policy, contracts, agents, runtime, EWP/evidence/execution validation pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:40:06Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T19:13:47Z"

@@ -33,13 +33,13 @@ records:
     description: Observability and audit contract with event fields, metrics, SLOs,
       retention and fail-closed rules
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
     description: EWP packages and acceptance criteria baseline
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
     description: Agent execution request baseline
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
     description: D4 sidecar with active Stage 0-2 entities
   - path: ../../config/project_profiles.yaml
     sha256: ef0772957ca8c56876946bc45feff37fa2bb2e9b3e84a9ffc841d3172dac1f21
@@ -95,13 +95,13 @@ records:
     sha256: afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6
     description: Observability and audit contract implemented by Stage 2 surfaces
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
     description: Stage 2 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
     description: Agent execution request for bounded control-plane delivery
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
     description: D4 sidecar with active Stage 2 substrate entities and code refs
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
@@ -123,7 +123,7 @@ records:
     sha256: b84c0fe637fed74be6c2f624300770f0227f86e6b36e1a7c4ec5251662e7b8ca
     description: D4 contract index including OpenAPI 0.2.0
   - path: ../../docs/planning/control-plane-plan.md
-    sha256: fe43a3affb828829250b99c4c3f4d6653dbc4fa6a9b2f21ac016b8eca81b038a
+    sha256: 80dc9cf25beef213e51c48122b984af5f8aeec28df633e1a7218050607de3a10
     description: Multi-stage plan with Stage 0-2 status updates
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
@@ -180,13 +180,13 @@ records:
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
     description: Architecture overview Stages 0-4 and secret broker layout
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
     description: Stage 3-4 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
     description: Execution requests for bounded builder runs
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
     description: D4 sidecar with active Stage 3-4 deployer/policy entities and annotations
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
@@ -216,7 +216,7 @@ records:
     sha256: b84c0fe637fed74be6c2f624300770f0227f86e6b36e1a7c4ec5251662e7b8ca
     description: D4 contract index with asset v0.2.0, 8 kind contracts and API v0.3.0
   - path: ../../docs/decisions.md
-    sha256: d32bd01fcd9b9766d5a6b1314549be712b984a7b86603690893d39745149e235
+    sha256: 36b51ba4dcc2393bbfa238b7b604cc0015f08ca64e69090162163d4b18456a8d
     description: Decision log including DEC-CP-012 keyvault broker boundary
   notes: D4-first sidecar/docs/contracts updated, compiled views/tickets/runtime and
     assurance/conformance/linter verified in final gate; live Flowable container smoke
@@ -304,7 +304,7 @@ records:
     sha256: 9055e6223500dcb2655e71ed01667ffc8bf3371a83ddea4ecbdbff550643cf3e
     description: External-task deployment status preservation (applied vs rolled_back)
   - path: ../../src/ui/src/App.tsx
-    sha256: 717166a7b91df0dd3beb32b1c8fed1da86e6c4bb9a0b291674b4d67bba239a81
+    sha256: ba1abca969278c38a099772bc2eeae9061a71b3952a8c65bf370860ddfbf55ea
     description: React/TypeScript control-plane app shell for authoring, deployment,
       approval, trust and access views
   - path: ../../src/ui/Dockerfile
@@ -319,13 +319,13 @@ records:
     description: Repeatable live create-plan-approve-apply-verify-rollback-teardown
       drill
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
     description: D4 sidecar with active Stage 5/base-reference entities and relationships
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
     description: Completed EWP package for base working local reference
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
     description: Completed bounded agent execution request
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
@@ -409,19 +409,19 @@ records:
     description: README v0.4.1 status and browser token backchannel/CORS quick-start
       note
   - path: ../../docs/decisions.md
-    sha256: d32bd01fcd9b9766d5a6b1314549be712b984a7b86603690893d39745149e235
+    sha256: 36b51ba4dcc2393bbfa238b7b604cc0015f08ca64e69090162163d4b18456a8d
     description: DEC-CP-014 CORS allowlist and OIDC public-client token backchannel
   - path: ../architecture/overview.md
     sha256: 5bba9cc5b248fe4e51e362bd1ffda7a76babdc4d5fc8afd94c536e3e068508e4
     description: Architecture overview updated for API token backchannel/CORS
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
     description: D4 sidecar with CP-T-091 plan_refs on API client
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
     description: Completed EWP package for browser login CORS/backchannel fix
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
     description: Completed execution request RUN-CONTROL-PLANE-04
   notes: Backchannel accepts only public PKCE code/verifier/redirectUri; no client
     secret/service credential or verifier/token is logged or audited. Production rate
@@ -465,7 +465,7 @@ records:
   - path: ../../d4.config.yaml
     sha256: 4f06f117c77570beac6f208a3195b6899675043d86a762dc815cdc70bf43c023
   - path: ../../system.arch.yaml
-    sha256: ace239a9038336afbe936534411567a1baacff981f889a743f63d847004fdb8b
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
   - path: ../../tools/d4_compile.py
     sha256: 02d7a2d76cf0b39fb2ccb6ead25030cf57c7e4b1b98ee4ef820b7937b076df46
   - path: ../../d4_linter.py
@@ -473,16 +473,119 @@ records:
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 218f24b71b75e46713361600b4c6960577af1899b54bbe737cc91fe9f5f48e2c
   - path: ../architecture/L1.md
-    sha256: 8db12e605802cf756247d495137f0970aac8e86687305a1e0a3be393fad6f0b9
+    sha256: 80720dd60af440a02709d7f78928bf9bdeae9fb2f54717089b9d2c87d163da7c
   - path: control-plane-plan.md
-    sha256: fe43a3affb828829250b99c4c3f4d6653dbc4fa6a9b2f21ac016b8eca81b038a
+    sha256: 80dc9cf25beef213e51c48122b984af5f8aeec28df633e1a7218050607de3a10
   - path: tasks-control-plane.md
-    sha256: 0996684d56d8a2e764ea8f0972c0bf8eb5000c6845a53f87f3cb2322c0d56ab7
+    sha256: ae95a9a2b82a958d6248c63449cb334bce2513a204d1406c29e5037a09980818
   - path: progress-control-plane.md
-    sha256: 9a1aa0728e444db516598db7fc0ba3045989b920e49a2ed69366136eb92bee89
+    sha256: 7167e635c5020b891c4aa430f5260d5c8585932f06f7927fd6f0678e18fbb710
   - path: control-plane.ewp.yaml
-    sha256: eedb02027835a6b8c4e0395f3b91cd0f5c7b40a0db24344ec247ca5b398e6d5f
+    sha256: 8747de71b6c5ac7e46acb146c16467fcd3c7f7cbcf77ba8f2d8fd73a0bf65297
   - path: control-plane.execution.yaml
-    sha256: 6e98f37216f5fc9f7bae76e1a888fdf0493b3870c7144f2e0278da9ca5feee51
+    sha256: e2d5132588096eb917b8fcc93c820beacf284205294894f47d84052d61997372
   notes: D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption
     (EWP-CONTROL-PLANE-06).
+- id: EVD-CONTROL-PLANE-07
+  type: test
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-CANVAS
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+    ewp:
+    - EWP-CONTROL-PLANE-07
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+  result: '38 UI Vitest tests passed (theme module: three themes, default, storage
+    key, restore, dark first-visit fallback, unknown value, apply, persist; ThemeSwitcher:
+    render and current mark, switch/apply/persist, restore on mount; design tokens:
+    every specification token under each theme, no colour literal outside themes.css,
+    tabular-nums, React Flow variable mapping; AssetNode rendering and asset node-type
+    registration); TypeScript check and Vite production build succeeded; 135 control-plane
+    pytest tests passed.'
+  provenance:
+    tool: vitest + tsc/vite + pytest
+    tool_version: vitest 5.1.2 / vite 8.4.4 / pytest 9.2.0
+    generated_at: '2026-12-19T19:14:22Z'
+    sidecar_sha256: 5051e76bbdddee58a51084f97b3f58e6b5a73e461b009212f7f08ee6ec942af9
+  command: npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m
+    pytest -q
+  artifacts:
+  - path: ../../src/ui/src/theme.ts
+    sha256: 24cc301cf81d30723d283056f0c23a889e0aa9ffd697ddbfa178767c6ca2a15c
+  - path: ../../src/ui/src/components/ThemeSwitcher.tsx
+    sha256: 1754dcabdec75fc5b165634054e82e34528d2463868d749c029e74d48ca2bcfa
+  - path: ../../src/ui/src/components/AssetNode.tsx
+    sha256: 03babe1b3f816a0fd086bfc26d5052f5962b92ad965f71802f289445b6a1d6dd
+  - path: ../../src/ui/src/components/WorkspaceCanvas.tsx
+    sha256: 943c6ead37790bf31916ef761fbdd1831a5861616db478ff19d5ffa77852037e
+  - path: ../../src/ui/src/styles/themes.css
+    sha256: 49afce3c9369d05eb45b9fd77104a83c9f688c351cf0c5481399fdc3e33de596
+  - path: ../../src/ui/src/styles.css
+    sha256: 1e9f887bb41dff35171bd6142ce075325e66e95e667e98168386aca9c1b541c2
+  - path: ../../src/ui/src/main.tsx
+    sha256: dfae094bb6cff9aac5817cd9fd408c85cc50572bc516b5cf9853094ba1b8189a
+  - path: ../../src/ui/src/App.tsx
+    sha256: ba1abca969278c38a099772bc2eeae9061a71b3952a8c65bf370860ddfbf55ea
+  - path: ../../src/ui/tests/theme.test.tsx
+    sha256: 3987f0942a0150dacca687c11cb41ea7ca65c38fac20b0954d3727e140682cf2
+  - path: ../../src/ui/tests/components.test.tsx
+    sha256: 8e293de8f120e5ca12d032f7fa67146d25da2412be05db381cc54e3353caea8d
+  - path: ../../src/ui/package.json
+    sha256: ff2fb20d53f038f61af58ff7977e5d86ee69e4528fa8b9920a7845b51b04e2e8
+  - path: ../../system.arch.yaml
+    sha256: 055c75611f6dc271605f7cff7ed45bb32d950839900a9bccb691afade0c84c21
+  - path: ../decisions.md
+    sha256: 36b51ba4dcc2393bbfa238b7b604cc0015f08ca64e69090162163d4b18456a8d
+  notes: Theme layer, token-only restyle and asset node (EWP-CONTROL-PLANE-07).
+- id: EVD-CONTROL-PLANE-08
+  type: manual
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-CANVAS
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+    - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    ewp:
+    - EWP-CONTROL-PLANE-07
+  result: 'Reference e2e drill passed (project, workspace, two linked assets, trust
+    observations, deterministic plan, Flowable approval, apply with UC verification,
+    rollback, catalog trust card trusted) and left project control-plane-e2e for the
+    captures. Login, workspace canvas, product catalog, deployments, task inbox and
+    access views were inspected in optical-prism, mission-control and architectural-atelier:
+    tokens apply everywhere, the action accent is reserved for primary actions (Sign
+    in, Create project, Request apply), status badges use the semantic status colours,
+    asset nodes render name, kind, id and owner on the canvas, and the theme selection
+    persists across reloads.'
+  provenance:
+    tool: control-plane-e2e + playwright/chromium
+    tool_version: control-plane-e2e / playwright 1.66.1 / chromium 1259
+    generated_at: '2026-12-19T19:14:22Z'
+    sidecar_sha256: 5051e76bbdddee58a51084f97b3f58e6b5a73e461b009212f7f08ee6ec942af9
+  command: python3 scripts/control-plane-e2e.py --keep && npx vite preview --host
+    127.0.0.1 --port 5173 (build output) with a Playwright OIDC login as alice@data-platform.local
+    and a capture of every view in the three themes
+  artifacts:
+  - path: ../evidence/ui-theme/login-optical-prism.jpg
+    sha256: 0e499b48000eb0b0e76b07dae1cb7589ce4b8f18b1c5132b964f12e2e6d22aaa
+  - path: ../evidence/ui-theme/canvas-optical-prism.jpg
+    sha256: dd568e1380e9b499730db270758ec6f92f8e0da862562e15804973600d4c645c
+  - path: ../evidence/ui-theme/canvas-mission-control.jpg
+    sha256: 3f60f45c4703b1583ab060746e1eab7ec596fa2bf805ded54e8450e5cd560b4c
+  - path: ../evidence/ui-theme/canvas-architectural-atelier.jpg
+    sha256: dd6c594d414ce3f0f0256900efe56c049e56eac1e4cfd12ca69fc1d7db82ccf7
+  - path: ../evidence/ui-theme/catalog-mission-control.jpg
+    sha256: 871876f0b5b67f4c91f756f219a3b9396380bd2440316cae8322b4e7fdb4e6a4
+  - path: ../evidence/ui-theme/deployments-optical-prism.jpg
+    sha256: 21fccf179c0d752ed7e523921fe84e330faeef60f2ee3116dd7be11d9dd81772
+  - path: ../../scripts/control-plane-e2e.py
+    sha256: 1706d43144d57232f5a178800138b3e548f1410fef8276e1da6041efc9da0034
+  notes: Three-theme visual verification against a local preview build; the running
+    UI container was not restarted.

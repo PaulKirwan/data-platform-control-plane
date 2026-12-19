@@ -273,12 +273,26 @@
   - [x] `themes/anatomy.yaml` (v2.11 anatomy candidate plus node width/height overrides) is the project theme in `d4.config.yaml`
   - [x] All 36 artifacts regenerated, deterministic and fresh; linter 0 errors; policy/contracts/agents/runtime/EWP/evidence/execution validate; pytest and UI tests green
 
+## Design system (2026-12-19)
+
+### [CP-T-100] Alembic design-system theme layer and UI restyle
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME`, `REL-CANVAS-THEME-01` / `EWP-CONTROL-PLANE-07` / `DEC-CP-015`
+- **Depends on:** CP-T-050
+- **Acceptance:**
+  - [x] `themes.css` defines the three themes with the specification's tokens; `theme.ts` and `ThemeSwitcher` persist and switch `data-theme` (localStorage `alembic-theme`, `prefers-color-scheme` fallback)
+  - [x] Existing views consume tokens only (no colour literals outside `themes.css`), DIKW accents applied, numeric elements use tabular-nums, fonts loaded per the specification
+  - [x] Vitest tests cover the theme module, the switcher, the token-only rule and the asset node; pytest and UI suites stay green
+  - [x] Visual check of every view in the three themes; planning, EWP, evidence and execution artifacts updated
+- **Notes:** The canvas nodes rendered as empty boxes because the `asset` node type had no renderer; `AssetNode` fixes that (TDD). Layout hierarchy and DIKW signature components wait for the missing sections of the specification.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 24 |
-| Done | 21 |
+| Total tracked tasks | 25 |
+| Done | 22 |
 | In progress | 0 |
 | Todo | 3 |
 | Blocked | 0 |

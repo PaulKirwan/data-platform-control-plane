@@ -2,8 +2,11 @@
 // @arch-rel: REL-CANVAS-API-01
 // @arch-rel: REL-BUILDER-CANVAS-01
 import { Background, Controls, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useMemo, useState } from "react";
+import type { ComponentType } from "react";
+import { AssetNode } from "./AssetNode";
 import {
   ASSET_KINDS,
   buildCanvasGraph,
@@ -22,6 +25,9 @@ export interface WorkspaceCanvasProps {
   onAssetCreate?: (asset: AssetDefinition) => void | Promise<void>;
   onLinkCreate?: (ownerAssetId: string, link: AssetLink) => void | Promise<void>;
 }
+
+// Custom node renderer for the "asset" node type emitted by buildCanvasGraph.
+const NODE_TYPES = { asset: AssetNode as unknown as ComponentType<NodeProps> };
 
 const KIND_LABELS: Record<AssetKind, string> = {
   database: "Database",
@@ -132,6 +138,7 @@ export function WorkspaceCanvas({
         <div className="cp-canvas" data-testid="workspace-canvas">
           <ReactFlowProvider>
             <ReactFlow
+              nodeTypes={NODE_TYPES}
               nodes={graph.nodes}
               edges={graph.edges.map((edge) => ({
                 ...edge,
