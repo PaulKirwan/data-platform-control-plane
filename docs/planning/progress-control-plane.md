@@ -8,6 +8,37 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Deployments, Tasks and Access views (P3)
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-109` (D4-first) — Recorded `DEC-CP-017`, aligned the UX design §7.3–7.5, pointed `CMP-DEPLOYVIEW` and `CMP-ACCESSVIEW` at the new views, opened `EWP-CONTROL-PLANE-12` and recompiled before the UI change.
+- [x] `DeploymentsView`: the selected deployment drives the context header and the lifecycle rail, a compact history table with row selection, the plan with steps, gate verdict and provenance facts, and the approvals (waiting from tasks, decided from audit events).
+- [x] `TasksView`: inbox with selection, task detail with the fields the API returns, approve/reject with the rationale rules and inline error reporting, and the recent-decision trail from `workflow.task.completed` audit events.
+- [x] `AccessView`: principal card, project profiles with permission chips, product service-principal table and the audit tail; registration and teardown are rail actions that open dialogs.
+- [x] Rail: request plan/apply/rollback open a rationale dialog; one primary per context; denied or blocked actions stay visible with the reason; the insight follows the selected deployment, the inbox or the principal.
+- [x] Lifecycle rule: approval is read from the decision trail when the workflow API no longer returns the task; a rejected decision or a failed apply keeps its error tone on the pending stage.
+- [x] Superseded `DeploymentPreview`, `TaskInbox` and `AccessView` components removed with their behaviour covered by the view suites.
+- [x] Verification: 111 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests pass; visual check in three themes for the approver, deployer and builder personas (`docs/evidence/ui-theme/p3-*.jpg`).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. `CP-T-110` Responsive rules, keyboard shortcuts, reduced motion and state polish.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-13`: operate-view tests, build, backend suite and the persona visual check.
+
 ## 2026-12-19 — Workspace and Catalog views (P2)
 
 **Status after session:** on-track

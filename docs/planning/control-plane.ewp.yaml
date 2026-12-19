@@ -1218,3 +1218,96 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T22:37:25Z"
+  - id: EWP-CONTROL-PLANE-12
+    title: "Deployments, Tasks and Access views (P3)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Turn the operate sections into DIKW views: the selected deployment
+      drives the lifecycle rail, plan and approvals; tasks get an inbox with a
+      detail pane and a recent-decision trail; access shows profiles,
+      principals and the audit tail with registration and teardown in dialogs."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-API-02
+        - REL-CANVAS-API-03
+        - REL-APPROVER-CANVAS-01
+    constraints:
+      - "Views are projections of API facts; waiting and decided approvals come from tasks and audit events only."
+      - "Permission-denied actions stay visible, disabled and carry the reason."
+      - "Strict TDD: failing tests first for all three views and for the rail actions."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Deployments view with lifecycle rail, history and approvals"
+        status: done
+        acceptance: "Selected deployment drives the header, the PLANNED/GATED/APPROVED/APPLIED rail, the plan with gate verdict and the approvals; history is a compact table with row selection."
+      - id: T-02
+        title: "Tasks view with inbox, detail and recent decisions"
+        status: done
+        acceptance: "Inbox with selection, detail with the API fields, approve/reject with rationale rules, recent decisions from workflow.task.completed audit events."
+      - id: T-03
+        title: "Access view with audit tail and dialogs"
+        status: done
+        acceptance: "Principal card, profiles with permission chips, service-principal table, audit tail; registration and teardown are rail actions opening dialogs."
+      - id: T-04
+        title: "Rail actions for the operate sections"
+        status: done
+        acceptance: "Request plan/apply/rollback open a rationale dialog; exactly one primary action per context; denied actions are disabled with a reason."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Selecting a deployment updates the header, lifecycle rail, plan, gate verdict and approvals."
+        verification: test
+      - id: AC-02
+        text: "Approve and reject follow the rationale rules and report API errors inline."
+        verification: test
+      - id: AC-03
+        text: "A principal without the permission sees the action disabled with the reason and the view stays read-only."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the three views, the rail actions and the App integration; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the deployments, tasks and access views"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:36:44Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:53:55Z"

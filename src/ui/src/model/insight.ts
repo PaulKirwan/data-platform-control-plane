@@ -3,7 +3,14 @@
 //
 // Insight text is generated from facts the API returns. Missing or unknown
 // signals are stated, never guessed, and no confidence value is invented.
-import type { AssetDefinition, DeploymentRecord, ProductTrustCard } from "../types";
+import type {
+  AssetDefinition,
+  DeploymentPlan,
+  DeploymentRecord,
+  PermissionSummary,
+  ProductTrustCard,
+  WorkflowTask,
+} from "../types";
 import { statusTone, worstTone, type Tone } from "./status";
 
 export interface InsightSignal {
@@ -123,6 +130,144 @@ export function describeWorkspace({
       { label: "Assets", value: String(assets.length), tone: "muted" },
       { label: "Observed", value: `${observed.length}/${assets.length}`, tone: unobserved > 0 ? "warn" : "ok" },
       { label: "Deployments", value: String(deployments.length), tone: failed > 0 ? "error" : inFlight > 0 ? "warn" : "muted" },
+    ],
+  };
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** Insight for the selected deployment: status, gate verdict and the
+ *  approvals that are still waiting. */
+export function describeDeployment({
+  deployment,
+  plan = null,
+  waiting = [],
+}: {
+  deployment: DeploymentRecord;
+  plan?: DeploymentPlan | null;
+  waiting?: readonly WorkflowTask[];
+}): Insight {
+  const sentences = [`${deployment.id} is ${deployment.status.replace(/_/g, " ")}.`];
+  const gate = plan?.gateResult;
+  const allowed = gate?.allowed;
+  let gateValue = "unknown";
+  let gateTone: Tone = "muted";
+  if (allowed === true) {
+    gateValue = "allowed";
+    gateTone = "ok";
+    sentences.push(`The gate allows this ${deployment.action}.`);
+    const warnings = gate?.warnings ?? [];
+    if (warnings.length > 0) {
+      sentences.push(`The gate warns: ${joinList(warnings)}.`);
+    }
+  } else if (allowed === false) {
+    gateValue = "blocked";
+    gateTone = "error";
+    const reasons = gate?.reasons ?? [];
+    sentences.push(
+      reasons.length > 0
+        ? `The gate blocks this ${deployment.action}: ${joinList(reasons)}.`
+        : `The gate blocks this ${deployment.action}.`,
+    );
+  } else if (plan) {
+    sentences.push("The plan does not report a gate verdict.");
+  } else {
+    sentences.push("No plan has been produced yet.");
+  }
+
+  if (waiting.length > 0) {
+    const first = waiting[0];
+    const who =
+      first.assignee ??
+      (first.candidateProfiles && first.candidateProfiles.length > 0
+        ? joinList(first.candidateProfiles)
+        : "an approver");
+    sentences.push(
+      `${plural(waiting.length, "approval")} ${waiting.length === 1 ? "is" : "are"} waiting on ${who}.`,
+    );
+  }
+
+  const statusSignal: InsightSignal = {
+    label: "Status",
+    value: deployment.status,
+    tone: statusTone(deployment.status),
+  };
+  const gateSignal: InsightSignal = { label: "Gate", value: gateValue, tone: gateTone };
+  const approvalSignal: InsightSignal = {
+    label: "Approvals",
+    value: `${waiting.length} waiting`,
+    tone: waiting.length > 0 ? "warn" : "muted",
+  };
+  return {
+    tone: worstTone([statusSignal.tone, gateTone, approvalSignal.tone]),
+    sentences,
+    signals: [statusSignal, gateSignal, approvalSignal],
+  };
+}
+
+/** Insight for the task inbox and the recorded decision trail. */
+export function describeTasks({
+  tasks,
+  decisions,
+}: {
+  tasks: readonly WorkflowTask[];
+  decisions: number;
+}): Insight {
+  const open = tasks.filter((task) => task.status !== "completed");
+  const sentences: string[] = [];
+  if (open.length === 0) {
+    sentences.push("No workflow tasks are waiting for a decision.");
+  } else {
+    sentences.push(`${plural(open.length, "task")} ${open.length === 1 ? "is" : "are"} waiting for a decision.`);
+    const oldest = [...open].sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+    sentences.push(`The oldest has been waiting since ${oldest.createdAt}.`);
+  }
+  if (decisions > 0) {
+    sentences.push(`${plural(decisions, "decision")} ${decisions === 1 ? "is" : "are"} recorded.`);
+  }
+  return {
+    tone: open.length > 0 ? "warn" : "muted",
+    sentences,
+    signals: [
+      { label: "Open", value: String(open.length), tone: open.length > 0 ? "warn" : "muted" },
+      { label: "Decisions", value: String(decisions), tone: "muted" },
+    ],
+  };
+}
+
+/** Insight for the access view: what the principal may do and how many
+ *  product service principals are bound. Credentials are never part of it. */
+export function describeAccess({
+  summary,
+  servicePrincipalCount,
+  projectName,
+}: {
+  summary: PermissionSummary | null;
+  servicePrincipalCount: number;
+  projectName: string | null;
+}): Insight {
+  if (!summary) {
+    return { tone: "muted", sentences: ["No access summary has been loaded."], signals: [] };
+  }
+  const sentences = [
+    `${summary.principal.display_name} holds ${plural(summary.permissions.length, "permission")} across ${plural(summary.profiles.length, "profile")}.`,
+  ];
+  if (projectName) {
+    sentences.push(
+      `${plural(servicePrincipalCount, "product service principal")} ${
+        servicePrincipalCount === 1 ? "is" : "are"
+      } bound to ${projectName}.`,
+    );
+  }
+  return {
+    tone: "ok",
+    sentences,
+    signals: [
+      { label: "Permissions", value: String(summary.permissions.length), tone: "muted" },
+      { label: "Profiles", value: String(summary.profiles.length), tone: "muted" },
+      { label: "Principals", value: String(servicePrincipalCount), tone: "muted" },
     ],
   };
 }

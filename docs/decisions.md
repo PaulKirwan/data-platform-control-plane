@@ -377,3 +377,49 @@ plus keyboard-first navigation.
 API client, authorization model and server-side enforcement are unchanged. The
 UI stays a projection: the rail shows what the API permits.
 
+
+## DEC-CP-017 — Operate views: deployment lifecycle, task decisions and access dialogs
+
+**Date:** 2026-12-19
+
+**Context:** The Deployments, Tasks and Access sections still use the Stage 1
+panels: a deployment list with inline rationale input and request buttons, a
+task inbox that renders every task as a full form, and an access panel with an
+inline principal-registration form and a two-step delete. The UX design
+(`docs/planning/alembic-ux-design.md` §7.3–7.5) asks for a lifecycle rail, a
+compact history table with row selection, a task inbox with a detail pane and a
+recent-decisions list, and dialogs for registration and teardown. The workflow
+API returns runtime tasks only (`list_tasks` never returns completed tasks), and
+there is no approvals endpoint: decisions are recorded as audit events with the
+rationale and the deployment id in the event metadata.
+
+**Decision:**
+
+- `DeploymentsView` shows the selected deployment in the context header with the
+  `PLANNED → GATED → APPROVED → APPLIED` rail, a compact history table with row
+  selection, the plan with its steps and gate verdict, and the approvals:
+  waiting approvals come from open workflow tasks (who and since when), decided
+  approvals from audit events whose metadata names the deployment. Principals
+  without `audit.read` see the waiting approvals and a statement that decision
+  history needs that permission.
+- Deployment requests stay in the action rail; each request opens a dialog that
+  collects the rationale, so no rationale field sits in the reading path.
+  `Request plan` is primary when nothing is in flight; while a deployment is
+  awaiting approval the primary action is `Review approval`. Requests are
+  disabled with a reason when a deployment is in flight or the permission is
+  missing.
+- `TasksView` shows the inbox on the left, the selected task with the fields the
+  API returns and the approve (primary) / reject (danger) decision form, and a
+  recent-decisions list built from `workflow.task.completed` audit events with
+  decision, rationale, initiator and timestamp. Nothing is invented for
+  completed tasks.
+- `AccessView` shows the principal card, project profiles with permission
+  chips, the product service-principal table and the audit tail. Registration
+  and teardown are rail actions that open dialogs.
+- The superseded `DeploymentPreview`, `TaskInbox` and `AccessView` components
+  are removed once the views cover their behaviour; their tests move with the
+  behaviour.
+
+**Consequences:** The operate sections read as projections of API facts. The UI
+type for audit events gains the optional `metadata` object the API already
+returns; no API or authorization change is needed.

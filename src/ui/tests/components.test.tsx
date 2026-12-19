@@ -1,12 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type {
-  AssetDefinition,
-  DeploymentPlan,
-  DeploymentRecord,
-  PermissionSummary,
-  WorkflowTask,
-} from "../src/types";
+import type { AssetDefinition } from "../src/types";
 
 vi.mock("@xyflow/react", () => ({
   ReactFlowProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -46,10 +40,7 @@ vi.mock("@xyflow/react", () => ({
   Position: { Left: "left", Right: "right", Top: "top", Bottom: "bottom" },
 }));
 
-import { AccessView } from "../src/components/AccessView";
 import { AssetNode } from "../src/components/AssetNode";
-import { DeploymentPreview } from "../src/components/DeploymentPreview";
-import { TaskInbox } from "../src/components/TaskInbox";
 import { WorkspaceCanvas } from "../src/components/WorkspaceCanvas";
 
 const asset = (id: string, links: AssetDefinition["links"] = []): AssetDefinition => ({
@@ -158,166 +149,5 @@ describe("WorkspaceCanvas", () => {
     expect(screen.queryByRole("button", { name: /database/i })).not.toBeInTheDocument();
     expect(screen.getByText(/read-only/i)).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("workspace failed to load");
-  });
-});
-
-
-const deployment: DeploymentRecord = {
-  id: "dep-1",
-  workspaceId: "ws-1",
-  action: "apply",
-  status: "awaiting_approval",
-  initiator: "deployer-user",
-  executedAs: "product-orders-deploy",
-  createdAt: "2026-12-19T12:00:00Z",
-  updatedAt: "2026-12-19T12:01:00Z",
-  rationale: "initial rollout",
-  sourceCommit: "a".repeat(40),
-  sourceRepository: "org/orders",
-  sourceManifestPath: "control-plane/project.yaml",
-  processInstanceId: "proc-1",
-  version: 2,
-};
-
-const plan: DeploymentPlan = {
-  deploymentId: "dep-1",
-  workspaceId: "ws-1",
-  planHash: "p".repeat(64),
-  steps: [
-    { stepId: "step-00-orders-db", assetId: "orders-db", operation: "create" },
-    { stepId: "step-01-raw-trips", assetId: "raw-trips", operation: "noop" },
-  ],
-  gateResult: { allowed: true, reasons: [], warnings: ["health is degraded"] },
-  summary: "apply plan for ws-1: 1 create, 0 update, 1 noop",
-  createdAt: "2026-12-19T12:02:00Z",
-  updatedAt: "2026-12-19T12:02:00Z",
-};
-
-describe("DeploymentPreview", () => {
-  it("shows deployment/plan details and gates action controls by permission", () => {
-    const onPlanRequest = vi.fn();
-    const onApplyRequest = vi.fn();
-    const { rerender } = render(
-      <DeploymentPreview
-        deployment={deployment}
-        plan={plan}
-        approvals={[
-          {
-            approverSubject: "approver-user",
-            decision: "approved",
-            rationale: "reviewed",
-          },
-        ]}
-        permissions={["deployment.read", "deployment.plan", "deployment.apply"]}
-        onPlanRequest={onPlanRequest}
-        onApplyRequest={onApplyRequest}
-      />,
-    );
-    expect(screen.getByText(/awaiting_approval/i)).toBeInTheDocument();
-    expect(screen.getByText(/p{20}/)).toBeInTheDocument();
-    expect(screen.getByText(/orders-db/i)).toBeInTheDocument();
-    expect(screen.getByText(/health is degraded/i)).toBeInTheDocument();
-    expect(screen.getByText(/approver-user/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /request plan/i }));
-    expect(onPlanRequest).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /request apply/i }));
-    expect(onApplyRequest).toHaveBeenCalled();
-
-    rerender(
-      <DeploymentPreview
-        deployment={deployment}
-        plan={null}
-        permissions={["deployment.read"]}
-      />,
-    );
-    expect(screen.queryByRole("button", { name: /request plan/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /request apply/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/no plan available/i)).toBeInTheDocument();
-  });
-});
-
-const task: WorkflowTask = {
-  taskId: "task-1",
-  processInstanceId: "proc-1",
-  processDefinitionKey: "deployment-approval",
-  processDefinitionVersion: 1,
-  taskDefinitionKey: "approveDeployment",
-  name: "Approve deployment",
-  status: "open",
-  candidateProfiles: ["approver"],
-  deploymentId: "dep-1",
-  workspaceId: "ws-1",
-  createdAt: "2026-12-19T12:00:00Z",
-  rationaleRequired: true,
-};
-
-describe("TaskInbox", () => {
-  it("requires rationale for rejection and submits decisions", async () => {
-    const onDecision = vi.fn().mockResolvedValue(undefined);
-    render(<TaskInbox tasks={[task]} onDecision={onDecision} />);
-    expect(screen.getByText(/deployment-approval/i)).toBeInTheDocument();
-    expect(screen.getByText(/v1/i)).toBeInTheDocument();
-    expect(screen.getByText(/dep-1/i)).toBeInTheDocument();
-    const reject = screen.getByRole("button", { name: /reject/i });
-    expect(reject).toBeDisabled();
-    const rationale = screen.getByLabelText(/rationale for approve deployment/i);
-    fireEvent.change(rationale, { target: { value: "quality gate failed" } });
-    expect(reject).toBeEnabled();
-    fireEvent.click(reject);
-    await waitFor(() =>
-      expect(onDecision).toHaveBeenCalledWith("task-1", "reject", "quality gate failed"),
-    );
-    fireEvent.click(screen.getByRole("button", { name: /^approve$/i }));
-    await waitFor(() =>
-      expect(onDecision).toHaveBeenCalledWith("task-1", "approve", "quality gate failed"),
-    );
-  });
-
-  it("renders loading, error and empty states", () => {
-    const { rerender } = render(<TaskInbox tasks={[]} loading={true} />);
-    expect(screen.getByRole("status")).toHaveTextContent(/loading tasks/i);
-    rerender(<TaskInbox tasks={[]} error="tasks unavailable" />);
-    expect(screen.getByRole("alert")).toHaveTextContent("tasks unavailable");
-    rerender(<TaskInbox tasks={[]} />);
-    expect(screen.getByText(/no workflow tasks/i)).toBeInTheDocument();
-  });
-});
-
-describe("AccessView", () => {
-  it("renders read-only principal profiles, permissions and service principal names", () => {
-    const summary: PermissionSummary = {
-      principal: {
-        subject: "alice",
-        kind: "user",
-        display_name: "Alice",
-        groups: ["product-builders"],
-        audiences: ["control-plane"],
-      },
-      profile_registry_version: "1.0",
-      profiles: [
-        {
-          name: "builder",
-          version: "1.0",
-          description: "Builder profile",
-          permissions: ["asset.read", "asset.write"],
-        },
-      ],
-      permissions: ["asset.read", "asset.write"],
-    };
-    render(
-      <AccessView
-        summary={summary}
-        servicePrincipals={[
-          { name: "product-orders-runtime", purpose: "runtime", projectProfile: "runtime" },
-        ]}
-      />,
-    );
-    expect(screen.getByText("Alice")).toBeInTheDocument();
-    expect(screen.getByText(/product-builders/i)).toBeInTheDocument();
-    expect(screen.getByText(/builder/i)).toBeInTheDocument();
-    expect(screen.getByText(/asset.write/i)).toBeInTheDocument();
-    expect(screen.getByText("product-orders-runtime")).toBeInTheDocument();
-    expect(screen.getByText(/read-only/i)).toBeInTheDocument();
-    expect(screen.queryByText(/client_secret/i)).not.toBeInTheDocument();
   });
 });

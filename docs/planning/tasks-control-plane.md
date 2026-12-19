@@ -335,10 +335,15 @@
 
 ### [CP-T-109] Deployments, Tasks and Access views (P3)
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW`, `CMP-ACCESSVIEW`
 - **Depends on:** CP-T-108
-- **Acceptance:** lifecycle rail, compact history with row selection, plan and gate verdict, approvals, task inbox with rationale, access view; read-only and permission-denied states; tests.
+- **Acceptance:**
+  - [x] Deployments view: lifecycle rail `PLANNED → GATED → APPROVED → APPLIED`, compact history with row selection, plan with steps and gate verdict, deployment facts, waiting and decided approvals
+  - [x] Tasks view: inbox with selection, task detail with the API fields, approve/reject with the rationale rules, recent decisions from the audit trail
+  - [x] Access view: principal card, profiles with permission chips, service-principal table, audit tail; registration and teardown are rail actions opening dialogs
+  - [x] Rail actions for the operate sections with one primary per context, rationale dialog for requests, denied actions disabled with the reason; read-only states
+  - [x] Tests for the three views, the insight model, the decision-trail stage rule and the App integration; build; three-theme visual check
 
 ### [CP-T-110] Responsive rules, keyboard shortcuts and state polish (P4)
 
@@ -352,9 +357,9 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 31 |
-| Done | 26 |
+| Done | 27 |
 | In progress | 0 |
-| Todo | 2 |
+| Todo | 1 |
 | Blocked | 0 |
 
 ## Done definition

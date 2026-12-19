@@ -47,7 +47,9 @@ function sequence(stages: readonly RawStage[]): Stage[] {
       currentTaken = true;
       return withState(item, "current", item.tone);
     }
-    return withState(item, "pending", "muted");
+    // A later stage that carries a failure stays visible as a failed pending
+    // stage; every other pending stage has no signal to show.
+    return withState(item, "pending", item.tone === "error" ? "error" : "muted");
   });
 }
 
@@ -98,7 +100,10 @@ export function assetStages({ asset, card = null, appliedAssetIds = [] }: AssetS
 export interface DeploymentStageInput {
   deployment: DeploymentRecord;
   plan?: DeploymentPlan | null;
+  /** Open workflow tasks; the API returns them to approver profiles only. */
   tasks?: readonly WorkflowTask[];
+  /** Decided approvals from the audit trail, for tasks the API no longer returns. */
+  decidedApprovals?: readonly { outcome: string }[];
 }
 
 const IN_FLIGHT = ["queued", "planning", "awaiting_approval", "applying"];
@@ -108,13 +113,19 @@ export function deploymentStages({
   deployment,
   plan = null,
   tasks = [],
+  decidedApprovals = [],
 }: DeploymentStageInput): Stage[] {
   const hasPlan = plan !== null || deployment.action !== "plan";
   const finished = deployment.status === "succeeded" || deployment.status === "rolled_back";
   const approvals = tasks.filter(
     (task) => !task.deploymentId || task.deploymentId === deployment.id,
   );
-  const approved = approvals.length > 0 && approvals.every((task) => task.status === "completed");
+  // An approval counts only when every approval the API shows is positive: the
+  // open tasks it still returns and the decisions recorded in the audit trail.
+  const approved =
+    approvals.length + decidedApprovals.length > 0 &&
+    approvals.every((task) => task.status === "completed") &&
+    decidedApprovals.every((decision) => decision.outcome === "success");
 
   const gateTone: Tone = !plan || plan.gateResult.allowed === undefined
     ? "muted"
@@ -144,7 +155,11 @@ export function deploymentStages({
       label: "APPROVED",
       layer: "insight",
       done: approved && finished,
-      tone: approved ? "ok" : "muted",
+      tone: decidedApprovals.some((decision) => decision.outcome !== "success")
+        ? "error"
+        : approved
+          ? "ok"
+          : "muted",
     },
     {
       id: "applied",

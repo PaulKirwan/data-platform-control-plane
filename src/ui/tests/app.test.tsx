@@ -10,6 +10,7 @@ import type {
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
+  WorkflowTask,
   WorkspaceSummary,
 } from "../src/types";
 
@@ -91,20 +92,38 @@ const card: ProductTrustCard = {
 };
 const deployments: DeploymentRecord[] = [];
 
+const approvalTask: WorkflowTask = {
+  taskId: "task-1",
+  processInstanceId: "proc-1",
+  processDefinitionKey: "deployment-approval",
+  processDefinitionVersion: 1,
+  taskDefinitionKey: "approve-deployment",
+  name: "Approve deployment",
+  status: "open",
+  candidateProfiles: ["approver"],
+  deploymentId: "dep-1",
+  workspaceId: "w1",
+  createdAt: "2026-12-19T12:00:30Z",
+  rationaleRequired: true,
+};
+
 let token: string | null = "token";
+let currentSummary: PermissionSummary = summary;
+let currentTasks: WorkflowTask[] = [];
+let currentDeployments: DeploymentRecord[] = deployments;
 
 const api = {
-  getPermissions: vi.fn(async () => summary),
+  getPermissions: vi.fn(async () => currentSummary),
   listProjects: vi.fn(async () => [project]),
   listWorkspaces: vi.fn(async () => [workspace]),
   listServicePrincipals: vi.fn(async () => [principal]),
   listAssets: vi.fn(async () => [asset]),
   listCatalogAssets: vi.fn(async () => [card]),
-  listWorkspaceDeployments: vi.fn(async () => deployments),
+  listWorkspaceDeployments: vi.fn(async () => currentDeployments),
   getDeploymentPlan: vi.fn(async () => {
     throw Object.assign(new Error("not found"), { status: 404 });
   }),
-  listWorkflowTasks: vi.fn(async () => []),
+  listWorkflowTasks: vi.fn(async () => currentTasks),
   listAuditEvents: vi.fn(async () => ({ events: [] })),
   createProject: vi.fn(async () => ({ ...project, id: "p2", name: "new-project" })),
   createWorkspace: vi.fn(async () => ({ ...workspace, id: "w2", name: "staging" })),
@@ -159,6 +178,9 @@ async function renderApp() {
 describe("App shell", () => {
   beforeEach(() => {
     token = "token";
+    currentSummary = summary;
+    currentTasks = [];
+    currentDeployments = deployments;
     window.localStorage.clear();
     document.documentElement.setAttribute("data-theme", "optical-prism");
     Object.values(api).forEach((mock) => mock.mockClear());
@@ -247,6 +269,92 @@ describe("App shell", () => {
       .filter((button) => button.classList.contains("cp-button-primary"));
     expect(primaries).toHaveLength(1);
     expect(primaries[0]).toHaveTextContent(/add asset/i);
+  });
+
+  it("requests a deployment from the rail dialog", async () => {
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /deployments/i }));
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    const requestPlan = within(rail).getByRole("button", { name: /request plan/i });
+    expect(requestPlan).toHaveClass("cp-button-primary");
+    fireEvent.click(requestPlan);
+    const dialog = await screen.findByRole("dialog", { name: "Request plan" });
+    fireEvent.change(within(dialog).getByLabelText("Rationale"), {
+      target: { value: "rollout the orders table" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: /submit request/i }));
+    await waitFor(() =>
+      expect(api.requestDeployment).toHaveBeenCalledWith("w1", {
+        action: "plan",
+        rationale: "rollout the orders table",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Request plan" })).not.toBeInTheDocument());
+  });
+
+  it("keeps denied deployment actions visible with the reason", async () => {
+    currentSummary = {
+      ...summary,
+      profiles: [],
+      permissions: ["asset.read", "catalog.read", "deployment.read"],
+    };
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /deployments/i }));
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    const requestPlan = within(rail).getByRole("button", { name: /request plan/i });
+    expect(requestPlan).toBeDisabled();
+    expect(requestPlan.getAttribute("title")).toMatch(/requires deployment.plan/i);
+    expect(within(rail).getByRole("button", { name: /request apply/i })).toBeDisabled();
+    expect(within(rail).getByRole("button", { name: /request rollback/i })).toBeDisabled();
+    expect(screen.getByText("Read-only")).toBeInTheDocument();
+  });
+
+  it("approves a task from the task detail", async () => {
+    currentTasks = [approvalTask];
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /tasks/i }));
+    const detail = await screen.findByRole("region", { name: /task detail/i });
+    fireEvent.change(within(detail).getByLabelText("Decision rationale"), {
+      target: { value: "looks good" },
+    });
+    fireEvent.click(within(detail).getByRole("button", { name: /^approve$/i }));
+    await waitFor(() =>
+      expect(api.completeWorkflowTask).toHaveBeenCalledWith("task-1", {
+        decision: "approve",
+        rationale: "looks good",
+      }),
+    );
+  });
+
+  it("registers a principal and deletes a project from dialogs", async () => {
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /access/i }));
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    fireEvent.click(within(rail).getByRole("button", { name: /register principal/i }));
+    const register = await screen.findByRole("dialog", { name: "Register service principal" });
+    fireEvent.change(within(register).getByLabelText("Service principal name"), {
+      target: { value: "product-orders-deploy" },
+    });
+    fireEvent.click(within(register).getByRole("button", { name: /^register principal$/i }));
+    await waitFor(() =>
+      expect(api.createServicePrincipal).toHaveBeenCalledWith("p1", {
+        name: "product-orders-deploy",
+        purpose: "deploy",
+        projectProfile: "deployer",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Register service principal" })).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(within(rail).getByRole("button", { name: /delete project/i }));
+    const teardown = await screen.findByRole("dialog", { name: "Delete project" });
+    fireEvent.click(within(teardown).getByRole("button", { name: /confirm delete/i }));
+    await waitFor(() => expect(api.deleteProject).toHaveBeenCalledWith("p1"));
   });
 
   it("shows the login screen without a session", async () => {

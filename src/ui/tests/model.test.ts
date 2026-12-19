@@ -3,12 +3,19 @@
 import { describe, expect, it } from "vitest";
 
 import { assetStages, deploymentStages } from "../src/model/dikw";
-import { describeAsset, describeWorkspace } from "../src/model/insight";
+import {
+  describeAccess,
+  describeAsset,
+  describeDeployment,
+  describeTasks,
+  describeWorkspace,
+} from "../src/model/insight";
 import { statusTone } from "../src/model/status";
 import type {
   AssetDefinition,
   DeploymentPlan,
   DeploymentRecord,
+  PermissionSummary,
   ProductTrustCard,
   WorkflowTask,
 } from "../src/types";
@@ -165,6 +172,32 @@ describe("deployment lifecycle stages", () => {
     const stages = deploymentStages({ deployment: deployment(), plan: plan(), tasks: [task()] });
     expect(stages[2].state).toBe("pending");
   });
+
+  it("reads approval from the decision trail when the task is no longer returned", () => {
+    const approved = deploymentStages({
+      deployment: deployment({ status: "rolled_back" }),
+      plan: plan(),
+      tasks: [],
+      decidedApprovals: [{ outcome: "success" }],
+    });
+    expect(approved.map((stage) => stage.state)).toEqual(["done", "done", "done", "done"]);
+
+    const rejected = deploymentStages({
+      deployment: deployment({ status: "failed" }),
+      plan: plan(),
+      tasks: [],
+      decidedApprovals: [{ outcome: "rejected" }],
+    });
+    expect(rejected[2]).toMatchObject({ state: "pending", tone: "error" });
+    expect(rejected[3]).toMatchObject({ state: "pending", tone: "error" });
+
+    const nothing = deploymentStages({
+      deployment: deployment({ status: "rolled_back" }),
+      plan: plan(),
+      tasks: [],
+    });
+    expect(nothing[2].state).toBe("pending");
+  });
 });
 
 describe("insight text", () => {
@@ -199,5 +232,86 @@ describe("insight text", () => {
     expect(insight.sentences.join(" ")).toMatch(/1 asset/);
     expect(insight.sentences.join(" ")).toMatch(/production/);
     expect(insight.tone).toBe("ok");
+  });
+});
+
+describe("operate insight text", () => {
+  it("summarises a deployment with its gate and waiting approvals", () => {
+    const insight = describeDeployment({
+      deployment: deployment(),
+      plan: plan({ gateResult: { allowed: true, warnings: ["health is degraded"] } }),
+      waiting: [task()],
+    });
+    const text = insight.sentences.join(" ");
+    expect(insight.tone).toBe("warn");
+    expect(text).toMatch(/dep-1 is awaiting approval/i);
+    expect(text).toMatch(/gate allows/i);
+    expect(text).toMatch(/health is degraded/);
+    expect(text).toMatch(/1 approval is waiting/i);
+    expect(text).not.toMatch(/confidence/i);
+  });
+
+  it("names a blocked gate and states a missing plan", () => {
+    const blocked = describeDeployment({
+      deployment: deployment(),
+      plan: plan({ gateResult: { allowed: false, reasons: ["trust gate failed"] } }),
+      waiting: [],
+    });
+    expect(blocked.tone).toBe("error");
+    expect(blocked.sentences.join(" ")).toMatch(/gate blocks/i);
+    expect(blocked.sentences.join(" ")).toMatch(/trust gate failed/);
+
+    const noPlan = describeDeployment({
+      deployment: deployment({ action: "plan", status: "queued" }),
+      plan: null,
+      waiting: [],
+    });
+    expect(noPlan.sentences.join(" ")).toMatch(/no plan has been produced/i);
+    expect(noPlan.signals.find((signal) => signal.label === "Gate")?.value).toBe("unknown");
+    expect(noPlan.signals.find((signal) => signal.label === "Gate")?.tone).toBe("muted");
+  });
+
+  it("summarises the task inbox and the decision trail", () => {
+    const insight = describeTasks({
+      tasks: [task(), task({ taskId: "task-2", status: "claimed", createdAt: "2026-12-19T18:00:00Z" })],
+      decisions: 1,
+    });
+    const text = insight.sentences.join(" ");
+    expect(insight.tone).toBe("warn");
+    expect(text).toMatch(/2 tasks are waiting/i);
+    expect(text).toMatch(/oldest has been waiting since 2026-12-19T18:00:00Z/i);
+    expect(text).toMatch(/1 decision is recorded/i);
+
+    const empty = describeTasks({ tasks: [], decisions: 0 });
+    expect(empty.tone).toBe("muted");
+    expect(empty.sentences.join(" ")).toMatch(/no workflow tasks/i);
+  });
+
+  it("summarises access without exposing credentials", () => {
+    const summary = {
+      principal: {
+        subject: "subject-1",
+        kind: "user",
+        display_name: "Alice Builder",
+        groups: ["product-builders"],
+        audiences: ["control-plane"],
+      },
+      profile_registry_version: "1.0",
+      profiles: [
+        { name: "builder", version: "1.0", description: "Author", permissions: ["asset.read"] },
+        { name: "viewer", version: "1.0", description: "Read", permissions: ["asset.read"] },
+      ],
+      permissions: ["asset.read", "asset.write", "audit.read"],
+    } satisfies PermissionSummary;
+    const insight = describeAccess({ summary, servicePrincipalCount: 2, projectName: "retail" });
+    const text = insight.sentences.join(" ");
+    expect(insight.tone).toBe("ok");
+    expect(text).toMatch(/Alice Builder holds 3 permissions across 2 profiles/i);
+    expect(text).toMatch(/2 product service principals are bound to retail/i);
+    expect(text).not.toMatch(/token|secret|password/i);
+
+    const none = describeAccess({ summary: null, servicePrincipalCount: 0, projectName: null });
+    expect(none.tone).toBe("muted");
+    expect(none.sentences.join(" ")).toMatch(/no access summary/i);
   });
 });

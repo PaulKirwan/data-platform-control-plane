@@ -183,6 +183,8 @@ export interface AuditEvent {
   executed_as: { subject: string; kind: string };
   rationale?: string | null;
   correlation_id?: string;
+  /** Redacted event metadata the API returns (for example the deployment id). */
+  metadata?: Record<string, unknown>;
 }
 
 export interface ServicePrincipal {

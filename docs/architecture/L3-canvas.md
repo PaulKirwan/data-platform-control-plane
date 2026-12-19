@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=832758a303c686880046b1ecf469077774c053f62d79ce9e18b0922233803057 sidecar-sha256=38a2dacab8d74eb7bdd2107ebec7903811b1decde2f000bd0ae43991a067855a theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=f40a9b8706eb5b349378d558d1a0170d1d084e57747b4e2f809dd796e7b94316 sidecar-sha256=be67ffa15d53fdc566e3f94ec02fcf061e92ee8aba96edc036a0bfa08d98ff2e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS` · **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -35,7 +35,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]</code><br/><b>Typed Control-Plane API Client</b><br/><i>[Component: library; TypeScript, OpenAPI Generator]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Preview and Audit View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Lifecycle and Task Decision Views</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code><br/><b>Application Shell, Navigation and Command Palette</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]</code><br/><b>Design System Theme Layer</b><br/><i>[Component: module; React, TypeScript, CSS custom properties]</i>"]:::component
   end
@@ -140,7 +140,7 @@ flowchart TD
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></td>
-      <td>Deployment Preview and Audit View</td>
+      <td>Deployment Lifecycle and Task Decision Views</td>
       <td>Component · module</td>
       <td>React, TypeScript</td>
       <td class="d4-std"></td>
@@ -170,11 +170,11 @@ flowchart TD
 - **Data Product Builder** `[PER-BUILDER]` · owner: data-platform-team — Product team member who designs projects, workspaces, assets and source/destination links through the canvas using their OIDC user identity.
 - **Control Plane API** `[SYS-CONTROL-PLANE.CNT-API]` · owner: data-platform-team — FastAPI service owning projects, workspaces, asset definitions, source/destination links, project profiles, approvals and deployment requests.
 - **Control Plane Canvas UI** `[SYS-CONTROL-PLANE.CNT-CANVAS]` · owner: data-platform-team — React and TypeScript single-page application for editing workspace topologies, reviewing deployment plans, managing project-profile views and inspecting audit history.
-- **Project Profile and Group View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]` · owner: data-platform-team — Displays the effective project profile, OIDC security-group mapping and product service principals for a project without exposing credentials.
+- **Project Profile and Group View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]` · owner: data-platform-team — Displays the effective project profile, OIDC security-group mapping, product service principals and the audit tail for a project without exposing credentials; registration and teardown are dialogs.
 - **Typed Control-Plane API Client** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]` · owner: data-platform-team — OpenAPI-typed client with OIDC bearer-token handling that never persists service-principal secrets in the browser.
 - **Drag-and-Drop Workspace Canvas** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]` · owner: data-platform-team — Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments. The workspace view binds the selected asset to the context header, the distillation rail, the status pill and the asset detail panel; every stage and status derives from API facts only.
 - **Product Catalog and Trust Card View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]` · owner: data-platform-team — User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy. Trust, freshness, quality and health render as a status matrix and the product list reports its selection to the action rail.
-- **Deployment Preview and Audit View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]` · owner: data-platform-team — Shows deterministic plan/apply/rollback previews, deployment history and the audit timeline for a workspace.
+- **Deployment Lifecycle and Task Decision Views** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]` · owner: data-platform-team — Shows the deployment lifecycle rail, the compact deployment history with row selection, the deterministic plan with steps and gate verdict, waiting and decided approvals, and the workflow task inbox with the recent decision trail for a workspace.
 - **Application Shell, Navigation and Command Palette** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]` · owner: data-platform-team — DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette.
 - **Design System Theme Layer** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]` · owner: data-platform-team — Alembic design-system tokens for the three end-user themes (optical-prism, mission-control, architectural-atelier), theme persistence in localStorage and the theme switch used by every canvas view.
 
@@ -189,7 +189,7 @@ flowchart TD
     <tr>
       <td class="d4-id"><code>[REL-APPROVER-CANVAS-01]</code></td>
       <td>Platform Approver<br><span class="d4-muted"><code>[PER-APPROVER]</code></span></td>
-      <td>Deployment Preview and Audit View<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
+      <td>Deployment Lifecycle and Task Decision Views<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
       <td>Review plans, approvals and audit history</td>
       <td>HTTPS / OIDC session</td>
     </tr>
@@ -237,7 +237,7 @@ flowchart TD
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-02]</code></td>
-      <td>Deployment Preview and Audit View<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
+      <td>Deployment Lifecycle and Task Decision Views<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Request plans, apply/rollback and inspect deployment audit history</td>
       <td>HTTPS / JSON</td>

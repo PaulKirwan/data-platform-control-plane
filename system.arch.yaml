@@ -178,25 +178,26 @@ system:
             - "src/ui/src/views/WorkspaceView.tsx"
             - "src/ui/src/model/workspaceModel.ts"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
-          name: "Deployment Preview and Audit View"
-          description: "Shows deterministic plan/apply/rollback previews, deployment history and the audit timeline for a workspace."
+          name: "Deployment Lifecycle and Task Decision Views"
+          description: "Shows the deployment lifecycle rail, the compact deployment history with row selection, the deterministic plan with steps and gate verdict, waiting and decided approvals, and the workflow task inbox with the recent decision trail for a workspace."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050"]
+          plan_refs: ["CP-T-050", "CP-T-109"]
           code_refs:
-            - "src/ui/src/components/DeploymentPreview.tsx"
+            - "src/ui/src/views/DeploymentsView.tsx"
+            - "src/ui/src/views/TasksView.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
           name: "Project Profile and Group View"
-          description: "Displays the effective project profile, OIDC security-group mapping and product service principals for a project without exposing credentials."
+          description: "Displays the effective project profile, OIDC security-group mapping, product service principals and the audit tail for a project without exposing credentials; registration and teardown are dialogs."
           type: "module"
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050"]
+          plan_refs: ["CP-T-050", "CP-T-109"]
           code_refs:
-            - "src/ui/src/components/AccessView.tsx"
+            - "src/ui/src/views/AccessView.tsx"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
           name: "Product Catalog and Trust Card View"
           description: "User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy. Trust, freshness, quality and health render as a status matrix and the product list reports its selection to the action rail."

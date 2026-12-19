@@ -200,20 +200,23 @@ lineage and provenance fields, and the insight summary above. Actions:
 record observation, open contract.
 
 ### 7.3 Deployments (operate)
-DIKW rail for the lifecycle, compact history table, selected plan with steps
-and gate verdict, approvals list. Actions: request plan (primary when nothing
-is pending), request apply, request rollback (danger outline). An approval
-waiting on someone else shows who and since when.
+DIKW rail for the lifecycle (`PLANNED → GATED → APPROVED → APPLIED`), compact
+history table with row selection, selected plan with steps and gate verdict,
+approvals list. Actions live in the rail: request plan (primary when nothing is
+in flight), request apply, request rollback (danger outline); each request opens
+a dialog that collects the rationale. An approval waiting on someone else shows
+who and since when; decided approvals come from the audit trail (`DEC-CP-017`).
 
 ### 7.4 Tasks (operate)
 Inbox list on the left, task detail with the fields the API returns, rationale
-field, approve (primary) and reject (danger outline). Completed tasks move to
-a "recent decisions" list with the rationale and timestamp.
+field, approve (primary) and reject (danger outline). The workflow API returns
+runtime tasks only, so the "recent decisions" list is built from
+`workflow.task.completed` audit events with decision, rationale and timestamp.
 
 ### 7.5 Access
 Principal card, project profiles with permission chips (data layer), product
 service principals table, audit tail. Registration and teardown are dialogs
-behind secondary buttons.
+behind rail actions.
 
 ### 7.6 Login
 Card with the product statement, one primary action, issuer hint and the
