@@ -26,6 +26,13 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.9.0).
   algorithm/issuer/audience/expiry, service-principal isolation, redaction and
   fail-closed paths are required alongside positive tests.
 
+
+- **D4-first is mandatory:** before building, deploying or running verification
+  for any behavioral or architecture change, update the D4 sidecar
+  (`system.arch.yaml`), hand-written architecture/decision/ops docs, contracts
+  and EWP/plan artifacts and recompile generated views/tickets. Never build
+  first and retrofit documentation afterward.
+
 ## Rules
 
 - The `.arch.yaml` sidecar is the source of truth. Never hand-edit generated

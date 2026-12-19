@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=ddfc9274171bf024cf50fbf6b256aeef9315ab494b9c00f41e0d6b6905ba3466 sidecar-sha256=ec693695528b1f1f0fe7bb9e0e69f36acc233f22a8c20a7506b9e5c6c82f8314 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.9.0
+' d4-generated: model-sha256=6c0e95b13f08c7cdfdde426b6f80db113b6e88c87fe203551559023348c3509f sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.9.0
 @startuml
 !include <C4/C4_Component>
 
@@ -25,7 +25,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB] Control
   Component(SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]\n**Versioned Control-Plane Schema**\n//Component: module; PostgreSQL 16//", "", $tags="d4_component")
 }
 Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
-Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine (planned)**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST", "", $tags="d4_container")
+Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST", "", $tags="d4_container")
 Container(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW]\n**Workflow Engine**\n//Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16//\n🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x", "", $tags="d4_container")
 
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")

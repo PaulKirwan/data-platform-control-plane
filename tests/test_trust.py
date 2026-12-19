@@ -258,3 +258,22 @@ def test_filter_trust_cards_supports_query_and_status_filters():
         c["assetId"] for c in filter_trust_cards(cards, health_status="degraded")
     ] == ["other-db"]
     assert filter_trust_cards(cards, lifecycle_status="draft") == []
+
+
+def test_deploy_and_publish_gates_block_deprecated_retired_and_incompatible_products():
+    good = snapshot()
+    deprecated = valid_asset()
+    deprecated["trust"]["status"] = "deprecated"
+    assert evaluate_deploy_gate(deprecated, good, now=NOW)["allowed"] is False
+    assert evaluate_publish_gate(deprecated, good, now=NOW)["allowed"] is False
+
+    retired = valid_asset()
+    retired["trust"]["status"] = "retired"
+    assert evaluate_deploy_gate(retired, good, now=NOW)["allowed"] is False
+    assert evaluate_publish_gate(retired, good, now=NOW)["allowed"] is False
+
+    draft_incompatible = valid_asset()
+    draft_incompatible["trust"]["status"] = "draft"
+    draft_incompatible["trust"]["compatibility"]["schemaCompatibility"] = "none"
+    assert evaluate_publish_gate(draft_incompatible, good, now=NOW)["allowed"] is False
+    assert evaluate_deploy_gate(draft_incompatible, good, now=NOW)["allowed"] is False

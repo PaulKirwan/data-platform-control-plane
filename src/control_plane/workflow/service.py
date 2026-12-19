@@ -218,6 +218,12 @@ class WorkflowService:
                 )
             except Exception:  # noqa: BLE001 - preserve original failure
                 pass
+            fail_jobs = getattr(self.repository, "fail_deployment_jobs", None)
+            if callable(fail_jobs):
+                try:
+                    fail_jobs(deployment_id, "workflow engine unavailable")
+                except Exception:  # noqa: BLE001 - preserve original failure
+                    pass
             raise
         instance = self.repository.save_workflow_instance(
             {
@@ -336,12 +342,45 @@ class WorkflowService:
                 },
             )
             raise
-        if decision == "reject" and enriched.get("deploymentId"):
-            self.repository.update_deployment(
-                enriched["deploymentId"],
-                status="failed",
-                summary="approval rejected",
+        deployment_id = enriched.get("deploymentId")
+        if deployment_id:
+            save_approval = getattr(
+                self.repository, "save_deployment_approval", None
             )
+            if callable(save_approval):
+                save_approval(
+                    {
+                        "deploymentId": deployment_id,
+                        "taskId": task_id,
+                        "approverSubject": principal.subject,
+                        "decision": (
+                            "approved" if decision == "approve" else "rejected"
+                        ),
+                        "rationale": rationale,
+                        "processInstanceId": task.get("processInstanceId"),
+                        "processDefinitionKey": task.get("processDefinitionKey"),
+                        "processDefinitionVersion": task.get(
+                            "processDefinitionVersion"
+                        ),
+                    }
+                )
+            if decision == "approve":
+                release_job = getattr(
+                    self.repository, "release_deployment_job", None
+                )
+                if callable(release_job):
+                    release_job(deployment_id)
+            else:
+                self.repository.update_deployment(
+                    deployment_id,
+                    status="failed",
+                    summary="approval rejected",
+                )
+                fail_jobs = getattr(
+                    self.repository, "fail_deployment_jobs", None
+                )
+                if callable(fail_jobs):
+                    fail_jobs(deployment_id, "approval rejected")
         enriched["status"] = "completed"
         self.audit.record(
             principal,

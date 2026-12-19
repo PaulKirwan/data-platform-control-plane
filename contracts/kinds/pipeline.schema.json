@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/pipeline.schema.json",
+  "title": "Pipeline asset contract (Dagster / Spark / Flink)",
+  "description": "Kind-specific contract extension for pipeline assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pipeline"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "orchestrator",
+            "job",
+            "schedule"
+          ],
+          "properties": {
+            "orchestrator": {
+              "type": "string",
+              "enum": [
+                "dagster"
+              ]
+            },
+            "job": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{2,160}$"
+            },
+            "schedule": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "engine": {
+              "type": "string",
+              "enum": [
+                "spark",
+                "flink"
+              ]
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

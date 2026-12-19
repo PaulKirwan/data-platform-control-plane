@@ -16,6 +16,12 @@ and the architecture decisions in `docs/decisions.md`.
 - Docker Compose and Git-hosted declarative project manifests
 - D4 v2.9 architecture/documentation and traceability
 
+- **D4-first is mandatory:** before building, deploying or running verification
+  for any behavioral or architecture change, update the D4 sidecar
+  (`system.arch.yaml`), hand-written architecture/decision/ops docs, contracts
+  and EWP/plan artifacts and recompile generated views/tickets. Never build
+  first and retrofit documentation afterward.
+
 ## 2. Strict TDD: red → green → refactor
 
 TDD is mandatory for every behavioral change, bug fix, API change, migration,

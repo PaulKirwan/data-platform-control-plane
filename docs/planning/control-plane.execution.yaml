@@ -43,3 +43,43 @@ requests:
     started_at: "2026-12-19T12:30:00Z"
     completed_at: "2026-12-19T16:10:00Z"
     notes: "Bounded control-plane delivery run under the declarative builder agent profile; no deploy/delete/network actions were requested or performed."
+
+  - id: RUN-CONTROL-PLANE-02
+    ewp: EWP-CONTROL-PLANE-03
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/control_plane/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Stage 3 kind-specific contracts/trust gates, Stage 4 deployment engine/Unity Catalog adapter/rollback and keyvault broker boundary implemented; D4 sidecar/docs/contracts updated first."
+      - type: run-tests
+        command: "python3 -m pytest -q"
+        status: done
+        result: "118 passed with PostgreSQL test database (kind fixtures, deployment repository/engine/planner/policy/adapter/spbroker/worker, secret broker, API/RBAC/concurrency, Git/Flowable)."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor ok; strict linter 0 errors; assurance/conformance/EWP/evidence/execution checks green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-03
+    started_at: "2026-12-19T16:20:00Z"
+    completed_at: "2026-12-19T18:30:00Z"
+    notes: "Bounded Stage 3/4 and keyvault boundary delivery under the declarative builder profile; no deploy/delete/network actions were requested or performed."

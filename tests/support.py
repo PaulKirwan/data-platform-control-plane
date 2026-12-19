@@ -72,7 +72,10 @@ def valid_asset(
         "links": [],
         "trust": valid_trust(),
     }
-    return _merge(asset, overrides)
+    result = _merge(asset, overrides)
+    if "configuration" in overrides:
+        result["configuration"] = copy.deepcopy(overrides["configuration"])
+    return result
 
 
 def valid_manifest(**overrides: Any) -> dict[str, Any]:
@@ -107,6 +110,11 @@ def valid_manifest(**overrides: Any) -> dict[str, Any]:
                         valid_asset(
                             asset_id="raw-trips",
                             workspace_id="production",
+                            configuration={
+                                "catalog": "unity",
+                                "schema": "orders",
+                                "table": "raw_trips",
+                            },
                         ),
                         valid_asset(
                             asset_id="orders-db",

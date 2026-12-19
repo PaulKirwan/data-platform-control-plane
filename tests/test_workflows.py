@@ -335,3 +335,35 @@ def test_external_task_failure_calls_fail_endpoint_and_audits(deployment_context
     ][0]
     assert failed_event["outcome"] == "failed"
     assert "target adapter failed" in failed_event["metadata"]["error"]
+
+
+def test_task_completion_records_deployment_approval_and_releases_job(
+    deployment_context
+):
+    repo, workspace, deployment = deployment_context
+    service, _fake, _store = make_service(repo)
+    approver = principal("approver", ["platform-approvers"])
+    deployer = principal("deployer-user", ["product-deployers"])
+    service.deploy_bundled_definitions(approver)
+    job = repo.create_deployment_job(
+        deployment["id"], workspace["id"], "apply", status="awaiting_approval"
+    )
+    service.start_approval_workflow(
+        deployer,
+        deployment_id=deployment["id"],
+        workspace_id=workspace["id"],
+        requested_action="apply",
+        rationale="rollout",
+    )
+    task = service.list_tasks(approver)[0]
+    service.complete_task(
+        approver, task["taskId"], decision="approve", rationale="reviewed"
+    )
+    approvals = repo.get_deployment_approvals(deployment["id"])
+    assert len(approvals) == 1
+    assert approvals[0]["decision"] == "approved"
+    assert approvals[0]["approverSubject"] == "approver"
+    assert approvals[0]["taskId"] == task["taskId"]
+    assert approvals[0]["processDefinitionVersion"] == 1
+    assert approvals[0]["rationale"] == "reviewed"
+    assert repo.get_deployment_job(job["id"])["status"] == "queued"

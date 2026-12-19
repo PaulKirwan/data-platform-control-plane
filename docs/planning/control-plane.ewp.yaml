@@ -268,3 +268,154 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T16:00:00Z"
+
+  - id: EWP-CONTROL-PLANE-03
+    title: "Stage 3 kind-specific contracts and Stage 4 deployment engine, Unity Catalog adapter and rollback"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: |
+      Complete kind-specific asset contract validation and fail-closed trust
+      gates, then deliver the deterministic deployment engine: durable leased
+      jobs with retries, dependency-ordered plan hashing, trust/separation-of-
+      duty policy gates, product service-principal token broker, Unity Catalog/
+      Iceberg REST adapter, idempotent apply and rollback with per-step audit/
+      telemetry, plus the provider-neutral keyvault broker client boundary
+      (OpenBao behind the platform broker/provider adapter).
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
+        - SYS-CONTROL-PLANE.CNT-API.CMP-POLICY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
+      relationships:
+        - REL-API-API-02
+        - REL-API-API-03
+        - REL-DEPLOYER-IDP-01
+        - REL-DEPLOYER-DB-01
+        - REL-DEPLOYER-DB-02
+        - REL-DEPLOYER-DATAPLATFORM-01
+        - REL-DEPLOYER-DATAPLATFORM-02
+        - REL-DEPLOYER-DEPLOYER-01
+        - REL-DEPLOYER-DEPLOYER-02
+        - REL-DEPLOYER-DEPLOYER-03
+    constraints:
+      - "All eight asset kinds enforce strict kind-specific config schemas and reject unknown fields while allowing *_ref secret references only."
+      - "Trust/SLA/quality/compatibility/deprecation and separation-of-duty gates fail closed before adapter writes."
+      - "Deployment jobs are durable, leased, retriable and record every action/audit/telemetry step; apply/rollback executes as product service principal tokens."
+      - "Secrets resolve only through provider-neutral secret:// references via the platform keyvault broker client; no OpenBao/provider SDK in control plane and no values/tokens in audit/telemetry/logs."
+      - "Unity Catalog/Iceberg adapter errors and broker/engine outages fail closed without leaking credentials."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-DATABASE
+      - CONTRACT-CONTROL-PLANE-ASSET-STREAM
+      - CONTRACT-CONTROL-PLANE-ASSET-LOGGING
+      - CONTRACT-CONTROL-PLANE-ASSET-REPORT
+      - CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE
+      - CONTRACT-CONTROL-PLANE-ASSET-PIPELINE
+      - CONTRACT-CONTROL-PLANE-ASSET-COMPONENT
+      - CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Kind-specific asset contracts, fixtures and trust/deprecation gates"
+        status: done
+        acceptance: "Eight kind schemas, valid/invalid fixtures and semantic checks pass; manifest/API profile validation enforced; publish/deploy gates block compatibility none and deprecated/retired deploys; d4.contracts updated."
+      - id: T-02
+        title: "Durable deployment jobs, plans, actions and approvals schema/repository"
+        status: done
+        acceptance: "Migration 0002 applies/rolls back; leases/retries/approval release/failure, plan persistence, action history, approvals and latest-applied lookup pass PostgreSQL integration tests."
+      - id: T-03
+        title: "Deterministic planner and deployment policy/trust gates"
+        status: done
+        acceptance: "Dependency-ordered create/update/noop plans have deterministic hashes; trust gates and approval separation-of-duty checks fail closed; rollback steps reverse successful actions."
+      - id: T-04
+        title: "Service-principal broker, Unity Catalog adapter and apply/rollback engine"
+        status: done
+        acceptance: "Broker obtains client-credentials tokens via keyvault broker boundary; adapter observes/converges table metadata/grants idempotently and drops created tables on rollback; engine records audit/telemetry per step and retries transient outages."
+      - id: T-05
+        title: "API/workflow/worker integration, OpenAPI 0.3.0 and compose deployer"
+        status: done
+        acceptance: "Deployment requests create durable jobs, approvals release/fail jobs, stored plan endpoint enforces RBAC, worker drains jobs/external tasks, OpenAPI 0.3.0 contract and compose deployer service validate."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Kind fixtures and semantic trust checks enforce all asset kinds and publish/deploy gates."
+        verification: test
+      - id: AC-02
+        text: "Deployment engine plans/applies/rolls back idempotently under product service principals with durable jobs/retries and fail-closed gates."
+        verification: test
+      - id: AC-03
+        text: "Secrets resolve only via provider-neutral broker client references and never leak in logs/errors/audit."
+        verification: test
+      - id: AC-04
+        text: "D4 sidecar/contracts/OpenAPI/runtime/EWP/evidence/execution/assurance/conformance/linter gates are green."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Full pytest suite including PostgreSQL, deployment engine, adapter and secret broker tests passes"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 compile/determinism/tickets/policy/contracts/agents/runtime/assurance/conformance/linter checks pass"
+        required: true
+      - id: EVR-03
+        type: contract
+        description: "Asset kind schemas and OpenAPI 0.3.0 validate with content checks"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.policy.yaml"
+          - "d4.agents.yaml"
+          - "pyproject.toml"
+          - "requirements.txt"
+          - "requirements-dev.txt"
+          - "Dockerfile"
+          - "runtime.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T16:20:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:30:00Z"

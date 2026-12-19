@@ -132,6 +132,72 @@ class ControlPlaneRepository(Protocol):
         self, provider: str, delivery_id: str
     ) -> dict[str, Any] | None: ...
 
+    def create_deployment_job(
+        self,
+        deployment_id: str,
+        workspace_id: str,
+        action: str,
+        *,
+        status: str = "queued",
+        max_attempts: int = 3,
+        payload: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def get_deployment_job(self, job_id: str) -> dict[str, Any] | None: ...
+    def list_deployment_jobs(
+        self, deployment_id: str | None = None
+    ) -> list[dict[str, Any]]: ...
+    def claim_next_deployment_job(
+        self, worker_id: str, lease_seconds: int = 60
+    ) -> dict[str, Any] | None: ...
+    def claim_deployment_job(
+        self,
+        deployment_id: str,
+        worker_id: str,
+        *,
+        action: str | None = None,
+        lease_seconds: int = 60,
+    ) -> dict[str, Any] | None: ...
+    def update_deployment_job(
+        self, job_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
+    def release_deployment_job(
+        self, deployment_id: str
+    ) -> dict[str, Any] | None: ...
+    def fail_deployment_jobs(
+        self, deployment_id: str, error: str
+    ) -> list[dict[str, Any]]: ...
+
+    def save_deployment_plan(
+        self,
+        deployment_id: str,
+        workspace_id: str,
+        plan: Mapping[str, Any],
+    ) -> dict[str, Any]: ...
+    def get_deployment_plan(
+        self, deployment_id: str
+    ) -> dict[str, Any] | None: ...
+    def record_deployment_action(
+        self, record: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def list_deployment_actions(
+        self, deployment_id: str
+    ) -> list[dict[str, Any]]: ...
+    def latest_applied_deployment(
+        self,
+        workspace_id: str,
+        *,
+        exclude_deployment_id: str | None = None,
+    ) -> dict[str, Any] | None: ...
+    def save_deployment_approval(
+        self, record: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_deployment_approvals(
+        self, deployment_id: str
+    ) -> list[dict[str, Any]]: ...
+    def get_service_principal(
+        self, name: str
+    ) -> dict[str, Any] | None: ...
+
     def apply_manifest(
         self,
         manifest: Mapping[str, Any],
@@ -1140,6 +1206,455 @@ class PostgresRepository:
                 "receivedAt": _iso(row["received_at"]),
                 "status": row["status"],
                 "syncId": row.get("sync_id"),
+            }
+
+    # ------------------------------------------------------------------
+    # Durable deployment jobs, plans, actions and approvals
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _deployment_job_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "deploymentId": row["deployment_id"],
+            "workspaceId": row["workspace_id"],
+            "action": row["action"],
+            "status": row["status"],
+            "leaseOwner": row.get("lease_owner"),
+            "leaseExpiresAt": _opt_iso(row.get("lease_expires_at")),
+            "attempts": row["attempts"],
+            "maxAttempts": row["max_attempts"],
+            "payload": row.get("payload") or {},
+            "result": row.get("result") or {},
+            "error": row.get("error"),
+            "startedAt": _opt_iso(row.get("started_at")),
+            "finishedAt": _opt_iso(row.get("finished_at")),
+            "version": row["version"],
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_deployment_job(
+        self,
+        deployment_id: str,
+        workspace_id: str,
+        action: str,
+        *,
+        status: str = "queued",
+        max_attempts: int = 3,
+        payload: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        job_id = new_id("job")
+        with self._connect() as conn:
+            try:
+                row = conn.execute(
+                    """
+                    INSERT INTO deployment_jobs (
+                        id, deployment_id, workspace_id, action, status,
+                        max_attempts, payload, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
+                    RETURNING *
+                    """,
+                    (
+                        job_id,
+                        deployment_id,
+                        workspace_id,
+                        action,
+                        status,
+                        max_attempts,
+                        _json(dict(payload or {})),
+                    ),
+                ).fetchone()
+            except UniqueViolation as exc:
+                raise ConflictError(
+                    f"deployment {deployment_id!r} already has a {action} job"
+                ) from exc
+            except ForeignKeyViolation as exc:
+                raise NotFoundError("deployment or workspace not found") from exc
+            assert row is not None
+            return self._deployment_job_record(row)
+
+    def get_deployment_job(self, job_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM deployment_jobs WHERE id = %s", (job_id,)
+            ).fetchone()
+            return self._deployment_job_record(row) if row is not None else None
+
+    def list_deployment_jobs(
+        self, deployment_id: str | None = None
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if deployment_id is None:
+                rows = conn.execute(
+                    "SELECT * FROM deployment_jobs ORDER BY created_at, id"
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM deployment_jobs WHERE deployment_id = %s "
+                    "ORDER BY created_at, id",
+                    (deployment_id,),
+                ).fetchall()
+            return [self._deployment_job_record(row) for row in rows]
+
+    def claim_next_deployment_job(
+        self, worker_id: str, lease_seconds: int = 60
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                WITH candidate AS (
+                    SELECT id FROM deployment_jobs
+                    WHERE status IN ('queued', 'retrying', 'leased', 'running')
+                      AND (lease_expires_at IS NULL OR lease_expires_at <= now())
+                    ORDER BY created_at, id
+                    FOR UPDATE SKIP LOCKED
+                    LIMIT 1
+                )
+                UPDATE deployment_jobs j SET
+                    status = 'leased',
+                    lease_owner = %s,
+                    lease_expires_at = now() + (%s * interval '1 second'),
+                    attempts = attempts + 1,
+                    started_at = COALESCE(started_at, now()),
+                    version = version + 1,
+                    updated_at = now()
+                FROM candidate
+                WHERE j.id = candidate.id
+                RETURNING j.*
+                """,
+                (worker_id, lease_seconds),
+            ).fetchone()
+            return self._deployment_job_record(row) if row is not None else None
+
+    def claim_deployment_job(
+        self,
+        deployment_id: str,
+        worker_id: str,
+        *,
+        action: str | None = None,
+        lease_seconds: int = 60,
+    ) -> dict[str, Any] | None:
+        action_clause = " AND action = %s" if action is not None else ""
+        params: list[Any] = [deployment_id]
+        if action is not None:
+            params.append(action)
+        params.extend([worker_id, lease_seconds])
+        sql = f"""
+            WITH candidate AS (
+                SELECT id FROM deployment_jobs
+                WHERE deployment_id = %s
+                  {action_clause}
+                  AND status IN ('queued', 'retrying', 'leased', 'running')
+                  AND (lease_expires_at IS NULL OR lease_expires_at <= now())
+                ORDER BY created_at, id
+                FOR UPDATE SKIP LOCKED
+                LIMIT 1
+            )
+            UPDATE deployment_jobs j SET
+                status = 'leased',
+                lease_owner = %s,
+                lease_expires_at = now() + (%s * interval '1 second'),
+                attempts = attempts + 1,
+                started_at = COALESCE(started_at, now()),
+                version = version + 1,
+                updated_at = now()
+            FROM candidate
+            WHERE j.id = candidate.id
+            RETURNING j.*
+        """
+        with self._connect() as conn:
+            row = conn.execute(sql, params).fetchone()
+            return self._deployment_job_record(row) if row is not None else None
+
+    def update_deployment_job(
+        self, job_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        column_map = {
+            "status": "status",
+            "leaseOwner": "lease_owner",
+            "leaseExpiresAt": "lease_expires_at",
+            "result": "result",
+            "error": "error",
+            "finishedAt": "finished_at",
+        }
+        unknown = set(fields) - set(column_map)
+        if unknown:
+            raise ValueError(
+                f"unknown deployment job field(s): {', '.join(sorted(unknown))}"
+            )
+        assignments = ["version = version + 1", "updated_at = now()"]
+        params: list[Any] = []
+        for key, value in fields.items():
+            assignments.append(f"{column_map[key]} = %s")
+            if key == "result":
+                params.append(_json(value or {}))
+            else:
+                params.append(value)
+        params.append(job_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE deployment_jobs SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"deployment job {job_id!r} not found")
+            return self._deployment_job_record(row)
+
+    def release_deployment_job(
+        self, deployment_id: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE deployment_jobs SET
+                    status = 'queued',
+                    version = version + 1,
+                    updated_at = now()
+                WHERE deployment_id = %s AND status = 'awaiting_approval'
+                RETURNING *
+                """,
+                (deployment_id,),
+            ).fetchone()
+            return self._deployment_job_record(row) if row is not None else None
+
+    def fail_deployment_jobs(
+        self, deployment_id: str, error: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                UPDATE deployment_jobs SET
+                    status = 'failed',
+                    error = %s,
+                    lease_owner = NULL,
+                    lease_expires_at = NULL,
+                    finished_at = now(),
+                    version = version + 1,
+                    updated_at = now()
+                WHERE deployment_id = %s
+                  AND status IN ('awaiting_approval', 'queued', 'retrying',
+                                 'leased', 'running')
+                RETURNING *
+                """,
+                (error, deployment_id),
+            ).fetchall()
+            return [self._deployment_job_record(row) for row in rows]
+
+    @staticmethod
+    def _deployment_plan_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "deploymentId": row["deployment_id"],
+            "workspaceId": row["workspace_id"],
+            "planHash": row["plan_hash"],
+            "steps": list(row.get("steps") or []),
+            "gateResult": row.get("gate_result") or {},
+            "summary": row.get("summary"),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def save_deployment_plan(
+        self,
+        deployment_id: str,
+        workspace_id: str,
+        plan: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO deployment_plans (
+                    deployment_id, workspace_id, plan_hash, steps,
+                    gate_result, summary, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, now(), now())
+                ON CONFLICT (deployment_id) DO UPDATE SET
+                    workspace_id = EXCLUDED.workspace_id,
+                    plan_hash = EXCLUDED.plan_hash,
+                    steps = EXCLUDED.steps,
+                    gate_result = EXCLUDED.gate_result,
+                    summary = EXCLUDED.summary,
+                    updated_at = now()
+                RETURNING *
+                """,
+                (
+                    deployment_id,
+                    workspace_id,
+                    plan["planHash"],
+                    Jsonb(list(plan.get("steps") or [])),
+                    _json(dict(plan.get("gateResult") or {})),
+                    plan.get("summary"),
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._deployment_plan_record(row)
+
+    def get_deployment_plan(
+        self, deployment_id: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM deployment_plans WHERE deployment_id = %s",
+                (deployment_id,),
+            ).fetchone()
+            return self._deployment_plan_record(row) if row is not None else None
+
+    @staticmethod
+    def _deployment_action_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "deploymentId": row["deployment_id"],
+            "stepId": row["step_id"],
+            "assetId": row["asset_id"],
+            "operation": row["operation"],
+            "status": row["status"],
+            "beforeState": row.get("before_state"),
+            "afterState": row.get("after_state"),
+            "executedAs": row["executed_as"],
+            "error": row.get("error"),
+            "createdAt": _iso(row["created_at"]),
+        }
+
+    @staticmethod
+    def _json_or_none(value: Any) -> Any:
+        if value is None:
+            return None
+        return Jsonb(value)
+
+    def record_deployment_action(
+        self, record: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        action_id = record.get("id") or new_id("act")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO deployment_actions (
+                    id, deployment_id, step_id, asset_id, operation, status,
+                    before_state, after_state, executed_as, error, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now())
+                RETURNING *
+                """,
+                (
+                    action_id,
+                    record["deploymentId"],
+                    record["stepId"],
+                    record["assetId"],
+                    record["operation"],
+                    record.get("status", "succeeded"),
+                    self._json_or_none(record.get("beforeState")),
+                    self._json_or_none(record.get("afterState")),
+                    record.get("executedAs", ""),
+                    record.get("error"),
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._deployment_action_record(row)
+
+    def list_deployment_actions(
+        self, deployment_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM deployment_actions WHERE deployment_id = %s "
+                "ORDER BY created_at, id",
+                (deployment_id,),
+            ).fetchall()
+            return [self._deployment_action_record(row) for row in rows]
+
+    def latest_applied_deployment(
+        self,
+        workspace_id: str,
+        *,
+        exclude_deployment_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            if exclude_deployment_id:
+                row = conn.execute(
+                    "SELECT * FROM deployments WHERE workspace_id = %s "
+                    "AND status = 'applied' AND id <> %s "
+                    "ORDER BY updated_at DESC, created_at DESC LIMIT 1",
+                    (workspace_id, exclude_deployment_id),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM deployments WHERE workspace_id = %s "
+                    "AND status = 'applied' "
+                    "ORDER BY updated_at DESC, created_at DESC LIMIT 1",
+                    (workspace_id,),
+                ).fetchone()
+            return self._deployment_record(row) if row is not None else None
+
+    @staticmethod
+    def _deployment_approval_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "deploymentId": row["deployment_id"],
+            "taskId": row["task_id"],
+            "approverSubject": row["approver_subject"],
+            "decision": row["decision"],
+            "rationale": row.get("rationale"),
+            "processInstanceId": row.get("process_instance_id"),
+            "processDefinitionKey": row.get("process_definition_key"),
+            "processDefinitionVersion": row.get("process_definition_version"),
+            "createdAt": _iso(row["created_at"]),
+        }
+
+    def save_deployment_approval(
+        self, record: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        approval_id = record.get("id") or new_id("apr")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO deployment_approvals (
+                    id, deployment_id, task_id, approver_subject, decision,
+                    rationale, process_instance_id, process_definition_key,
+                    process_definition_version, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, now())
+                RETURNING *
+                """,
+                (
+                    approval_id,
+                    record["deploymentId"],
+                    record["taskId"],
+                    record["approverSubject"],
+                    record["decision"],
+                    record.get("rationale"),
+                    record.get("processInstanceId"),
+                    record.get("processDefinitionKey"),
+                    record.get("processDefinitionVersion"),
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._deployment_approval_record(row)
+
+    def get_deployment_approvals(
+        self, deployment_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM deployment_approvals WHERE deployment_id = %s "
+                "ORDER BY created_at, id",
+                (deployment_id,),
+            ).fetchall()
+            return [self._deployment_approval_record(row) for row in rows]
+
+    def get_service_principal(
+        self, name: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM service_principals WHERE name = %s", (name,)
+            ).fetchone()
+            if row is None:
+                return None
+            return {
+                "name": row["name"],
+                "projectId": row["project_id"],
+                "purpose": row["purpose"],
+                "projectProfile": row["project_profile"],
+                "version": row["version"],
+                "createdAt": _iso(row["created_at"]),
+                "updatedAt": _iso(row["updated_at"]),
             }
 
     # ------------------------------------------------------------------

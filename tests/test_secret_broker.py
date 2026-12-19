@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from control_plane.core.errors import DomainError, ServiceUnavailableError, ValidationError
+from control_plane.deployer.spbroker import HttpServicePrincipalBroker
+from control_plane.git.provider import HttpGitProviderClient
+from control_plane.secret_broker.broker import (
+    HttpSecretBrokerClient,
+    validate_secret_reference,
+)
+
+
+def test_http_secret_broker_resolves_reference_and_fails_closed(monkeypatch):
+    monkeypatch.setenv("SECRET_BROKER_TOKEN", "broker-bootstrap-token")
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        assert request.url.path == "/v1/secrets/resolve"
+        assert request.headers["authorization"] == "Bearer broker-bootstrap-token"
+        return httpx.Response(200, json={"value": "resolved-secret"}, request=request)
+
+    client = HttpSecretBrokerClient(
+        base_url="http://broker.test",
+        transport=httpx.MockTransport(handler),
+        timeout=1.0,
+    )
+    assert client.resolve("secret://control-plane/git/github/token") == "resolved-secret"
+    assert len(captured) == 1
+    for bad in ("plain", "secret://", "secret://../x", "/etc/passwd"):
+        with pytest.raises(ValidationError):
+            validate_secret_reference(bad)
+
+    failing = HttpSecretBrokerClient(
+        base_url="http://broker.test",
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(500, json={"error": "down"}, request=request)
+        ),
+        timeout=1.0,
+    )
+    with pytest.raises(ServiceUnavailableError) as exc:
+        failing.resolve("secret://control-plane/git/github/token")
+    assert exc.value.code == "secret_unavailable"
+    assert "broker-bootstrap-token" not in exc.value.detail
+
+
+def test_service_principal_and_git_providers_resolve_credentials_via_broker():
+    class FakeBroker:
+        def __init__(self) -> None:
+            self.references: list[str] = []
+
+        def resolve(self, reference: str) -> str:
+            self.references.append(reference)
+            if reference.endswith("/client-id"):
+                return "client-id-from-broker"
+            if reference.endswith("/client-secret"):
+                return "client-secret-from-broker"
+            if reference.endswith("/token"):
+                return "git-token-from-broker"
+            raise AssertionError(reference)
+
+    broker = FakeBroker()
+
+    def token_handler(request: httpx.Request) -> httpx.Response:
+        body = request.content.decode()
+        assert "client_id=client-id-from-broker" in body
+        assert "client_secret=client-secret-from-broker" in body
+        return httpx.Response(
+            200,
+            json={"access_token": "sp-token", "expires_in": 300},
+            request=request,
+        )
+
+    sp_broker = HttpServicePrincipalBroker(
+        token_url="http://idp.test/token",
+        transport=httpx.MockTransport(token_handler),
+        timeout=1.0,
+        secret_broker=broker,
+    )
+    token = sp_broker.token_for(
+        "product-orders-deploy", purpose="deploy", project_profile="deployer"
+    )
+    assert token.token == "sp-token"
+    assert broker.references == [
+        "secret://control-plane/service-principals/product-orders-deploy/client-id",
+        "secret://control-plane/service-principals/product-orders-deploy/client-secret",
+    ]
+
+    git_calls: list[httpx.Request] = []
+
+    def git_handler(request: httpx.Request) -> httpx.Response:
+        git_calls.append(request)
+        assert request.headers["authorization"] == "Bearer git-token-from-broker"
+        return httpx.Response(200, json={"sha": "a" * 40}, request=request)
+
+    git_client = HttpGitProviderClient(
+        github_api_url="https://git.test",
+        transport=httpx.MockTransport(git_handler),
+        timeout=1.0,
+        secret_broker=broker,
+    )
+    assert git_client.resolve_ref("github", "org/orders", "main") == "a" * 40
+    assert "secret://control-plane/git/github/token" in broker.references
+    assert "git-token-from-broker" not in repr(broker.references)

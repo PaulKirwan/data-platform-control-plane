@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5f3edef84846d5de8c65194372f26ffbbe9efb39a9b27012228a6bd2d47466ea sidecar-sha256=ec693695528b1f1f0fe7bb9e0e69f36acc233f22a8c20a7506b9e5c6c82f8314 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=329ce1c6966379eccedf3bffb8a3195c7c3901f94a39bf93c4f5a71eb36a5809 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.9.0 -->
 # Control Plane API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-API` · **Traceability:** `SYS-CONTROL-PLANE.CNT-API`
@@ -36,7 +36,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset and Product Trust Contract Validator</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code><br/><b>Deployment and Approval API</b><br/><i>[Component: module; Python 3.12, FastAPI]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code><br/><b>Git Project Manifest Sync</b><br/><i>[Component: module; Python 3.12, Git provider REST API, HMAC webhook verification]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_TRUST["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code><br/><b>Product Trust and Health Service</b><br/><i>[Component: module; Python 3.12, OpenLineage, OpenTelemetry]</i>"]:::component
   end
@@ -170,7 +170,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deployment Policy and Approval Engine</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -293,7 +293,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Record deployment, approval and rollback events</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-02]</code></td>
@@ -302,7 +302,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Request deployment policy evaluation and approval decision</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-API-04]</code></td>

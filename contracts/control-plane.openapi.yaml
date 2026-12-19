@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Open Standards Data Platform Control Plane API
-  version: 0.2.0
+  version: 0.3.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
-    profiles. Stage 2 implements projects/workspaces/assets, catalog/trust cards,
-    Git manifest sync with signed webhooks, and Flowable approval/task endpoints.
+    profiles. Stages 0-4 cover governed assets and kind contracts, catalog/trust cards,
+    Git manifest sync with signed webhooks, Flowable approvals and deterministic deployment
+    plans/apply/rollback.
 servers:
 - url: http://127.0.0.1:8100
   description: Loopback reference endpoint (planned)
@@ -534,6 +535,25 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /api/v1/deployments/{deploymentId}/plan:
+    get:
+      tags:
+      - deployments
+      operationId: getDeploymentPlan
+      summary: Get the stored deterministic plan and gate result for a deployment
+      responses:
+        '200':
+          description: Stored deployment plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     oidcBearer:
@@ -1488,5 +1508,39 @@ components:
         deployedBy:
           type: string
         deployedAt:
+          type: string
+          format: date-time
+    DeploymentPlan:
+      type: object
+      additionalProperties: false
+      required:
+      - deploymentId
+      - workspaceId
+      - planHash
+      - steps
+      - gateResult
+      - createdAt
+      - updatedAt
+      properties:
+        deploymentId:
+          type: string
+        workspaceId:
+          type: string
+        planHash:
+          type: string
+        steps:
+          type: array
+          items:
+            type: object
+        gateResult:
+          type: object
+        summary:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time

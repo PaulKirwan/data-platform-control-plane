@@ -275,10 +275,14 @@ def _gate(
             reasons.append(
                 f"lifecycle status {lifecycle!r} does not allow publish"
             )
-        if lifecycle in ("published", "deprecated") and compatibility == "none":
-            reasons.append(
-                "published products require backward or full schema compatibility"
-            )
+    if action == "deploy" and lifecycle in ("deprecated", "retired"):
+        reasons.append(
+            f"lifecycle status {lifecycle!r} does not allow deploy"
+        )
+    if compatibility == "none":
+        reasons.append(
+            f"schema compatibility 'none' does not allow {action}"
+        )
     if freshness == "unknown":
         reasons.append("freshness is unknown (unverified required signal)")
     elif freshness == "stale":

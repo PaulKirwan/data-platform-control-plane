@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=2d1e5cd8c2966add4fd6e1ff57dc30039fbec3ce16cd22cad6289a967030d776 sidecar-sha256=ec693695528b1f1f0fe7bb9e0e69f36acc233f22a8c20a7506b9e5c6c82f8314 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.9.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -34,7 +34,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
   end
   SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
-  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine (planned)</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
+  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
@@ -54,7 +54,7 @@ flowchart TD
 
 <table class="d4-table">
   <thead>
-    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Status</th><th>Standards</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -62,7 +62,6 @@ flowchart TD
       <td>Control Plane API</td>
       <td>Container · service</td>
       <td>Python 3.12, FastAPI, Pydantic, PostgreSQL client</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x</td>
     </tr>
     <tr>
@@ -70,7 +69,6 @@ flowchart TD
       <td>Control-Plane Metadata Store</td>
       <td>Container · database</td>
       <td>PostgreSQL 16, SQL migrations</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">PostgreSQL 16, ACID</td>
     </tr>
     <tr>
@@ -78,7 +76,6 @@ flowchart TD
       <td>Versioned Control-Plane Schema</td>
       <td>Component · module</td>
       <td>PostgreSQL 16</td>
-      <td class="d4-status">active</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -86,7 +83,6 @@ flowchart TD
       <td>Deployment Engine</td>
       <td>Container · service</td>
       <td>Python 3.12, OIDC client, Unity Catalog REST client</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST</td>
     </tr>
     <tr>
@@ -94,7 +90,6 @@ flowchart TD
       <td>Workflow Engine</td>
       <td>Container · service</td>
       <td>Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x</td>
     </tr>
   </tbody>
@@ -167,7 +162,7 @@ flowchart TD
       <td>Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-02]</code></td>
@@ -176,7 +171,7 @@ flowchart TD
       <td>Claim deployment jobs and persist progress; Read desired and observed state and write deterministic plans</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-WORKFLOW-DB-01]</code></td>

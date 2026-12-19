@@ -1,0 +1,62 @@
+{
+  "id": "orders-web-interface",
+  "name": "Orders Web Interface",
+  "description": "Governed orders database asset",
+  "kind": "web_interface",
+  "workspaceId": "production",
+  "owner": "orders-team",
+  "classification": "internal",
+  "freshnessSla": "15 minutes",
+  "schemaVersion": "1.0.0",
+  "contract": "CONTRACT-ORDERS-WEB-INTERFACE",
+  "projectProfile": "viewer",
+  "servicePrincipal": "product-orders-runtime",
+  "configuration": {
+    "route": "orders",
+    "authProfile": "oidc-pkce",
+    "framework": "static-esm",
+    "sourcePath": "web/orders"
+  },
+  "links": [],
+  "trust": {
+    "status": "published",
+    "discoverability": "catalog",
+    "quality": {
+      "checks": [
+        {
+          "id": "not-null",
+          "description": "key columns are populated",
+          "severity": "error",
+          "threshold": "99%"
+        }
+      ],
+      "quarantineTarget": "quarantine.orders",
+      "deploymentGate": "block-deploy"
+    },
+    "lineage": {
+      "mode": "both",
+      "sourceSystem": "openlineage",
+      "provenanceFields": [
+        "trip_id",
+        "ingested_at"
+      ]
+    },
+    "compatibility": {
+      "schemaCompatibility": "backward",
+      "deprecationPolicy": "90 days notice and consumer notification",
+      "breakingChangeApproval": "project-owner-and-platform-approver"
+    },
+    "observability": {
+      "healthChecks": [
+        "serving-api /health"
+      ],
+      "freshnessMetric": "pipeline.orders.last_success_timestamp",
+      "alertRoute": "platform-alerts",
+      "lineageEventStream": "openlineage/orders"
+    },
+    "support": {
+      "contact": "orders-team@example.test",
+      "runbook": "docs/runbooks/orders.md"
+    }
+  }
+}

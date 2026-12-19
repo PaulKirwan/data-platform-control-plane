@@ -31,6 +31,10 @@ EXPECTED_TABLES = {
     "git_webhook_deliveries",
     "workflow_definitions",
     "workflow_instances",
+    "deployment_jobs",
+    "deployment_plans",
+    "deployment_actions",
+    "deployment_approvals",
 }
 
 

@@ -3,11 +3,12 @@
 # @arch-id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
 # @arch-rel: REL-API-API-01
 
-Validates asset definitions, product trust declarations and Git-hosted
-project manifests against contracts/*.schema.json. Validation failures expose
-machine-readable field paths and never coerce missing trust data to healthy.
-The validator also enforces graph-level manifest invariants (unique assets,
-same-workspace links, declared service principals) and rejects inline secret
+Validates asset definitions (base schema plus kind-specific configuration
+schemas under contracts/kinds/), product trust declarations and Git-hosted
+project manifests. Validation failures expose machine-readable field paths
+and never coerce missing trust data to healthy. The validator also enforces
+graph-level manifest invariants (unique assets, same-workspace links,
+declared service principals), profile references and rejects inline secret
 material in manifests; credentials must be secret-store references only.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from ..core.errors import DomainError
+from ..domain.trust import parse_freshness_sla
 
 DEFAULT_CONTRACTS_DIR = Path(__file__).resolve().parents[3] / "contracts"
 
@@ -124,8 +126,21 @@ class ContractValidator:
         self.asset_schema = self._load_schema("asset.schema.json")
         self.trust_schema = self._load_schema("product-trust.schema.json")
         self.manifest_schema = self._load_schema("project-manifest.schema.json")
+        kind_dir = self.contracts_dir / "kinds"
+        self._kind_schemas: dict[str, dict[str, Any]] = {}
+        if kind_dir.is_dir():
+            for path in sorted(kind_dir.glob("*.schema.json")):
+                kind = path.name[: -len(".schema.json")]
+                self._kind_schemas[kind] = self._load_schema(
+                    str(Path("kinds") / path.name)
+                )
         resources = []
-        for schema in (self.asset_schema, self.trust_schema, self.manifest_schema):
+        for schema in (
+            self.asset_schema,
+            self.trust_schema,
+            self.manifest_schema,
+            *self._kind_schemas.values(),
+        ):
             schema_id = schema.get("$id")
             if schema_id:
                 resources.append((schema_id, Resource.from_contents(schema)))
@@ -139,6 +154,10 @@ class ContractValidator:
         self._trust_validator = Draft202012Validator(
             self.trust_schema, registry=self.registry
         )
+        self._kind_validators = {
+            kind: Draft202012Validator(schema, registry=self.registry)
+            for kind, schema in self._kind_schemas.items()
+        }
 
     def _load_schema(self, name: str) -> dict[str, Any]:
         import json
@@ -153,7 +172,9 @@ class ContractValidator:
         return data
 
     @staticmethod
-    def _schema_errors(validator: Draft202012Validator, document: Any) -> list[dict[str, str]]:
+    def _schema_errors(
+        validator: Draft202012Validator, document: Any
+    ) -> list[dict[str, str]]:
         errors: list[dict[str, str]] = []
         for error in sorted(
             validator.iter_errors(document),
@@ -189,29 +210,63 @@ class ContractValidator:
         if findings:
             raise ContractValidationError(findings)
 
+    def _kind_errors(self, asset: Mapping[str, Any]) -> list[dict[str, str]]:
+        kind = asset.get("kind")
+        validator = self._kind_validators.get(kind)
+        if validator is None:
+            return [
+                {
+                    "path": "kind",
+                    "message": f"no contract schema is registered for asset kind {kind!r}",
+                }
+            ]
+        return self._schema_errors(validator, asset)
+
+    @staticmethod
+    def _semantic_errors(asset: Mapping[str, Any]) -> list[dict[str, str]]:
+        errors: list[dict[str, str]] = []
+        if parse_freshness_sla(asset.get("freshnessSla")) is None:
+            errors.append(
+                {
+                    "path": "freshnessSla",
+                    "message": (
+                        "freshnessSla must be a duration such as '15 minutes' "
+                        "or a schedule such as 'daily 06:00 UTC'"
+                    ),
+                }
+            )
+        trust = asset.get("trust") or {}
+        lifecycle = trust.get("status")
+        compatibility = (trust.get("compatibility") or {}).get(
+            "schemaCompatibility"
+        )
+        if lifecycle in ("published", "deprecated") and compatibility == "none":
+            errors.append(
+                {
+                    "path": "trust.compatibility.schemaCompatibility",
+                    "message": (
+                        "published or deprecated products require backward "
+                        "or full schema compatibility"
+                    ),
+                }
+            )
+        return errors
+
     def validate_asset(self, asset: Any) -> None:
         errors = self._schema_errors(self._asset_validator, asset)
         if errors:
             raise ContractValidationError(errors)
-        self._raise_if_secret_free(asset, "")
-        if isinstance(asset, dict):
-            trust = asset.get("trust") or {}
-            lifecycle = trust.get("status")
-            compatibility = (trust.get("compatibility") or {}).get(
-                "schemaCompatibility"
+        if not isinstance(asset, Mapping):
+            raise ContractValidationError(
+                [{"path": "", "message": "asset must be a JSON object"}]
             )
-            if lifecycle in ("published", "deprecated") and compatibility == "none":
-                raise ContractValidationError(
-                    [
-                        {
-                            "path": "trust.compatibility.schemaCompatibility",
-                            "message": (
-                                "published or deprecated products require backward "
-                                "or full schema compatibility"
-                            ),
-                        }
-                    ]
-                )
+        errors = self._kind_errors(asset)
+        if errors:
+            raise ContractValidationError(errors)
+        semantic = self._semantic_errors(asset)
+        if semantic:
+            raise ContractValidationError(semantic)
+        self._raise_if_secret_free(asset, "")
 
     def validate_project_manifest(self, manifest: Any) -> None:
         errors = self._schema_errors(self._manifest_validator, manifest)
@@ -278,24 +333,22 @@ class ContractValidator:
                             ),
                         }
                     )
-                trust = asset.get("trust") or {}
-                if (
-                    isinstance(trust, Mapping)
-                    and trust.get("status") in ("published", "deprecated")
-                    and (trust.get("compatibility") or {}).get(
-                        "schemaCompatibility"
-                    )
-                    == "none"
-                ):
+                for item in self._kind_errors(asset):
                     manifest_errors.append(
                         {
                             "path": (
-                                f"{asset_path}.trust.compatibility.schemaCompatibility"
+                                f"{asset_path}.{item['path']}"
+                                if item["path"]
+                                else asset_path
                             ),
-                            "message": (
-                                "published or deprecated products require backward "
-                                "or full schema compatibility"
-                            ),
+                            "message": item["message"],
+                        }
+                    )
+                for item in self._semantic_errors(asset):
+                    manifest_errors.append(
+                        {
+                            "path": f"{asset_path}.{item['path']}",
+                            "message": item["message"],
                         }
                     )
                 links = asset.get("links") or []
@@ -321,3 +374,57 @@ class ContractValidator:
                             }
                         )
         self._raise_if_errors(manifest_errors)
+
+    def validate_manifest_profiles(
+        self, manifest: Any, known_profiles: Iterable[str]
+    ) -> None:
+        if not isinstance(manifest, Mapping):
+            return
+        known = set(known_profiles)
+        spec = manifest.get("spec") or {}
+        errors: list[dict[str, str]] = []
+        project_profile = spec.get("projectProfile")
+        if project_profile not in known:
+            errors.append(
+                {
+                    "path": "spec.projectProfile",
+                    "message": (
+                        f"projectProfile {project_profile!r} is not a known "
+                        "project profile"
+                    ),
+                }
+            )
+        for index, principal in enumerate(spec.get("servicePrincipals") or []):
+            if not isinstance(principal, Mapping):
+                continue
+            profile = principal.get("projectProfile")
+            if profile not in known:
+                errors.append(
+                    {
+                        "path": f"spec.servicePrincipals[{index}].projectProfile",
+                        "message": (
+                            f"projectProfile {profile!r} is not a known project profile"
+                        ),
+                    }
+                )
+        for ws_index, workspace in enumerate(spec.get("workspaces") or []):
+            if not isinstance(workspace, Mapping):
+                continue
+            for asset_index, asset in enumerate(workspace.get("assets") or []):
+                if not isinstance(asset, Mapping):
+                    continue
+                profile = asset.get("projectProfile")
+                if profile not in known:
+                    errors.append(
+                        {
+                            "path": (
+                                f"spec.workspaces[{ws_index}].assets"
+                                f"[{asset_index}].projectProfile"
+                            ),
+                            "message": (
+                                f"projectProfile {profile!r} is not a known "
+                                "project profile"
+                            ),
+                        }
+                    )
+        self._raise_if_errors(errors)

@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–2 substrate delivered; Stage 3+ open)
+**Status:** in-progress (Stages 0–4 delivered; Stage 5+ open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -285,7 +285,7 @@ task completed via API and an external task completed by the worker; workflow
 instance/deployment/audit IDs correlate; audit/telemetry coverage on mutations;
 D4 annotations and tests; `compile-all --check` and linter green.
 
-### Stage 3 — Asset contracts and validation
+### Stage 3 — Asset contracts and validation (complete)
 
 **Problem:** Assets must satisfy governance requirements before they can be
 planned or deployed.
@@ -315,7 +315,7 @@ rejected with the right error; quality/SLA/compatibility gates block publish
 or deploy per `deploymentGate`; trust card shows `untrusted`/`draft` for
 missing required trust data; contract validation and evidence recorded.
 
-### Stage 4 — Deployment engine and database adapter
+### Stage 4 — Deployment engine and database adapter (complete)
 
 **Problem:** Defining assets is only useful when changes can be applied safely,
 idempotently and reversibly.
@@ -335,7 +335,8 @@ idempotently and reversibly.
   one-way adapter from API/deployer (no direct browser access to Flowable UI).
 - Trust gate in plan/apply: block plan/apply when required freshness, quality
   or compatibility checks fail (respecting `deploymentGate`), show trust-card
-  warnings, and record the gate result in the plan/audit record.
+  warnings, and record the gate result in the plan/audit record (implemented in
+  `deployer/policy.py` and `deployer/engine.py`).
 - Apply/rollback executor: idempotent step execution, progress recording,
   rollback to prior revision, audit and telemetry per step.
 - Product service-principal broker obtains scoped client-credentials tokens
@@ -532,10 +533,15 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 2 substrate: PostgreSQL schema/migrations, catalog/trust-card API,
       optimistic concurrency, Git manifest sync/signed webhooks/canvas PR
       export, Flowable REST/BPMN integration tests and D4 annotations green.
-- [ ] Stage 2/3 completion: kind-specific asset contract fixtures, live
-      Flowable container smoke, React task inbox/timeline and publish gate UI.
-- [ ] Stage 4 database adapter plan/apply/rollback evidence and
-      Git-commit-pinned deployment test.
+- [x] Stage 2/3 completion: kind-specific asset contract fixtures and strict
+      configuration validation for all eight asset kinds; publish/deploy gate
+      coverage for freshness/SLA/quality/compatibility/deprecation;
+      live Flowable container smoke and React task inbox/timeline/UI remain
+      follow-ups in CP-T-042/CP-T-050.
+- [x] Stage 4: durable deployment jobs with leases/retries, deterministic
+      dependency-ordered plans, trust/separation-of-duty policy gates,
+      product service-principal token broker, Unity Catalog/Iceberg REST
+      adapter, apply/rollback executor and per-step audit/telemetry evidence.
 - [ ] Stage 5 canvas UI acceptance, accessibility and RBAC tests.
 - [ ] Stage 6+ adapters and physical target isolation gates.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.

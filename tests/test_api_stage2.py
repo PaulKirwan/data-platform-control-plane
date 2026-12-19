@@ -645,3 +645,50 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
     assert planned.json()["status"] == "queued"
     assert planned.json().get("processInstanceId") is None
     assert store.list_recent()[-1]["action"] == "deployment.requested"
+
+
+def test_deployment_plan_endpoint_enforces_rbac(jwks, repo, token_factory):
+    project = repo.create_project(
+        {"name": "plan-view", "owner": "team", "projectProfile": "viewer"}
+    )
+    workspace = repo.create_workspace(
+        project["id"],
+        {"name": "production", "environment": "production", "logicalIsolation": True},
+    )
+    deployment = repo.create_deployment(
+        workspace["id"],
+        {
+            "action": "plan",
+            "status": "queued",
+            "initiator": "deployer-user",
+            "executedAs": "deployer-user",
+        },
+    )
+    plan = repo.save_deployment_plan(
+        deployment["id"],
+        workspace["id"],
+        {
+            "planHash": "p" * 64,
+            "steps": [{"stepId": "step-00-orders-db", "assetId": "orders-db", "operation": "create"}],
+            "gateResult": {"allowed": True, "reasons": []},
+            "summary": "plan",
+        },
+    )
+    client, _store = make_client(jwks, repo)
+    approver = token_factory(
+        subject="approver", kind="user", groups=["platform-approvers"]
+    )
+    viewer = token_factory(subject="vic", kind="user", groups=["platform-viewers"])
+    assert client.get(f"/api/v1/deployments/{deployment['id']}/plan").status_code == 401
+    assert client.get(
+        f"/api/v1/deployments/{deployment['id']}/plan", headers=auth(viewer)
+    ).status_code == 403
+    response = client.get(
+        f"/api/v1/deployments/{deployment['id']}/plan", headers=auth(approver)
+    )
+    assert response.status_code == 200
+    assert response.json()["planHash"] == plan["planHash"]
+    assert response.json()["steps"][0]["assetId"] == "orders-db"
+    assert client.get(
+        "/api/v1/deployments/dep-missing/plan", headers=auth(approver)
+    ).status_code == 404

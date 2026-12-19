@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/logging.schema.json",
+  "title": "Logging asset contract (OTel / observability pipeline)",
+  "description": "Kind-specific contract extension for logging assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "logging"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "dataset",
+            "retention"
+          ],
+          "properties": {
+            "dataset": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{2,126}$"
+            },
+            "retention": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "redactionPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "classificationFilter": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "internal",
+                  "confidential",
+                  "restricted"
+                ]
+              }
+            },
+            "alertRoute": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    }
+  ]
+}

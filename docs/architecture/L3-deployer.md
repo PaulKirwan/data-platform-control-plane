@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=d79b1294413f833f122f493631eeab4f6f99f61f929a8097ee56d39546e36c2a sidecar-sha256=ec693695528b1f1f0fe7bb9e0e69f36acc233f22a8c20a7506b9e5c6c82f8314 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.9.0 -->
+<!-- d4-generated: model-sha256=213d1a0a45eab922dc9dce70ad07874b08ecce83c58073aaaf7f30d4ed9bea45 sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.9.0 -->
 # Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -31,11 +31,11 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_DEPLOYER["[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine"]
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]</code><br/><b>Database Adapter (Unity Catalog / Iceberg) (planned)</b><br/><i>[Component: module; Python 3.12, Unity Catalog REST, Iceberg REST]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker (planned)</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker (planned)</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]</code><br/><b>Database Adapter (Unity Catalog / Iceberg)</b><br/><i>[Component: module; Python 3.12, Unity Catalog REST, Iceberg REST]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
@@ -69,7 +69,7 @@ Dashed connectors are asynchronous (open arrowhead).
 
 <table class="d4-table">
   <thead>
-    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Status</th><th>Standards</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -77,7 +77,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Open Standards Data Platform</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka</td>
     </tr>
     <tr>
@@ -85,7 +84,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Platform OIDC Identity Provider</td>
       <td>External · External System</td>
       <td></td>
-      <td class="d4-status">—</td>
       <td class="d4-std">OIDC Core 1.0, OAuth 2.0 Client Credentials</td>
     </tr>
     <tr>
@@ -93,7 +91,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Control-Plane Metadata Store</td>
       <td>Container · database</td>
       <td>PostgreSQL 16, SQL migrations</td>
-      <td class="d4-status">active</td>
       <td class="d4-std">PostgreSQL 16, ACID</td>
     </tr>
     <tr>
@@ -101,7 +98,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deployment Engine</td>
       <td>Container · service</td>
       <td>Python 3.12, OIDC client, Unity Catalog REST client</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST</td>
     </tr>
     <tr>
@@ -109,7 +105,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Apply and Rollback Executor</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -117,7 +112,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Database Adapter (Unity Catalog / Iceberg)</td>
       <td>Component · module</td>
       <td>Python 3.12, Unity Catalog REST, Iceberg REST</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -125,7 +119,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Durable Deployment Job Worker</td>
       <td>Component · job</td>
       <td>Python 3.12, PostgreSQL</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -133,7 +126,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deterministic Plan Engine</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -141,7 +133,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Product Service Principal Broker</td>
       <td>Component · module</td>
       <td>Python 3.12, OAuth 2.0</td>
-      <td class="d4-status">planned</td>
       <td class="d4-std"></td>
     </tr>
   </tbody>
@@ -173,7 +164,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Emit OTLP logs, metrics, traces and audit events</td>
       <td>OTLP/HTTP</td>
       <td>async</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-03]</code></td>
@@ -182,7 +173,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Invoke database adapter for approved database asset operations</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-02]</code></td>
@@ -191,7 +182,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Consume approved deterministic plan and record rollback checkpoint</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-01]</code></td>
@@ -200,7 +191,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Plan and apply database assets through Unity Catalog and Iceberg REST</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-01]</code></td>
@@ -209,7 +200,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Claim deployment jobs and persist progress</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-01]</code></td>
@@ -218,7 +209,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Dispatch queued deployment job to deterministic planner</td>
       <td>In-process</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-02]</code></td>
@@ -227,7 +218,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Read desired and observed state and write deterministic plans</td>
       <td>PostgreSQL wire protocol / TLS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-IDP-01]</code></td>
@@ -236,7 +227,7 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Obtain product service-principal tokens and validate scopes</td>
       <td>OAuth 2.0 client credentials / HTTPS</td>
       <td>sync</td>
-      <td class="d4-status">planned</td>
+      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>

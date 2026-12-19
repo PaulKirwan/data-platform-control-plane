@@ -1,0 +1,60 @@
+{
+  "id": "orders-report",
+  "name": "Orders Report",
+  "description": "Governed orders database asset",
+  "kind": "report",
+  "workspaceId": "production",
+  "owner": "orders-team",
+  "classification": "internal",
+  "freshnessSla": "15 minutes",
+  "schemaVersion": "1.0.0",
+  "contract": "CONTRACT-ORDERS-REPORT",
+  "projectProfile": "viewer",
+  "servicePrincipal": "product-orders-runtime",
+  "configuration": {
+    "semanticModel": "orders",
+    "format": "dashboard"
+  },
+  "links": [],
+  "trust": {
+    "status": "published",
+    "discoverability": "catalog",
+    "quality": {
+      "checks": [
+        {
+          "id": "not-null",
+          "description": "key columns are populated",
+          "severity": "error",
+          "threshold": "99%"
+        }
+      ],
+      "quarantineTarget": "quarantine.orders",
+      "deploymentGate": "block-deploy"
+    },
+    "lineage": {
+      "mode": "both",
+      "sourceSystem": "openlineage",
+      "provenanceFields": [
+        "trip_id",
+        "ingested_at"
+      ]
+    },
+    "compatibility": {
+      "schemaCompatibility": "backward",
+      "deprecationPolicy": "90 days notice and consumer notification",
+      "breakingChangeApproval": "project-owner-and-platform-approver"
+    },
+    "observability": {
+      "healthChecks": [
+        "serving-api /health"
+      ],
+      "freshnessMetric": "pipeline.orders.last_success_timestamp",
+      "alertRoute": "platform-alerts",
+      "lineageEventStream": "openlineage/orders"
+    },
+    "support": {
+      "contact": "orders-team@example.test",
+      "runbook": "docs/runbooks/orders.md"
+    }
+  }
+}

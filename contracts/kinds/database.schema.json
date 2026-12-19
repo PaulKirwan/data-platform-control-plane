@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/database.schema.json",
+  "title": "Database asset contract (Unity Catalog / Iceberg REST)",
+  "description": "Kind-specific contract extension for database assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "database"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "catalog",
+            "schema",
+            "table"
+          ],
+          "properties": {
+            "catalog": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,62}$"
+            },
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,62}$"
+            },
+            "table": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,62}$"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "iceberg"
+              ]
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

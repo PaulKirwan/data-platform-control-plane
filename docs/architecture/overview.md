@@ -7,11 +7,14 @@ Compiled views live under `docs/architecture/`; start with the generated
 [`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
 [`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
 
-> Stage 0 governance is complete and the Stage 1/Stage 2 substrate components
-> (`CNT-API`, `CNT-DB`, `CNT-WORKFLOW`, RBAC, audit, contracts, trust, Git sync,
-> catalog and deployment/workflow API) are `active` in the D4 sidecar. Canvas
-> UI, deployment engine/adapters and physical targets remain `planned` until
-> their stages land. See [threat model](../security/threat-model.md) and
+> Stage 0 governance and Stages 1–4 are implemented: identity/RBAC/audit/OTLP,
+> PostgreSQL metadata/trust/Git/workflow substrate, kind-specific asset
+> contracts, deterministic deployment engine (durable jobs, leases/retries,
+> trust/separation-of-duty policy, Unity Catalog/Iceberg database adapter and
+> rollback) and provider-neutral keyvault broker integration are `active` in
+> the D4 sidecar. Canvas UI, remaining adapters and physical targets remain
+> `planned` until their stages land. See
+> [threat model](../security/threat-model.md) and
 > [observability/audit contract](../operations/observability-audit-contract.md).
 
 ## System boundary
@@ -187,8 +190,12 @@ staged in the plan.
   `core/` (settings/errors), `identity/` (OIDC/profiles/RBAC),
   `observability/` (audit/OTLP), `contracts/` (schema validator), `domain/`
   (trust cards/gates), `persistence/` (PostgreSQL repository/migrations),
-  `workflow/` (BPMN/Flowable/service/definitions) and `git/` (provider/manifest
-  sync/webhooks/canvas PRs).
+  `workflow/` (BPMN/Flowable/service/definitions), `git/` (provider/manifest
+  sync/webhooks/canvas PRs), `deployer/` (durable jobs/worker, planner, policy,
+  Unity Catalog/Iceberg adapter, service-principal broker, apply/rollback
+  engine) and `secret_broker/` (provider-neutral keyvault broker client using
+  `secret://` references; platform OpenBao broker is swappable behind that
+  contract).
 - Every mutation and deployment step produces an immutable audit record with
   actor, principal, project profile, outcome and correlation ID; PostgreSQL
   audit rows are append-only.

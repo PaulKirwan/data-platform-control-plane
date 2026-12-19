@@ -46,6 +46,17 @@ class Settings:
     git_gitlab_api_url: str = "https://gitlab.com/api/v4"
     git_generic_api_url: str = ""
 
+    secret_broker_url: str = ""
+    unity_catalog_url: str = "http://unitycatalog:8080/api/2.1/unity-catalog"
+    oidc_token_url: str = "http://dex:5556/token"
+    deployment_worker_id: str = "control-plane-deployer-worker"
+    deployment_worker_subject: str = "control-plane-deployer"
+    deployment_worker_groups: tuple[str, ...] = ("product-deployers",)
+    deployment_lease_seconds: int = 60
+    deployment_max_attempts: int = 3
+    deployment_adapter_timeout_seconds: float = 10.0
+    deployment_poll_interval_seconds: float = 5.0
+
     @classmethod
     def from_env(cls) -> "Settings":
         def env(name: str, default: str) -> str:
@@ -73,6 +84,33 @@ class Settings:
             git_timeout = float(env("GIT_PROVIDER_TIMEOUT_SECONDS", "10.0"))
         except ValueError:
             git_timeout = 10.0
+        try:
+            deployment_lease = int(env("DEPLOYMENT_LEASE_SECONDS", "60"))
+        except ValueError:
+            deployment_lease = 60
+        try:
+            deployment_attempts = int(env("DEPLOYMENT_MAX_ATTEMPTS", "3"))
+        except ValueError:
+            deployment_attempts = 3
+        try:
+            deployment_timeout = float(
+                env("DEPLOYMENT_ADAPTER_TIMEOUT_SECONDS", "10.0")
+            )
+        except ValueError:
+            deployment_timeout = 10.0
+        try:
+            deployment_poll = float(
+                env("DEPLOYMENT_POLL_INTERVAL_SECONDS", "5.0")
+            )
+        except ValueError:
+            deployment_poll = 5.0
+        worker_groups = tuple(
+            item.strip()
+            for item in env(
+                "DEPLOYMENT_WORKER_GROUPS", "product-deployers"
+            ).split(",")
+            if item.strip()
+        )
         return cls(
             service_name=env("CONTROL_PLANE_SERVICE_NAME", "control-plane-api"),
             environment=env("CONTROL_PLANE_ENVIRONMENT", "development"),
@@ -107,4 +145,21 @@ class Settings:
                 "GIT_GITLAB_API_URL", "https://gitlab.com/api/v4"
             ),
             git_generic_api_url=env("GIT_GENERIC_API_URL", ""),
+            secret_broker_url=env("SECRET_BROKER_URL", ""),
+            unity_catalog_url=env(
+                "UNITY_CATALOG_URL",
+                "http://unitycatalog:8080/api/2.1/unity-catalog",
+            ),
+            oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
+            deployment_worker_id=env(
+                "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"
+            ),
+            deployment_worker_subject=env(
+                "DEPLOYMENT_WORKER_SUBJECT", "control-plane-deployer"
+            ),
+            deployment_worker_groups=worker_groups or ("product-deployers",),
+            deployment_lease_seconds=max(1, deployment_lease),
+            deployment_max_attempts=max(1, deployment_attempts),
+            deployment_adapter_timeout_seconds=max(0.1, deployment_timeout),
+            deployment_poll_interval_seconds=max(0.1, deployment_poll),
         )

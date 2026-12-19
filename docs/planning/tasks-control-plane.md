@@ -181,17 +181,29 @@
 
 ### [CP-T-030] Kind-specific asset contracts and trust validation
 
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS` / `D4-T-6FE79C2A`
-- **Acceptance:** valid/invalid fixtures per asset kind; quality/SLA/compatibility/deprecation gates block publish/deploy.
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`, `CNT-API.CMP-TRUST` / `D4-T-6FE79C2A`
 - **Depends on:** CP-T-021
+- **Acceptance:**
+  - [x] Kind-specific JSON Schema extensions for database, stream, logging, report, web_interface, pipeline, component and read-only agent_tool configs (`contracts/kinds/*.schema.json`), strict unknown-field rejection and secret-reference allowance
+  - [x] Valid/invalid fixtures per kind (`tests/fixtures/kinds/*.json`) plus base schema semantic checks for ownership/contract/profile/principal/freshness SLA patterns
+  - [x] Manifest/API profile existence validation and field-path rejection audits
+  - [x] Quality/SLA/compatibility/deprecation gates block publish/deploy appropriately (stale/unknown/failing, compatibility none, retired/deprecated deploy, warn-only quality handling)
+  - [x] Tests: `tests/test_asset_kinds.py`, `tests/test_trust.py`, `tests/test_contracts.py`, `tests/test_api_stage2.py`; contracts index updated with 8 kind contracts and asset schema v0.2.0
 
 ### [CP-T-040] Deployment engine, database adapter and rollback
 
-- **Status:** todo
-- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.*` / `D4-T-11CE8CA9`, `D4-T-8E26DDE8`, `D4-T-09796DAC`, `D4-T-8FA86472`, `D4-T-E93B29D5`, `D4-T-A9FCA265`
-- **Acceptance:** durable jobs, deterministic plans, approvals, apply/rollback under product service principal, Unity Catalog/Iceberg adapter, audit/telemetry per step.
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.*`, `CNT-API.CMP-POLICY`, `REL-DEPLOYER-*`, `REL-API-API-02`, `REL-API-API-03` / `D4-T-11CE8CA9`, `D4-T-8E26DDE8`, `D4-T-09796DAC`, `D4-T-8FA86472`, `D4-T-E93B29D5`, `D4-T-A9FCA265`
 - **Depends on:** CP-T-020, CP-T-030
+- **Acceptance:**
+  - [x] Durable PostgreSQL deployment jobs with leases, expiry reclaim, attempts/max_attempts, retry/failure recording, awaiting-approval release and cancellation (`0002_deployment_engine.up.sql`, repository) — `tests/test_deployment_repository_postgres.py`
+  - [x] Deterministic dependency-ordered planner with create/update/noop steps, plan hash, summary and rollback steps (`src/control_plane/deployer/planner.py`) — `tests/test_planner_policy.py`
+  - [x] Trust/policy gates (freshness/SLA/quality/compatibility/lifecycle and separation-of-duties approvals) fail closed without adapter writes (`deployer/policy.py`, `engine.py`) — `tests/test_planner_policy.py`, `tests/test_deployment_engine.py`
+  - [x] Apply/rollback executor runs under product service-principal tokens from `CMP-SPBROKER` (`HttpServicePrincipalBroker` with provider-neutral keyvault broker client/OpenBao boundary), recording per-step actions, audit and OTLP metrics/traces — `tests/test_spbroker.py`, `tests/test_deployment_engine.py`
+  - [x] Unity Catalog/Iceberg REST database adapter observes/converges schema/table metadata, classification/contract properties and grants, idempotent updates/deletes with fail-closed errors (`deployer/adapters/database.py`) — `tests/test_database_adapter.py`
+  - [x] Deployment request now creates durable jobs (plan queued, apply/rollback awaiting approval), workflow task completion records approvals/releases or fails jobs, stored plan endpoint `/api/v1/deployments/{deploymentId}/plan`, OpenAPI 0.3.0 — `tests/test_workflows.py`, `tests/test_api_stage2.py`, `tests/test_openapi_contract.py`
+  - [x] Deployer worker CLI drains jobs/external tasks (`deployer/worker.py`) and reference compose stack includes deployer service — `tests/test_worker.py`
 
 ### [CP-T-050] React/TypeScript canvas and trust-card UI
 
@@ -223,9 +235,9 @@
 | Metric | Count |
 | :--- | :--- |
 | Total tracked tasks | 21 |
-| Done | 14 |
+| Done | 16 |
 | In progress | 1 |
-| Todo | 6 |
+| Todo | 4 |
 | Blocked | 0 |
 
 ## Done definition

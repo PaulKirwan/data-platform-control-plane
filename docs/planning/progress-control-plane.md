@@ -8,6 +8,39 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-19 — Stage 3 kind contracts, Stage 4 deployment engine/UC adapter and keyvault broker boundary
+
+**Status after session:** on-track
+
+### Completed
+
+- [x] `CP-T-030` — Eight kind-specific asset JSON Schemas (`contracts/kinds/*.schema.json`) with strict configuration validation and `*_ref` credential-reference allowance; valid/invalid fixtures per kind; semantic ownership/contract/profile/principal/freshness checks; manifest/API profile validation; strengthened publish/deploy gates for compatibility none and deprecated/retired deploys; `d4.contracts.yaml` updated (asset 0.2.0 + 8 kind contracts) and OpenAPI 0.3.0.
+- [x] `CP-T-040` — Durable PostgreSQL deployment job schema/migration (leases/retry/approval release/failure), repository plan/action/approval methods, deterministic dependency-ordered planner, trust/separation-of-duty policy gates, product service-principal token broker, Unity Catalog/Iceberg REST adapter with idempotent observe/converge/rollback, apply/rollback engine with per-step audit/telemetry, deployer worker CLI, compose deployer service, API plan endpoint and workflow approval/release integration.
+- [x] Secret/keyvault boundary — provider-neutral `HttpSecretBrokerClient` (`secret_broker/broker.py`) with traversal-safe `secret://` references, fail-closed broker errors and no secret leakage; Git provider and service-principal broker resolve credentials through broker when configured; DEC-CP-012 and threat/observability updates require OpenBao behind the platform keyvault broker provider adapter (swappable, no direct OpenBao access).
+- [x] D4-first rule added to AGENTS.md and coding standards for both repositories; D4 sidecar activated `CNT-DEPLOYER` + all deployer components, `CNT-API.CMP-POLICY` and deployer/API relationships with annotations, plan_refs and code_refs.
+- [x] D4 v2.9.0 adopted for control-plane in the prior committed increment (see entry below): budget-aware placement, reader sizing, name-first HTML-table page template + legend hooks, refreshed vendored tooling/schema/scripts/skills.
+
+### In Progress
+
+- [ ] `CP-T-042` remainder — live Flowable 8.0.0 container smoke/drill and React task inbox/workflow timeline (`CP-T-050`).
+
+### Blocked / Decisions Needed
+
+- None. Platform-side `data-platform` now implements the provider-neutral keyvault broker API/sidecar (`CNT-KEYVAULT`, OpenBao 2.7.4 backend behind broker; DEC-DP-030); production OpenBao hardening and control-plane React/deployment target work remain next increments.
+
+### Next Session
+
+1. Build React/TypeScript canvas, trust-card, task inbox/workflow timeline and deployment preview UI (`CP-T-050`) with OIDC PKCE/typed OpenAPI client/RBAC-aware tests.
+2. Live Flowable 8.0.0 + PostgreSQL + keyvault broker compose smoke/drill and evidence (`CP-T-042` remainder).
+3. Stage 6 (`CP-T-060`) remaining asset adapters; Stage 7 physical deployment targets (`CP-T-070`); Stage 8 operational hardening (`CP-T-080`).
+4. Coordinate data-platform D4 v2.9.0 adoption if not yet applied and platform-side OIDC group claims/product principals/OpenBao hardening follow-ups.
+
+### Evidence Added
+
+- `pytest -q`: 118 passed with PostgreSQL 16.9 test container (kind contracts, PostgreSQL repository/migrations, deployment engine/planner/policy/adapter/spbroker/worker, secrets broker, API security/concurrency, Git/Flowable suites).
+- D4 compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter checks executed after D4-first sidecar/docs update and recorded in the refreshed evidence bundle.
+
+
 ## 2026-12-19 — D4 v2.9.0 upgrade check
 
 **Status after session:** on-track

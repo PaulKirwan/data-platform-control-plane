@@ -105,6 +105,7 @@ class HttpGitProviderClient:
         generic_api_url: str = "",
         transport: httpx.BaseTransport | None = None,
         timeout: float = 10.0,
+        secret_broker: object | None = None,
     ) -> None:
         self.api_urls = {
             "github": github_api_url,
@@ -113,9 +114,13 @@ class HttpGitProviderClient:
         }
         self.transport = transport
         self.timeout = timeout
+        self.secret_broker = secret_broker
 
-    @staticmethod
-    def _token(provider: str) -> str:
+    def _token(self, provider: str) -> str:
+        if self.secret_broker is not None:
+            return self.secret_broker.resolve(
+                f"secret://control-plane/git/{provider}/token"
+            )
         return os.environ.get(f"GIT_{provider.upper()}_TOKEN", "")
 
     def _base_url(self, provider: str) -> str:

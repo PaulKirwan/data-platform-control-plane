@@ -208,7 +208,7 @@ system:
         - "OIDC Core 1.0"
         - "OpenTelemetry 1.x"
       status: active
-      plan_refs: ["CP-T-014", "CP-T-015", "CP-T-020", "CP-T-021", "CP-T-022", "CP-T-042"]
+      plan_refs: ["CP-T-014", "CP-T-015", "CP-T-020", "CP-T-021", "CP-T-022", "CP-T-030", "CP-T-040", "CP-T-042"]
       code_refs:
         - "src/control_plane/api/app.py"
         - "src/control_plane/core/config.py"
@@ -242,7 +242,11 @@ system:
           type: "module"
           tech_stack: ["Python 3.12"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/policy.py"
+            - "src/control_plane/domain/trust.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
           name: "Asset and Product Trust Contract Validator"
           description: "Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes."
@@ -250,10 +254,11 @@ system:
           tech_stack: ["Python 3.12", "JSON Schema 2020-12"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-021"]
+          plan_refs: ["CP-T-021", "CP-T-030"]
           code_refs:
             - "src/control_plane/contracts/validator.py"
-            - "src/control_plane/domain/trust.py"
+            - "contracts/kinds/database.schema.json"
+            - "contracts/kinds/agent_tool.schema.json"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
           name: "Product Trust and Health Service"
           description: "Builds user-facing product trust cards and catalog search by combining contract/compatibility metadata, declared source/destination links, runtime lineage/provenance, freshness/quality/health observations and project-profile access scope; evaluates publish/deploy trust gates."
@@ -261,7 +266,7 @@ system:
           tech_stack: ["Python 3.12", "OpenLineage", "OpenTelemetry"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-021"]
+          plan_refs: ["CP-T-021", "CP-T-030"]
           code_refs:
             - "src/control_plane/domain/trust.py"
             - "src/control_plane/api/app.py"
@@ -309,7 +314,11 @@ system:
         - "OAuth 2.0 Client Credentials"
         - "OpenTelemetry 1.x"
         - "Unity Catalog REST / Iceberg REST"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
+      code_refs:
+        - "src/control_plane/deployer/engine.py"
+        - "src/control_plane/deployer/worker.py"
       components:
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
           name: "Durable Deployment Job Worker"
@@ -317,35 +326,52 @@ system:
           type: "job"
           tech_stack: ["Python 3.12", "PostgreSQL"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/worker.py"
+            - "src/control_plane/deployer/engine.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
           name: "Deterministic Plan Engine"
           description: "Diffs desired workspace and deployment-target state against observed platform state and emits a reviewable, ordered plan with policy checks."
           type: "module"
           tech_stack: ["Python 3.12"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/planner.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
           name: "Apply and Rollback Executor"
           description: "Executes approved plans idempotently in dependency order, records each adapter action and supports rollback to the prior revision."
           type: "module"
           tech_stack: ["Python 3.12"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/engine.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
           name: "Product Service Principal Broker"
           description: "Obtains product-aligned service-principal tokens through OAuth 2.0 client credentials and scopes runtime tasks to the product's project profile; supports multiple principals per product."
           type: "module"
           tech_stack: ["Python 3.12", "OAuth 2.0"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/spbroker.py"
+            - "src/control_plane/secret_broker/broker.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
           name: "Database Adapter (Unity Catalog / Iceberg)"
           description: "First asset adapter: plans and provisions governed schemas, tables and grants through Unity Catalog and Iceberg REST as the product service principal."
           type: "module"
           tech_stack: ["Python 3.12", "Unity Catalog REST", "Iceberg REST"]
           owner: "data-platform-team"
-          status: planned
+          status: active
+          plan_refs: ["CP-T-040"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/database.py"
 
     - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
       name: "Workflow Engine"
@@ -625,7 +651,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "confidential: policy decisions and approvals"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-API-API-03
       source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
       target: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
@@ -633,7 +660,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: audit events"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-API-API-04
       source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
       target: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
@@ -688,7 +716,8 @@ system:
       sync: true
       data_classification: "confidential: service-principal credentials"
       resilience: "Fail closed; rotate tokens; never log credentials"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DB-01
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -696,7 +725,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: deployment jobs and audit state"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DB-02
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -704,7 +734,8 @@ system:
       protocol: "PostgreSQL wire protocol / TLS"
       sync: true
       data_classification: "confidential: deployment plans and observed state"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DATAPLATFORM-01
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
       target: EXT-DATA-PLATFORM
@@ -713,7 +744,8 @@ system:
       sync: true
       data_classification: "confidential: catalog and deployment metadata"
       resilience: "Idempotent apply; retry with backoff; fail closed on authorization error"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DATAPLATFORM-02
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: EXT-DATA-PLATFORM
@@ -722,7 +754,8 @@ system:
       sync: false
       data_classification: "internal: telemetry and audit"
       resilience: "Buffered exporter; telemetry failure does not block deployments"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DEPLOYER-01
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
@@ -730,7 +763,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: job inputs"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DEPLOYER-02
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
@@ -738,7 +772,8 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: deployment plan"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]
     - id: REL-DEPLOYER-DEPLOYER-03
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
@@ -746,4 +781,5 @@ system:
       protocol: "In-process"
       sync: true
       data_classification: "internal: adapter commands"
-      status: planned
+      status: active
+      plan_refs: ["CP-T-040"]

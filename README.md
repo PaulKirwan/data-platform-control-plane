@@ -7,13 +7,15 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stage 0 governance baseline and Stage 1/Stage 2 substrate are
-> implemented under `src/control_plane/` (v0.2.0): OIDC/RBAC/audit/OTLP,
-> PostgreSQL schema/migrations, governed asset graph and catalog/trust cards,
-> Git manifest sync with signed webhooks and canvas PR export, and Flowable
-> BPMN workflow adapter/task API. Canvas UI, deployment engine/adapters and
-> physical targets remain `planned` for later stages. Projects are designed to
-> be deployable from GitHub or a similar Git provider as declarative manifests.
+> **Status:** Stages 0–4 are implemented under `src/control_plane/` (v0.3.0):
+> OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset graph,
+> kind-specific contracts and catalog/trust cards, Git manifest sync with
+> signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task API,
+> durable deployment jobs with deterministic plans/approvals/apply/rollback,
+> Unity Catalog/Iceberg REST adapter, product service-principal broker and
+> provider-neutral keyvault broker client. Canvas UI, remaining adapters and
+> physical targets remain `planned`. Projects remain deployable from GitHub or a
+> similar Git provider as declarative manifests.
 
 ## Read next
 
@@ -132,16 +134,18 @@ in the `identity/` and `observability/` packages and exposes the baseline
 
 Package layout under `src/control_plane/`:
 
-- `api/app.py` — FastAPI routes for projects/workspaces/assets, catalog and
-  trust cards, trust snapshot ingestion, deployments, workflow definitions/
-  tasks, Git manifest sync and signed webhooks;
+- `api/app.py` — FastAPI routes for projects/workspaces/assets (base + kind
+  contracts), catalog/trust cards, trust snapshots, deployments/plans, workflow
+  definitions/tasks, Git manifest sync and signed webhooks;
 - `core/` — settings and domain errors;
 - `identity/` — `oidc.py` OIDC/JWKS verification, `profiles.py` versioned
   project profiles, `rbac.py` server-side authorization;
 - `observability/` — immutable audit records/redaction and fail-open OTLP
   telemetry;
-- `contracts/validator.py` — asset/product-trust/project-manifest JSON Schema
-  validation, graph checks and inline-secret rejection;
+- `contracts/validator.py` + `contracts/kinds/*.schema.json` — base and
+  kind-specific asset configuration validation (database, stream, logging,
+  report, web interface, pipeline, component, read-only agent tool), trust/
+  manifest schemas, graph/profile checks and inline-secret rejection;
 - `domain/trust.py` — explicit freshness/quality/health statuses, trust cards,
   catalog filters and fail-closed publish/deploy gates;
 - `persistence/` — PostgreSQL repository, forward/rollback migrations, SQL
@@ -149,11 +153,17 @@ Package layout under `src/control_plane/`:
 - `workflow/` — BPMN subset validator, versioned definitions, Flowable REST/
   external-worker adapter and approval/task workflow service;
 - `git/` — Git provider REST adapter, manifest sync, signed webhook handling
-  and canvas pull-request export.
+  and canvas pull-request export;
+- `deployer/` — durable job worker/lease/retry engine, deterministic planner,
+  policy/trust gates, service-principal token broker, Unity Catalog/Iceberg
+  adapter and apply/rollback executor with per-step audit/telemetry;
+- `secret_broker/` — provider-neutral `HttpSecretBrokerClient` for `secret://`
+  references resolved through the platform keyvault broker API (OpenBao behind
+  the broker; swappable provider; no direct provider SDK).
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable):
+and skip when unavailable; currently 118 tests pass with PostgreSQL):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -178,17 +188,27 @@ Threat modelling and operational contracts are in
 [`docs/security/threat-model.md`](docs/security/threat-model.md) and
 [`docs/operations/observability-audit-contract.md`](docs/operations/observability-audit-contract.md).
 
+## Keyvault boundary
+
+Credential/secret resolution uses `secret://<path>` references through the
+provider-neutral `HttpSecretBrokerClient` (`secret_broker/broker.py`) against
+the platform keyvault broker API/sidecar; OpenBao is the first backend behind
+the platform broker and can be swapped without control-plane changes. No
+OpenBao/provider SDK is embedded, and secret values/broker tokens are never
+logged, audited or exported as telemetry (DEC-CP-012).
+
 ## Next steps
 
-1. Stage 3: kind-specific asset schemas/fixtures and publish/deploy gate
-   coverage across all asset kinds (`CP-T-030`).
-2. Live Flowable container smoke/drill and React task inbox/workflow timeline
-   (`CP-T-042` remainder, `CP-T-050`).
-3. Stage 4: deterministic deployment engine, database adapter (Unity
-   Catalog/Iceberg REST) and rollback (`CP-T-040`).
-4. Coordinate platform-side OIDC group claims/product principals, OTLP
-   dashboards and UC/trust observation adapter with `data-platform`; continue
-   per [the plan](docs/planning/control-plane-plan.md).
+1. Complete React/TypeScript canvas, trust-card, task inbox and workflow
+   timeline UI (`CP-T-050`) and live Flowable 8.0.0 container smoke/drill
+   (`CP-T-042` remainder).
+2. Stage 6 (`CP-T-060`): remaining asset adapters (stream/logging/report/web/
+   pipeline/component/agent-tool) following the same plan/apply/rollback
+   service-principal/audit/telemetry/trust-gate contract.
+3. Stage 7 (`CP-T-070`): physical deployment targets/multi-runtime isolation.
+4. Stage 8 (`CP-T-080`): operational hardening, backup/restore, rotation,
+   runbooks and release evidence; coordinate platform-side OIDC groups/product
+   principals, OTLP dashboards and live OpenBao hardening.
 
 ## License
 

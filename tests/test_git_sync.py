@@ -452,3 +452,32 @@ def test_http_git_provider_resolves_and_fetches_without_leaking_token(monkeypatc
         )
     assert not_found.value.status_code == 404
     assert "ghp_secret_token_value" not in not_found.value.detail
+
+
+def test_sync_rejects_unknown_project_or_service_principal_profile(repo):
+    provider = GitProviderFake()
+    commit = "a" * 40
+    manifest = valid_manifest()
+    manifest["spec"]["projectProfile"] = "missing-profile"
+    provider.set_ref("github", "org/orders", "main", commit)
+    provider.set_manifest(
+        "github",
+        "org/orders",
+        commit,
+        "control-plane/project.yaml",
+        yaml.safe_dump(manifest, sort_keys=False),
+    )
+    service, _store = make_service(repo, provider)
+    with pytest.raises(DomainError) as exc:
+        service.sync_project(
+            builder_principal(),
+            {
+                "provider": "github",
+                "repository": "org/orders",
+                "ref": "main",
+                "manifestPath": "control-plane/project.yaml",
+                "action": "sync",
+            },
+        )
+    assert exc.value.status_code == 422
+    assert repo.list_projects() == []

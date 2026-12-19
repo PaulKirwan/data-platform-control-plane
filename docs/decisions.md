@@ -206,3 +206,32 @@
   `docs/security/threat-model.md`,
   `docs/operations/observability-audit-contract.md`,
   `docs/planning/control-plane-plan.md` Stage 2.
+
+## DEC-CP-012 — Secrets through a provider-neutral platform keyvault broker (OpenBao first backend)
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Context:** The control plane needs Git provider tokens, Flowable credentials
+  and product service-principal client credentials without embedding a specific
+  keyvault SDK, storing secrets in manifests/browser/logs or locking into one
+  backend. The platform provides a keyvault capability with OpenBao as the first
+  backend, fronted by a broker API/sidecar so the provider can be swapped.
+- **Decision:** All secret access uses `secret://<path>` references resolved
+  through the platform keyvault broker API (`POST /v1/secrets/resolve`) via the
+  provider-neutral `HttpSecretBrokerClient` in `secret_broker/broker.py`.
+  Callers authenticate with OIDC tokens and are constrained by broker
+  allowlists and path prefixes; the broker authenticates callers and talks to
+  OpenBao only through a swappable provider adapter. OpenBao is never exposed to
+  control-plane applications directly. Local-development environment fallbacks
+  are explicit placeholders only and must not hold production credentials.
+  Secret values/broker tokens are never logged, persisted in audit or exported
+  as telemetry attributes.
+- **Consequences:** The backend (OpenBao, another keyvault or cloud secret
+  manager) can be replaced behind the broker without client changes; the broker
+  becomes a fail-closed runtime dependency with rotation/HA follow-ups in
+  platform Stage 8 hardening. Cross-project traceability: `DEC-DP-030`,
+  `REL-KEYVAULT-KEYVAULT-01`, `REL-KEYVAULT-IDP-01`,
+  `REL-CONTROL-PLANE-KEYVAULT-01`.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
+  `docs/operations/observability-audit-contract.md`.

@@ -121,6 +121,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | `workflow.task.completed` | `1` | `process.key`, `decision` | Human approval outcomes. |
 | `workflow.task.wait` | `s` | `process.key`, `status` | Task wait time. |
 | `adapter.call.duration` | `ms` | `adapter`, `operation`, `status` | Unity Catalog/Iceberg adapter latency (Stage 4). |
+| `secret.resolve.duration` | `ms` | `provider`, `status`, `namespace` | Keyvault broker resolution latency/errors (platform broker). |
 
 ## 4. Fail-open and fail-closed rules
 
@@ -135,6 +136,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | Git manifest fetch/import | Fail closed: provider errors 503/404/502; pinned SHA required; validation failure 422 with failed sync record; no partial import. | `git.project.sync_failed`, audit. |
 | Flowable outage/error | Fail closed: 503/502; approval-required deployment marked `failed`, never auto-approved. | `workflow.process.failed`, deployment failed alert. |
 | Trust card read model | Last-known snapshot returned with explicit `stale`/`unknown` and `untrusted`/`draft`; no invented health. | Stale/unknown card ratio alert. |
+| Keyvault secret broker | Fail closed on broker/provider/authorization errors; resolved references audited without secret values; telemetry/audit never include tokens or values. | Platform broker `secret.resolved`/`keyvault.resolves` events; control-plane `secret_unavailable` errors and audit metadata reference paths. |
 
 ## 5. SLOs and alerting
 

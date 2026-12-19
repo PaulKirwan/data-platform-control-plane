@@ -23,37 +23,37 @@
         ]
       },
       "command": "python3 -m pytest -q",
-      "result": "72 passed; Stage 0 governance and Stage 1 identity/RBAC/audit/telemetry controls verified alongside Stage 2 integration tests.",
+      "result": "118 passed full suite; Stage 0 governance and Stage 1 identity/RBAC/audit/telemetry controls verified alongside Stage 2-4 tests.",
       "provenance": {
         "tool": "pytest",
         "tool_version": "9.2.0",
-        "generated_at": "2026-12-19T15:49:36Z",
-        "sidecar_sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93"
+        "generated_at": "2026-12-19T16:16:07Z",
+        "sidecar_sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf"
       },
       "artifacts": [
         {
           "path": "../security/threat-model.md",
-          "sha256": "6de713f4766bd525511538150ba259209538960c11c946b468ddb32f37f711cb",
+          "sha256": "7f4bbea49b5c0fef9a3a89e780ea1695641296657809f0a2ce2fd0fa0fe115c9",
           "description": "Stage 0 threat model covering required threats and mitigations"
         },
         {
           "path": "../operations/observability-audit-contract.md",
-          "sha256": "11053ec36498d4cdb1cd588568e0b87b61e0be3d4cd78100bc69ca637a254cd5",
+          "sha256": "afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6",
           "description": "Observability and audit contract with event fields, metrics, SLOs, retention and fail-closed rules"
         },
         {
           "path": "control-plane.ewp.yaml",
-          "sha256": "30dac16a229cda79a01aa96f65646ce399830a5a85742466b7a185b90e583550",
+          "sha256": "ddacbb4abd45a1d0cf7efc94b45b6277f34c4d854fe7ee13bf4931b601679ed4",
           "description": "EWP packages and acceptance criteria baseline"
         },
         {
           "path": "control-plane.execution.yaml",
-          "sha256": "6a50941e1cd66083446059f50c832eb0bf9a8ae1e91db0f866b6ef0558593055",
+          "sha256": "e9712987d2a86ebd9812d07623346ae188787d11c800ad4d03c0298490efb3f5",
           "description": "Agent execution request baseline"
         },
         {
           "path": "../../system.arch.yaml",
-          "sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93",
+          "sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf",
           "description": "D4 sidecar with active Stage 0-2 entities"
         },
         {
@@ -63,12 +63,12 @@
         },
         {
           "path": "../../contracts/control-plane.openapi.yaml",
-          "sha256": "c0b7339c4b0201e3e1c471d095ea10488c41c43bc507ed7e3c6ec8eee1e44b66",
+          "sha256": "f27bba8bb3adf2b62e4330abb90b008c9cd6e7d4024bb6e9626a52594a137e02",
           "description": "OpenAPI 0.2.0 control-plane API contract"
         },
         {
           "path": "../../d4.contracts.yaml",
-          "sha256": "0eb5ad117562cd4f6a068f933414cc56ad174c67c9dace6d12ee84cafb7c4695",
+          "sha256": "1ce9241f05472d846441cb56c68e7e4f40f3bec02d4d419a8f0d155f7f79dd86",
           "description": "D4 contract references"
         },
         {
@@ -108,47 +108,47 @@
         ]
       },
       "command": "python3 -m pytest -q",
-      "result": "72 passed; PostgreSQL migrations/repository, contract/trust gates, Git sync/webhooks/canvas PR, Flowable REST stub workflow and API security/concurrency tests passed.",
+      "result": "118 passed full suite; PostgreSQL migrations/repository, contract/trust gates, Git sync/webhooks/canvas PR, Flowable workflow integration and API security/concurrency tests passed.",
       "provenance": {
         "tool": "pytest",
         "tool_version": "9.2.0",
-        "generated_at": "2026-12-19T15:49:36Z",
-        "sidecar_sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93"
+        "generated_at": "2026-12-19T16:16:07Z",
+        "sidecar_sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf"
       },
       "artifacts": [
         {
           "path": "../security/threat-model.md",
-          "sha256": "6de713f4766bd525511538150ba259209538960c11c946b468ddb32f37f711cb",
+          "sha256": "7f4bbea49b5c0fef9a3a89e780ea1695641296657809f0a2ce2fd0fa0fe115c9",
           "description": "Threat model for Stage 2 trust/Git/workflow boundaries"
         },
         {
           "path": "../operations/observability-audit-contract.md",
-          "sha256": "11053ec36498d4cdb1cd588568e0b87b61e0be3d4cd78100bc69ca637a254cd5",
+          "sha256": "afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6",
           "description": "Observability and audit contract implemented by Stage 2 surfaces"
         },
         {
           "path": "control-plane.ewp.yaml",
-          "sha256": "30dac16a229cda79a01aa96f65646ce399830a5a85742466b7a185b90e583550",
+          "sha256": "ddacbb4abd45a1d0cf7efc94b45b6277f34c4d854fe7ee13bf4931b601679ed4",
           "description": "Stage 2 EWP package and acceptance criteria"
         },
         {
           "path": "control-plane.execution.yaml",
-          "sha256": "6a50941e1cd66083446059f50c832eb0bf9a8ae1e91db0f866b6ef0558593055",
+          "sha256": "e9712987d2a86ebd9812d07623346ae188787d11c800ad4d03c0298490efb3f5",
           "description": "Agent execution request for bounded control-plane delivery"
         },
         {
           "path": "../../system.arch.yaml",
-          "sha256": "47bcb883235b677db17c602ed42d8ec9180bc4f642c853aea1720204baeb3e93",
+          "sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf",
           "description": "D4 sidecar with active Stage 2 substrate entities and code refs"
         },
         {
           "path": "../../contracts/control-plane.openapi.yaml",
-          "sha256": "c0b7339c4b0201e3e1c471d095ea10488c41c43bc507ed7e3c6ec8eee1e44b66",
+          "sha256": "f27bba8bb3adf2b62e4330abb90b008c9cd6e7d4024bb6e9626a52594a137e02",
           "description": "OpenAPI 0.2.0 contract for asset/catalog/trust/Git/workflow routes"
         },
         {
           "path": "../../contracts/asset.schema.json",
-          "sha256": "d1378d9a82195d1c647cc9aca2de4897c141d1d724be755fa0c58dbc1b78216d",
+          "sha256": "610266af50118e8688f663310997b6002023351659b63ba5acbd2c06899324e3",
           "description": "Asset contract schema"
         },
         {
@@ -163,26 +163,153 @@
         },
         {
           "path": "../../iac/compose.yaml",
-          "sha256": "a92a535205c38ca6c98725eeaeb1810212c2d6e52b27234ca90319e386f03da9",
+          "sha256": "878f4ac26e7c5d139506132777f567ddd3524c7b43fd22eee2d9a4e2b1cabdea",
           "description": "Reference compose stack pinned to PostgreSQL 16.9 and Flowable OSS 8.0.0"
         },
         {
           "path": "../../d4.contracts.yaml",
-          "sha256": "0eb5ad117562cd4f6a068f933414cc56ad174c67c9dace6d12ee84cafb7c4695",
+          "sha256": "1ce9241f05472d846441cb56c68e7e4f40f3bec02d4d419a8f0d155f7f79dd86",
           "description": "D4 contract index including OpenAPI 0.2.0"
         },
         {
           "path": "../../docs/planning/control-plane-plan.md",
-          "sha256": "3e3ef76972d640772b74a97d879f0e946c16861a51d4e33b07e4d4b5efe349be",
+          "sha256": "30bc4b7c0e43c07363fdc301923a69c8f25aace25e3c6fa82e6e7a02ad4f1a4c",
           "description": "Multi-stage plan with Stage 0-2 status updates"
         },
         {
           "path": "../architecture/overview.md",
-          "sha256": "a181d25c2b721e9a94ddc2ad1031f34cc1adf80df5e3c712f0d9596953a29b25",
+          "sha256": "93f3b7b272d2962088810b7b865f0cc1ec52924ae68823cdf936dd5cf54268bb",
           "description": "Architecture overview with package structure and governance links"
         }
       ],
       "notes": "D4 compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter verified in final gate run; live Flowable container smoke and React task inbox remain follow-ups."
+    },
+    {
+      "id": "EVD-CONTROL-PLANE-03",
+      "type": "test",
+      "status": "pass",
+      "subject": {
+        "architecture": [
+          "SYS-CONTROL-PLANE",
+          "SYS-CONTROL-PLANE.CNT-API",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-TRUST",
+          "SYS-CONTROL-PLANE.CNT-API.CMP-POLICY",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER",
+          "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER"
+        ],
+        "ewp": [
+          "EWP-CONTROL-PLANE-03"
+        ],
+        "contracts": [
+          "CONTRACT-CONTROL-PLANE-ASSET",
+          "CONTRACT-CONTROL-PLANE-ASSET-DATABASE",
+          "CONTRACT-CONTROL-PLANE-ASSET-STREAM",
+          "CONTRACT-CONTROL-PLANE-ASSET-LOGGING",
+          "CONTRACT-CONTROL-PLANE-ASSET-REPORT",
+          "CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE",
+          "CONTRACT-CONTROL-PLANE-ASSET-PIPELINE",
+          "CONTRACT-CONTROL-PLANE-ASSET-COMPONENT",
+          "CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL",
+          "CONTRACT-CONTROL-PLANE-PRODUCT-TRUST",
+          "CONTRACT-CONTROL-PLANE-API"
+        ]
+      },
+      "command": "python3 -m pytest -q",
+      "result": "118 passed with PostgreSQL 16.9; kind fixtures/trust gates, deployment repository/planner/policy/adapter/engine/worker, secret broker boundary and API/OpenAPI checks passed.",
+      "provenance": {
+        "tool": "pytest",
+        "tool_version": "9.2.0",
+        "generated_at": "2026-12-19T16:16:07Z",
+        "sidecar_sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf"
+      },
+      "artifacts": [
+        {
+          "path": "../security/threat-model.md",
+          "sha256": "7f4bbea49b5c0fef9a3a89e780ea1695641296657809f0a2ce2fd0fa0fe115c9",
+          "description": "Threat model including keyvault broker boundary TM-13"
+        },
+        {
+          "path": "../operations/observability-audit-contract.md",
+          "sha256": "afaee9336d9d94e883ee83f1349073823f6ab6f4836d1eb01f792f183e34f7e6",
+          "description": "Observability/audit contract including keyvault broker events/metrics"
+        },
+        {
+          "path": "../architecture/overview.md",
+          "sha256": "93f3b7b272d2962088810b7b865f0cc1ec52924ae68823cdf936dd5cf54268bb",
+          "description": "Architecture overview Stages 0-4 and secret broker layout"
+        },
+        {
+          "path": "control-plane.ewp.yaml",
+          "sha256": "ddacbb4abd45a1d0cf7efc94b45b6277f34c4d854fe7ee13bf4931b601679ed4",
+          "description": "Stage 3-4 EWP package and acceptance criteria"
+        },
+        {
+          "path": "control-plane.execution.yaml",
+          "sha256": "e9712987d2a86ebd9812d07623346ae188787d11c800ad4d03c0298490efb3f5",
+          "description": "Execution requests for bounded builder runs"
+        },
+        {
+          "path": "../../system.arch.yaml",
+          "sha256": "891f51b7594685e03208e20abc4e7b5b8a416409fbce00dfc753b1784a9dcfcf",
+          "description": "D4 sidecar with active Stage 3-4 deployer/policy entities and annotations"
+        },
+        {
+          "path": "../../contracts/control-plane.openapi.yaml",
+          "sha256": "f27bba8bb3adf2b62e4330abb90b008c9cd6e7d4024bb6e9626a52594a137e02",
+          "description": "OpenAPI 0.3.0 contract including deployment plan endpoint"
+        },
+        {
+          "path": "../../contracts/asset.schema.json",
+          "sha256": "610266af50118e8688f663310997b6002023351659b63ba5acbd2c06899324e3",
+          "description": "Asset schema v0.2.0 with ownership/contract/profile/principal patterns"
+        },
+        {
+          "path": "../../contracts/kinds/database.schema.json",
+          "sha256": "c5c6899867db85edaefb669526810d20da204dbb9fe186aaf6163d3e712c005b",
+          "description": "Database kind schema with strict config and secret ref support"
+        },
+        {
+          "path": "../../contracts/kinds/agent_tool.schema.json",
+          "sha256": "cba617478696a03345cc67df21cbd957828c3f50af55a02ec7031dae3a965f2c",
+          "description": "Read-only agent_tool kind schema"
+        },
+        {
+          "path": "../../src/control_plane/deployer/engine.py",
+          "sha256": "ca830d8e01c14a8c1517e113e5006f4b55a4c417be67b51e62eba53b7e749a2a",
+          "description": "Durable deployment engine apply/rollback/audit/telemetry"
+        },
+        {
+          "path": "../../src/control_plane/deployer/adapters/database.py",
+          "sha256": "e96096c80e461fb0548c529896f1c5240a7fc6d1af773ad3ac6b387e8362f70f",
+          "description": "Unity Catalog/Iceberg REST database adapter"
+        },
+        {
+          "path": "../../src/control_plane/secret_broker/broker.py",
+          "sha256": "e01a26553d67eb51d00a299c7b868d27e44cbfee55f04f3dbfa9806fa12369d4",
+          "description": "Provider-neutral keyvault secret broker client boundary"
+        },
+        {
+          "path": "../../iac/compose.yaml",
+          "sha256": "878f4ac26e7c5d139506132777f567ddd3524c7b43fd22eee2d9a4e2b1cabdea",
+          "description": "Reference compose stack with pinned postgres/flowable/deployer"
+        },
+        {
+          "path": "../../d4.contracts.yaml",
+          "sha256": "1ce9241f05472d846441cb56c68e7e4f40f3bec02d4d419a8f0d155f7f79dd86",
+          "description": "D4 contract index with asset v0.2.0, 8 kind contracts and API v0.3.0"
+        },
+        {
+          "path": "../../docs/decisions.md",
+          "sha256": "305f75a616d98f1ed5783058a0c01d6f52432b4402251cf6d9e3abad80fb5a5f",
+          "description": "Decision log including DEC-CP-012 keyvault broker boundary"
+        }
+      ],
+      "notes": "D4-first sidecar/docs/contracts updated, compiled views/tickets/runtime and assurance/conformance/linter verified in final gate; live Flowable container smoke and React UI remain follow-ups."
     }
   ]
 }

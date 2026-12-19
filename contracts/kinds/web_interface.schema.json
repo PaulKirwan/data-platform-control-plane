@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/web_interface.schema.json",
+  "title": "Web interface asset contract",
+  "description": "Kind-specific contract extension for web_interface assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "web_interface"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "route",
+            "authProfile"
+          ],
+          "properties": {
+            "route": {
+              "type": "string",
+              "pattern": "^/[A-Za-z0-9_./-]*$",
+              "maxLength": 200
+            },
+            "authProfile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "framework": {
+              "type": "string",
+              "enum": [
+                "static-esm",
+                "react"
+              ]
+            },
+            "sourcePath": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    }
+  ]
+}

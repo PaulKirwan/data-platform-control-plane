@@ -85,5 +85,34 @@ services:
       retries: 10
     restart: unless-stopped
 
+  deployer:
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER"
+    # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER"
+    build:
+      context: ..
+    command: ["python3", "-m", "control_plane.deployer.worker"]
+    environment:
+      CONTROL_PLANE_SERVICE_NAME: "control-plane-deployer"
+      CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
+      DATABASE_URL: "postgresql://${CONTROL_PLANE_DB_USER:-control_plane}:${CONTROL_PLANE_DB_PASSWORD:?set CONTROL_PLANE_DB_PASSWORD}@postgres:5432/${CONTROL_PLANE_DB_NAME:-control_plane}"
+      OIDC_TOKEN_URL: "${OIDC_TOKEN_URL:?set OIDC_TOKEN_URL}"
+      UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:?set UNITY_CATALOG_URL}"
+      FLOWABLE_PROCESS_API_URL: "http://flowable:8080/process-api"
+      FLOWABLE_EXTERNAL_API_URL: "http://flowable:8080/external-job-api"
+      FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
+      FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
+      SECRET_BROKER_URL: "${SECRET_BROKER_URL:-http://host.docker.internal:8205}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flowable:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   control-plane-pgdata:

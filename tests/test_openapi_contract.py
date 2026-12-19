@@ -10,7 +10,7 @@ OPENAPI_PATH = Path(__file__).resolve().parents[1] / "contracts" / "control-plan
 def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     document = yaml.safe_load(OPENAPI_PATH.read_text(encoding="utf-8"))
     assert document["openapi"] == "3.1.0"
-    assert document["info"]["version"] == "0.2.0"
+    assert document["info"]["version"] == "0.3.0"
     paths = document["paths"]
     assert "/api/v1/trust/snapshots" in paths
     assert "post" in paths["/api/v1/trust/snapshots"]
@@ -27,6 +27,7 @@ def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     assert "TrustSnapshot" in schemas
     assert "TrustSnapshotCreate" in schemas
     assert "WorkflowDefinition" in schemas
+    assert "DeploymentPlan" in schemas
     assert "BpmnDefinitionDeployment" in schemas
     task_props = schemas["WorkflowTask"]["properties"]
     assert {"candidateProfiles", "deploymentId", "workspaceId", "rationaleRequired"} <= set(task_props)

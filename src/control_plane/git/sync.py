@@ -300,6 +300,9 @@ class GitSyncService:
                     "manifest is not valid YAML or JSON"
                 ) from exc
             self.validator.validate_project_manifest(manifest)
+            self.validator.validate_manifest_profiles(
+                manifest, self.authorizer.registry.profiles
+            )
             imported = self.repository.apply_manifest(
                 manifest,
                 {

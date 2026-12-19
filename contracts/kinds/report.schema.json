@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/report.schema.json",
+  "title": "Report asset contract (semantic model / BI)",
+  "description": "Kind-specific contract extension for report assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "report"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "semanticModel",
+            "refreshSchedule"
+          ],
+          "properties": {
+            "semanticModel": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{1,126}$"
+            },
+            "refreshSchedule": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "dashboard",
+                "question",
+                "export"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    }
+  ]
+}

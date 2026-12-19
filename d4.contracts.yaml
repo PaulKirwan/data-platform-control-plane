@@ -10,7 +10,7 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-ASSET
     kind: json-schema
     path: contracts/asset.schema.json
-    version: "0.1.0"
+    version: "0.2.0"
     owner: data-platform-team
     description: "Common control-plane asset definition contract: identity, ownership, classification, freshness SLA, schema version, identity bindings and the required product trust contract."
     applies_to:
@@ -39,9 +39,81 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-API
     kind: openapi
     path: contracts/control-plane.openapi.yaml
-    version: "0.2.0"
+    version: "0.3.0"
     owner: data-platform-team
     description: "Control-plane HTTP API for projects, workspaces, assets, catalog/trust cards, deployments, Git sync and health, secured by OIDC bearer tokens."
     applies_to:
       - SYS-CONTROL-PLANE.CNT-API
       - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+  - id: CONTRACT-CONTROL-PLANE-ASSET-DATABASE
+    kind: json-schema
+    path: contracts/kinds/database.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for database assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Database (Unity Catalog / Iceberg REST))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-STREAM
+    kind: json-schema
+    path: contracts/kinds/stream.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for stream assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Stream (Kafka / Apicurio))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-LOGGING
+    kind: json-schema
+    path: contracts/kinds/logging.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for logging assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Logging (OTel / observability))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-REPORT
+    kind: json-schema
+    path: contracts/kinds/report.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for report assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Report (semantic model / BI))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE
+    kind: json-schema
+    path: contracts/kinds/web_interface.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for web_interface assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Web interface)."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-PIPELINE
+    kind: json-schema
+    path: contracts/kinds/pipeline.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for pipeline assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Pipeline (Dagster / Spark / Flink))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-COMPONENT
+    kind: json-schema
+    path: contracts/kinds/component.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for component assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Component runtime)."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+  - id: CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
+    kind: json-schema
+    path: contracts/kinds/agent_tool.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Kind-specific asset contract for agent_tool assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Agent tool (read-only))."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+      - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG

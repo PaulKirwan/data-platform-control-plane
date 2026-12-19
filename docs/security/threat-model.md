@@ -27,6 +27,10 @@ Trust boundaries cross:
    worker APIs; no direct browser access to Flowable UI/IDM.
 7. **`CNT-API`/`CNT-DEPLOYER` → OTLP collector** — telemetry and audit export
    (fail-open) versus audit persistence (fail-closed).
+8. **`CNT-DEPLOYER`/`CNT-API` → platform keyvault broker → OpenBao** — secret
+   resolution uses provider-neutral `secret://` references through the platform
+   broker API/sidecar; OpenBao is never called directly by control-plane code
+   and the broker provider is swappable behind that contract (DEC-CP-012).
 
 ## 2. Assets to protect
 
@@ -57,6 +61,7 @@ storage, docs, the D4 sidecar, git history, logs or telemetry attributes.
 | **TM-10** Audit tamper or loss | Attacker updates/deletes audit events or suppresses audit on a mutation. | Loss of non-repudiation. | Append-only PostgreSQL `audit_events` table with trigger rejecting UPDATE/DELETE; memory/JSONL stores expose no update/delete API; every mutation/workflow/git/webhook/denial records versioned event with initiator, executed-as, profiles, rationale, correlation ID, redacted metadata; audit persistence is fail-closed for required actions while telemetry is fail-open. | `tests/test_migrations_postgres.py`, `test_audit.py`; count/trigger checks; audit export alarms. | DB superuser can disable triggers in a compromised database; mitigated by least privilege, backups and future WORM/export retention. |
 | **TM-11** Telemetry poisoning / PII leakage | Sensitive values sent to OTLP collector or attacker floods exporter. | Privacy breach or telemetry loss. | Bounded async queue with fail-open drop; attributes limited to identifiers/outcomes/routes, never bearer tokens/secrets; redaction processor on platform collector; audit metadata redacted; telemetry failure cannot block mutation. | `tests/test_telemetry.py`, `test_audit.py`; collector redaction tests. | Collector outage drops telemetry (bounded queue); mitigated by persistent buffer and alerting in platform side. |
 | **TM-12** Cross-workspace/tenant catalog leakage | Caller searches catalog and sees assets/workspaces they are not entitled to. | Confidential metadata exposure. | Catalog queries require `catalog.read`; visibility enforced per asset project profile and discoverability (`private` restricted to bound profile/admin); direct access to inaccessible workspace/project/asset returns 404; Git/repository sync import requires `asset.write`; profiles versioned. | `tests/test_api_stage2.py`, `test_rbac.py`. | Name collisions or guessed IDs return 404 rather than confirming existence; API query limits to be hardened with pagination. |
+| **TM-13** Secret-manager exposure or provider lock-in | Credentials leaked to clients/logs, or applications coupled directly to OpenBao/provider APIs making rotation/swap risky. | Credential compromise or inability to rotate providers. | Provider-neutral `secret://` references resolved only through `HttpSecretBrokerClient` to the platform keyvault broker; OIDC caller auth and namespace prefix scoping enforced by broker; OpenBao internal-only behind swappable provider adapter; values/tokens excluded from audit/telemetry/errors; local env fallback is explicit development-only; secret references validated against traversal and broker failures fail closed. | `tests/test_secret_broker.py`, `tests/test_spbroker.py`, platform `tests/test_keyvault_broker.py`; audit reveals reference paths only, never values. | Broker availability/HA and production OpenBao hardening (raft/auto-unseal/AppRole/TLS) are platform follow-ups; malicious broker compromise remains high-impact and requires least privilege/rotation. |
 
 ## 4. Fail-open versus fail-closed decisions
 
@@ -67,6 +72,7 @@ storage, docs, the D4 sidecar, git history, logs or telemetry attributes.
 | OTLP logs/metrics/traces export | **Fail open** (bounded queue) | Observability outage must not take down the control plane; platform collector persists buffer. |
 | Git provider fetch / Flowable engine outage | **Fail closed** (503, no partial import/auto-approval; deployment marked failed) | Never deploy or approve on unverifiable state. |
 | Trust observation absence/staleness | **Explicit `unknown`/`stale` and gates block** | Never coerce missing platform signals to healthy. |
+| Keyvault/secret broker unavailable or unauthorized | **Fail closed** (503/403, no secret resolution; no fallback to real credentials) | Secrets and credentials must come only through the authenticated broker boundary. |
 
 ## 5. Security review and test expectations
 

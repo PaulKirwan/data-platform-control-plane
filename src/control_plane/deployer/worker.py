@@ -1,0 +1,189 @@
+# @arch-rel: REL-DEPLOYER-DEPLOYER-01
+"""Deployer worker loop processing durable jobs and Flowable external tasks.
+
+# @arch-id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+# @arch-rel: REL-DEPLOYER-DB-01, REL-DEPLOYER-DEPLOYER-01
+
+The worker claims PostgreSQL deployment jobs with leases, runs plan/apply/
+rollback through the DeploymentEngine and completes Flowable deployment-apply
+external tasks via the same engine. It never logs credentials or tokens.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from typing import Any, Sequence
+
+from ..core.config import Settings
+from ..identity.oidc import Principal
+from ..identity.profiles import load_profile_registry
+from ..identity.rbac import Authorizer
+from ..observability.audit import (
+    AuditRecorder,
+    MemoryAuditStore,
+    PostgresAuditStore,
+)
+from ..observability.telemetry import OTLPEmitter
+from ..persistence.repository import PostgresRepository
+from ..workflow.flowable import FlowableClient
+from ..workflow.service import WorkflowService
+from .adapters.database import UnityCatalogAdapter
+from .engine import DeploymentEngine
+from .planner import DeterministicPlanner
+from .policy import DeploymentPolicy
+from .spbroker import HttpServicePrincipalBroker
+
+
+def worker_principal(settings: Settings) -> Principal:
+    return Principal(
+        subject=settings.deployment_worker_subject,
+        kind="service_principal",
+        display_name=settings.deployment_worker_subject,
+        groups=frozenset(settings.deployment_worker_groups),
+        audiences=frozenset({"control-plane"}),
+    )
+
+
+def run_once(
+    engine: DeploymentEngine,
+    workflow_service: WorkflowService | None,
+    principal: Principal,
+    worker_id: str,
+) -> dict[str, int]:
+    jobs = 0
+    while True:
+        result = engine.run_next_job(
+            worker_principal=principal, worker_id=worker_id
+        )
+        if result is None:
+            break
+        jobs += 1
+    external_tasks = 0
+    if workflow_service is not None:
+        handler = engine.external_task_handler(
+            worker_principal=principal, worker_id=worker_id
+        )
+        while True:
+            results = workflow_service.process_external_tasks(
+                worker_principal=principal,
+                executed_as=principal,
+                topic="deployment-apply",
+                worker_id=worker_id,
+                handler=handler,
+                max_tasks=10,
+            )
+            if not results:
+                break
+            external_tasks += len(results)
+            if len(results) < 10:
+                break
+    return {"jobs": jobs, "externalTasks": external_tasks}
+
+
+def build_worker_services(settings: Settings):
+    repository = PostgresRepository(settings.database_url)
+    emitter = OTLPEmitter(
+        service=settings.service_name,
+        arch_id="SYS-CONTROL-PLANE.CNT-DEPLOYER",
+        endpoint=settings.otel_endpoint,
+        timeout=settings.otel_timeout_seconds,
+    )
+    audit_store = (
+        PostgresAuditStore(settings.database_url)
+        if settings.database_url
+        else MemoryAuditStore()
+    )
+    audit = AuditRecorder(
+        audit_store,
+        service=settings.service_name,
+        environment=settings.environment,
+        telemetry=emitter,
+    )
+    registry = load_profile_registry(settings.project_profiles_path)
+    authorizer = Authorizer(registry)
+    secret_broker = None
+    if settings.secret_broker_url:
+        from ..secret_broker.broker import HttpSecretBrokerClient
+
+        secret_broker = HttpSecretBrokerClient(
+            base_url=settings.secret_broker_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    engine = DeploymentEngine(
+        repository,
+        planner=DeterministicPlanner(),
+        policy=DeploymentPolicy(),
+        adapter=UnityCatalogAdapter(
+            base_url=settings.unity_catalog_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        ),
+        broker=HttpServicePrincipalBroker(
+            token_url=settings.oidc_token_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+            secret_broker=secret_broker,
+        ),
+        audit=audit,
+        telemetry=emitter,
+        lease_seconds=settings.deployment_lease_seconds,
+        max_attempts=settings.deployment_max_attempts,
+    )
+    workflow_service = None
+    if settings.flowable_process_api_url and settings.flowable_external_api_url:
+        flowable = FlowableClient(
+            process_api_url=settings.flowable_process_api_url,
+            external_api_url=settings.flowable_external_api_url,
+            username=settings.flowable_username,
+            password=settings.flowable_password,
+            timeout=settings.flowable_timeout_seconds,
+        )
+        workflow_service = WorkflowService(
+            repository,
+            flowable,
+            audit,
+            authorizer=authorizer,
+            service=settings.service_name,
+            environment=settings.environment,
+        )
+    return engine, workflow_service, worker_principal(settings), settings.deployment_worker_id
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--interval", type=float, default=None)
+    args = parser.parse_args(argv)
+    settings = Settings.from_env()
+    if not settings.database_url:
+        print("DATABASE_URL is required", file=sys.stderr)
+        return 2
+    engine, workflow_service, principal, worker_id = build_worker_services(settings)
+    interval = (
+        args.interval
+        if args.interval is not None
+        else settings.deployment_poll_interval_seconds
+    )
+    if args.once:
+        print(
+            json.dumps(
+                run_once(engine, workflow_service, principal, worker_id),
+                sort_keys=True,
+            )
+        )
+        return 0
+    while True:
+        try:
+            run_once(engine, workflow_service, principal, worker_id)
+        except KeyboardInterrupt:
+            return 0
+        except Exception as exc:  # noqa: BLE001 - keep worker alive, no secrets
+            print(
+                f"deployer worker error: {exc.__class__.__name__}",
+                file=sys.stderr,
+            )
+        time.sleep(max(0.1, interval))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

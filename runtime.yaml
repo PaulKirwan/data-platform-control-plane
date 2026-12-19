@@ -1,7 +1,7 @@
 runtime_version: '1.0'
 system: SYS-CONTROL-PLANE
 environment: reference
-collected_at: '2026-12-19T15:49:54Z'
+collected_at: '2026-12-19T16:16:42Z'
 source:
   tool: scripts/collect-runtime.py
   version: 1.0.0
@@ -32,6 +32,10 @@ components:
   name: Git Project Manifest Sync
   status: running
   instances: 1
+- id: SYS-CONTROL-PLANE.CNT-API.CMP-POLICY
+  name: Deployment Policy and Approval Engine
+  status: running
+  instances: 1
 - id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
   name: Security Group and Project Profile Engine
   status: running
@@ -46,6 +50,30 @@ components:
   instances: 1
 - id: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
   name: Versioned Control-Plane Schema
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER
+  name: Deployment Engine
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+  name: Apply and Rollback Executor
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
+  name: Database Adapter (Unity Catalog / Iceberg)
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+  name: Durable Deployment Job Worker
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+  name: Deterministic Plan Engine
+  status: running
+  instances: 1
+- id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
+  name: Product Service Principal Broker
   status: running
   instances: 1
 - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
@@ -73,6 +101,12 @@ dependencies:
   target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
   protocol: PostgreSQL wire protocol / TLS
 - source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+  target: SYS-CONTROL-PLANE.CNT-API.CMP-POLICY
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
   target: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
   protocol: In-process
 - source: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
@@ -99,13 +133,53 @@ dependencies:
 - source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
   target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
   protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+  target: EXT-DATA-PLATFORM
+  protocol: OTLP/HTTP
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+  target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+  target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
+  target: EXT-DATA-PLATFORM
+  protocol: HTTPS / JSON
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+  target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+  protocol: In-process
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+  target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+  protocol: PostgreSQL wire protocol / TLS
+- source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
+  target: EXT-IDP
+  protocol: OAuth 2.0 client credentials / HTTPS
 - source: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
   target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
   protocol: PostgreSQL wire protocol / TLS
 contracts:
 - id: CONTRACT-CONTROL-PLANE-API
-  version: 0.2.0
+  version: 0.3.0
 - id: CONTRACT-CONTROL-PLANE-ASSET
+  version: 0.2.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-COMPONENT
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-DATABASE
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-LOGGING
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-PIPELINE
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-REPORT
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-STREAM
+  version: 0.1.0
+- id: CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE
   version: 0.1.0
 - id: CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
   version: 0.1.0

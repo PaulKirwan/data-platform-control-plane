@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/kinds/stream.schema.json",
+  "title": "Stream asset contract (Kafka / Apicurio)",
+  "description": "Kind-specific contract extension for stream assets. Extends contracts/asset.schema.json with strict configuration fields; unknown fields are rejected.",
+  "allOf": [
+    {
+      "$ref": "../asset.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "stream"
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_]+_ref$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "topic",
+            "retention"
+          ],
+          "properties": {
+            "topic": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{2,126}$"
+            },
+            "retention": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "partitions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "cleanupPolicy": {
+              "type": "string",
+              "enum": [
+                "delete",
+                "compact",
+                "compact,delete"
+              ]
+            },
+            "schemaSubject": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]{2,200}$"
+            },
+            "schemaCompatibility": {
+              "type": "string",
+              "enum": [
+                "BACKWARD",
+                "FULL",
+                "NONE"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

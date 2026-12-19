@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=87ac3bf7333826c62dee9c202e710111ce07c69060aa0979d2c7c958f4839b51 sidecar-sha256=ec693695528b1f1f0fe7bb9e0e69f36acc233f22a8c20a7506b9e5c6c82f8314 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=mermaid generator=d4-compiler/2.9.0
+%% d4-generated: model-sha256=93983eb7155ba6574e1ab0fc4eb6ebfda161147a6b0a147f76052ab314db5cfe sidecar-sha256=588c636d8deb5b7b3ee20777ca272e546274856785bfda2a6aa99caa6100fe07 theme-name=default theme-sha256=3e1cef408f85c5c2d76c53c5cc7a4ec483b562fcb577280acf73c11969ecf720 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=mermaid generator=d4-compiler/2.9.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -11,11 +11,11 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_DEPLOYER["[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine"]
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]</code><br/><b>Database Adapter (Unity Catalog / Iceberg) (planned)</b><br/><i>[Component: module; Python 3.12, Unity Catalog REST, Iceberg REST]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker (planned)</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine (planned)</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
-    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker (planned)</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]</code><br/><b>Database Adapter (Unity Catalog / Iceberg)</b><br/><i>[Component: module; Python 3.12, Unity Catalog REST, Iceberg REST]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Open Standards Data Platform</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external

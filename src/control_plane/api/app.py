@@ -1,3 +1,4 @@
+# @arch-rel: REL-API-API-03
 """FastAPI application for the control-plane API.
 
 # @arch-id: SYS-CONTROL-PLANE.CNT-API
@@ -44,6 +45,11 @@ from ..core.errors import (
     ServiceUnavailableError,
     ValidationError,
 )
+from ..deployer.adapters.database import UnityCatalogAdapter
+from ..deployer.engine import DeploymentEngine
+from ..deployer.planner import DeterministicPlanner
+from ..deployer.policy import DeploymentPolicy
+from ..deployer.spbroker import HttpServicePrincipalBroker
 from ..domain.trust import build_trust_card, filter_trust_cards, parse_timestamp
 from ..git.provider import HttpGitProviderClient
 from ..git.sync import GitSyncService
@@ -59,6 +65,7 @@ from ..observability.audit import (
 )
 from ..observability.telemetry import OTLPEmitter
 from ..persistence.repository import ControlPlaneRepository, PostgresRepository
+from ..secret_broker.broker import HttpSecretBrokerClient
 from ..workflow.bpmn import validate_bpmn_xml
 from ..workflow.flowable import FlowableClient
 from ..workflow.service import WorkflowService
@@ -394,6 +401,8 @@ def create_app(
     flowable_client: FlowableClient | None = None,
     git_provider_client: Any | None = None,
     contract_validator: ContractValidator | None = None,
+    deployment_engine: Any | None = None,
+    secret_broker: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -438,12 +447,37 @@ def create_app(
                 password=settings.flowable_password,
                 timeout=settings.flowable_timeout_seconds,
             )
+    if secret_broker is None and settings.secret_broker_url:
+        secret_broker = HttpSecretBrokerClient(
+            base_url=settings.secret_broker_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
     if repository is not None and git_provider_client is None:
         git_provider_client = HttpGitProviderClient(
             github_api_url=settings.git_github_api_url,
             gitlab_api_url=settings.git_gitlab_api_url,
             generic_api_url=settings.git_generic_api_url,
             timeout=settings.git_provider_timeout_seconds,
+            secret_broker=secret_broker,
+        )
+    if repository is not None and deployment_engine is None:
+        deployment_engine = DeploymentEngine(
+            repository,
+            planner=DeterministicPlanner(),
+            policy=DeploymentPolicy(),
+            adapter=UnityCatalogAdapter(
+                base_url=settings.unity_catalog_url,
+                timeout=settings.deployment_adapter_timeout_seconds,
+            ),
+            broker=HttpServicePrincipalBroker(
+                token_url=settings.oidc_token_url,
+                timeout=settings.deployment_adapter_timeout_seconds,
+                secret_broker=secret_broker,
+            ),
+            audit=audit,
+            telemetry=emitter,
+            lease_seconds=settings.deployment_lease_seconds,
+            max_attempts=settings.deployment_max_attempts,
         )
     workflow_service: WorkflowService | None = None
     if repository is not None and flowable_client is not None:
@@ -490,6 +524,8 @@ def create_app(
     app.state.git_provider_client = git_provider_client
     app.state.workflow_service = workflow_service
     app.state.git_sync_service = git_sync_service
+    app.state.deployment_engine = deployment_engine
+    app.state.secret_broker = secret_broker
     emitter.attach_fastapi(app)
 
     async def current_principal(
@@ -754,6 +790,7 @@ def create_app(
             raise NotFoundError(f"workspace {workspaceId!r} not found")
         correlation = _correlation_id(request)
         validator: ContractValidator = request.app.state.contract_validator
+        registry: ProfileRegistry = request.app.state.profile_registry
         try:
             if not isinstance(payload, Mapping):
                 raise ValidationError("asset payload must be a JSON object")
@@ -768,6 +805,15 @@ def create_app(
                     ],
                 )
             validator.validate_asset(payload)
+            if payload.get("projectProfile") not in registry.profiles:
+                raise ContractValidationError(
+                    [
+                        {
+                            "path": "projectProfile",
+                            "message": "projectProfile must be a known project profile",
+                        }
+                    ]
+                )
         except ContractValidationError as exc:
             request.app.state.audit.record(
                 principal,
@@ -858,6 +904,7 @@ def create_app(
         if project is None or not _project_accessible(authz, principal, project):
             raise NotFoundError(f"asset {assetId!r} not found")
         validator: ContractValidator = request.app.state.contract_validator
+        registry: ProfileRegistry = request.app.state.profile_registry
         try:
             if not isinstance(payload, Mapping):
                 raise ValidationError("asset payload must be a JSON object")
@@ -866,6 +913,15 @@ def create_app(
             if payload.get("workspaceId") != current["workspaceId"]:
                 raise ValidationError("asset workspaceId cannot be changed")
             validator.validate_asset(payload)
+            if payload.get("projectProfile") not in registry.profiles:
+                raise ContractValidationError(
+                    [
+                        {
+                            "path": "projectProfile",
+                            "message": "projectProfile must be a known project profile",
+                        }
+                    ]
+                )
         except ContractValidationError as exc:
             request.app.state.audit.record(
                 principal,
@@ -1058,6 +1114,11 @@ def create_app(
             raise NotFoundError(f"workspace {workspaceId!r} not found")
         correlation = _correlation_id(request)
         rationale = body.get("rationale")
+        workflow = (
+            _require_workflow(request)
+            if body["action"] in ("apply", "rollback")
+            else None
+        )
         deployment = repo.create_deployment(
             workspaceId,
             {
@@ -1069,9 +1130,15 @@ def create_app(
                 "rationale": rationale,
             },
         )
+        repo.create_deployment_job(
+            deployment["id"],
+            workspaceId,
+            body["action"],
+            status="queued" if body["action"] == "plan" else "awaiting_approval",
+            max_attempts=request.app.state.settings.deployment_max_attempts,
+        )
         process_instance_id: str | None = None
-        if body["action"] in ("apply", "rollback"):
-            workflow = _require_workflow(request)
+        if workflow is not None:
             started = workflow.start_approval_workflow(
                 principal,
                 deployment_id=deployment["id"],
@@ -1117,6 +1184,27 @@ def create_app(
         if project is None or not _project_accessible(authz, principal, project):
             raise NotFoundError(f"deployment {deploymentId!r} not found")
         return deployment
+
+    @app.get("/api/v1/deployments/{deploymentId}/plan")
+    def get_deployment_plan(
+        deploymentId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        deployment = repo.get_deployment(deploymentId)
+        if deployment is None:
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        workspace = repo.get_workspace(deployment["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        plan = repo.get_deployment_plan(deploymentId)
+        if plan is None:
+            raise NotFoundError(f"deployment plan for {deploymentId!r} not found")
+        return plan
 
     @app.post("/api/v1/workflows/definitions", status_code=201)
     def deploy_workflow_definition(
