@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: Open Standards Data Platform Control Plane API
-  version: 0.4.1
+  title: Alembic Control Plane API
+  version: 1.2.2
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -78,6 +78,925 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/deployments/{deploymentId}/approvals:
+    parameters:
+    - name: deploymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags:
+      - deployments
+      operationId: listDeploymentApprovals
+      summary: List persisted task approval decisions bound to a deployment
+      responses:
+        '200':
+          description: Approval decisions newest last
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentApproval'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/instances:
+    get:
+      tags:
+      - workflows
+      operationId: listWorkflowInstances
+      summary: List workflow instances visible to the caller (optionally by deployment)
+      parameters:
+      - name: deploymentId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      responses:
+        '200':
+          description: Workflow instances newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkflowInstance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/instances/{processInstanceId}:
+    parameters:
+    - name: processInstanceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags:
+      - workflows
+      operationId: getWorkflowInstance
+      summary: Get one workflow instance and its metadata/status
+      responses:
+        '200':
+          description: Workflow instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowInstance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/tasks/{taskId}/claim:
+    parameters:
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags:
+      - workflows
+      operationId: claimWorkflowTask
+      summary: Claim a human approval task as the authenticated user
+      responses:
+        '200':
+          description: Task claimed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/workflows/tasks/{taskId}/unclaim:
+    parameters:
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags:
+      - workflows
+      operationId: unclaimWorkflowTask
+      summary: Release a claimed human approval task
+      responses:
+        '200':
+          description: Task unclaimed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /ready:
+    get:
+      tags: [operations]
+      operationId: readiness
+      summary: Readiness probe for database, workflow engine and identity provider
+      responses:
+        '200':
+          description: All critical dependencies healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '503':
+          description: One or more critical dependencies unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+  /api/v1/operations/status:
+    get:
+      tags: [operations]
+      operationId: operationsStatus
+      summary: Readiness, SLO/alert definitions, worker heartbeats and recent operational actions
+      responses:
+        '200':
+          description: Operational status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationsStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/operations/break-glass:
+    post:
+      tags: [operations]
+      operationId: activateBreakGlass
+      summary: Record an audited, time-bounded break-glass activation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BreakGlassActivationRequest'
+      responses:
+        '201':
+          description: Break-glass activation record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/break-glass/{actionId}/close:
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [operations]
+      operationId: closeBreakGlass
+      summary: Close an active break-glass activation with rationale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Closed break-glass record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/rotations:
+    post:
+      tags: [operations]
+      operationId: recordSecretRotation
+      summary: Record a secret or key rotation using secret-store references only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretRotationRequest'
+      responses:
+        '201':
+          description: Secret/key rotation record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/drills:
+    post:
+      tags: [operations]
+      operationId: recordRecoveryDrill
+      summary: Record backup, restore or chaos drill evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryDrillRequest'
+      responses:
+        '201':
+          description: Recovery/chaos drill record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/repository:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    put:
+      tags: [git]
+      operationId: bindProjectRepository
+      summary: Bind a project to its own Git repository and delivery mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [provider, repository, manifestPath]
+              properties:
+                provider:
+                  type: string
+                  enum: [github, gitlab, generic, forgejo, gitea]
+                repository:
+                  type: string
+                manifestPath:
+                  type: string
+                defaultBranch:
+                  type: string
+                credentialsRef:
+                  type: string
+                  pattern: '^secret://'
+                deliveryMode:
+                  type: string
+                  enum: [git-managed, ui-managed]
+      responses:
+        '200':
+          description: Updated project repository binding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/proposals:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [git]
+      operationId: listProjectProposals
+      summary: List repository proposals for a project
+      responses:
+        '200':
+          description: Proposals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [git]
+      operationId: createProjectProposal
+      summary: Save and propose current project manifest as branch, commit and pull request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [title]
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                branch:
+                  type: string
+                base:
+                  type: string
+                baseCommitSha:
+                  type: string
+                  pattern: '^[0-9a-f]{40}$'
+      responses:
+        '201':
+          description: Proposal created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/proposals/{proposalId}:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: proposalId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [git]
+      operationId: getProjectProposal
+      summary: Refresh and return proposal PR/pipeline status and manifest drift
+      responses:
+        '200':
+          description: Proposal with refreshed status and drift
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/versions:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [promotions]
+      operationId: listProjectVersions
+      summary: List immutable UI-managed project versions
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [promotions]
+      operationId: createProjectVersion
+      summary: Snapshot current UI-managed project manifest as an immutable version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                sourceEnvironment:
+                  type: string
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Immutable version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/promotions:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [promotions]
+      operationId: listProjectPromotions
+      summary: List UI-managed promotion/rollback requests and governance status
+      responses:
+        '200':
+          description: Promotions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [promotions]
+      operationId: requestProjectPromotion
+      summary: Request approval to promote or roll back an immutable version through the platform Deployment API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [environment, action, rationale]
+              properties:
+                version:
+                  type: string
+                environment:
+                  type: string
+                  enum: [develop, uat, production]
+                sourceEnvironment:
+                  type: string
+                action:
+                  type: string
+                  enum: [apply, rollback]
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Pending promotion request with diff
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/promotions/{promotionId}/approve:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: promotionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [promotions]
+      operationId: approveProjectPromotion
+      summary: Approve a promotion and submit version plan/apply or rollback to the platform Deployment API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Promotion executed or failed closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/promotions/{promotionId}/reject:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: promotionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [promotions]
+      operationId: rejectProjectPromotion
+      summary: Reject a pending UI-managed promotion request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Rejected promotion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/deployment-targets:
+    get:
+      tags: [deployments]
+      operationId: listDeploymentTargets
+      summary: List logical and physical deployment targets
+      responses:
+        '200':
+          description: Deployment targets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [deployments]
+      operationId: createDeploymentTarget
+      summary: Register a logical or physical deployment target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentTargetCreate'
+      responses:
+        '201':
+          description: Deployment target created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/deployment-targets/{targetId}:
+    parameters:
+    - name: targetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [deployments]
+      operationId: getDeploymentTarget
+      summary: Get one deployment target
+      responses:
+        '200':
+          description: Deployment target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [deployments]
+      operationId: updateDeploymentTarget
+      summary: Update deployment target capabilities, health or isolation policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentTargetCreate'
+      responses:
+        '200':
+          description: Deployment target updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/deployment-targets/{targetId}/smoke:
+    parameters:
+    - name: targetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: smokeDeploymentTarget
+      summary: Run target smoke validation and update health status
+      responses:
+        '200':
+          description: Deployment target after smoke validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workspaces/{workspaceId}/target:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    put:
+      tags: [deployments]
+      operationId: pinWorkspaceTarget
+      summary: Pin or unpin the deployment target for a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [deploymentTargetId]
+              properties:
+                deploymentTargetId:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '200':
+          description: Workspace with updated target pin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/cross-workspace-links:
+    get:
+      tags: [deployments]
+      operationId: listCrossWorkspaceLinks
+      summary: List cross-workspace link approval requests visible to the caller
+      responses:
+        '200':
+          description: Cross-workspace link requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [deployments]
+      operationId: requestCrossWorkspaceLink
+      summary: Request approval for a classified cross-workspace asset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [assetId, targetAssetId, role, dataClassification, rationale]
+              properties:
+                assetId:
+                  type: string
+                targetAssetId:
+                  type: string
+                role:
+                  type: string
+                  enum: [source, destination]
+                protocol:
+                  type: string
+                dataClassification:
+                  type: string
+                  enum: [public, internal, confidential, restricted]
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Pending link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/cross-workspace-links/{requestId}/approve:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: approveCrossWorkspaceLink
+      summary: Approve a pending cross-workspace link request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rationale]
+              properties:
+                rationale:
+                  type: string
+      responses:
+        '200':
+          description: Approved link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/cross-workspace-links/{requestId}/reject:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: rejectCrossWorkspaceLink
+      summary: Reject a pending cross-workspace link request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rationale]
+              properties:
+                rationale:
+                  type: string
+      responses:
+        '200':
+          description: Rejected link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/projects:
     get:
       tags:
@@ -122,6 +1041,24 @@ paths:
   /api/v1/projects/{projectId}:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags:
+      - projects
+      operationId: getProject
+      summary: Get project including delivery mode and repository binding
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags:
       - projects
@@ -796,6 +1733,9 @@ components:
           type: string
         projectProfile:
           type: string
+        deliveryMode:
+          type: string
+          enum: [git-managed, ui-managed]
         workspaceIds:
           type: array
           items:
@@ -827,6 +1767,8 @@ components:
           - github
           - gitlab
           - generic
+          - forgejo
+          - gitea
         repository:
           type: string
         manifestPath:
@@ -979,6 +1921,507 @@ components:
           minimum: 1
         scope:
           type: string
+    DeploymentApproval:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - deploymentId
+      - taskId
+      - approverSubject
+      - decision
+      - createdAt
+      properties:
+        id:
+          type: string
+        deploymentId:
+          type: string
+        taskId:
+          type: string
+        approverSubject:
+          type: string
+        decision:
+          type: string
+          enum:
+          - approved
+          - rejected
+        rationale:
+          type: string
+        planHash:
+          type: string
+        processInstanceId:
+          type: string
+        processDefinitionKey:
+          type: string
+        processDefinitionVersion:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    WorkflowInstance:
+      type: object
+      additionalProperties: false
+      required:
+      - processInstanceId
+      - processDefinitionKey
+      - processDefinitionVersion
+      - businessKey
+      - status
+      - metadata
+      - startedAt
+      - updatedAt
+      properties:
+        processInstanceId:
+          type: string
+        processDefinitionKey:
+          type: string
+        processDefinitionVersion:
+          type: integer
+        deploymentId:
+          type:
+          - string
+          - 'null'
+        workspaceId:
+          type:
+          - string
+          - 'null'
+        businessKey:
+          type: string
+        status:
+          type: string
+        metadata:
+          type: object
+        startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GitProposal:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - provider
+      - repository
+      - branch
+      - baseBranch
+      - baseCommitSha
+      - commitSha
+      - manifestPath
+      - title
+      - status
+      - pipelineStatus
+      - createdBy
+      - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        provider:
+          type: string
+        repository:
+          type: string
+        branch:
+          type: string
+        baseBranch:
+          type: string
+        baseCommitSha:
+          type: string
+        commitSha:
+          type: string
+        manifestPath:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        pullRequestNumber:
+          type:
+          - integer
+          - 'null'
+        pullRequestUrl:
+          type:
+          - string
+          - 'null'
+        pipelineStatus:
+          type: string
+        drift:
+          type: object
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProjectVersion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - version
+      - desiredState
+      - sha256
+      - createdBy
+      - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        version:
+          type: string
+        desiredState:
+          type: object
+        sha256:
+          type: string
+        sourceEnvironment:
+          type:
+          - string
+          - 'null'
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProjectPromotion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - environment
+      - action
+      - status
+      - rationale
+      - diff
+      - requestedBy
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        version:
+          type:
+          - string
+          - 'null'
+        environment:
+          type: string
+        sourceEnvironment:
+          type:
+          - string
+          - 'null'
+        action:
+          type: string
+        status:
+          type: string
+          enum: [pending_approval, applied, failed, rejected, rolled_back]
+        rationale:
+          type: string
+        diff:
+          type: object
+        platformDeploymentId:
+          type:
+          - string
+          - 'null'
+        planHash:
+          type:
+          - string
+          - 'null'
+        requestedBy:
+          type: string
+        approvedBy:
+          type:
+          - string
+          - 'null'
+        result:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReadinessDependency:
+      type: object
+      additionalProperties: false
+      required: [name, critical, status]
+      properties:
+        name:
+          type: string
+        critical:
+          type: boolean
+        status:
+          type: string
+          enum: [healthy, unhealthy, not_configured]
+        latencyMs:
+          type: number
+        detail:
+          type: string
+    ReadinessStatus:
+      type: object
+      additionalProperties: false
+      required: [ready, status, service, version, environment, checkedAt, dependencies]
+      properties:
+        ready:
+          type: boolean
+        status:
+          type: string
+          enum: [ok, degraded]
+        service:
+          type: string
+        version:
+          type: string
+        environment:
+          type: string
+        checkedAt:
+          type: string
+          format: date-time
+        dependencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReadinessDependency'
+    OperationalAction:
+      type: object
+      additionalProperties: false
+      required: [id, kind, status, actorSubject, rationale, metadata, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [break_glass, secret_rotation, backup, restore_drill, chaos_drill]
+        status:
+          type: string
+          enum: [active, completed, failed, closed]
+        actorSubject:
+          type: string
+        rationale:
+          type: string
+        metadata:
+          type: object
+        expiresAt:
+          type:
+          - string
+          - 'null'
+        closedBy:
+          type:
+          - string
+          - 'null'
+        closedAt:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BreakGlassActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [rationale]
+      properties:
+        rationale:
+          type: string
+        scope:
+          type: string
+          enum: [read_only_diagnostics, platform_admin_emergency]
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+    RationaleRequest:
+      type: object
+      additionalProperties: false
+      required: [rationale]
+      properties:
+        rationale:
+          type: string
+    SecretRotationRequest:
+      type: object
+      additionalProperties: false
+      required: [secretRef, rotationType, rationale]
+      properties:
+        secretRef:
+          type: string
+          pattern: '^secret://'
+        rotationType:
+          type: string
+          enum: [secret, key]
+        rationale:
+          type: string
+        metadata:
+          type: object
+    RecoveryDrillRequest:
+      type: object
+      additionalProperties: false
+      required: [kind, status, rationale]
+      properties:
+        kind:
+          type: string
+          enum: [backup, restore_drill, chaos_drill]
+        status:
+          type: string
+          enum: [completed, failed]
+        rationale:
+          type: string
+        metadata:
+          type: object
+    OperationsStatus:
+      type: object
+      additionalProperties: false
+      required: [ready, owner, slos, alerts, workers, recentActions, checkedAt]
+      properties:
+        ready:
+          type: boolean
+        checkedAt:
+          type: string
+          format: date-time
+        owner:
+          type: object
+        slos:
+          type: array
+          items:
+            type: object
+        alerts:
+          type: array
+          items:
+            type: object
+        workers:
+          type: array
+          items:
+            type: object
+        recentActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalAction'
+    DeploymentTarget:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - kind
+      - logical
+      - region
+      - capabilities
+      - healthStatus
+      - version
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [logical, compose, kubernetes, managed]
+        logical:
+          type: boolean
+        region:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        credentialsRef:
+          type:
+          - string
+          - 'null'
+        configuration:
+          type: object
+        quotas:
+          type: object
+        networkPolicy:
+          type: object
+        healthStatus:
+          type: string
+          enum: [healthy, degraded, unhealthy, unknown]
+        healthCheckedAt:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+    DeploymentTargetCreate:
+      type: object
+      additionalProperties: false
+      required: [name, kind]
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [logical, compose, kubernetes, managed]
+        region:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        credentialsRef:
+          type: string
+          pattern: '^secret://'
+        configuration:
+          type: object
+        quotas:
+          type: object
+        networkPolicy:
+          type: object
+    CrossWorkspaceLinkRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - assetId
+      - targetAssetId
+      - role
+      - dataClassification
+      - rationale
+      - status
+      - requestedBy
+      properties:
+        id:
+          type: string
+        assetId:
+          type: string
+        targetAssetId:
+          type: string
+        role:
+          type: string
+          enum: [source, destination]
+        protocol:
+          type:
+          - string
+          - 'null'
+        dataClassification:
+          type: string
+        rationale:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        requestedBy:
+          type: string
+        approvedBy:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
     ServicePrincipal:
       type: object
       additionalProperties: false
@@ -1051,7 +2494,9 @@ components:
         logicalIsolation:
           type: boolean
         deploymentTargetId:
-          type: string
+          type:
+          - string
+          - 'null'
         version:
           type: integer
           minimum: 1

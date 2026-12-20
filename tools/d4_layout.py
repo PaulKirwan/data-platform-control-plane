@@ -15,11 +15,18 @@ model and theme always produce byte-identical geometry.
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from d4_model import node_parts  # noqa: E402
+from d4_model import (  # noqa: E402
+    estimate_label_height,
+    label_padding,
+    label_text_lines,
+    node_parts,
+)
+from d4_readability import BUDGETS  # noqa: E402
 
 Point = Tuple[int, int]
 
@@ -41,21 +48,46 @@ def actor_uses_glyph(entity: Dict[str, Any],
     return shapes.get("person", "actor") == "actor"
 
 
-def actor_label_band(entity: Dict[str, Any]) -> int:
-    """Vertical space the node's label lines need below the glyph."""
-    return max(1, len(node_parts(entity))) * ACTOR_LINE_HEIGHT
+def actor_label_band(entity: Dict[str, Any], body_size: float = 12.0) -> int:
+    """Vertical space the node's label lines need below the glyph (v2.12:
+    scales with the theme body size, so actor labels fit at 14 px too)."""
+    lines = max(1, len(node_parts(entity)))
+    return int(math.ceil(lines * ACTOR_LINE_HEIGHT * body_size / 12.0))
 
 
 def node_heights(nodes: Sequence[Dict[str, Any]],
                  theme: Optional[Dict[str, Any]],
-                 node_height: int) -> Dict[str, int]:
-    """Per-node slot heights; actor slots reserve the label band."""
+                 node_height: int,
+                 node_width: int = 240) -> Dict[str, int]:
+    """Per-node slot heights.
+
+    Actor slots reserve the label band (body-size scaled). With the optional
+    ``layout.auto_node_height`` token (v2.12), other nodes grow to fit their
+    wrapped label lines (capped by ``layout.max_node_height`` when set) so a
+    long tech stack does not force a project-wide height increase.
+    """
+    tokens = (theme or {}).get("layout", {})
+    body_size = float(((theme or {}).get("typography") or {}).get(
+        "body_size", 12) or 12)
+    auto = bool(tokens.get("auto_node_height"))
+    cap_raw = tokens.get("max_node_height")
+    cap = int(cap_raw) if cap_raw is not None else None
     heights: Dict[str, int] = {}
     for node in nodes:
         height = node_height
         if actor_uses_glyph(node, theme):
             height = max(node_height,
-                         ACTOR_GLYPH_HEIGHT + actor_label_band(node))
+                         ACTOR_GLYPH_HEIGHT + actor_label_band(node, body_size))
+        elif auto:
+            # v2.13: wrap the same rendered text with the same per-part
+            # sizes as the linter's D4-L058 vertical check.
+            lines = label_text_lines(node, theme)
+            _, needed_height = estimate_label_height(
+                lines, max(1.0, node_width - 2.0 * label_padding(theme)))
+            needed = int(math.ceil(needed_height)) + 8
+            height = max(node_height, needed)
+            if cap is not None:
+                height = min(height, max(node_height, cap))
         heights[node["id"]] = height
     return heights
 
@@ -553,9 +585,12 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
     max_layer_width = int(tokens.get("max_layer_width", 1600))
     outer_max_height = int(tokens.get("outer_max_height", 1200))
     outer_max_width = int(tokens.get("outer_max_width", 0))
+    body_size = float(((theme or {}).get("typography") or {}).get(
+        "body_size", 12) or 12)
+    viewport_scale = body_size / 12.0
 
     by_id = {node["id"]: node for node in nodes}
-    heights = node_heights(nodes, theme, node_height)
+    heights = node_heights(nodes, theme, node_height, node_width)
     sys_id = next((node["id"] for node in nodes if node["kind"] == "SYS"),
                   None)
     boundary_id: Optional[str]
@@ -656,13 +691,26 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
             side_pitch = max((heights[node] for node in members),
                              default=node_height) + gap_y
             side_rows_per_column = max(1, outer_max_height // side_pitch)
-            if outer_max_width > 0:
-                # Width cap (v2.7): wrap outer columns by width as well as
-                # height, so a declared display width can narrow views with
-                # many outer nodes even when columns grow taller.
+            if outer_max_width > 0 and members:
+                # Width cap (v2.7, height-aware v2.10): wrap outer columns by
+                # width as well as height, but never stack the columns past
+                # the scaled hard-viewport height budget (048/052 items 3+4
+                # interact) — add columns back instead of growing taller.
                 max_columns = max(1, outer_max_width // (node_width + gap_x))
-                side_rows_per_column = max(
-                    side_rows_per_column, -(-len(members) // max_columns))
+                needed_rows = -(-len(members) // max_columns)
+                budget_height = int(
+                    BUDGETS.get(level, BUDGETS[2])["hard_height"]
+                    * viewport_scale)
+                tallest = max(heights[node] for node in members)
+                allowed_rows = 1 + max(0, int(
+                    (budget_height - margin - base_y - tallest)
+                    // side_pitch))
+                if needed_rows <= allowed_rows:
+                    side_rows_per_column = max(side_rows_per_column,
+                                               needed_rows)
+                else:
+                    columns_needed = -(-len(members) // max(1, allowed_rows))
+                    side_rows_per_column = -(-len(members) // columns_needed)
             columns = [members[start:start + side_rows_per_column]
                        for start in range(0, len(members),
                                           side_rows_per_column)]

@@ -151,3 +151,600 @@ requests:
     started_at: "2026-12-19T20:45:00Z"
     completed_at: "2026-12-19T21:15:00Z"
     notes: "Bounded browser-login CORS/backchannel fix under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-05
+    ewp: EWP-CONTROL-PLANE-06
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "tools/**"
+          - "schema/**"
+          - "d4_linter.py"
+          - "themes/**"
+          - "d4.config.yaml"
+          - "system.arch.yaml"
+          - "contracts/**"
+          - "docs/**"
+          - "src/**"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Vendored D4 v2.11.0; renamed display names to Alembic; adopted themes/anatomy.yaml; regenerated artifacts and tickets; updated planning, EWP and evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui"
+        status: done
+        result: "135 control-plane pytest tests passed; 21 UI Vitest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets && python3 tools/d4.py policy validate --policy d4.policy.yaml && python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml --check-content && python3 tools/d4.py agents validate --agents d4.agents.yaml --strict && python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml"
+        status: done
+        result: "Doctor ok; 36 artifacts fresh and deterministic; linter 0 errors / 9 warnings; policy, contracts, agents and runtime 0 errors."
+    approvals: []
+    evidence: [EVD-CONTROL-PLANE-06]
+    started_at: "2026-12-19T17:48:33Z"
+    completed_at: "2026-12-19T18:38:33Z"
+    notes: "D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-06
+    ewp: EWP-CONTROL-PLANE-07
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "src/ui/index.html"
+          - "src/ui/package.json"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added themes.css, theme.ts, ThemeSwitcher and AssetNode; restyled styles.css to tokens; bundled the specification fonts; modelled CMP-THEME and REL-CANVAS-THEME-01 in the sidecar; recorded DEC-CP-015 and the planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "38 UI Vitest tests passed (theme module, switcher, token-only rule, asset node); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-07
+      - EVD-CONTROL-PLANE-08
+    started_at: "2026-12-19T17:58:47Z"
+    completed_at: "2026-12-19T19:13:47Z"
+    notes: "Theme layer and restyle under AGENT-CONTROL-PLANE-BUILDER; visual verification used a local preview build on 127.0.0.1:5173, not a container restart."
+  - id: RUN-CONTROL-PLANE-07
+    ewp: EWP-CONTROL-PLANE-08
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "docs/**"
+        status: done
+        result: "Wrote the UX design document and the static prototype with screenshots; updated plan, tasks and progress."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; linter 0 errors (design-only increment, no sidecar or code change)."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-09
+    started_at: "2026-12-19T19:36:08Z"
+    completed_at: "2026-12-19T20:16:08Z"
+    notes: "Design-only increment under AGENT-CONTROL-PLANE-BUILDER; no application code touched."
+  - id: RUN-CONTROL-PLANE-08
+    ewp: EWP-CONTROL-PLANE-09
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "src/ui/index.html"
+          - "src/ui/package.json"
+          - "docs/**"
+        status: done
+        result: "Rewrote themes.css and styles.css on the revised token set, replaced the theme API, added the zero-flash script, bundled Geist Sans, fixed the canvas spacing and recorded the decisions and planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "44 UI Vitest tests passed (revised token set, retired names absent, derived status backgrounds, spacing scale, tabular numerals, dot grid, insight scope, zero-flash script, theme API without an operating-system fallback, canvas spacing and fitView cap); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors / 9 warnings."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-10
+    started_at: "2026-12-19T21:12:35Z"
+    completed_at: "2026-12-19T22:12:35Z"
+    notes: "P0 token and theme-layer migration under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."
+  - id: RUN-CONTROL-PLANE-09
+    ewp: EWP-CONTROL-PLANE-10
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added the shell components, the distillation and insight model, the command palette, dialogs and the login screen; rewired App to the shell; recorded DEC-CP-016 and the planning artifacts."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "83 UI Vitest tests passed (model, shell, palette and App integration suites); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-11
+    started_at: "2026-12-19T20:59:37Z"
+    completed_at: "2026-12-19T22:29:37Z"
+    notes: "P1 shell under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."
+  - id: RUN-CONTROL-PLANE-10
+    ewp: EWP-CONTROL-PLANE-11
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added the WorkspaceView and CatalogView, wired selection and rail insight in App, removed the superseded CatalogTrustCard and updated the sidecar code references."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "89 UI Vitest tests passed (views, components, shell, palette, model and App integration suites); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-12
+    started_at: "2026-12-19T21:22:25Z"
+    completed_at: "2026-12-19T22:37:25Z"
+    notes: "P2 views under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build."
+  - id: RUN-CONTROL-PLANE-11
+    ewp: EWP-CONTROL-PLANE-12
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added the DeploymentsView, TasksView and AccessView, the operate insight model, the rail actions and dialogs, removed the superseded components and updated the sidecar, decision record and UX design."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "111 UI Vitest tests passed (views, operate views, model, shell, palette, components and App integration suites); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-13
+    started_at: "2026-12-19T21:03:55Z"
+    completed_at: "2026-12-19T22:53:55Z"
+    notes: "P3 operate views under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build with the reference approver, deployer and builder personas and opened dialogs without submitting."
+  - id: RUN-CONTROL-PLANE-12
+    ewp: EWP-CONTROL-PLANE-13
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/ui/src/**"
+          - "src/ui/tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        status: done
+        result: "Added the bottom sheet, the useMediaQuery hook, skeleton rows, the auto-dismissed notice, focus traps, the slash shortcut, the derived AA foregrounds, the responsive CSS and the polish test suite; updated the sidecar, decision record, UX design and plan."
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "128 UI Vitest tests passed (polish, views, operate views, model, shell, palette, components and App integration suites); TypeScript/Vite production build succeeded; 135 control-plane pytest tests passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "Doctor ok; 36 targets fresh; linter 0 errors."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-14
+    started_at: "2026-12-19T21:08:14Z"
+    completed_at: "2026-12-19T23:08:14Z"
+    notes: "P4 polish under AGENT-CONTROL-PLANE-BUILDER; the visual check used the local preview build at three widths and with reduced motion."
+  - id: RUN-CONTROL-PLANE-13
+    ewp: EWP-CONTROL-PLANE-14
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: run-tests
+        command: "npm test --prefix src/ui && npm run build --prefix src/ui && python3 -m pytest -q"
+        status: done
+        result: "128 UI Vitest tests, the TypeScript/Vite build and 135 pytest tests passed on the committed sources before the image build."
+      - type: deploy
+        paths:
+          - "iac/compose.yaml"
+          - "src/ui/Dockerfile"
+        command: "docker compose -f iac/compose.yaml build ui && docker compose -f iac/compose.yaml up -d ui"
+        status: done
+        result: "Image data-platform-control-plane-ui rebuilt (sha256:b4d36edfe659542143ec583e5fbe2b980a3be933d57993b0b2db704477d9a654, previous sha256:88b0eed9e789df05b1a0502b3a92852a0030c3eb6f63fb1216f6634d4db4ad13) and the ui container recreated and healthy on 127.0.0.1:8101. The one-shot bootstrap dependency ran and exited 0 with no migrations; the API, database, workflow and deployer containers were not recreated."
+    approvals:
+      - id: APR-CONTROL-PLANE-01
+        approver: data-platform-team
+        status: approved
+        scope: [deploy]
+        created: "2026-12-19"
+        expires: "2026-12-26"
+        note: "The repository owner asked for the rebuild and deploy of the control-plane UI in this session."
+    evidence:
+      - EVD-CONTROL-PLANE-15
+    started_at: "2026-12-19T23:46:34Z"
+    completed_at: "2026-12-19T23:47:55Z"
+    notes: "UI-only redeploy of the reference compose stack; no other service is recreated."
+
+  - id: RUN-CONTROL-PLANE-14
+    ewp: EWP-CONTROL-PLANE-15
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - ".github/**"
+          - "Dockerfile"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        status: done
+        result: "Implemented plan-first plan-bound approvals, SoD/project-scoped task controls, claim/unclaim, approvals/workflow history APIs, migration 0003, UI task/approval integration, healthcheck/CI fixes and OpenAPI 0.5.0."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "151 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-16
+      - EVD-CONTROL-PLANE-17
+      - EVD-CONTROL-PLANE-18
+    started_at: "2026-12-20T08:30:00Z"
+    completed_at: "2026-12-20T08:58:35Z"
+    notes: "Bounded Phase 5.3 workflow integrity increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-15
+    ewp: EWP-CONTROL-PLANE-16
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "requirements.txt"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented Kafka/Apicurio stream adapter, multi-adapter planner/engine dispatch, draft-07 stream schema contract support, OpenAPI 0.6.0, compose/worker configuration and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "161 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live stream and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-19
+      - EVD-CONTROL-PLANE-20
+      - EVD-CONTROL-PLANE-21
+    started_at: "2026-12-20T09:10:00Z"
+    completed_at: "2026-12-20T09:18:00Z"
+    notes: "Stage 6.1 stream adapter increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-16
+    ewp: EWP-CONTROL-PLANE-17
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented logging sink planner/adapter, telemetry topic + Grafana dashboard convergence, multi-adapter worker wiring, compose configuration, OpenAPI 0.7.0 and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "168 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live logging and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-22
+      - EVD-CONTROL-PLANE-23
+      - EVD-CONTROL-PLANE-24
+    started_at: "2026-12-20T09:25:00Z"
+    completed_at: "2026-12-20T09:30:00Z"
+    notes: "Stage 6.2 logging sink adapter increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-17
+    ewp: EWP-CONTROL-PLANE-18
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented report planner/adapter, Grafana dashboards and Metabase saved questions convergence, multi-adapter worker wiring, compose configuration, OpenAPI 0.8.0 and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "177 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live report and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-25
+      - EVD-CONTROL-PLANE-26
+      - EVD-CONTROL-PLANE-27
+    started_at: "2026-12-20T09:35:00Z"
+    completed_at: "2026-12-20T09:40:00Z"
+    notes: "Stage 6.3 report adapter increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-18
+    ewp: EWP-CONTROL-PLANE-19
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented web/pipeline/component/agent-tool adapters, shared Supabase Storage client, Dagster job validation, Portainer container convergence, worker/compose wiring, OpenAPI 0.9.0 and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "189 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live remaining-adapter and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-28
+      - EVD-CONTROL-PLANE-29
+      - EVD-CONTROL-PLANE-30
+    started_at: "2026-12-20T09:50:00Z"
+    completed_at: "2026-12-20T09:55:00Z"
+    notes: "Stage 6.4-6.7 remaining asset adapters increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-19
+    ewp: EWP-CONTROL-PLANE-20
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented migration 0004, target registry/CRUD/smoke validation, workspace pinning, engine target health/capability/quota enforcement, cross-workspace link request/approval/classification checks, OpenAPI 0.10.0 and docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "194 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live Stage 7 and baseline drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-31
+      - EVD-CONTROL-PLANE-32
+      - EVD-CONTROL-PLANE-33
+    started_at: "2026-12-20T10:05:00Z"
+    completed_at: "2026-12-20T10:08:00Z"
+    notes: "Stage 7 deployment targets increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-20
+    ewp: EWP-CONTROL-PLANE-21
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented migration 0005 operational actions/heartbeats, readiness/SLO/operations status, audited break-glass/rotation/drill APIs, dual webhook rotation, backup/restore tooling, runbooks/release checklist, release bundle script and v1.0.0 docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "203 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/policy/EWP/evidence/execution/assurance/conformance/linter green; release bundle generated; live operations/backup/restore/chaos drill and all regression drills passed on v1.0.0."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-34
+      - EVD-CONTROL-PLANE-35
+      - EVD-CONTROL-PLANE-36
+    started_at: "2026-12-20T10:10:00Z"
+    completed_at: "2026-12-20T10:18:00Z"
+    notes: "Stage 8 operational hardening and v1.0.0 release readiness under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-21
+    ewp: EWP-CONTROL-PLANE-22
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented migration 0006, repository binding/delivery modes, Forgejo/Gitea branch/commit/PR proposals with base-commit checks and drift/pipeline status, immutable versions/diffs/SoD approvals calling only the platform Deployment API, GitView UI, OpenAPI 1.1.0 and docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "207 pytest tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; compose config valid."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/policy/EWP/evidence/execution/linter green; live dual-workflow and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-37
+      - EVD-CONTROL-PLANE-38
+      - EVD-CONTROL-PLANE-39
+    started_at: "2026-12-20T11:05:00Z"
+    completed_at: "2026-12-20T11:30:00Z"
+    notes: "Phase E control-plane Git/promotion increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-22
+    ewp: EWP-CONTROL-PLANE-23
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "scripts/**"
+          - "iac/**"
+          - "pyproject.toml"
+          - "system.arch.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Moved control_plane packages into bounded contexts and hand-written docs into docs/domains/delivery/control-plane; updated imports, pyproject, Docker/Compose, scripts, tests, D4 code/render paths and version 1.2.0; generated SVG renders for central publication."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "207 pytest tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; compose config valid."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and central doc snapshot/link checks green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-40
+      - EVD-CONTROL-PLANE-41
+    started_at: "2026-12-20T12:00:00Z"
+    completed_at: "2026-12-20T12:50:00Z"
+    notes: "Domain-aligned control-plane package/docs layout under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-23
+    ewp: EWP-CONTROL-PLANE-24
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "tools/**"
+          - "schema/**"
+          - "skills/**"
+          - "themes/**"
+          - "scripts/**"
+          - "docs/**"
+          - "system.arch.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Vendored D4 v2.14.0 tooling/schema/skills/harnesses; refreshed anatomy theme to v2.12+ candidate tokens; regenerated artifacts/SVGs/tickets and recorded evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "Backend pytest, UI Vitest/build and compose config pass on D4 v2.14.0."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and assurance/conformance green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-42
+      - EVD-CONTROL-PLANE-43
+    started_at: "2026-12-20T13:30:00Z"
+    completed_at: "2026-12-20T13:45:00Z"
+    notes: "D4 v2.14.0 adoption under AGENT-CONTROL-PLANE-BUILDER."

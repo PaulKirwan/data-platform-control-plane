@@ -1,4 +1,4 @@
-# D4 project configuration for the Data Platform Control Plane.
+# D4 project configuration for the Alembic Control Plane.
 #
 # Roots for the linter/scanner; explicit CLI --src/--tests/--iac flags override
 # these lists. Generated docs and tickets live under docs/.
@@ -6,9 +6,10 @@ config_version: "1.0"
 
 docs_dir: docs
 
-# Project theme: D4 v2.6 default palette with wider nodes for long control-plane
-# IDs and print-friendly cross-boundary width (2).
-theme: ./themes/default.yaml
+# Project theme: the D4 v2.11 anatomy candidate (white class cards on a tinted
+# canvas, reader-first anatomy, chip edge labels, muted connectors) with wider
+# nodes for long control-plane IDs and print-friendly cross-boundary width (2).
+theme: ./themes/anatomy.yaml
 
 src:
   - src

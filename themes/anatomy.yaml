@@ -1,0 +1,98 @@
+# Alembic Control Plane project theme (theme_version 1.0), based on the D4 v2.14 anatomy candidate.
+#
+# White/tinted class cards on a tinted canvas with one accent hue per class,
+# a left-aligned reader-first anatomy (small muted monospace ID, larger
+# near-black title), chip-styled edge labels and muted slate connectors.
+# Colour is reserved for cross-boundary edges.
+#
+# Project override: node_width 320 for long control-plane IDs within the D4
+# hard viewport budget for the expanded API view. Anatomy-candidate v2.12+
+# tints, auto_node_height (max 136) and display_width 688 are adopted from
+# D4 v2.14.0. The cross-boundary width of 2 is print-friendly.
+theme_version: "1.0"
+name: anatomy
+
+palette:
+  id_text: "#64748B"
+  system_boundary:
+    fill: "#FFFFFF"
+    stroke: "#64748B"
+    text: "#0F172A"
+    border_width: 1.5
+  container:
+    fill: "#DBEAFE"
+    stroke: "#2563EB"
+    text: "#0F172A"
+    border_width: 1.5
+  datastore:
+    fill: "#C7D2FE"
+    stroke: "#4F46E5"
+    text: "#0F172A"
+    border_width: 1.5
+  queue:
+    fill: "#FFE4E6"
+    stroke: "#DB2777"
+    text: "#0F172A"
+    border_width: 1.5
+  cache:
+    fill: "#99F6E4"
+    stroke: "#0D9488"
+    text: "#0F172A"
+    border_width: 1.5
+  component:
+    fill: "#BAE6FD"
+    stroke: "#0284C7"
+    text: "#0F172A"
+    border_width: 1.5
+  external:
+    fill: "#CBD5E1"
+    stroke: "#64748B"
+    text: "#334155"
+    border_width: 1.5
+  person_internal:
+    fill: "#EDE9FE"
+    stroke: "#60A5FA"
+    text: "#1E3A8A"
+    border_width: 1.5
+  person_external:
+    fill: "#FDE68A"
+    stroke: "#F59E0B"
+    text: "#78350F"
+    border_width: 1.5
+  deprecated:
+    fill: "#E8EEF6"
+    stroke: "#CBD5E1"
+    text: "#64748B"
+    border_width: 1.5
+  cross_boundary:
+    stroke: "#DC2626"
+    text: "#DC2626"
+    width: 2
+
+typography:
+  title_size: 15
+  body_size: 12
+  code_size: 11
+  id_size: 10
+  title_weight: 700
+
+layout:
+  label_align: left
+  node_padding: 12
+  node_width: 340
+  # Reader budget (055): the docs content column width.
+  display_width: 688
+  # Auto height: grow nodes to fit their wrapped label lines (capped), so a
+  # long tech stack does not force a project-wide node_height increase.
+  auto_node_height: true
+  max_node_height: 136
+
+edges:
+  stroke: "#64748B"
+  width: 1.25
+  label_background: "#FFFFFF"
+  label_border: "#CBD5E1"
+
+canvas:
+  background: "#F1F5F9"
+extends: default

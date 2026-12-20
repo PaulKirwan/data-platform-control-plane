@@ -1,15 +1,37 @@
 # Project Agent Instructions
 
-This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.9.0).
+This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.14.0).
 
 ## Read first
 
 - [Implementation plan](docs/planning/control-plane-plan.md)
-- [Architecture overview](docs/architecture/overview.md)
+- [Architecture overview](docs/domains/delivery/control-plane/architecture/overview.md)
 - [Architecture decisions](docs/decisions.md)
-- [Agent engineering and coding standards](docs/standards/agent-coding-standards.md)
+- [Agent engineering and coding standards](docs/domains/delivery/control-plane/standards/agent-coding-standards.md)
 - [D4 skill](https://github.com/PaulKirwan/d4-docs/blob/main/skills/d4/SKILL.md)
 - [`system.arch.yaml`](system.arch.yaml)
+
+## Order of work (mandatory)
+
+1. **Complete the D4 work before any coding.** For every change, first update
+   `system.arch.yaml`, the hand-written architecture/decision/ops docs,
+   contracts and EWP/planning artifacts, then recompile views and tickets and
+   run the D4 gates (`d4_doctor`, compiler, linter, determinism). Start
+   implementation only after the D4 artifacts are consistent and green.
+2. **Maintain the planning docs.** Keep
+   `docs/planning/control-plane-plan.md`, `tasks-control-plane.md`,
+   `progress-control-plane.md`, decisions, the relevant
+   EWP/evidence/execution files and generated `tickets.md` current before
+   declaring work complete. Never rely on chat or commit messages as the
+   tracking record.
+
+## Bounded-context layout
+
+Application packages live under `src/control_plane/` (`core`, `interfaces`,
+`identity`, `governance`, `delivery`, `persistence`, `observability`,
+`operations`, `secrets`); UI code lives under `src/ui/`. Hand-written domain docs
+live under `docs/domains/delivery/control-plane/`, while D4 planning, evidence
+and decisions stay at their conventional `docs/` governance paths.
 
 ## Mandatory TDD and engineering standards
 
@@ -19,25 +41,18 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.9.0).
   refactor with tests green. Never weaken, delete or skip tests to pass.
 - Use the repository `src/` tree for application code; keep code typed,
   cohesive and dependency-light. Follow the detailed stack rules in
-  [`docs/standards/agent-coding-standards.md`](docs/standards/agent-coding-standards.md)
+  [`docs/domains/delivery/control-plane/standards/agent-coding-standards.md`](docs/domains/delivery/control-plane/standards/agent-coding-standards.md)
   (Python/FastAPI, PostgreSQL migrations, Flowable/BPMN, React/TypeScript,
   OpenAPI/JSON Schema, OTLP/audit, Docker/IaC and D4 governance).
 - Security tests for anonymous 401, wrong-profile 403, disallowed JWT
   algorithm/issuer/audience/expiry, service-principal isolation, redaction and
   fail-closed paths are required alongside positive tests.
 
-
-- **D4-first is mandatory:** before building, deploying or running verification
-  for any behavioral or architecture change, update the D4 sidecar
-  (`system.arch.yaml`), hand-written architecture/decision/ops docs, contracts
-  and EWP/plan artifacts and recompile generated views/tickets. Never build
-  first and retrofit documentation afterward.
-
 ## Rules
 
 - The `.arch.yaml` sidecar is the source of truth. Never hand-edit generated
   `.mmd`, `.drawio`, `.puml`, `.dsl`, `.md` or `.svg` artifacts under
-  `docs/architecture/`.
+  `docs/domains/delivery/control-plane/architecture/`.
 - Build from the bottom up: governance, identity, contracts, audit and
   observability are gates for every stage — never bolt them on after a UI
   feature.
@@ -82,5 +97,5 @@ approval/lifecycle BPMN processes. Keep process definitions versioned, expose
 them only through the control-plane API/React task inbox, and never use
 Flowable for data-pipeline scheduling (Dagster remains the data orchestrator).
 
-The D4 v2.9 tooling reference is in [`tools/`](tools/) and
+The D4 v2.11 tooling reference is in [`tools/`](tools/) and
 [`schema/`](schema/); project roots live in `d4.config.yaml`.

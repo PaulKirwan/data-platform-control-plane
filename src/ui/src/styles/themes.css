@@ -1,0 +1,159 @@
+/* ==========================================================================
+   ALEMBIC DESIGN TOKENS
+   Source: docs/planning/alembic-design-system-specification.md §2
+   Supports: optical-prism | mission-control | architectural-atelier
+   Do not add colour literals anywhere else in the UI; components consume
+   these tokens only.
+   ========================================================================== */
+
+/* ==========================================================================
+   BASE / SHARED TOKENS
+   ========================================================================== */
+:root {
+  --font-sans: 'Inter', 'Geist Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-insight: var(--font-sans);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --border-width: 1px;
+  --row-height-compact: 30px;
+  --row-height-default: 40px;
+
+  /* Transition for smooth theme switching */
+  --theme-transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+/* ==========================================================================
+   THEME 1: OPTICAL PRISM (Light / Default)
+   ========================================================================== */
+:root,
+[data-theme='optical-prism'] {
+  color-scheme: light;
+
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --bg-surface-elevated: #ffffff;
+
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* DIKW Semantic Colors */
+  --dikw-data: #64748b;          /* Slate 500 — quiet monochrome */
+  --dikw-data-bg: #f1f5f9;
+  --dikw-info: #334155;          /* Slate 700 — structural */
+  --dikw-info-bg: #e2e8f0;
+  --dikw-insight: #0284c7;       /* Optical Blue */
+  --dikw-insight-bg: #e0f2fe;
+  --dikw-action: #ea580c;        /* Signal Orange — reserved for CTAs/triggers */
+  --dikw-action-hover: #c2410c;
+  --dikw-action-bg: #ffedd5;
+  --dikw-action-fg: #ffffff;
+
+  /* Status */
+  --status-ok: #059669;
+  --status-warn: #d97706;
+  --status-error: #dc2626;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --grid-dot-color: rgba(100, 116, 139, 0.16);
+}
+
+/* ==========================================================================
+   THEME 2: MISSION CONTROL (Dark / Observability)
+   ========================================================================== */
+[data-theme='mission-control'] {
+  color-scheme: dark;
+
+  --font-sans: 'Geist Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg-canvas: #0b0f14;
+  --bg-surface: #131922;
+  --bg-surface-subtle: #0f141c;
+  --bg-surface-elevated: #19212c;
+
+  --border-default: #1f2937;
+  --border-strong: #334155;
+
+  --text-primary: #e6edf3;
+  --text-secondary: #94a3b8;
+  --text-muted: #6b7280;
+
+  /* DIKW Semantic Colors */
+  --dikw-data: #6b7280;          /* Quiet telemetry gray */
+  --dikw-data-bg: #161d27;
+  --dikw-info: #94a3b8;          /* Structured slate */
+  --dikw-info-bg: #1e293b;
+  --dikw-insight: #2dd4bf;       /* Signal Teal */
+  --dikw-insight-bg: rgba(45, 212, 191, 0.12);
+  --dikw-action: #f59e0b;        /* Amber */
+  --dikw-action-hover: #d97706;
+  --dikw-action-bg: rgba(245, 158, 11, 0.14);
+  --dikw-action-fg: #0b0f14;
+
+  /* Status */
+  --status-ok: #10b981;
+  --status-warn: #fbbf24;
+  --status-error: #f87171;
+
+  --shadow-card: none;
+  --grid-dot-color: rgba(148, 163, 184, 0.08);
+}
+
+/* ==========================================================================
+   THEME 3: ARCHITECTURAL ATELIER (Warm Editorial Light)
+   ========================================================================== */
+[data-theme='architectural-atelier'] {
+  color-scheme: light;
+
+  --font-insight: 'Newsreader', 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Fira Code', 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bg-canvas: #f4f1ea;
+  --bg-surface: #faf8f4;
+  --bg-surface-subtle: #ede8dd;
+  --bg-surface-elevated: #fdfcfa;
+
+  --border-default: #ded8cc;
+  --border-strong: #c8bfb0;
+
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+
+  /* DIKW Semantic Colors */
+  --dikw-data: #78716c;          /* Warm stone */
+  --dikw-data-bg: #ede8dd;
+  --dikw-info: #44403c;          /* Deep ink */
+  --dikw-info-bg: #e7e1d5;
+  --dikw-insight: #0f766e;       /* Mineral Teal */
+  --dikw-insight-bg: rgba(15, 118, 110, 0.1);
+  --dikw-action: #b45309;        /* Burnt Ochre */
+  --dikw-action-hover: #92400e;
+  --dikw-action-bg: rgba(180, 83, 9, 0.12);
+  --dikw-action-fg: #faf8f4;
+
+  /* Status */
+  --status-ok: #15803d;
+  --status-warn: #b45309;
+  --status-error: #b91c1c;
+
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --grid-dot-color: rgba(120, 113, 108, 0.18);
+}

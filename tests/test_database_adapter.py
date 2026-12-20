@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError
-from control_plane.deployer.adapters.database import UnityCatalogAdapter
-from control_plane.deployer.planner import desired_database_state
+from control_plane.delivery.deployer.adapters.database import UnityCatalogAdapter
+from control_plane.delivery.deployer.planner import desired_database_state
 from tests.support import valid_asset
 from tests.uc_fake import FakeUnityCatalog
 

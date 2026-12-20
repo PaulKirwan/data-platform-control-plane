@@ -38,7 +38,7 @@ packages:
       - id: T-01
         title: "Write threat model and observability/audit contract"
         status: done
-        acceptance: "docs/security/threat-model.md and docs/operations/observability-audit-contract.md cover required threats, event fields, SLOs, retention and fail-open/closed rules and are linked from architecture/plan."
+        acceptance: "docs/domains/delivery/control-plane/security/threat-model.md and docs/domains/delivery/control-plane/operations/observability-audit-contract.md cover required threats, event fields, SLOs, retention and fail-open/closed rules and are linked from architecture/plan."
       - id: T-02
         title: "Implement OIDC verification, project profiles, RBAC, audit and OTLP baseline"
         status: done
@@ -108,8 +108,8 @@ packages:
     plan_refs:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
-      - "docs/security/threat-model.md"
-      - "docs/operations/observability-audit-contract.md"
+      - "docs/domains/delivery/control-plane/security/threat-model.md"
+      - "docs/domains/delivery/control-plane/operations/observability-audit-contract.md"
     transitions:
       - from: approved
         to: in-progress
@@ -480,7 +480,7 @@ packages:
       - id: T-02
         title: "Add durable bootstrap and reference compose wiring for UI/API/deployer/Flowable/PostgreSQL"
         status: done
-        acceptance: "control_plane.bootstrap applies migrations/profile sync bundled BPMN definitions; compose starts on the platform network with healthchecks and UI build; secrets stay placeholders."
+        acceptance: "control_plane.core.bootstrap applies migrations/profile sync bundled BPMN definitions; compose starts on the platform network with healthchecks and UI build; secrets stay placeholders."
       - id: T-03
         title: "Make Unity Catalog/Iceberg adapter and external-task approval path live-compatible and idempotent"
         status: done
@@ -554,7 +554,7 @@ packages:
     plan_refs:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
-      - "docs/architecture/overview.md"
+      - "docs/domains/delivery/control-plane/architecture/overview.md"
     transitions:
       - from: approved
         to: in-progress
@@ -665,3 +665,1937 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T21:15:00Z"
+  - id: EWP-CONTROL-PLANE-06
+    title: "D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Bring the control plane onto D4 v2.11.0 (budget-aware label placement,
+      page template, reader-profile consistency and the endpoint text-band gate),
+      rename the product to Alembic in display names only, and adopt the D4 v2.11
+      anatomy candidate as the project theme."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components: []
+      relationships: []
+    constraints:
+      - "Display names only: traceability IDs, repository names and infrastructure identifiers are unchanged."
+      - "Vendored D4 tooling matches upstream v2.11.0 without local modifications."
+      - "Theme tokens come from the upstream anatomy candidate plus node width/height overrides; semantic invariants are untouched."
+      - "All generated artifacts are regenerated, deterministic and fresh; the linter reports no errors."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Vendor D4 v2.11.0 compiler, linter and schema"
+        status: done
+        acceptance: "tools/, d4_linter.py and schema/ match upstream v2.11.0 and the version references in AGENTS/README/standards are updated."
+      - id: T-02
+        title: "Rename display names to Alembic"
+        status: done
+        acceptance: "Sidecar names, hand-written docs, OpenAPI/API title and UI titles say Alembic; IDs and infrastructure identifiers are unchanged."
+      - id: T-03
+        title: "Adopt the anatomy candidate theme"
+        status: done
+        acceptance: "themes/anatomy.yaml is the configured project theme, loads under the v2.11 theme schema and keeps D4-L058 vertical fit clean."
+      - id: T-04
+        title: "Regenerate artifacts and validate"
+        status: done
+        acceptance: "compile-all --check fresh, determinism OK, linter 0 errors, policy/contracts/agents/runtime/EWP/evidence/execution valid, pytest and UI tests green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Vendored D4 tooling is v2.11.0 and the project compiles, lints and validates."
+        verification: ci
+      - id: AC-02
+        text: "No old product display names remain outside generated artifacts and traceability IDs are unchanged."
+        verification: manual
+      - id: AC-03
+        text: "Generated diagrams use the anatomy theme with no D4-L058 vertical-fit warnings."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: ci
+        description: "D4 doctor, compile freshness, determinism, tickets, policy, contracts, agents, runtime, linter and EWP/evidence/execution validation pass"
+        required: true
+      - id: EVR-02
+        type: test
+        description: "Control-plane pytest and UI Vitest suites pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "tools/**"
+          - "schema/**"
+          - "themes/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "d4.config.yaml"
+          - "d4_linter.py"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T17:48:33Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:38:33Z"
+  - id: EWP-CONTROL-PLANE-07
+    title: "Alembic design-system theme layer and canvas UI restyle"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Adopt the Alembic design-system token layer (three end-user themes,
+      theme persistence and switching, DIKW accent mapping, tabular numerals and
+      specification fonts) and restyle the existing canvas views to consume
+      tokens only, with tests first."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Tokens come from the design-system specification sections 1-4; layout and component rules wait for the missing sections."
+      - "No colour literals outside themes.css; authorization stays server-side and the UI remains a projection."
+      - "Theme persistence uses localStorage key alembic-theme with an optical-prism default and a prefers-color-scheme fallback."
+      - "Strict TDD: failing tests first for the theme module, the switcher and the token-only rule."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Token layer and theme module"
+        status: done
+        acceptance: "themes.css carries the three themes; theme.ts applies, persists and restores data-theme; ThemeSwitcher is wired into the app shell."
+      - id: T-02
+        title: "Restyle existing views to tokens"
+        status: done
+        acceptance: "All cp-* rules consume tokens, DIKW accents are applied, numeric elements use tabular-nums and the specification fonts are loaded."
+      - id: T-03
+        title: "Tests and visual verification"
+        status: done
+        acceptance: "Vitest covers the theme module, the switcher and the token-only rule; every view is checked in the three themes; pytest and UI suites are green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The three themes render and switch, and the selection survives a reload."
+        verification: test
+      - id: AC-02
+        text: "No colour literal exists outside themes.css."
+        verification: test
+      - id: AC-03
+        text: "D4 gates, pytest and the UI suite pass; planning and evidence artifacts are updated."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest theme/switcher/token-only tests and the pytest suite pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Every view is inspected in optical-prism, mission-control and architectural-atelier"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 doctor, compile freshness, determinism, linter, policy, contracts, agents, runtime, EWP/evidence/execution validation pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T18:40:06Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T19:13:47Z"
+  - id: EWP-CONTROL-PLANE-08
+    title: "UX design for the revised Alembic design system"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Review the revised design-system specification against the
+      implemented theme layer and design the control-plane UX it implies
+      (DIKW layout, 4-stage rail, single action accent, command palette),
+      with a reviewable prototype."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Design only: no application code, API client or authorization changes."
+      - "The revised specification is authoritative; conflicts are recorded, not silently resolved."
+      - "The prototype is a design artefact without tests or backend."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Review the revised specification against the implemented theme layer"
+        status: done
+        acceptance: "Token deltas, new rules and conflicts are listed with recommendations."
+      - id: T-02
+        title: "Write the UX design document"
+        status: done
+        acceptance: "Information architecture, shell, DIKW mapping, component and screen specs, keyboard, responsive, migration and phased plan are covered."
+      - id: T-03
+        title: "Build the static prototype and capture evidence"
+        status: done
+        acceptance: "Five views, command palette and three themes render from one file; screenshots are stored with the design."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The design covers every rule in the revised specification or records it as an open question."
+        verification: manual
+      - id: AC-02
+        text: "The prototype demonstrates the shell, the DIKW rail, one primary action per context and the palette in all three themes."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: manual
+        description: "Design review notes and prototype screenshots in the three themes"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T19:36:08Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T20:16:08Z"
+  - id: EWP-CONTROL-PLANE-09
+    title: "Token and theme-layer migration to the revised design system (P0)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Move the theme layer onto the revised specification: renamed tokens,
+      spacing and density scale, derived status backgrounds, insight font scope,
+      dot-grid canvas, zero-flash initialisation, the getTheme/setTheme API and
+      the bundled Geist Sans face."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      relationships:
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "Tokens and rules come from docs/planning/alembic-design-system-specification.md; the earlier specification is superseded."
+      - "No colour literals outside themes.css; status backgrounds are derived with color-mix."
+      - "The theme is optical-prism unless a theme is stored; no prefers-color-scheme fallback."
+      - "Strict TDD: failing tests first for the token names, the theme API, the zero-flash script and the insight-font scope."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Rewrite themes.css on the revised token set"
+        status: done
+        acceptance: "Base and theme tokens match the specification; no status background tokens; the spacing, radius-pill, row-height and transition tokens exist."
+      - id: T-02
+        title: "Migrate styles.css to the new tokens, dot grid and insight scope"
+        status: done
+        acceptance: "All rules use the new names, status backgrounds are derived, the canvas uses .canvas-dot-grid, tabular numerals follow the specification and the insight face is used only for insight text."
+      - id: T-03
+        title: "Theme API and zero-flash initialisation"
+        status: done
+        acceptance: "theme.ts exposes ALEMBIC_THEMES, getTheme and setTheme without a prefers-color-scheme fallback; index.html applies the stored theme before stylesheets render."
+      - id: T-04
+        title: "Fonts and verification"
+        status: done
+        acceptance: "Geist Sans is bundled; tests, build and a three-theme visual check pass."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The token test asserts the revised token set and the absence of the old names."
+        verification: test
+      - id: AC-02
+        text: "A stored theme is applied before first paint and survives reload; the default is optical-prism regardless of the OS scheme."
+        verification: test
+      - id: AC-03
+        text: "Every view still renders in the three themes with no colour literal outside themes.css."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest token, theme API, zero-flash and insight-scope tests; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the preview build"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T21:56:12Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:12:35Z"
+  - id: EWP-CONTROL-PLANE-10
+    title: "DIKW application shell, DIKW rail and command palette (P1)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Replace the single-page layout with the DIKW application shell:
+      top bar with breadcrumbs and context switchers, left navigation rail,
+      contextual action rail with one primary action, context header with the
+      4-stage distillation rail, dialogs for creation forms and the Cmd+K
+      command palette."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+      relationships:
+        - REL-CANVAS-SHELL-01
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "The shell is presentation only: authorization stays server-side and the UI remains a projection."
+      - "One primary action per context; permission-denied actions stay visible but disabled."
+      - "The distillation rail never marks a stage complete without a signal from the API; insight text states missing signals instead of guessing."
+      - "Strict TDD: failing tests first for the shell, rail, palette, dialogs, stage mapping and insight text."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Shell components and styles"
+        status: done
+        acceptance: "AppShell, TopBar, NavRail, ActionRail, ContextHeader, DikwRail, Dialog and LoginScreen render with the design tokens and responsive rules."
+      - id: T-02
+        title: "Stage mapping and insight text"
+        status: done
+        acceptance: "dikw.ts derives asset and deployment stages from API facts; insight.ts produces sentences that name missing signals."
+      - id: T-03
+        title: "Command palette"
+        status: done
+        acceptance: "Cmd+K opens the palette with navigation, datasets, actions and themes; arrow keys, Enter and Esc work."
+      - id: T-04
+        title: "Application integration"
+        status: done
+        acceptance: "App renders the shell, switches sections from the rail and the palette, and moves project and workspace creation into dialogs; existing behaviour and tests stay green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The shell renders the five sections with breadcrumbs, a context header and an action rail in all three themes."
+        verification: test
+      - id: AC-02
+        text: "The palette navigates, switches themes and triggers actions from the keyboard."
+        verification: test
+      - id: AC-03
+        text: "No stage or insight claims a signal the API did not return."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the shell, rail, palette, dialogs, stage mapping and insight text; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the shell and the palette"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:12:29Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:29:37Z"
+  - id: EWP-CONTROL-PLANE-11
+    title: "Workspace and Catalog views (P2)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Turn the workspace and catalog sections into DIKW views: the
+      selected asset drives the context header and the distillation rail, the
+      asset detail and declared links render as information, the trust card
+      shows a status matrix, and the rail carries the insight and actions."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+      relationships:
+        - REL-CANVAS-API-01
+        - REL-CANVAS-API-05
+    constraints:
+      - "Views are projections of API facts; no stage, status or insight is shown without a signal."
+      - "The action accent stays on the single primary action per context."
+      - "Strict TDD: failing tests first for both views and for canvas selection."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Workspace view with asset selection and detail"
+        status: done
+        acceptance: "The selected asset drives the context header, distillation rail, status pill and detail panel; declared links render in a compact table; canvas nodes report selection."
+      - id: T-02
+        title: "Catalog view with the status matrix"
+        status: done
+        acceptance: "Product list with selection and search; trust card with the four-cell status matrix and information tables for facts, lineage, provenance, access and support."
+      - id: T-03
+        title: "Rail insight and actions"
+        status: done
+        acceptance: "The rail shows the insight for the selected asset and the contextual actions with one primary."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Selecting an asset updates the header, the rail stages, the detail panel and the rail insight."
+        verification: test
+      - id: AC-02
+        text: "The trust card shows trust, freshness, quality and health as a status matrix in all three themes."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for both views and canvas selection; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the workspace and catalog views"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:26:50Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:37:25Z"
+  - id: EWP-CONTROL-PLANE-12
+    title: "Deployments, Tasks and Access views (P3)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Turn the operate sections into DIKW views: the selected deployment
+      drives the lifecycle rail, plan and approvals; tasks get an inbox with a
+      detail pane and a recent-decision trail; access shows profiles,
+      principals and the audit tail with registration and teardown in dialogs."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW
+      relationships:
+        - REL-CANVAS-API-02
+        - REL-CANVAS-API-03
+        - REL-APPROVER-CANVAS-01
+    constraints:
+      - "Views are projections of API facts; waiting and decided approvals come from tasks and audit events only."
+      - "Permission-denied actions stay visible, disabled and carry the reason."
+      - "Strict TDD: failing tests first for all three views and for the rail actions."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Deployments view with lifecycle rail, history and approvals"
+        status: done
+        acceptance: "Selected deployment drives the header, the PLANNED/GATED/APPROVED/APPLIED rail, the plan with gate verdict and the approvals; history is a compact table with row selection."
+      - id: T-02
+        title: "Tasks view with inbox, detail and recent decisions"
+        status: done
+        acceptance: "Inbox with selection, detail with the API fields, approve/reject with rationale rules, recent decisions from workflow.task.completed audit events."
+      - id: T-03
+        title: "Access view with audit tail and dialogs"
+        status: done
+        acceptance: "Principal card, profiles with permission chips, service-principal table, audit tail; registration and teardown are rail actions opening dialogs."
+      - id: T-04
+        title: "Rail actions for the operate sections"
+        status: done
+        acceptance: "Request plan/apply/rollback open a rationale dialog; exactly one primary action per context; denied actions are disabled with a reason."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Selecting a deployment updates the header, lifecycle rail, plan, gate verdict and approvals."
+        verification: test
+      - id: AC-02
+        text: "Approve and reject follow the rationale rules and report API errors inline."
+        verification: test
+      - id: AC-03
+        text: "A principal without the permission sees the action disabled with the reason and the view stays read-only."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the three views, the rail actions and the App integration; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Three-theme visual check of the deployments, tasks and access views"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:36:44Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:53:55Z"
+  - id: EWP-CONTROL-PLANE-13
+    title: "Responsive rules, keyboard shortcuts and state polish (P4)"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Make the shell work at every width and for every input method:
+      the rail becomes a bottom sheet under 900 px, tables keep their first
+      column, shortcuts and focus traps are complete, loading and success
+      states follow the design, reduced motion is honoured and coloured text
+      meets WCAG AA in all three themes."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
+      relationships:
+        - REL-CANVAS-SHELL-01
+        - REL-CANVAS-THEME-01
+    constraints:
+      - "One rail instance in the DOM at every width; actions stay reachable under 900 px."
+      - "Specification tokens stay verbatim; contrast is reached with derived foregrounds."
+      - "Strict TDD: failing tests first for the sheet, focus traps, shortcuts, states and contrast."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Responsive shell"
+        status: done
+        acceptance: "Bottom sheet for the rail under 900 px with the primary action visible, sticky first column in tables, collapsed navigation keeps accessible names."
+      - id: T-02
+        title: "Keyboard and focus"
+        status: done
+        acceptance: "Slash focuses the table search, palette and dialogs trap Tab, dialogs return focus."
+      - id: T-03
+        title: "Loading, success and reduced motion"
+        status: done
+        acceptance: "Skeleton rows while loading, auto-dismissed success notice, reduced-motion rules for transitions and animations."
+      - id: T-04
+        title: "Contrast"
+        status: done
+        acceptance: "Derived foregrounds for status, insight, data, action and muted text reach 4.5:1 in all three themes; a test computes the ratios."
+    acceptance_criteria:
+      - id: AC-01
+        text: "At 820 px the primary action and the insight are reachable from the bottom sheet."
+        verification: test
+      - id: AC-02
+        text: "Every coloured text pair in the three themes has a contrast ratio of at least 4.5:1."
+        verification: test
+      - id: AC-03
+        text: "Tab stays inside the palette and the dialogs."
+        verification: test
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest coverage for the sheet, focus traps, shortcuts, states, CSS contract and contrast; TypeScript/Vite build; pytest suite"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Visual check at 1440, 1024 and 820 px and with reduced motion"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/planning/alembic-ux-design.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T22:54:03Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:08:14Z"
+  - id: EWP-CONTROL-PLANE-14
+    title: "Deploy the redesigned control-plane UI to the reference stack"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-19"
+    updated: "2026-12-19"
+    intent: "Rebuild the control-plane UI image from the committed P0-P4
+      sources and recreate only the ui service of the reference compose stack,
+      then confirm the served build with a browser smoke check. No API,
+      database, workflow or deployer service is touched."
+    architecture:
+      systems: [SYS-CONTROL-PLANE]
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+      relationships:
+        - REL-CANVAS-API-01
+        - REL-CANVAS-IDP-01
+    constraints:
+      - "Only the ui service is rebuilt and recreated; the API, database, workflow and deployer services keep running."
+      - "The deploy needs an approval from the platform team; the requester is recorded in the execution request."
+      - "No secrets are written to the repository or to the evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Rebuild the UI image"
+        status: done
+        acceptance: "docker compose build ui succeeds from the committed sources."
+      - id: T-02
+        title: "Recreate the ui service"
+        status: done
+        acceptance: "docker compose up -d ui recreates only the ui container and it reports healthy."
+      - id: T-03
+        title: "Smoke check the served build"
+        status: done
+        acceptance: "The served application renders the shell after an OIDC login, switches sections and logs no page errors."
+    acceptance_criteria:
+      - id: AC-01
+        text: "The ui container serves the new build and is healthy."
+        verification: manual
+      - id: AC-02
+        text: "The other services were not restarted."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: manual
+        description: "Image id, container status before and after, and the browser smoke result"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - data-platform-control-plane
+      paths:
+        allow:
+          - "src/ui/**"
+          - "iac/**"
+          - "docs/**"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, run-tests, deploy]
+        deny: [delete, network]
+      approvals:
+        required_for: [deploy]
+        approvers: [data-platform-team]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:46:34Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-19T23:47:55Z"
+  - id: EWP-CONTROL-PLANE-15
+    title: "Phase 5.3 plan-bound approvals, task authorization, workflow history and CI reliability"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Close the Phase 5.3 workflow integrity gap: plan before approval and bind
+      approval to the exact plan hash; enforce separation of duties and
+      project/workspace task visibility at completion; expose approvals and
+      workflow instance history APIs plus claim controls; integrate plan facts
+      into UI task/deployment views; fix deployer healthcheck and gate UI tests
+      and compose config in CI.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+      relationships:
+        - REL-API-WORKFLOW-01
+        - REL-DEPLOYER-DEPLOYER-01
+        - REL-DEPLOYER-DEPLOYER-02
+    constraints:
+      - "Apply/rollback executes only after a human approval bound to the exact deterministic plan hash; changed desired/observed state or mismatched approval fails closed with no adapter writes."
+      - "Task visibility and completion enforce candidate profile plus project/workspace access; approver must differ from deployment initiator; rationale is required for approve and reject."
+      - "Approval/task/history APIs require server-side deployment RBAC and never expose service-principal credentials or tokens; workflow engine outage never auto-approves."
+      - "Strict red->green TDD, D4-first sidecar/docs/contracts/planning updates, and CI runs backend, UI and compose validation."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+    tasks:
+      - id: T-01
+        title: "Plan before approval, bind planHash and verify unchanged state before apply"
+        status: done
+        acceptance: "Apply/rollback plan job persists plan and starts Flowable with planHash/summary/gate; task enrichment exposes plan facts; approval records planHash; apply re-plans and refuses changed state or mismatched approval without adapter writes."
+      - id: T-02
+        title: "Task authorization, claim controls, workflow instance history and approvals APIs"
+        status: done
+        acceptance: "SoD and project/workspace/candidate visibility enforced at completion/list; rationale required for decisions; claim/unclaim and approvals/instances endpoints with RBAC/audit; workflow instance status updated; migration 0003 adds kinds/plan_hash."
+      - id: T-03
+        title: "UI plan-binding/task controls, deployer healthcheck and CI UI/compose gates"
+        status: done
+        acceptance: "TasksView shows plan hash/summary/gate and claim/unclaim; DeploymentsView/API approvals preferred over audit window; shared image no longer marks deployer unhealthy; CI runs npm ci/test/build and compose config beside backend/D4 gates."
+      - id: T-04
+        title: "OpenAPI 0.5.0, live Flowable e2e smoke and evidence"
+        status: done
+        acceptance: "OpenAPI/contracts/docs/evidence updated; live approval shows plan binding, apply succeeds, changed plan/self-approval fails closed; D4 and full suites green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Approvers review and authorize the exact deterministic plan hash; apply re-validates plan/state and fails closed on drift."
+        verification: test
+      - id: AC-02
+        text: "Task completion/visibility enforce separation of duties and project/workspace/candidate authorization; claim/unclaim and history APIs work under RBAC."
+        verification: test
+      - id: AC-03
+        text: "UI task/deployment views show plan-binding facts and API approvals; deployer is not reported unhealthy and CI gates UI/build/compose."
+        verification: test
+      - id: AC-04
+        text: "OpenAPI 0.5.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Control-plane pytest (PostgreSQL + workflow/engine/API) and UI Vitest/typecheck/build pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Flowable approval shows plan facts; apply succeeds; self-approval or stale plan fails closed"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 gates and contracts/OpenAPI 0.5.0 validate"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - ".github/**"
+          - "Dockerfile"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T08:30:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T08:58:35Z"
+  - id: EWP-CONTROL-PLANE-16
+    title: "Stage 6.1 stream asset adapter: Kafka topics and Apicurio schema registration"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments beyond databases with a stream adapter that
+      plans and provisions Kafka topics and Apicurio JSON schemas as the product
+      service principal, including deterministic desired state, idempotent
+      convergence, rollback, multi-adapter engine dispatch and live reference
+      evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-API
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-03
+        - REL-DEPLOYER-DEPLOYER-04
+    constraints:
+      - "Stream topics and schemas are part of the deterministic plan and trust gate; apply/rollback require plan-bound human approval and execute under product service principals."
+      - "Kafka/Apicurio failures and authorization errors fail closed without token leakage; partition shrinkage is rejected; rollback restores prior observed state or deletes resources created by apply."
+      - "Unsupported asset kinds remain fail-closed; mixed database and stream workspaces plan in dependency order."
+      - "Strict D4-first updates, red->green TDD, and live reference Kafka/Apicurio smoke evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-STREAM
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Planner and engine multi-adapter stream dispatch"
+        status: done
+        acceptance: "Desired stream state, retention parser, mixed workspace planning and per-kind adapter dispatch apply/rollback with adapter metrics and unsupported-kind fail-closed tests."
+      - id: T-02
+        title: "Kafka/Apicurio stream adapter with idempotency, compatibility and rollback"
+        status: done
+        acceptance: "Topic create/update/delete and schema create/update/rule/meta/delete via injected admin and mock transport; failures redacted/fail-closed; partition shrink rejected."
+      - id: T-03
+        title: "Worker/compose configuration and live reference stream drill"
+        status: done
+        acceptance: "Worker builds stream adapter when configured; compose passes endpoints; live e2e creates/updates/rolls back a Kafka topic and Apicurio schema and removes both."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "Stream contract schema optional payload schema, OpenAPI 0.6.0, DEC-CP-020/TM-16/docs/evidence/D4 checks green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A stream asset plans deterministically as a governed topic plus registered JSON schema and applies idempotently under the product service principal."
+        verification: test
+      - id: AC-02
+        text: "Rollback deletes newly created topics/schemas and restores prior state; failures fail closed without adapter writes or token leakage."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies and removes a Kafka topic and Apicurio artifact with governance metadata."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.6.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Stream planner/adapter/engine tests and full pytest/UI/compose suite pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Kafka/Apicurio stream deployment creates, verifies and rolls back topic and schema"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.6.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "requirements.txt"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:10:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:18:00Z"
+  - id: EWP-CONTROL-PLANE-17
+    title: "Stage 6.2 logging sink adapter: telemetry Kafka topic and governed Grafana dashboard"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments to logging assets: deterministic logging sink
+      desired state, telemetry topic retention/cleanup convergence, governed
+      Grafana dashboard provisioning/update/rollback, multi-adapter engine
+      dispatch, live reference verification and D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-04
+        - REL-DEPLOYER-DEPLOYER-05
+    constraints:
+      - "Logging dataset must map to platform.<signal>; classification filters are validated and default to asset classification; retention/redaction/alert route and dashboard metadata are part of the deterministic plan hash."
+      - "Telemetry topic and Grafana dashboard changes execute only after plan-bound human approval under the product service principal; Grafana credentials are never logged/audited; failures fail closed."
+      - "Rollback restores prior telemetry topic settings and deletes/restores created dashboards; unsupported or malformed logging config fails closed without writes."
+      - "Strict D4-first updates, red->green TDD and live Kafka/Grafana drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-LOGGING
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Logging planner and engine adapter dispatch"
+        status: done
+        acceptance: "Deterministic logging desired state with dataset->topic/table mapping, retention/filter validation/defaults, dashboard model, mixed workspace planning and per-kind engine apply/rollback."
+      - id: T-02
+        title: "Telemetry topic and Grafana dashboard adapter"
+        status: done
+        acceptance: "Idempotent Kafka topic retention/cleanup ensure and Grafana dashboard observe/create/update/delete/restore via mocked transport/admin; fail-closed redacted errors; credentials header checks."
+      - id: T-03
+        title: "Worker/compose wiring and live logging drill"
+        status: done
+        acceptance: "Worker builds logging adapter from KAFKA_BOOTSTRAP_SERVERS/GRAFANA_URL settings; compose/env example wires Grafana; live drill creates/updates/verifies and rolls back topic and dashboard."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "OpenAPI 0.7.0, DEC-CP-021/TM-17/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A logging asset plans and applies deterministically as a governed telemetry topic and Grafana dashboard with retention/redaction/classification/alert-route metadata."
+        verification: test
+      - id: AC-02
+        text: "Rollback restores prior topic configuration and deletes/restores dashboards; failures fail closed without leaking Grafana credentials."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies, updates and rolls back a logging sink topic and Grafana dashboard."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.7.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Logging planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Kafka/Grafana logging drill provisions, verifies, updates and rolls back sink resources"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.7.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:25:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:30:00Z"
+  - id: EWP-CONTROL-PLANE-18
+    title: "Stage 6.3 report adapter: governed Grafana dashboards and Metabase questions"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments to report assets: deterministic report
+      desired state, Grafana dashboard or Metabase saved-question convergence,
+      multi-adapter engine dispatch, live reference verification and D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-05
+        - REL-DEPLOYER-DEPLOYER-06
+    constraints:
+      - "Report desired state is deterministic and plan/approval-bound; question format requires a bounded native query; format changes clean old resource types; Grafana/Metabase credentials are never logged/audited."
+      - "Grafana dashboards and Metabase cards converge idempotently under the product service principal; failures fail closed; rollback restores prior content or removes created resources."
+      - "Unsupported/malformed report config fails closed without writes; strict D4-first updates, red->green TDD and live Grafana/Metabase drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-REPORT
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Report planner and engine adapter dispatch"
+        status: done
+        acceptance: "Deterministic report desired state for dashboard/export/question, validation of semantic model/schedule/audience/query, mixed workspace planning and per-kind engine apply/noop/rollback."
+      - id: T-02
+        title: "Grafana dashboard and Metabase question adapter"
+        status: done
+        acceptance: "Idempotent Grafana dashboard and Metabase card observe/create/update/delete/restore with session/auth handling, format switch cleanup and fail-closed redacted errors."
+      - id: T-03
+        title: "Worker/compose wiring and live report drill"
+        status: done
+        acceptance: "Worker builds report adapter from Grafana/Metabase settings; compose/env example wires Metabase; live drill creates/verifies/updates/rolls back dashboard and question."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "Report contract query field, OpenAPI 0.8.0, DEC-CP-022/TM-18/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A report asset plans and applies deterministically as a governed Grafana dashboard or Metabase question with semantic/audience/refresh metadata."
+        verification: test
+      - id: AC-02
+        text: "Rollback restores prior report definitions and removes created resources; failures fail closed without leaking credentials or queries."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies, updates and rolls back a Grafana dashboard and Metabase question."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.8.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Report planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Grafana/Metabase report drill provisions, verifies, updates and rolls back dashboard and question"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.8.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:35:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:40:00Z"
+  - id: EWP-CONTROL-PLANE-19
+    title: "Stage 6.4-6.7 remaining asset adapters: web interface, pipeline, component and agent tool"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Complete Stage 6 asset-kind coverage with governed adapters for web
+      interfaces, pipelines, components and agent tools using platform storage,
+      Dagster validation and Portainer containers, with live verification and
+      D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-06
+        - REL-DEPLOYER-DEPLOYER-07
+        - REL-DEPLOYER-DATAPLATFORM-07
+        - REL-DEPLOYER-DEPLOYER-08
+        - REL-DEPLOYER-DATAPLATFORM-08
+        - REL-DEPLOYER-DEPLOYER-09
+        - REL-DEPLOYER-DATAPLATFORM-09
+        - REL-DEPLOYER-DEPLOYER-10
+    constraints:
+      - "Web/pipeline/agent-tool manifests and component container definitions are deterministic and plan/approval-bound; storage buckets are private unless the asset explicitly uses a public auth profile."
+      - "Pipeline deployment validates the Dagster job exists; component deployment validates image/command/replicas and applies governance labels; failures fail closed without leaking Supabase/Portainer credentials."
+      - "Rollback restores prior storage public flags/objects or deletes created buckets, and deletes/recreates containers to prior state."
+      - "Strict D4-first updates, red->green TDD and live Supabase/Dagster/Portainer drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE
+      - CONTRACT-CONTROL-PLANE-ASSET-PIPELINE
+      - CONTRACT-CONTROL-PLANE-ASSET-COMPONENT
+      - CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Planner desired state for remaining asset kinds"
+        status: done
+        acceptance: "Deterministic web/pipeline/component/agent-tool desired state with config validation and mixed workspace planning."
+      - id: T-02
+        title: "Supabase Storage and Portainer adapters"
+        status: done
+        acceptance: "Idempotent bucket/object and container observe/converge/rollback with auth separation, Dagster validation and fail-closed redacted errors."
+      - id: T-03
+        title: "Worker/compose wiring and live remaining-adapter drill"
+        status: done
+        acceptance: "Worker builds all four adapters; compose/env example wires Supabase, Dagster and Portainer; live drill provisions, verifies and rolls back all four asset kinds."
+      - id: T-04
+        title: "Docs, evidence and D4 gates"
+        status: done
+        acceptance: "OpenAPI 0.9.0, DEC-CP-023/TM-19/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Web interface, pipeline, component and agent-tool assets plan/apply/rollback deterministically with governance metadata."
+        verification: test
+      - id: AC-02
+        text: "Adapters are idempotent, fail closed on platform/auth errors without leaking credentials, and restore/delete resources on rollback."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies and rolls back all four remaining asset kinds against Supabase Storage, Dagster and Portainer."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.9.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Remaining adapter planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Supabase/Dagster/Portainer remaining-adapter drill provisions, verifies and rolls back all four kinds"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.9.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:50:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:55:00Z"
+  - id: EWP-CONTROL-PLANE-20
+    title: "Stage 7 deployment targets, isolation hooks and cross-workspace link approvals"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Formalize logical and physical deployment targets with capabilities,
+      region, health, quotas and network-policy hooks; validate targets;
+      pin/move workspaces; enforce target constraints in the deployment engine;
+      and require explicit classification-aware approval for cross-workspace
+      asset links.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-DB-06
+    constraints:
+      - "Target credentials are secret-store references only; physical targets must be smoke validated and healthy before pinned workspaces can deploy; capabilities and maxAssets quotas fail closed."
+      - "Target identity is included in the deterministic plan hash and audit metadata; workspace target changes require deployment permission and audit."
+      - "Cross-workspace links require explicit separation-of-duties approval with rationale and dataClassification >= both endpoint classifications."
+      - "Strict D4-first updates, red->green TDD and live target/cross-workspace drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Target schema, repository and API with smoke validation and workspace pinning"
+        status: done
+        acceptance: "Migration 0004 enriches deployment_targets and cross-workspace link requests; target CRUD/smoke, workspace target update, validations and RBAC/audit tested."
+      - id: T-02
+        title: "Engine target enforcement and plan binding"
+        status: done
+        acceptance: "Engine resolves workspace target, blocks unhealthy/incapable/quota-exceeding targets, includes target in plan hash/audit, and default logical behavior stays compatible."
+      - id: T-03
+        title: "Cross-workspace link request/approval flow and link validation"
+        status: done
+        acceptance: "Request/approve/reject APIs enforce requester!=approver, rationale, project access and classification rank; repository rejects unapproved/cross-workspace links; planner tolerates external links."
+      - id: T-04
+        title: "Live Stage 7 drill, docs and evidence"
+        status: done
+        acceptance: "Live target create/smoke/pin/workspace deploy and cross-workspace link approval drill pass; OpenAPI 0.10.0 and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Logical and physical targets register with capabilities/region/health/quotas/network hooks; physical targets require healthy smoke validation before deployment."
+        verification: test
+      - id: AC-02
+        text: "Engine blocks capability/quota/health violations and binds target identity into plan hashes/audit; workspace target changes are audited."
+        verification: test
+      - id: AC-03
+        text: "Cross-workspace asset links require explicit approved requests with classification checks and separation of duties."
+        verification: test
+      - id: AC-04
+        text: "Live Stage 7 drill and OpenAPI 0.10.0/D4 gates pass."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Target schema/repository/API/engine/cross-workspace tests and full suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live target smoke/workspace pin/deployment and cross-workspace link approval drill"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.10.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:05:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:08:00Z"
+  - id: EWP-CONTROL-PLANE-21
+    title: "Stage 8 operational hardening, failure drills and release readiness"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Make the control plane operable under failure and ready for a v1.0.0
+      release: dependency readiness probes, SLO/alert definitions with owned
+      runbooks, worker heartbeats, audited break-glass/rotation/recovery-drill
+      operations, zero-downtime webhook secret rotation, verified PostgreSQL
+      backup/restore, failure/chaos drills and a final evidence bundle.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-DB-07
+        - REL-API-API-07
+    constraints:
+      - "Readiness fails closed (503) when PostgreSQL, Flowable or OIDC/JWKS is unhealthy; no secrets, DSNs or tokens are returned."
+      - "Operations APIs require operations.manage/operations.read, reject inline secrets and audit break-glass, rotation and drill actions; break-glass records never bypass OIDC/RBAC/approval."
+      - "SLO/alert definitions cover API, deployer, PostgreSQL, Flowable, OIDC IdP and all deployment adapters, route to platform-alerts and reference existing runbooks."
+      - "Backup/restore verification uses temporary dumps and scratch databases, compares schema migrations/metadata counts and verifies audit immutability; dual webhook secret rotation is fail closed."
+      - "Strict D4-first updates, red->green TDD, live operations and regression drills, refreshed evidence hashes and final v1.0.0 release."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-OPERATIONS
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+    tasks:
+      - id: T-01
+        title: "Readiness probes, worker heartbeats and SLO/alert operations status"
+        status: done
+        acceptance: "Migration 0005 operational tables; /ready checks DB/Flowable/JWKS; worker heartbeats upserted; operations.yaml validated and exposed via RBAC-protected operations status."
+      - id: T-02
+        title: "Audited operations APIs and dual-secret webhook rotation"
+        status: done
+        acceptance: "Break-glass activate/close, secret/key rotation record and drill record APIs enforce permissions, reject inline secrets and audit; GIT_WEBHOOK_SECRET_PREVIOUS enables overlap rotation."
+      - id: T-03
+        title: "Backup/restore verification tooling, runbooks and release checklist"
+        status: done
+        acceptance: "Backup manifest/digest/restore verification with redacted failures; on-call map, runbooks, rotation/break-glass and release checklist docs."
+      - id: T-04
+        title: "Live operations drill, evidence and v1.0.0 release"
+        status: done
+        acceptance: "Rebuilt stack reports 1.0.0; live drill verifies readiness, SLO/alert status, break-glass/rotation audit, backup/restore into scratch DB, Flowable outage fail-closed/recovery, worker heartbeat, cleanup; regression drills and D4 gates green; evidence refreshed; v1.0.0 tagged/pushed."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Readiness probe and operations status expose dependency health, SLO/alert config, worker heartbeats and recent audited actions with fail-closed behavior and RBAC."
+        verification: test
+      - id: AC-02
+        text: "Break-glass/rotation/drill APIs reject inline secrets and audit actions; dual-secret webhook rotation supports overlap and rejects old secret after removal."
+        verification: test
+      - id: AC-03
+        text: "Backup/restore verification checks digest, schema versions, metadata counts and audit immutability."
+        verification: test
+      - id: AC-04
+        text: "Live operations drill covers backup/restore and Flowable outage fail-closed/recovery plus regression drills on v1.0.0."
+        verification: manual
+      - id: AC-05
+        text: "D4, contracts, EWP/evidence/execution, policy, conformance and linter gates pass with refreshed hashes and release v1.0.0 published."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Operations schema/readiness/SLO/backup/API/webhook rotation tests and full backend/UI suites"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live operations drill including backup/restore and Flowable outage/recovery plus regression drills"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4/contract/OpenAPI 1.0.0 gates and final release evidence bundle"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:20:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:18:00Z"
+  - id: EWP-CONTROL-PLANE-22
+    title: "Phase E control-plane Git proposal client and UI-managed promotion"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Implement the control-plane half of DEC-DP-031/DEC-DP-032 under
+      DEC-CP-026: bind projects to external repositories, support Forgejo/Gitea
+      branch/commit/PR proposals with base-commit concurrency, display PR,
+      pipeline and drift status, and promote immutable UI-managed versions
+      through the platform Deployment API only with diff and approval.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-FORGE-01
+        - REL-API-DATAPLATFORM-03
+        - REL-CANVAS-API-06
+        - REL-CANVAS-API-07
+    constraints:
+      - "Control plane never executes project deployment for Git/UI-managed flows; UI-managed promotion calls only the platform Deployment API with scoped service-principal credentials."
+      - "Git provider tokens/deployment client secrets are secret/env references only, never in browser/manifests/audit/logs; base-commit conflicts fail closed without force-push."
+      - "UI-managed promotion requires separation of duties (requester != approver), immutable version diff and platform plan-hash binding; git-managed projects reject UI promotion."
+      - "Strict D4-first, red->green TDD, live Forgejo/Woodpecker/control-plane dual-workflow drill and refreshed evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    tasks:
+      - id: T-01
+        title: "Schema, repository, provider and proposal API"
+        status: done
+        acceptance: "Migration 0006 delivery mode/binding/proposals/versions/promotions; Forgejo/Gitea branch+commit+PR with base SHA checks; proposal status/drift; RBAC/audit/validation tests."
+      - id: T-02
+        title: "UI-managed versions, promotions and platform Deployment API client"
+        status: done
+        acceptance: "Immutable versions, diff, SoD approval/reject/rollback, platform client store-version/plan/apply/rollback as svc-control-plane; git-managed rejection; fail-closed tests."
+      - id: T-03
+        title: "Git/promotion UI and live dual-workflow drill"
+        status: done
+        acceptance: "GitView Save and propose change + promotion UI; live UI/IDE PR -> Forgejo/Woodpecker pipeline -> Deployment API and UI-managed develop->uat->production with approval/rollback; OpenAPI 1.1.0/evidence."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Projects support git-managed/ui-managed modes and Forgejo/Gitea repository binding/proposal flow with real branch/commit/PR, base-commit checks, pipeline status and drift."
+        verification: test
+      - id: AC-02
+        text: "UI-managed promotion stores immutable versions, computes diffs, enforces SoD approval and calls the platform Deployment API only; git-managed projects reject UI promotion."
+        verification: test
+      - id: AC-03
+        text: "Live dual-workflow drill passes: UI/IDE PR+merge -> Woodpecker pipeline -> platform Deployment API; UI-managed promotion develop->uat->production with approval and rollback."
+        verification: manual
+      - id: AC-04
+        text: "OpenAPI 1.1.0, D4/contracts/EWP/evidence/execution and UI/backend suites green."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend migration/repository/provider/proposal/promotion tests and UI Vitest/build"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live dual-workflow Git/CI/platform promotion drill"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 1.1.0 gates"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T11:10:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T11:30:00Z"
+  - id: EWP-CONTROL-PLANE-23
+    title: "Domain-aligned control-plane package and documentation layout"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Organize the control-plane source into bounded-context packages and move
+      hand-written documentation under the shared Delivery & Deployment domain while
+      keeping D4 architecture paths stable and enabling central-site architecture
+      snapshot publication.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-DB
+    constraints:
+      - "No behavior/API regression; all existing backend and UI tests remain green."
+      - "No secrets/credentials in docs, snapshot, manifests or logs."
+      - "Clean cutover with no compatibility package shims; update imports, entrypoints, Docker/Compose, scripts, tests and docs together."
+      - "D4 generated architecture paths remain deterministic; planning/evidence/decisions remain at governance-tooling paths."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    tasks:
+      - id: T-01
+        title: "Reorganize src/control_plane into bounded-context packages"
+        status: done
+        acceptance: "core, interfaces/api, identity, governance/{contracts,trust,workflow}, delivery/{deployer,git,platform}, persistence, observability, operations, secrets; imports/pyproject/Docker/Compose/scripts/tests updated."
+      - id: T-02
+        title: "Reorganize control-plane docs and publishable architecture snapshot"
+        status: done
+        acceptance: "Hand-written docs under docs/domains/delivery/control-plane; architecture outputs recompiled; selected docs/architecture ready for data-platform sync with provenance/drift check."
+      - id: T-03
+        title: "Verify and evidence"
+        status: done
+        acceptance: "Backend/UI tests, build, compose config, D4 gates, links and central snapshot publication check pass; evidence/progress updated."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Control-plane source packages and hand-written docs follow the agreed bounded-context/domain layout."
+        verification: test
+      - id: AC-02
+        text: "All backend/UI behavior tests remain green after package moves and path updates."
+        verification: test
+      - id: AC-03
+        text: "Control-plane D4 architecture and selected docs are publishable in the central site snapshot."
+        verification: lint
+      - id: AC-04
+        text: "D4 gates and compose/UI/backend verification pass with refreshed evidence."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend pytest and UI Vitest/build pass with PostgreSQL"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 compile/contracts/EWP/evidence/execution/linter and central snapshot checks pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T12:00:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T12:50:00Z"
+  - id: EWP-CONTROL-PLANE-24
+    title: "D4 v2.14.0 tooling and anatomy theme adoption"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Adopt the latest upstream D4 release (v2.14.0) in the control plane:
+      refresh vendored tools/schemas/skills/harnesses, adopt the v2.12+
+      anatomy candidate theme tokens and regenerate architecture artifacts and
+      evidence while keeping all D4/assurance/conformance and app gates green.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+    tasks:
+      - id: T-01
+        title: "Vendor D4 v2.14.0 tooling and refresh theme"
+        status: done
+        acceptance: "tools/schema/skills/harnesses match v2.14.0; themes/anatomy.yaml uses v2.12+ candidate tokens with node_width 340."
+      - id: T-02
+        title: "Regenerate artifacts and verify"
+        status: done
+        acceptance: "compile/determinism/linter/contracts/EWP/evidence/execution/assurance/conformance, pytest, UI tests/build and compose config pass; docs/evidence updated."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Vendored D4 tooling is v2.14.0 and views are fresh/deterministic."
+        verification: ci
+      - id: AC-02
+        text: "All D4, backend, UI and compose gates pass with refreshed evidence."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend/UI tests and build pass"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates, assurance/conformance and compose pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "tools/**"
+          - "schema/**"
+          - "skills/**"
+          - "themes/**"
+          - "scripts/**"
+          - "docs/**"
+          - "system.arch.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T13:30:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T13:45:00Z"

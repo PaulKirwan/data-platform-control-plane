@@ -1,3 +1,3 @@
-"""Data Platform Control Plane API baseline."""
+"""Alembic Control Plane API baseline."""
 
-__version__ = "0.4.1"
+__version__ = "1.2.2"

@@ -2,7 +2,7 @@
 
 All values come from environment variables with local-development defaults.
 OIDC and telemetry are fail-closed/fail-open respectively as documented in
-docs/architecture/overview.md and docs/planning/control-plane-plan.md.
+docs/domains/delivery/control-plane/architecture/overview.md and docs/planning/control-plane-plan.md.
 """
 from __future__ import annotations
 
@@ -12,6 +12,9 @@ from pathlib import Path
 
 DEFAULT_PROFILES_PATH = (
     Path(__file__).resolve().parents[3] / "config" / "project_profiles.yaml"
+)
+DEFAULT_OPERATIONS_CONFIG_DIR = (
+    Path(__file__).resolve().parents[3] / "config" / "operations"
 )
 
 
@@ -48,15 +51,39 @@ class Settings:
     flowable_password: str = ""
     flowable_timeout_seconds: float = 5.0
     git_webhook_secret: str = ""
+    git_webhook_secret_previous: str = ""
+    operations_config_dir: str = str(DEFAULT_OPERATIONS_CONFIG_DIR)
+    worker_heartbeat_stale_seconds: int = 60
     git_provider_timeout_seconds: float = 10.0
     git_github_api_url: str = "https://api.github.com"
     git_gitlab_api_url: str = "https://gitlab.com/api/v4"
     git_generic_api_url: str = ""
+    git_forgejo_api_url: str = ""
+    git_gitea_api_url: str = ""
+    platform_deployment_api_url: str = ""
+    platform_deployment_client_id: str = "svc-control-plane"
+    platform_deployment_client_secret: str = ""
 
     secret_broker_url: str = ""
     unity_catalog_url: str = "http://unitycatalog:8080/api/2.1/unity-catalog"
     unity_catalog_iceberg_url: str = ""
     unity_catalog_token_exchange_url: str = ""
+    kafka_bootstrap_servers: str = ""
+    apicurio_registry_url: str = ""
+    grafana_url: str = ""
+    grafana_token: str = ""
+    grafana_username: str = ""
+    grafana_password: str = ""
+    metabase_url: str = ""
+    metabase_username: str = ""
+    metabase_password: str = ""
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_anon_key: str = ""
+    dagster_graphql_url: str = ""
+    portainer_url: str = ""
+    portainer_username: str = ""
+    portainer_password: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -113,6 +140,12 @@ class Settings:
             )
         except ValueError:
             deployment_poll = 5.0
+        try:
+            heartbeat_stale = int(
+                env("WORKER_HEARTBEAT_STALE_SECONDS", "60")
+            )
+        except ValueError:
+            heartbeat_stale = 60
         worker_groups = tuple(
             item.strip()
             for item in env(
@@ -160,6 +193,11 @@ class Settings:
             flowable_password=env("FLOWABLE_PASSWORD", ""),
             flowable_timeout_seconds=flowable_timeout,
             git_webhook_secret=env("GIT_WEBHOOK_SECRET", ""),
+            git_webhook_secret_previous=env("GIT_WEBHOOK_SECRET_PREVIOUS", ""),
+            operations_config_dir=env(
+                "OPERATIONS_CONFIG_DIR", str(DEFAULT_OPERATIONS_CONFIG_DIR)
+            ),
+            worker_heartbeat_stale_seconds=max(5, heartbeat_stale),
             git_provider_timeout_seconds=git_timeout,
             git_github_api_url=env(
                 "GIT_GITHUB_API_URL", "https://api.github.com"
@@ -168,6 +206,15 @@ class Settings:
                 "GIT_GITLAB_API_URL", "https://gitlab.com/api/v4"
             ),
             git_generic_api_url=env("GIT_GENERIC_API_URL", ""),
+            git_forgejo_api_url=env("GIT_FORGEJO_API_URL", ""),
+            git_gitea_api_url=env("GIT_GITEA_API_URL", ""),
+            platform_deployment_api_url=env("PLATFORM_DEPLOYMENT_API_URL", ""),
+            platform_deployment_client_id=env(
+                "PLATFORM_DEPLOYMENT_CLIENT_ID", "svc-control-plane"
+            ),
+            platform_deployment_client_secret=env(
+                "PLATFORM_DEPLOYMENT_CLIENT_SECRET", ""
+            ),
             secret_broker_url=env("SECRET_BROKER_URL", ""),
             unity_catalog_url=env(
                 "UNITY_CATALOG_URL",
@@ -177,6 +224,22 @@ class Settings:
             unity_catalog_token_exchange_url=env(
                 "UNITY_CATALOG_TOKEN_EXCHANGE_URL", ""
             ),
+            kafka_bootstrap_servers=env("KAFKA_BOOTSTRAP_SERVERS", ""),
+            apicurio_registry_url=env("APICURIO_REGISTRY_URL", ""),
+            grafana_url=env("GRAFANA_URL", ""),
+            grafana_token=env("GRAFANA_TOKEN", ""),
+            grafana_username=env("GRAFANA_USERNAME", ""),
+            grafana_password=env("GRAFANA_PASSWORD", ""),
+            metabase_url=env("METABASE_URL", ""),
+            metabase_username=env("METABASE_USERNAME", ""),
+            metabase_password=env("METABASE_PASSWORD", ""),
+            supabase_url=env("SUPABASE_URL", ""),
+            supabase_service_role_key=env("SUPABASE_SERVICE_ROLE_KEY", ""),
+            supabase_anon_key=env("SUPABASE_ANON_KEY", ""),
+            dagster_graphql_url=env("DAGSTER_GRAPHQL_URL", ""),
+            portainer_url=env("PORTAINER_URL", ""),
+            portainer_username=env("PORTAINER_USERNAME", ""),
+            portainer_password=env("PORTAINER_PASSWORD", ""),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(
                 "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"

@@ -34,6 +34,12 @@ const asset = (id: string, kind: AssetDefinition["kind"] = "database", links: As
 });
 
 describe("workspace graph model", () => {
+  it("leaves room between columns for edge labels", () => {
+    const positions = layoutPositions([asset("alpha"), asset("beta"), asset("gamma")]);
+    const xs = Object.values(positions).map((position) => position.x).sort((left, right) => left - right);
+    expect(xs[1] - xs[0]).toBeGreaterThanOrEqual(360);
+  });
+
   it("lays out positions deterministically by sorted asset id", () => {
     const a = asset("zeta");
     const b = asset("alpha");

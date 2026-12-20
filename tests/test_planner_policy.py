@@ -5,13 +5,13 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from control_plane.core.errors import ValidationError
-from control_plane.deployer.planner import (
+from control_plane.delivery.deployer.planner import (
     DeterministicPlanner,
     build_rollback_steps,
     desired_database_state,
     order_assets,
 )
-from control_plane.deployer.policy import DeploymentPolicy
+from control_plane.delivery.deployer.policy import DeploymentPolicy
 from tests.support import valid_asset
 
 
@@ -126,20 +126,46 @@ def test_planner_creates_update_noop_steps_with_deterministic_hash():
     assert changed_plan["planHash"] != plan_three["planHash"]
 
 
-def test_planner_rejects_non_database_asset_kind_for_first_adapter():
+def test_planner_rejects_unsupported_asset_kind_and_supports_mixed_stream_plan():
     planner = DeterministicPlanner()
+    pipeline = asset(
+        "orders-pipeline",
+        config={"orchestrator": "dagster", "job": "orders"},
+    )
+    pipeline["kind"] = "pipeline"
+    with pytest.raises(ValidationError):
+        planner.build_plan(
+            workspace_id="ws-prod",
+            assets=[pipeline],
+            observations={},
+            action="plan",
+        )
     stream = asset(
         "orders-stream",
         config={
             "topic": "orders-events",
             "retention": "7 days",
+            "partitions": 3,
         },
     )
     stream["kind"] = "stream"
-    with pytest.raises(ValidationError):
-        planner.build_plan(
-            workspace_id="ws-prod", assets=[stream], observations={}, action="plan"
-        )
+    stream["name"] = "Orders Stream"
+    stream["contract"] = "CONTRACT-ORDERS-STREAM"
+    mixed = planner.build_plan(
+        workspace_id="ws-prod",
+        assets=[stream, asset("orders-db")],
+        observations={},
+        action="plan",
+    )
+    assert {step["assetId"] for step in mixed["steps"]} == {
+        "orders-db",
+        "orders-stream",
+    }
+    stream_step = next(
+        step for step in mixed["steps"] if step["assetId"] == "orders-stream"
+    )
+    assert stream_step["afterState"]["topic"]["name"] == "orders-events"
+    assert stream_step["afterState"]["schema"]["subject"] == "orders-events-value"
 
 
 def test_rollback_steps_reverse_successful_actions():
@@ -286,3 +312,66 @@ def test_deployment_policy_blocks_trust_failures_and_unapproved_or_self_approved
         now=now,
     )
     assert rollback_stale["allowed"] is True
+
+
+def test_deployment_policy_binds_approval_to_plan_hash_and_supports_plan_phase():
+    now = datetime.now(timezone.utc)
+    policy = DeploymentPolicy()
+    orders = asset("orders-db")
+    good_snapshot = {
+        "observedAt": now.isoformat().replace("+00:00", "Z"),
+        "lastSuccessfulRun": (now - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        "qualityStatus": "passing",
+        "healthStatus": "healthy",
+    }
+    deployment = {
+        "id": "dep-1",
+        "initiator": "deployer-user",
+        "action": "apply",
+        "workspaceId": "ws-prod",
+    }
+    pre_approval = policy.evaluate(
+        deployment=deployment,
+        assets=[orders],
+        snapshots={"orders-db": good_snapshot},
+        approvals=[],
+        action="apply",
+        now=now,
+        require_approval=False,
+    )
+    assert pre_approval["allowed"] is True
+    mismatched = policy.evaluate(
+        deployment=deployment,
+        assets=[orders],
+        snapshots={"orders-db": good_snapshot},
+        approvals=[
+            {
+                "decision": "approved",
+                "approverSubject": "approver-user",
+                "taskId": "task-1",
+                "planHash": "f" * 64,
+            }
+        ],
+        action="apply",
+        now=now,
+        plan_hash="a" * 64,
+    )
+    assert mismatched["allowed"] is False
+    assert any("plan" in reason.lower() for reason in mismatched["reasons"])
+    matched = policy.evaluate(
+        deployment=deployment,
+        assets=[orders],
+        snapshots={"orders-db": good_snapshot},
+        approvals=[
+            {
+                "decision": "approved",
+                "approverSubject": "approver-user",
+                "taskId": "task-1",
+                "planHash": "a" * 64,
+            }
+        ],
+        action="apply",
+        now=now,
+        plan_hash="a" * 64,
+    )
+    assert matched["allowed"] is True

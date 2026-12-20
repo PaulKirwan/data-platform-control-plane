@@ -1,9 +1,9 @@
-# Plan: Data Platform Control Plane — Multi-Product Asset and Deployment Control Plane
+# Plan: Alembic Control Plane — Multi-Product Asset and Deployment Control Plane
 
-**Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
+**Related:** [Architecture overview](../domains/delivery/control-plane/architecture/overview.md) · [Architecture index](../domains/delivery/control-plane/architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; browser login CORS/token backchannel fixed in v0.4.1; Stages 6–8 open)
+**Status:** complete for v1.2.0 (Stages 0–8 delivered in v1.0.0; Phase E Git proposal client and UI-managed promotion delivered under `DP-T-013` / `DEC-CP-026` / `EWP-CONTROL-PLANE-22` while the platform owns the shared deployment engine)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -129,7 +129,7 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 | Git provider (GitHub or similar) with webhook/polling API and branch protection | external platform | required by project deployment contract | for Stage 2/4/5 |
 | Flowable Open Source 8.0.0 (BPMN 2.0; JDK 17+/Spring Boot 4) and PostgreSQL | workflow engine | selected; REST adapter, BPMN definitions and compose config implemented; live container smoke pending | no for substrate; needed for live approval drills |
 | EWP / evidence / execution baseline and conformance gate | governance | done in Stage 0 (`docs/planning/control-plane.*.yaml`, CI conformance gate) | no |
-| Threat model and observability contract | security / operations | done in Stage 0 (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`) | no |
+| Threat model and observability contract | security / operations | done in Stage 0 (`docs/domains/delivery/control-plane/security/threat-model.md`, `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`) | no |
 
 ## 5. Architecture baseline already established
 
@@ -155,7 +155,7 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 - All control-plane containers/components/relationships are `planned` until
   implementation begins; D4 identifies them for tickets and code/test
   annotations.
-- Generated architecture views are under `docs/architecture/`:
+- Generated architecture views are under `docs/domains/delivery/control-plane/architecture/`:
   `index.md`, `L1.*`, `L2.*`, and `L3-{api,canvas,deployer,db}.*` in Mermaid,
   Draw.io, PlantUML, Structurizr and Markdown.
 - Contracts: `contracts/asset.schema.json` (asset definition baseline),
@@ -175,12 +175,12 @@ foundation must make the safe path the default path.
 
 **Changes:**
 
-- D4 project scaffold (initially v2.6, upgraded to v2.9.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
+- D4 project scaffold (initially v2.6, upgraded through v2.11.0 to v2.14.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
 - Baseline contracts (`CONTRACT-CONTROL-PLANE-ASSET`,
   `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
   (`d4.agents.yaml`) and design runtime snapshot (`runtime.yaml`).
-- Threat model and observability/audit contract written (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`).
+- Threat model and observability/audit contract written (`docs/domains/delivery/control-plane/security/threat-model.md`, `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`).
 - EWP / evidence / execution baseline established and D4 assurance/conformance gates active in CI.
 - CI gates for compile drift, ticket freshness, contracts, agent profiles,
   runtime validation and boundary-aware lint.
@@ -399,7 +399,93 @@ governance.
 preview; RBAC UI tests; accessibility checks; no client-side permission bypass;
 audit/telemetry coverage.
 
+### Stage 5.1 — Alembic design system for the canvas UI (complete — CP-T-100)
+
+**Problem:** The canvas UI has a single hand-tuned palette and no theme
+surface, so the Alembic identity (Data → Information → Insight → Action) and
+the three end-user themes from the design-system specification are not
+expressed.
+
+**Changes:**
+
+- Token layer (`src/ui/src/styles/themes.css`) with `optical-prism`,
+  `mission-control` and `architectural-atelier`; theme module and switcher
+  (`CMP-THEME`, `REL-CANVAS-THEME-01`); token-only component styling with the
+  DIKW accent mapping; tabular numerals for metrics; specification fonts.
+- **Verification:** Vitest coverage for the theme module, switcher and the
+  token-only rule; pytest and UI suites green; visual check of every view in
+  the three themes; D4 gates green.
+- Layout hierarchy and DIKW signature components wait for the missing
+  sections of the specification.
+- **Delivered:** `themes.css`, `theme.ts`, `ThemeSwitcher`, `AssetNode`, the
+  token-only `styles.css`, bundled specification fonts, `DEC-CP-015`,
+  `EWP-CONTROL-PLANE-07` and the three-theme visual evidence under
+  `docs/evidence/ui-theme/`.
+
+### Stage 5.2 — DIKW UX redesign (delivered — CP-T-105 to CP-T-110)
+
+**Problem:** The canvas UI has a token layer but a single-page layout: top tabs,
+an always-visible selector panel with inline creation forms, no contextual
+actions and no keyboard navigation. The revised design-system specification
+requires the DIKW layout, the 4-stage rail, one action accent, compact raw
+layers and a command palette.
+
+**Changes (delivered, test-first):**
+
+- P0 token and theme-layer migration to the revised specification; zero-flash
+  theme script; font and status-token decisions (`CP-T-106`).
+- P1 app shell: top bar with breadcrumbs, left nav rail, contextual action
+  rail, context header with the DIKW rail, command palette (`CP-T-107`).
+- P2 Workspace and Catalog views (`CP-T-108`); P3 Deployments, Tasks and
+  Access views (`CP-T-109`); P4 responsive rules, keyboard shortcuts, state
+  polish and AA contrast (`CP-T-110`).
+- **Verification:** design review of `docs/planning/alembic-ux-design.md` and
+  the prototype; per-phase Vitest coverage (128 UI tests); three-theme and
+  three-width visual checks; D4 gates green after every phase.
+- **Delivered:** the guide review, the UX design document and the static
+  prototype with screenshots (`docs/planning/ux-prototype/`); the shell, the
+  five DIKW views, the command palette, dialogs, the bottom sheet and the
+  derived AA foregrounds; `DEC-CP-016`, `DEC-CP-017` and `DEC-CP-018`;
+  `EWP-CONTROL-PLANE-10` to `EWP-CONTROL-PLANE-13`; visual evidence under
+  `docs/evidence/ui-theme/`.
+- **Open:** the design guide's layout and component sections beyond §5 are
+  still unwritten; the layout follows `docs/planning/alembic-ux-design.md`.
+
+
+### Stage 5.3 — Workflow integrity and observability (delivered — CP-T-120)
+
+**Problem:** Deployment approvals currently precede plan generation, so an
+approver cannot review the plan hash/gate they authorize; self-approval is only
+blocked later at apply; tasks lack project/workspace scoping, claim controls and
+completed-history APIs; the shared Docker image healthcheck marks the deployer
+worker unhealthy; UI tests are not run in CI.
+
+**Changes:**
+
+- Generate/persist the deterministic plan and gate result before creating the
+  Flowable approval task; include plan hash, summary and gate result in task
+  variables, workflow-instance metadata and task API; store the approved plan
+  hash; re-plan and verify unchanged state before apply, failing closed on
+  `plan_changed` or mismatched approval.
+- Enforce separation of duties and project/workspace/candidate-profile visibility
+  at task completion; require rationale for approve/reject; add claim/unclaim
+  APIs and audit; update workflow-instance status on decisions and external
+  tasks; expose deployment approvals and workflow-instance history APIs with
+  deployment RBAC.
+- Add migration 0003 for deployment initiator/executed-as kinds and approval
+  plan hash; update OpenAPI 0.5.0 and UI task/deployment views to consume plan
+  binding facts and approvals API.
+- Remove the inherited API healthcheck from the shared image (API/UI keep
+  explicit healthchecks), add Flowable healthcheck where available, and run UI
+  tests/build plus compose config validation in CI.
+
+**Verification / gate:** focused red→green backend/UI tests, PostgreSQL
+migration tests, live Flowable approval/apply/rollback smoke, compose health,
+and D4 assurance/conformance/linter gates.
+
 ### Stage 6 — Additional asset adapters
+
+**Status:** delivered in v0.9.0 — Stage 6.1 stream (`CP-T-121`), Stage 6.2 logging sink (`CP-T-122`), Stage 6.3 report (`CP-T-123`), and Stage 6.4–6.7 web interface, pipeline, component and agent-tool (`CP-T-124`–`127`) adapters delivered with governed plan/apply/rollback, service-principal attribution, audit/telemetry and live reference drills; all eight asset kinds are deployable. Git provider sync/adapters are active from the Stage 2 substrate.
 
 **Problem:** Expand product coverage after the deployment pattern is proven by
 the database adapter.
@@ -427,6 +513,8 @@ permission and audit/telemetry coverage.
 
 ### Stage 7 — Environment abstraction, physical isolation and multi-runtime
 
+**Status:** delivered in v0.10.0 — `CP-T-070`, `EWP-CONTROL-PLANE-20`: logical/physical target registry with capabilities/region/health/quotas/network hooks, smoke validation, workspace pinning, engine capability/health/quota enforcement and explicit cross-workspace link approvals with classification checks; actual K8s namespace/network-policy execution and backup/restore/chaos drills are handled in Stage 8 operational hardening.
+
 **Problem:** Projects eventually need isolation across multiple Kubernetes
 clusters or similar runtimes — not just logical database scoping.
 
@@ -451,6 +539,8 @@ relationships; update diagrams and contracts.
 permission boundary tests, failover/drill evidence, operational runbooks.
 
 ### Stage 8 — Operational hardening and release readiness
+
+**Status:** delivered in v1.0.0 — `CP-T-080`, `EWP-CONTROL-PLANE-21`: readiness probes for PostgreSQL/Flowable/OIDC-JWKS, versioned SLO/alert configuration, worker heartbeats, audited break-glass/rotation/drill operations, dual-secret Git webhook rotation, PostgreSQL backup/restore verification, runbooks and live backup/restore + Flowable outage/recovery drills. Production backup encryption/WORM, Kubernetes namespace/network-policy execution and secret-manager automation remain documented infrastructure follow-ups.
 
 **Problem:** Enterprise readiness requires proof under failure and an
 operable, documented service.
@@ -483,7 +573,7 @@ can double-apply an approved job.
 **Changes:**
 
 - Add service-principal registration/list, workspace deployment history,
-  project teardown and a durable `control_plane.bootstrap` command (migrations,
+  project teardown and a durable `control_plane.core.bootstrap` command (migrations,
   profile sync, bundled BPMN definitions) with server-side RBAC and audit.
 - Wire reference compose: bootstrap, API, deployer, Flowable, PostgreSQL and a
   built React/TypeScript UI service on the shared `data-platform_default`
@@ -585,8 +675,27 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 5 canvas UI acceptance, accessibility and RBAC tests (Vitest 20 passed, tsc/vite production build; OIDC PKCE live login verified).
 - [x] Base working local reference: create project/workspace/assets/service principals, plan, approve/apply, verify UC tables/grants and rollback with namespace cleanup (`CP-T-090`; live `scripts/control-plane-e2e.py` drill).
 - [x] Browser login/API CORS allowlist and OIDC token backchannel (`CP-T-091`): explicit origin allowlist, public API token-exchange backchannel, UI tokenEndpoint support and live PKCE/CORS verification.
-- [ ] Stage 6+ adapters and physical target isolation gates.
-- [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
+- [x] Phase 5.3 workflow integrity (`CP-T-120`) acceptance and evidence: plan-bound approvals, task authorization/claim controls, workflow history APIs, migration 0003, OpenAPI 0.5.0, deployer/Flowable healthchecks and CI UI/compose gates.
+- [x] Stage 6.1 stream adapter (`CP-T-121`): Kafka topic + Apicurio schema plan/apply/rollback, multi-adapter engine dispatch, OpenAPI 0.6.0 and live stream drill.
+- [x] Stage 6.2 logging sink adapter (`CP-T-122`): `platform.<signal>` telemetry topic retention/cleanup + governed Grafana dashboard plan/apply/update/rollback, OpenAPI 0.7.0 and live logging drill.
+- [x] Stage 6.3 report adapter (`CP-T-123`): Grafana dashboard/Metabase question plan/apply/update/rollback, OpenAPI 0.8.0 and live report drill.
+- [x] Stage 6.4–6.7 web interface, pipeline, component and agent-tool adapters (`CP-T-124`–`127`): Supabase Storage manifests, Dagster validation, Portainer containers and live drill (OpenAPI 0.9.0).
+- [x] Stage 7 deployment targets, isolation hooks and cross-workspace approvals (`CP-T-070`): OpenAPI 0.10.0, migration 0004 and live target/cross-workspace drill.
+- [x] Stage 8 operational hardening (`CP-T-080`) and final v1.0.0 release readiness: OpenAPI 1.0.0, migration 0005, live operations/backup/restore/chaos drill and release evidence bundle.
+- [x] Docs, diagrams, tickets and evidence regenerated and committed per stage; final release bundle generated for v1.0.0.
+
+### Phase E — Git proposal client and UI-managed promotion (delivered, v1.1.0)
+
+**Traceability:** `DP-T-013`, `DEC-CP-026`, `EWP-CONTROL-PLANE-22`.
+
+- Project repository binding and `git-managed`/`ui-managed` delivery modes;
+  Forgejo/Gitea provider support with real branch/commit/PR operations and
+  base-commit concurrency checks.
+- Proposal API/UI ("Save and propose change") with PR link, commit SHA,
+  pipeline status and manifest drift display.
+- Immutable project versions and UI-managed promotion (`develop` -> `uat` ->
+  `production`) with diff, separation-of-duties approval and rollback through
+  the platform Deployment API only; git-managed projects reject UI promotion.
 
 ## 11. Risks and mitigations
 
@@ -611,7 +720,10 @@ relationship, external and person; filter by stage when filing.
 
 ## 12. Stage 0 checklist and next actions
 
-- [x] D4 tooling scaffolded and upgraded to v2.9.0 and vendored in repo.
+- [x] D4 tooling scaffolded and upgraded to v2.14.0 and vendored in repo.
+- [x] Product display names renamed to Alembic (traceability IDs, repository names and
+      infrastructure identifiers unchanged) and the D4 v2.11 anatomy candidate adopted
+      as the project theme (`themes/anatomy.yaml`).
 - [x] Own `SYS-CONTROL-PLANE` sidecar with planned containers/components/
       externals/persons/relationships and render targets.
 - [x] Generated architecture views (Mermaid/Draw.io/PlantUML/Structurizr/
@@ -629,3 +741,26 @@ relationship, external and person; filter by stage when filing.
 - [x] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`
       CI gate.
 - [x] Stage 0 design review recorded; Stage 1 and Stage 2 substrate delivered.
+
+## 8. Domain-aligned package and documentation layout (delivered, v1.2.0)
+
+- Execute `CP-T-141` under `DEC-CP-027` / `EWP-CONTROL-PLANE-23`: organize
+  `src/control_plane/` into bounded-context packages and move hand-written docs to
+  `docs/domains/delivery/control-plane/` while keeping D4 planning/evidence paths
+  and deterministic architecture outputs stable.
+- Publish the control-plane architecture and selected docs into the data-platform
+  documentation site through the checked-in snapshot and drift check.
+
+### Verification gates
+
+- [x] Backend pytest (207 passed with PostgreSQL 16.9), UI Vitest (135 passed)/build and Compose config updated for new imports.
+- [x] D4 doctor/compile/tickets/contracts/EWP/evidence/execution/linter green; docs links and central snapshot sync check pass.
+- [x] Docs links and central snapshot sync check pass; evidence refreshed (`EVD-CONTROL-PLANE-40`, `EVD-CONTROL-PLANE-41`).
+
+## 9. D4 v2.14.0 tooling adoption (delivered)
+
+- Execute `CP-T-143`: refresh vendored tools/schema/skills/harnesses to D4
+  v2.14.0, adopt the v2.12+ anatomy candidate tokens (`auto_node_height`,
+  `display_width`, monochrome tints) and v2.13/v2.14 shared label metrics,
+  regenerate architecture artifacts/SVGs/tickets, and keep D4/assurance/
+  conformance plus backend/UI/compose gates green.

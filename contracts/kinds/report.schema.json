@@ -48,6 +48,12 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 200
+            },
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000,
+              "description": "Native semantic query for Metabase saved questions (required when format=question)."
             }
           }
         }

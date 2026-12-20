@@ -144,3 +144,191 @@ def _merge(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
         else:
             result[key] = copy.deepcopy(value)
     return result
+
+def valid_stream_asset(
+    *,
+    asset_id: str = "orders-stream",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Stream",
+            "description": "Governed orders stream asset",
+            "kind": "stream",
+            "contract": "CONTRACT-ORDERS-STREAM",
+            "configuration": {
+                "topic": "orders-events",
+                "retention": "7 days",
+                "partitions": 6,
+                "cleanupPolicy": "delete",
+                "schemaSubject": "orders-events-value",
+                "schemaCompatibility": "BACKWARD",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+def valid_logging_asset(
+    *,
+    asset_id: str = "orders-logging",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Logging",
+            "description": "Governed orders logging asset",
+            "kind": "logging",
+            "contract": "CONTRACT-ORDERS-LOGGING",
+            "configuration": {
+                "dataset": "platform.audit",
+                "retention": "30 days",
+                "redactionPolicy": "standard",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+def valid_report_asset(
+    *,
+    asset_id: str = "orders-report",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Report",
+            "description": "Governed orders report asset",
+            "kind": "report",
+            "contract": "CONTRACT-ORDERS-REPORT",
+            "configuration": {
+                "semanticModel": "orders",
+                "refreshSchedule": "0 6 * * *",
+                "format": "dashboard",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+def valid_web_interface_asset(
+    *,
+    asset_id: str = "orders-web-interface",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Web Interface",
+            "description": "Governed orders web interface asset",
+            "kind": "web_interface",
+            "contract": "CONTRACT-ORDERS-WEB-INTERFACE",
+            "configuration": {
+                "route": "/orders",
+                "authProfile": "oidc-pkce",
+                "framework": "static-esm",
+                "sourcePath": "web/orders",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+
+def valid_pipeline_asset(
+    *,
+    asset_id: str = "orders-pipeline",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Pipeline",
+            "description": "Governed orders pipeline asset",
+            "kind": "pipeline",
+            "contract": "CONTRACT-ORDERS-PIPELINE",
+            "configuration": {
+                "orchestrator": "dagster",
+                "job": "reconcile_job",
+                "schedule": "0 6 * * *",
+                "engine": "spark",
+                "inputs": ["platform.bronze.trips"],
+                "outputs": ["platform.gold.trips"],
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+
+def valid_component_asset(
+    *,
+    asset_id: str = "orders-component",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Component",
+            "description": "Governed orders component asset",
+            "kind": "component",
+            "contract": "CONTRACT-ORDERS-COMPONENT",
+            "configuration": {
+                "runtime": "container",
+                "image": "alpine:3.20",
+                "entrypoint": "sh -c 'sleep 300'",
+                "replicas": 2,
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset
+
+
+def valid_agent_tool_asset(
+    *,
+    asset_id: str = "orders-agent-tool",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Agent Tool",
+            "description": "Governed orders agent tool asset",
+            "kind": "agent_tool",
+            "contract": "CONTRACT-ORDERS-AGENT-TOOL",
+            "configuration": {
+                "toolName": "orders-query",
+                "readOnly": True,
+                "maxRows": 1000,
+                "timeoutSeconds": 30,
+                "allowedTables": ["platform.kappa.trips", "platform.gold.trips"],
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset

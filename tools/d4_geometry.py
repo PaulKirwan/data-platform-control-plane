@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+from d4_model import (  # noqa: E402
+    estimate_label_height,
+    label_char_width,
+)
 
 Point = Tuple[float, float]
 
@@ -264,17 +270,25 @@ def _path_midpoint(points: Sequence[Point]) -> Point:
 
 def canvas_size(path: str | Path) -> Tuple[float, float]:
     """Bounding size of every vertex, waypoint, and edge label in a
-    Draw.io file (v2.7 includes edge-label boxes for published bounds)."""
+    Draw.io file (v2.7 includes edge-label boxes; v2.10 includes negative
+    extents via min as well as max so it tracks the published bounds)."""
     vertices, edges = parse_drawio(path)
-    max_x = 0.0
-    max_y = 0.0
+    min_x = min_y = float("inf")
+    max_x = max_y = float("-inf")
+
+    def extend(x: float, y: float) -> None:
+        nonlocal min_x, min_y, max_x, max_y
+        min_x = min(min_x, x)
+        min_y = min(min_y, y)
+        max_x = max(max_x, x)
+        max_y = max(max_y, y)
+
     for vertex in vertices.values():
-        max_x = max(max_x, vertex.box.right)
-        max_y = max(max_y, vertex.box.bottom)
+        extend(vertex.box.x, vertex.box.y)
+        extend(vertex.box.right, vertex.box.bottom)
     for edge in edges:
         for x, y in edge.points:
-            max_x = max(max_x, x)
-            max_y = max(max_y, y)
+            extend(x, y)
         # Edge labels can extend past the routed path; include their
         # estimated boxes so geometry-based bounds track published bounds.
         lines = _plain_text(edge.label or edge.value)
@@ -291,14 +305,63 @@ def canvas_size(path: str | Path) -> Tuple[float, float]:
                         (source.box.cy + target.box.cy) / 2)
         width = max(len(line) for line in lines) * 6.5
         height = len(lines) * 16.0
-        max_x = max(max_x, midpoint[0] + edge.label_offset[0] + width / 2)
-        max_y = max(max_y, midpoint[1] + edge.label_offset[1] + height / 2)
-    return max_x, max_y
+        cx = midpoint[0] + edge.label_offset[0]
+        cy = midpoint[1] + edge.label_offset[1]
+        extend(cx - width / 2, cy - height / 2)
+        extend(cx + width / 2, cy + height / 2)
+    if min_x == float("inf"):
+        return 0.0, 0.0
+    return max_x - min_x, max_y - min_y
+
+
+def _endpoint_text_band(vertex: Vertex, scale: float) -> Optional[Box]:
+    """Estimated text area inside an endpoint node's box (v2.9.1).
+
+    D4-L061 skips an edge's own endpoints for whole-box overlap because a
+    label may touch the border next to its port; but a label covering the
+    endpoint's text (the node's HTML label) hides the very node it points
+    at. The band is horizontally inset 4 px and vertically centred, sized
+    by the node's estimated label lines.
+    """
+    lines = _plain_text(vertex.value)
+    if not lines:
+        return None
+    height = max(1.0, len(lines) * 16.0 * scale)
+    height = min(height, max(1.0, vertex.box.height - 8.0))
+    width = max(1.0, vertex.box.width - 8.0)
+    return Box(vertex.box.x + 4.0,
+               vertex.box.cy - height / 2.0,
+               width, height)
+
+
+_FONT_SIZE_RE = re.compile(r"font-size:\s*([0-9.]+)px")
+_MONO_RE = re.compile(r"font-family\s*:\s*[^;\"']*monospace",
+                      re.IGNORECASE)
+
+
+def _value_lines_with_sizes(value: str,
+                            default_size: float
+                            ) -> List[Tuple[str, float, bool]]:
+    """Plain label lines as ``(text, font_size_px, monospace)`` (v2.14).
+
+    Anatomy-theme labels carry inline ``font-size:NNpx`` spans and ID lines
+    also carry ``font-family:monospace``; lines without one use
+    ``default_size`` (the theme body size) and the sans-serif face.
+    """
+    lines: List[Tuple[str, float, bool]] = []
+    for raw in BR_RE.split(value or ""):
+        match = _FONT_SIZE_RE.search(raw)
+        size = float(match.group(1)) if match else default_size
+        mono = bool(_MONO_RE.search(raw))
+        for text in _plain_text(raw):
+            lines.append((text, size, mono))
+    return lines
 
 
 def geometry_findings(path: str | Path,
                       max_label_chars: int = 36,
-                      body_size: float = 12.0
+                      body_size: float = 12.0,
+                      label_padding: float = 8.0
                       ) -> List[Tuple[str, str, str]]:
     """Return (code, severity, message) readability findings."""
     vertices, edges = parse_drawio(path)
@@ -311,16 +374,41 @@ def geometry_findings(path: str | Path,
     for vertex in vertices.values():
         if vertex.is_container:
             continue
-        lines = _plain_text(vertex.value)
-        if not lines:
+        sized = _value_lines_with_sizes(vertex.value, body_size)
+        if not sized:
             continue
-        widest = max((len(word) for line in lines for word in line.split()),
-                      default=0)
-        if widest * char_width > vertex.box.width - 16:
+        # v2.14: width check uses each line's rendered font size and face
+        # (0.6 em monospace for anatomy ID lines, sans otherwise), the
+        # theme's label padding, and reports the width the label needs.
+        inner = 2.0 * max(0.0, float(label_padding))
+        worst_width = 0.0
+        widest = 0
+        for text, size, monospace in sized:
+            cw = label_char_width(size, monospace)
+            words = text.split()
+            word_max = max((len(word) for word in words), default=0)
+            width = word_max * cw
+            if width > worst_width:
+                worst_width = width
+                widest = word_max
+        if worst_width > vertex.box.width - inner:
+            needed_px = int(math.ceil(worst_width + inner))
             findings.append((
                 "D4-L058", "warning",
                 f"{vertex.id}: label is wider than its box "
-                f"({widest} chars vs {int(vertex.box.width)} px)",
+                f"({widest} chars need ≥ {needed_px} px vs "
+                f"{int(vertex.box.width)} px)",
+            ))
+        # v2.10/v2.13: vertical fit — the shared wrap estimate used by the
+        # layout's auto_node_height (identical text, sizes, faces, padding).
+        available = max(1.0, vertex.box.width - inner)
+        wrapped, needed = estimate_label_height(sized, available)
+        if needed > vertex.box.height:
+            findings.append((
+                "D4-L058", "warning",
+                f"{vertex.id}: label wraps taller than its box "
+                f"({wrapped} lines ≈ {needed:.0f} px vs "
+                f"{int(vertex.box.height)} px box)",
             ))
 
     label_boxes: List[Tuple[str, Box]] = []
@@ -370,6 +458,23 @@ def geometry_findings(path: str | Path,
                     findings.append((
                         "D4-L061", "error",
                         f"{edge.id}: label overlaps {vertex.id}",
+                    ))
+                    break
+            # v2.9.1: an edge label must not cover its own endpoint's text
+            # band either (review 054 — previously invisible to the gate).
+            for endpoint_id in (edge.source, edge.target):
+                endpoint = vertices.get(endpoint_id)
+                if endpoint is None or endpoint.is_container:
+                    continue
+                band = _endpoint_text_band(endpoint, scale)
+                if band is None:
+                    continue
+                if (label_box.x < band.right and band.x < label_box.right
+                        and label_box.y < band.bottom
+                        and band.y < label_box.bottom):
+                    findings.append((
+                        "D4-L061", "error",
+                        f"{edge.id}: label overlaps {endpoint_id} text",
                     ))
                     break
 

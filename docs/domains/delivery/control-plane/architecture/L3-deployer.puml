@@ -1,0 +1,64 @@
+' d4-generated: model-sha256=b9dee03c0d186f10e3aa07b3ea68326176c3efa78800ce0467c9db8aacfe2558 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=83cf27e0cdbe0914257c1d01b34717b728d395bf0d9da9314b069f7213da3aba schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=plantuml generator=d4-compiler/2.14.0 display-width=688
+@startuml
+!include <C4/C4_Component>
+
+AddElementTag("d4_system", $bgColor="#FFFFFF", $borderColor="#64748B", $fontColor="#0F172A")
+AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#2563EB", $fontColor="#0F172A")
+AddElementTag("d4_db", $bgColor="#C7D2FE", $borderColor="#4F46E5", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FFE4E6", $borderColor="#DB2777", $fontColor="#0F172A", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#99F6E4", $borderColor="#0D9488", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#BAE6FD", $borderColor="#0284C7", $fontColor="#0F172A")
+AddElementTag("d4_ext", $bgColor="#CBD5E1", $borderColor="#64748B", $fontColor="#334155")
+AddElementTag("d4_person_internal", $bgColor="#EDE9FE", $borderColor="#60A5FA", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FDE68A", $borderColor="#F59E0B", $fontColor="#78350F")
+AddElementTag("d4_deprecated", $bgColor="#E8EEF6", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
+AddRelTag("async", $lineStyle=DashedLine())
+AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=2)
+AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=DashedLine())
+skinparam defaultFontName Inter
+skinparam ArrowFontName Inter
+skinparam defaultFontSize 12
+skinparam backgroundColor #F1F5F9
+hide stereotype
+
+Container_Boundary(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine", $tags="d4_system") {
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]\n**Agent Tool Adapter (Supabase Storage)**\n//Component: module; Python 3.12, Supabase Storage REST//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]\n**Apply and Rollback Executor**\n//Component: module; Python 3.12//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]\n**Component Adapter (Portainer / Docker)**\n//Component: module; Python 3.12, Portainer API, Docker Engine API//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]\n**Database Adapter (Unity Catalog / Iceberg)**\n//Component: module; Python 3.12, Unity Catalog REST, Iceberg REST//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]\n**Durable Deployment Job Worker**\n//Component: job; Python 3.12, PostgreSQL//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER]\n**Logging Sink Adapter (OTel / Grafana)**\n//Component: module; Python 3.12, Kafka Admin Protocol, Grafana HTTP API//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]\n**Pipeline Adapter (Supabase Storage / Dagster)**\n//Component: module; Python 3.12, Supabase Storage REST, Dagster GraphQL//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]\n**Deterministic Plan Engine**\n//Component: module; Python 3.12//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER]\n**Report Adapter (Grafana / Metabase)**\n//Component: module; Python 3.12, Grafana HTTP API, Metabase HTTP API//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]\n**Product Service Principal Broker**\n//Component: module; Python 3.12, OAuth 2.0//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]\n**Stream Adapter (Kafka / Apicurio)**\n//Component: module; Python 3.12, Kafka Admin Protocol, Apicurio Registry REST//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]\n**Web Interface Adapter (Supabase Storage)**\n//Component: module; Python 3.12, Supabase Storage REST//", "", $tags="d4_component")
+}
+System_Ext(EXT_DATA_PLATFORM, "[EXT-DATA-PLATFORM]\n**Alembic**\n//External System//\n🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka", "", $tags="d4_ext")
+System_Ext(EXT_IDP, "[EXT-IDP]\n**Platform OIDC Identity Provider**\n//External System//\n🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials", "", $tags="d4_ext")
+Container(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane Metadata Store**\n//Container: database; PostgreSQL 16, SQL migrations//\n🏷️ Standards: PostgreSQL 16, ACID", "", $tags="d4_db")
+
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-09]\n🔒 Plan and apply read-only agent\ntool contracts in platform storage…", "Supabase Storage REST / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER, "[REL-DEPLOYER-DEPLOYER-10]\nInvoke agent tool adapter for\napproved agent tool asset operation…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER, "[REL-DEPLOYER-DEPLOYER-09]\nInvoke component adapter for\napproved component asset operations…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, "[REL-DEPLOYER-DEPLOYER-03]\nInvoke database adapter for approved\ndatabase asset operations (In-proc…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, "[REL-DEPLOYER-DEPLOYER-05]\nInvoke logging sink adapter for\napproved logging asset operations…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER, "[REL-DEPLOYER-DEPLOYER-08]\nInvoke pipeline adapter for approved\npipeline asset operations (In-proc…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-02]\nConsume approved deterministic plan\nand record rollback checkpoint (In-…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, "[REL-DEPLOYER-DEPLOYER-06]\nInvoke report adapter for approved\nreport asset operations (In-process)", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[REL-DEPLOYER-DEPLOYER-04]\nInvoke stream adapter for approved\nstream asset operations (In-process)", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER, "[REL-DEPLOYER-DEPLOYER-07]\nInvoke web interface adapter for\napproved web asset operations…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-08]\n🔒 Plan and apply component assets as\ncontainers through Portainer Docke…", "Portainer API / Docker Engine API / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-01]\n🔒 Plan and apply database assets\nthrough Unity Catalog and Iceberg…", "HTTPS / JSON", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-01]\nClaim deployment jobs and persist\nprogress (PostgreSQL wire protocol…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-01]\nDispatch queued deployment job to\ndeterministic planner (In-process)", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-04]\n🔒 Plan and apply logging sinks\nthrough telemetry Kafka topics and…", "Kafka Admin Protocol / Grafana HTTP API / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-07]\n🔒 Plan and apply pipeline manifests\nin platform storage and validate Da…", "Supabase Storage REST / Dagster GraphQL / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-02]\nRead desired and observed state and\nwrite deterministic plans (PostgreS…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-05]\n🔒 Plan and apply report assets as\ngoverned Grafana dashboards and…", "Grafana HTTP API / Metabase HTTP API / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, EXT_IDP, "[REL-DEPLOYER-IDP-01]\n🔒 Obtain product service-principal\ntokens and validate scopes (OAuth…", "OAuth 2.0 client credentials / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-03]\n🔒 Plan and apply stream assets\nthrough Kafka and Apicurio Registry…", "Kafka Admin Protocol / Apicurio Registry REST / HTTP", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-06]\n🔒 Plan and apply web interface\nassets as Supabase Storage buckets…", "Supabase Storage REST / HTTPS", $tags="cross_boundary")
+@enduml

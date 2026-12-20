@@ -244,7 +244,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Validate or list D4 governance policies (v2.0)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-policy/2.9.0")
+                        version="d4-policy/2.14.0")
     sub = parser.add_subparsers(dest="command")
     validate = sub.add_parser("validate", help="validate a d4.policy.yaml")
     validate.add_argument("--policy", required=True)

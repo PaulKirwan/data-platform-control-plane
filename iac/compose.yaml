@@ -1,4 +1,4 @@
-# Reference local compose stack for the Data Platform Control Plane.
+# Reference local compose stack for the Alembic Control Plane.
 #
 # Starts PostgreSQL, Flowable OSS 8.0.0, the control-plane API/deployer, a
 # one-shot bootstrap (migrations + profile sync + bundled BPMN definitions)
@@ -49,6 +49,12 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${FLOWABLE_PORT:-18088}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -S -O /dev/null http://127.0.0.1:8080/flowable-rest/service/management/engine 2>&1 | grep -q 'HTTP/1.1'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     restart: unless-stopped
 
   bootstrap:
@@ -57,7 +63,7 @@ services:
     # ArchID = "SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA"
     build:
       context: ..
-    command: ["python3", "-m", "control_plane.bootstrap"]
+    command: ["python3", "-m", "control_plane.core.bootstrap"]
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-bootstrap"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
@@ -106,6 +112,16 @@ services:
       FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
       FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
       GIT_WEBHOOK_SECRET: "${GIT_WEBHOOK_SECRET:-change-me-git-webhook-secret}"
+      GIT_WEBHOOK_SECRET_PREVIOUS: "${GIT_WEBHOOK_SECRET_PREVIOUS:-}"
+      GIT_FORGEJO_API_URL: "${GIT_FORGEJO_API_URL:-http://forgejo:3000/api/v1}"
+      GIT_GITEA_API_URL: "${GIT_GITEA_API_URL:-http://forgejo:3000/api/v1}"
+      GIT_FORGEJO_TOKEN: "${GIT_FORGEJO_TOKEN:-}"
+      PLATFORM_DEPLOYMENT_API_URL: "${PLATFORM_DEPLOYMENT_API_URL:-http://deployment-api:8206}"
+      PLATFORM_DEPLOYMENT_CLIENT_ID: "svc-control-plane"
+      PLATFORM_DEPLOYMENT_CLIENT_SECRET: "${DEX_CONTROL_PLANE_SERVICE_CLIENT_SECRET:-change-me-svc-control-plane}"
+      PORTAINER_URL: "${PORTAINER_URL:-http://portainer:9000}"
+      PORTAINER_USERNAME: "${PORTAINER_USERNAME:-admin}"
+      PORTAINER_PASSWORD: "${PORTAINER_PASSWORD:-Portainer-12}"
       OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}"
     depends_on:
       postgres:
@@ -135,7 +151,7 @@ services:
     # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER"
     build:
       context: ..
-    command: ["python3", "-m", "control_plane.deployer.worker"]
+    command: ["python3", "-m", "control_plane.delivery.deployer.worker"]
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-deployer"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
@@ -144,6 +160,22 @@ services:
       UNITY_CATALOG_URL: "${UNITY_CATALOG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog}"
       UNITY_CATALOG_ICEBERG_URL: "${UNITY_CATALOG_ICEBERG_URL:-http://unitycatalog:8080/api/2.1/unity-catalog/iceberg}"
       UNITY_CATALOG_TOKEN_EXCHANGE_URL: "${UNITY_CATALOG_TOKEN_EXCHANGE_URL:-http://unitycatalog:8080/api/1.0/unity-control/auth/tokens}"
+      KAFKA_BOOTSTRAP_SERVERS: "${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}"
+      APICURIO_REGISTRY_URL: "${APICURIO_REGISTRY_URL:-http://registry:8080}"
+      GRAFANA_URL: "${GRAFANA_URL:-http://grafana:3000}"
+      GRAFANA_TOKEN: "${GRAFANA_TOKEN:-}"
+      GRAFANA_USERNAME: "${GRAFANA_USERNAME:-admin}"
+      GRAFANA_PASSWORD: "${GRAFANA_PASSWORD:-change-me-grafana}"
+      METABASE_URL: "${METABASE_URL:-http://metabase:3000}"
+      METABASE_USERNAME: "${METABASE_USERNAME:-admin@data-platform.local}"
+      METABASE_PASSWORD: "${METABASE_PASSWORD:-DataPlatform!2026}"
+      SUPABASE_URL: "${SUPABASE_URL:-http://supabase-gateway:8000}"
+      SUPABASE_SERVICE_ROLE_KEY: "${SUPABASE_SERVICE_ROLE_KEY:-}"
+      SUPABASE_ANON_KEY: "${SUPABASE_ANON_KEY:-}"
+      DAGSTER_GRAPHQL_URL: "${DAGSTER_GRAPHQL_URL:-http://dagster:3000/graphql}"
+      PORTAINER_URL: "${PORTAINER_URL:-http://portainer:9000}"
+      PORTAINER_USERNAME: "${PORTAINER_USERNAME:-admin}"
+      PORTAINER_PASSWORD: "${PORTAINER_PASSWORD:-Portainer-12}"
       SECRET_BROKER_URL: "${SECRET_BROKER_URL:-}"
       CONTROL_PLANE_SP_PRODUCT_ORDERS_DEPLOY_CLIENT_ID: "product-orders-deploy"
       CONTROL_PLANE_SP_PRODUCT_ORDERS_DEPLOY_CLIENT_SECRET: "${DEX_PRODUCT_ORDERS_DEPLOY_CLIENT_SECRET:-change-me-product-orders-deploy}"
@@ -190,6 +222,11 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${CONTROL_PLANE_UI_PORT:-8101}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 networks:

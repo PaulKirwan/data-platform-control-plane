@@ -4,7 +4,10 @@ __pycache__/
 .venv/
 .obsidian/
 *.png
+!docs/alembic-logo.png
+!src/ui/public/alembic-logo.png
 *.svg
+!docs/domains/delivery/control-plane/architecture/*.svg
 .env
 .env.*
 !.env.example

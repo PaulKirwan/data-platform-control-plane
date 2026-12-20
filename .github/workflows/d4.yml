@@ -37,6 +37,12 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5"
+      - name: Set up Node for the UI
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/ui/package-lock.json
       - name: D4 preflight and policy
         run: |
           python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
@@ -102,6 +108,13 @@ jobs:
           python3 tools/d4.py conformance --policy d4.policy.yaml \
             --assurance build/d4/assure.json \
             --out build/d4/conformance.json --json >/dev/null
+      - name: Run control-plane UI tests and build
+        run: |
+          npm ci --prefix src/ui --no-audit --no-fund
+          npm test --prefix src/ui
+          npm run build --prefix src/ui
+      - name: Validate control-plane compose configuration
+        run: docker compose -f iac/compose.yaml config -q
       - name: Run control-plane tests
         run: |
           pip install -r requirements-dev.txt

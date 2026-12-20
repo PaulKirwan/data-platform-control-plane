@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/PaulKirwan/d4-docs/main/schema/d4-arch.schema.json",
   "title": "D4 sidecar (schema_version 1.0)",
-  "description": "JSON Schema for D4 .arch.yaml sidecars per specification.md v2.9.0 §2. Cross-field rules (unique IDs across the lint run, resolvable endpoints, no self-edges, status applicability, same-sidecar relationships, unique render_targets.output) are enforced by the compiler and linter.",
+  "description": "JSON Schema for D4 .arch.yaml sidecars per specification.md v2.14.0 §2. Cross-field rules (unique IDs across the lint run, resolvable endpoints, no self-edges, status applicability, same-sidecar relationships, unique render_targets.output) are enforced by the compiler and linter.",
   "type": "object",
   "required": ["schema_version", "system"],
   "additionalProperties": false,

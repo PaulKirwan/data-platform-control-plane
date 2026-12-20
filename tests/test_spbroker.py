@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError
-from control_plane.deployer.spbroker import HttpServicePrincipalBroker
+from control_plane.delivery.deployer.spbroker import HttpServicePrincipalBroker
 
 
 def test_service_principal_broker_obtains_client_credentials_token(monkeypatch):

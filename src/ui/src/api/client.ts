@@ -3,15 +3,20 @@
 import type {
   AssetDefinition,
   AuditEvent,
+  DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
+  GitProposal,
   PermissionSummary,
+  ProjectPromotion,
+  ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
   TrustSnapshot,
   WorkspaceSummary,
   TrustSnapshotCreate,
+  WorkflowInstance,
   WorkflowTask,
 } from "../types";
 
@@ -116,6 +121,86 @@ export function createApiClient(config: ApiClientConfig = {}) {
   return {
     getPermissions: () => request<PermissionSummary>("GET", "/api/v1/me/permissions"),
     listProjects: () => request<ProjectSummary[]>("GET", "/api/v1/projects"),
+    getProject: (projectId: string) =>
+      request<ProjectSummary>("GET", `/api/v1/projects/${encodeURIComponent(projectId)}`),
+    bindProjectRepository: (
+      projectId: string,
+      body: {
+        provider: string;
+        repository: string;
+        manifestPath: string;
+        defaultBranch?: string;
+        credentialsRef?: string;
+        deliveryMode?: "git-managed" | "ui-managed";
+      },
+    ) =>
+      request<ProjectSummary>(
+        "PUT",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/repository`,
+        { body },
+      ),
+    listProposals: (projectId: string) =>
+      request<GitProposal[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals`,
+      ),
+    createProposal: (
+      projectId: string,
+      body: { title: string; body?: string; branch?: string; base?: string; baseCommitSha?: string },
+    ) =>
+      request<GitProposal>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals`,
+        { body },
+      ),
+    getProposal: (projectId: string, proposalId: string) =>
+      request<GitProposal>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals/${encodeURIComponent(proposalId)}`,
+      ),
+    listVersions: (projectId: string) =>
+      request<ProjectVersion[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/versions`,
+      ),
+    createVersion: (projectId: string, body: { sourceEnvironment?: string; rationale?: string }) =>
+      request<ProjectVersion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/versions`,
+        { body },
+      ),
+    listPromotions: (projectId: string) =>
+      request<ProjectPromotion[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions`,
+      ),
+    requestPromotion: (
+      projectId: string,
+      body: {
+        version?: string;
+        environment: "develop" | "uat" | "production";
+        sourceEnvironment?: string;
+        action: "apply" | "rollback";
+        rationale: string;
+      },
+    ) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions`,
+        { body },
+      ),
+    approvePromotion: (projectId: string, promotionId: string, rationale: string) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions/${encodeURIComponent(promotionId)}/approve`,
+        { body: { rationale } },
+      ),
+    rejectPromotion: (projectId: string, promotionId: string, rationale: string) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions/${encodeURIComponent(promotionId)}/reject`,
+        { body: { rationale } },
+      ),
     createProject: (body: { name: string; owner: string; projectProfile: string; description?: string }) =>
       request<ProjectSummary>("POST", "/api/v1/projects", { body }),
     deleteProject: (projectId: string) =>
@@ -176,12 +261,36 @@ export function createApiClient(config: ApiClientConfig = {}) {
       request<DeploymentRecord>("GET", `/api/v1/deployments/${encodeURIComponent(deploymentId)}`),
     getDeploymentPlan: (deploymentId: string) =>
       request<DeploymentPlan>("GET", `/api/v1/deployments/${encodeURIComponent(deploymentId)}/plan`),
+    listDeploymentApprovals: (deploymentId: string) =>
+      request<DeploymentApproval[]>(
+        "GET",
+        `/api/v1/deployments/${encodeURIComponent(deploymentId)}/approvals`,
+      ),
+    listWorkflowInstances: (deploymentId?: string, limit?: number) =>
+      request<WorkflowInstance[]>("GET", "/api/v1/workflows/instances", {
+        query: { deploymentId, limit },
+      }),
+    getWorkflowInstance: (processInstanceId: string) =>
+      request<WorkflowInstance>(
+        "GET",
+        `/api/v1/workflows/instances/${encodeURIComponent(processInstanceId)}`,
+      ),
     listWorkflowTasks: (status?: "open" | "claimed" | "completed") =>
       request<WorkflowTask[]>("GET", "/api/v1/workflows/tasks", { query: { status } }),
     completeWorkflowTask: (
       taskId: string,
       body: { decision: "approve" | "reject"; rationale?: string; variables?: Record<string, unknown> },
     ) => request<WorkflowTask>("POST", `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/complete`, { body }),
+    claimWorkflowTask: (taskId: string) =>
+      request<WorkflowTask>(
+        "POST",
+        `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/claim`,
+      ),
+    unclaimWorkflowTask: (taskId: string) =>
+      request<WorkflowTask>(
+        "POST",
+        `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/unclaim`,
+      ),
     recordTrustSnapshot: (body: TrustSnapshotCreate) =>
       request<TrustSnapshot>("POST", "/api/v1/trust/snapshots", { body }),
     listAuditEvents: (limit = 50) =>

@@ -52,7 +52,7 @@ relationships:
 | L1 | System Context (no `CNT-*`/`CMP-*` IDs) | `docs/architecture-L1.{{mmd|drawio|puml|dsl|md}}` | [ ] |
 | L2 | Container View (no `CMP-*` IDs) | `docs/architecture-L2.{{mmd|drawio|puml|dsl|md}}` | [ ] |
 | L3 | Component View — `focus: {{CNT-ID}}` (required for L3) | `docs/architecture-L3-{{cnt}}.{{mmd|drawio|puml|dsl|md}}` | [ ] |
-| Index | Architecture landing page | `docs/architecture/README.md` | [ ] |
+| Index | Architecture landing page | `docs/domains/delivery/control-plane/architecture/README.md` | [ ] |
 
 Every artifact begins with the v1.0 provenance header (§4.6):
 

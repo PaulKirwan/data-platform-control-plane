@@ -7,11 +7,11 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError
-from control_plane.deployer.adapters.database import UnityCatalogAdapter
-from control_plane.deployer.engine import DeploymentEngine
-from control_plane.deployer.planner import DeterministicPlanner
-from control_plane.deployer.policy import DeploymentPolicy
-from control_plane.deployer.spbroker import ServicePrincipalToken
+from control_plane.delivery.deployer.adapters.database import UnityCatalogAdapter
+from control_plane.delivery.deployer.engine import DeploymentEngine
+from control_plane.delivery.deployer.planner import DeterministicPlanner
+from control_plane.delivery.deployer.policy import DeploymentPolicy
+from control_plane.delivery.deployer.spbroker import ServicePrincipalToken
 from control_plane.identity.oidc import Principal
 from control_plane.observability.audit import AuditRecorder, MemoryAuditStore
 from control_plane.observability.telemetry import OTLPEmitter
@@ -50,7 +50,17 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None):
+def make_engine(
+    repo,
+    *,
+    fake_uc=None,
+    broker=None,
+    audit_store=None,
+    stream_adapter=None,
+    logging_adapter=None,
+    report_adapter=None,
+    additional_adapters=None,
+):
     fake_uc = fake_uc or FakeUnityCatalog()
     broker = broker or FakeBroker()
     store = audit_store or MemoryAuditStore()
@@ -71,6 +81,15 @@ def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None):
         transport=httpx.MockTransport(fake_uc),
         timeout=1.0,
     )
+    extra_adapters = {}
+    if stream_adapter is not None:
+        extra_adapters["stream"] = stream_adapter
+    if logging_adapter is not None:
+        extra_adapters["logging"] = logging_adapter
+    if report_adapter is not None:
+        extra_adapters["report"] = report_adapter
+    if additional_adapters is not None:
+        extra_adapters.update(additional_adapters)
     engine = DeploymentEngine(
         repo,
         planner=DeterministicPlanner(),
@@ -81,6 +100,7 @@ def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None):
         telemetry=telemetry,
         lease_seconds=60,
         max_attempts=3,
+        adapters=extra_adapters or None,
     )
     return engine, fake_uc, broker, store, captured
 

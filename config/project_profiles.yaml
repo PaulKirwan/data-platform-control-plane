@@ -54,6 +54,7 @@ profiles:
       - audit.read
       - deployment.read
       - deployment.approve
+      - operations.read
   platform-admin:
     version: "1.0"
     description: "Platform administration for profiles, principal bindings and protected operations."
@@ -73,6 +74,8 @@ profiles:
       - audit.read
       - profile.manage
       - principal.manage
+      - operations.read
+      - operations.manage
 
 group_bindings:
   platform-viewers:

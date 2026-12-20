@@ -250,7 +250,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Validate D4 runtime snapshots (v1.7)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-runtime/2.9.0")
+                        version="d4-runtime/2.14.0")
     sub = parser.add_subparsers(dest="command")
     validate = sub.add_parser("validate", help="validate a runtime snapshot")
     validate.add_argument("--runtime", required=True)

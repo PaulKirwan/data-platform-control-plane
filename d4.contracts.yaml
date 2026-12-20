@@ -29,7 +29,7 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
     kind: json-schema
     path: contracts/project-manifest.schema.json
-    version: "0.1.0"
+    version: "0.2.0"
     owner: data-platform-team
     description: "Declarative Git-hosted project manifest: metadata, project profile, product service principals and workspaces/assets deployable from a pinned GitHub or similar commit."
     applies_to:
@@ -39,12 +39,20 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-API
     kind: openapi
     path: contracts/control-plane.openapi.yaml
-    version: "0.4.1"
+    version: "1.2.2"
     owner: data-platform-team
     description: "Control-plane HTTP API for projects/workspaces/service principals, assets, catalog/trust cards, deployments/plans/rollback, Git sync, workflow tasks and health, secured by OIDC bearer tokens."
     applies_to:
       - SYS-CONTROL-PLANE.CNT-API
       - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+  - id: CONTRACT-CONTROL-PLANE-OPERATIONS
+    kind: json-schema
+    path: contracts/operations.schema.json
+    version: "0.1.0"
+    owner: data-platform-team
+    description: "Operational hardening contract: owner/on-call metadata, SLO targets/measurements for API, deployer, PostgreSQL, Flowable, IdP and adapters, and alert rules routed to platform-alerts with runbook links."
+    applies_to:
+      - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
   - id: CONTRACT-CONTROL-PLANE-ASSET-DATABASE
     kind: json-schema
     path: contracts/kinds/database.schema.json
@@ -57,7 +65,7 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-ASSET-STREAM
     kind: json-schema
     path: contracts/kinds/stream.schema.json
-    version: "0.1.0"
+    version: "0.2.0"
     owner: data-platform-team
     description: "Kind-specific asset contract for stream assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Stream (Kafka / Apicurio))."
     applies_to:
@@ -75,7 +83,7 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-ASSET-REPORT
     kind: json-schema
     path: contracts/kinds/report.schema.json
-    version: "0.1.0"
+    version: "0.2.0"
     owner: data-platform-team
     description: "Kind-specific asset contract for report assets: extends CONTRACT-CONTROL-PLANE-ASSET with strict configuration fields (Report (semantic model / BI))."
     applies_to:

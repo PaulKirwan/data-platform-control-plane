@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from control_plane.contracts.validator import ContractValidationError, ContractValidator
+from control_plane.governance.contracts.validator import ContractValidationError, ContractValidator
 from tests.support import valid_asset
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "kinds"
@@ -83,7 +83,7 @@ def test_semantic_asset_validation_rejects_bad_sla_contract_and_identity(validat
 
 
 def test_validate_manifest_profiles_rejects_unknown_profiles(validator):
-    from control_plane.domain.trust import build_trust_card  # noqa: F401
+    from control_plane.governance.trust import build_trust_card  # noqa: F401
     from tests.support import valid_manifest
 
     manifest = valid_manifest()
@@ -98,3 +98,26 @@ def test_validate_manifest_profiles_rejects_unknown_profiles(validator):
     assert any(path.startswith("spec.projectProfile") for path in paths)
     assert any(path.startswith("spec.servicePrincipals") for path in paths)
     assert any(path.startswith("spec.workspaces") for path in paths)
+
+def test_stream_contract_accepts_optional_payload_schema_and_rejects_non_object(validator):
+    stream = json.loads((FIXTURES / "stream.valid.json").read_text())
+    stream["configuration"]["schema"] = {
+        "type": "object",
+        "required": ["order_id"],
+        "properties": {"order_id": {"type": "string"}},
+    }
+    validator.validate_asset(stream)
+    stream["configuration"]["schema"] = "not-an-object"
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(stream)
+    assert any(item["path"].startswith("configuration.schema") for item in exc.value.details)
+
+def test_report_contract_accepts_optional_query_string(validator):
+    report = json.loads((FIXTURES / "report.valid.json").read_text())
+    report["configuration"]["format"] = "question"
+    report["configuration"]["query"] = "SELECT 1 AS probe"
+    validator.validate_asset(report)
+    report["configuration"]["query"] = 123
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(report)
+    assert any(item["path"].startswith("configuration.query") for item in exc.value.details)

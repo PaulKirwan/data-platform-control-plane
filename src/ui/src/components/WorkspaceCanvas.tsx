@@ -1,9 +1,12 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
 // @arch-rel: REL-CANVAS-API-01
 // @arch-rel: REL-BUILDER-CANVAS-01
-import { Background, Controls, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import { Controls, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useMemo, useState } from "react";
+import type { ComponentType } from "react";
+import { AssetNode } from "./AssetNode";
 import {
   ASSET_KINDS,
   buildCanvasGraph,
@@ -13,15 +16,8 @@ import {
 import { hasPermission, PERMISSIONS } from "../model/permissions";
 import type { AssetDefinition, AssetKind, AssetLink } from "../types";
 
-export interface WorkspaceCanvasProps {
-  workspaceId: string;
-  assets: AssetDefinition[];
-  permissions: readonly string[] | null | undefined;
-  loading?: boolean;
-  error?: string | null;
-  onAssetCreate?: (asset: AssetDefinition) => void | Promise<void>;
-  onLinkCreate?: (ownerAssetId: string, link: AssetLink) => void | Promise<void>;
-}
+// Custom node renderer for the "asset" node type emitted by buildCanvasGraph.
+const NODE_TYPES = { asset: AssetNode as unknown as ComponentType<NodeProps> };
 
 const KIND_LABELS: Record<AssetKind, string> = {
   database: "Database",
@@ -34,28 +30,42 @@ const KIND_LABELS: Record<AssetKind, string> = {
   agent_tool: "Agent Tool",
 };
 
+export interface WorkspaceCanvasProps {
+  workspaceId: string;
+  assets: AssetDefinition[];
+  permissions: readonly string[] | null | undefined;
+  loading?: boolean;
+  error?: string | null;
+  selectedAssetId?: string | null;
+  onSelectAsset?: (assetId: string) => void;
+  onAssetCreate?: (draft: AssetDefinition) => void | Promise<void>;
+  onLinkCreate?: (ownerAssetId: string, link: AssetLink) => void | Promise<void>;
+}
+
 export function WorkspaceCanvas({
   workspaceId,
   assets,
   permissions,
   loading = false,
   error = null,
+  selectedAssetId = null,
+  onSelectAsset,
   onAssetCreate,
   onLinkCreate,
 }: WorkspaceCanvasProps) {
   const [actionError, setActionError] = useState<string | null>(null);
   const canWrite = hasPermission(permissions, PERMISSIONS.writeAsset);
   const graph = useMemo(() => buildCanvasGraph(assets), [assets]);
-  const existingIds = useMemo(
-    () => new Set(assets.map((asset) => asset.id)),
-    [assets],
+  const existingIds = useMemo(() => new Set(assets.map((asset) => asset.id)), [assets]);
+  const nodes = useMemo(
+    () => graph.nodes.map((node) => ({ ...node, selected: node.id === selectedAssetId })),
+    [graph.nodes, selectedAssetId],
   );
 
   async function handleCreate(kind: AssetKind) {
     setActionError(null);
-    const draft = createAssetDraft(kind, workspaceId, existingIds);
     try {
-      await onAssetCreate?.(draft);
+      await onAssetCreate?.(createAssetDraft(kind, workspaceId, existingIds));
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Asset creation failed");
     }
@@ -81,7 +91,7 @@ export function WorkspaceCanvas({
     <section aria-labelledby="workspace-canvas-heading" className="cp-panel">
       <header className="cp-panel-header">
         <div>
-          <h2 id="workspace-canvas-heading">Workspace canvas</h2>
+          <h2 id="workspace-canvas-heading">Topology</h2>
           <p className="cp-muted">
             Workspace <code>{workspaceId}</code> · {assets.length} asset
             {assets.length === 1 ? "" : "s"}
@@ -129,21 +139,26 @@ export function WorkspaceCanvas({
           {canWrite ? "Add one from the palette to start the topology." : "Ask a builder to add assets."}
         </p>
       ) : (
-        <div className="cp-canvas" data-testid="workspace-canvas">
+        <div
+          className={`cp-canvas canvas-dot-grid${loading ? " is-loading" : ""}`}
+          data-testid="workspace-canvas"
+        >
           <ReactFlowProvider>
             <ReactFlow
-              nodes={graph.nodes}
+              nodeTypes={NODE_TYPES}
+              nodes={nodes}
               edges={graph.edges.map((edge) => ({
                 ...edge,
                 label: edge.label,
               }))}
               onConnect={(connection) => void handleConnect(connection)}
+              onNodeClick={(_event, node) => onSelectAsset?.(node.id)}
               fitView
+              fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
               nodesDraggable={canWrite}
               nodesConnectable={canWrite}
               elementsSelectable
             >
-              <Background />
               <Controls />
             </ReactFlow>
           </ReactFlowProvider>

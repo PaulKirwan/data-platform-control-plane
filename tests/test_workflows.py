@@ -6,11 +6,11 @@ import pytest
 from control_plane.observability.audit import AuditRecorder, MemoryAuditStore
 from control_plane.core.config import DEFAULT_PROFILES_PATH
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.workflow.flowable import FlowableClient
+from control_plane.governance.workflow.flowable import FlowableClient
 from control_plane.identity.oidc import Principal
 from control_plane.identity.profiles import load_profile_registry
 from control_plane.identity.rbac import Authorizer
-from control_plane.workflow.service import WorkflowService
+from control_plane.governance.workflow.service import WorkflowService
 from tests.flowable_fake import FlowableFake
 
 
@@ -56,7 +56,7 @@ def make_service(repo):
 @pytest.fixture()
 def deployment_context(repo):
     project = repo.create_project(
-        {"name": "orders", "owner": "orders-team", "projectProfile": "builder"}
+        {"name": "orders", "owner": "orders-team", "projectProfile": "viewer"}
     )
     workspace = repo.create_workspace(
         project["id"],

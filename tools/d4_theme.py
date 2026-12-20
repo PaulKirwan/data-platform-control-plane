@@ -227,6 +227,17 @@ def validate_theme_semantics(theme: dict[str, Any],
                         f"minimum {minimum_contrast:.1f}:1"
                     )
             continue
+        if name == "id_text":
+            # Secondary ID badge colour must stay distinguishable from the
+            # canvas/label background.
+            ratio = contrast_ratio(style, canvas)
+            if ratio < minimum_contrast:
+                raise ThemeError(
+                    f"theme palette.id_text {style} has contrast "
+                    f"{ratio:.2f}:1 against canvas {canvas}; minimum "
+                    f"{minimum_contrast:.1f}:1"
+                )
+            continue
         if "fill" not in style or "text" not in style:
             continue
         ratio = contrast_ratio(style["text"], style["fill"])
@@ -286,13 +297,17 @@ def theme_support_warnings(theme: dict[str, Any], target: str) -> list[str]:
         if _changed(theme, ("shapes",)):
             warnings.append("shape tokens are not applied to Mermaid")
         if any(_changed(theme, ("edges", key)) for key in
-               ("routing", "rounded", "sync_arrow", "async_dash")):
+               ("routing", "rounded", "sync_arrow", "async_dash",
+                "stroke", "width", "label_background", "label_border")):
             warnings.append("edge routing/arrow tokens are not applied to Mermaid")
         if _changed(theme, ("canvas", "background")):
             warnings.append("canvas background is not applied to Mermaid")
         if any(_changed(theme, ("typography", key)) for key in
-               ("title_size", "body_size", "code_size", "title_weight")):
+               ("title_size", "body_size", "code_size", "title_weight",
+                "id_size")):
             warnings.append("only font_family is applied to Mermaid typography")
+        if _changed(theme, ("palette", "id_text")):
+            warnings.append("ID text colour is not applied to Mermaid")
     elif target == "plantuml":
         if _changed(theme, ("layout",)):
             warnings.append("layout tokens are not applied to PlantUML")
@@ -300,8 +315,12 @@ def theme_support_warnings(theme: dict[str, Any], target: str) -> list[str]:
                for key in theme["palette"] if key != "cross_boundary"):
             warnings.append("element border widths are not applied to PlantUML")
         if any(_changed(theme, ("edges", key)) for key in
-               ("routing", "rounded", "sync_arrow", "async_dash")):
+               ("routing", "rounded", "sync_arrow", "async_dash",
+                "stroke", "width", "label_background", "label_border")):
             warnings.append("edge routing/arrow tokens are not applied to PlantUML")
+        if (_changed(theme, ("palette", "id_text"))
+                or _changed(theme, ("typography", "id_size"))):
+            warnings.append("anatomy tokens are not applied to PlantUML")
     elif target == "structurizr":
         if _changed(theme, ("layout",)):
             warnings.append("layout tokens are not applied to Structurizr")
@@ -311,7 +330,8 @@ def theme_support_warnings(theme: dict[str, Any], target: str) -> list[str]:
         if _changed(theme, ("typography",)):
             warnings.append("typography tokens are not applied to Structurizr")
         if any(_changed(theme, ("edges", key)) for key in
-               ("routing", "rounded", "sync_arrow", "async_dash")):
+               ("routing", "rounded", "sync_arrow", "async_dash",
+                "stroke", "width", "label_background", "label_border")):
             warnings.append("edge routing/arrow tokens are not applied to Structurizr")
     return warnings
 

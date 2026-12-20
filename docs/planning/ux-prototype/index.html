@@ -1,0 +1,575 @@
+<!doctype html>
+<!-- Alembic control-plane UX prototype (design review only, not application code).
+     Tokens and rules: docs/planning/alembic-design-system-specification.md -->
+<html lang="en" data-theme="optical-prism">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alembic Control Plane — UX prototype</title>
+<script>
+  (function () {
+    var saved = localStorage.getItem('alembic-theme');
+    var valid = ['optical-prism', 'mission-control', 'architectural-atelier'];
+    document.documentElement.setAttribute('data-theme', valid.indexOf(saved) >= 0 ? saved : 'optical-prism');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font-sans: 'Inter', 'Geist Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-insight: var(--font-sans);
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-pill: 9999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --border-width: 1px; --row-height-compact: 30px; --row-height-default: 40px;
+  --theme-transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+:root, [data-theme='optical-prism'] {
+  color-scheme: light;
+  --bg-canvas: #f8fafc; --bg-surface: #ffffff; --bg-surface-subtle: #f1f5f9; --bg-surface-elevated: #ffffff;
+  --border-default: #e2e8f0; --border-strong: #cbd5e1;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b;
+  --dikw-data: #64748b; --dikw-data-bg: #f1f5f9; --dikw-info: #334155; --dikw-info-bg: #e2e8f0;
+  --dikw-insight: #0284c7; --dikw-insight-bg: #e0f2fe;
+  --dikw-action: #ea580c; --dikw-action-hover: #c2410c; --dikw-action-bg: #ffedd5; --dikw-action-fg: #ffffff;
+  --status-ok: #059669; --status-warn: #d97706; --status-error: #dc2626;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04); --grid-dot-color: rgba(100, 116, 139, 0.16);
+}
+[data-theme='mission-control'] {
+  color-scheme: dark;
+  --font-sans: 'Geist Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --bg-canvas: #0b0f14; --bg-surface: #131922; --bg-surface-subtle: #0f141c; --bg-surface-elevated: #19212c;
+  --border-default: #1f2937; --border-strong: #334155;
+  --text-primary: #e6edf3; --text-secondary: #94a3b8; --text-muted: #6b7280;
+  --dikw-data: #6b7280; --dikw-data-bg: #161d27; --dikw-info: #94a3b8; --dikw-info-bg: #1e293b;
+  --dikw-insight: #2dd4bf; --dikw-insight-bg: rgba(45, 212, 191, 0.12);
+  --dikw-action: #f59e0b; --dikw-action-hover: #d97706; --dikw-action-bg: rgba(245, 158, 11, 0.14); --dikw-action-fg: #0b0f14;
+  --status-ok: #10b981; --status-warn: #fbbf24; --status-error: #f87171;
+  --shadow-card: none; --grid-dot-color: rgba(148, 163, 184, 0.08);
+}
+[data-theme='architectural-atelier'] {
+  color-scheme: light;
+  --font-insight: 'Newsreader', 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Fira Code', 'IBM Plex Mono', ui-monospace, monospace;
+  --bg-canvas: #f4f1ea; --bg-surface: #faf8f4; --bg-surface-subtle: #ede8dd; --bg-surface-elevated: #fdfcfa;
+  --border-default: #ded8cc; --border-strong: #c8bfb0;
+  --text-primary: #1c1917; --text-secondary: #57534e; --text-muted: #78716c;
+  --dikw-data: #78716c; --dikw-data-bg: #ede8dd; --dikw-info: #44403c; --dikw-info-bg: #e7e1d5;
+  --dikw-insight: #0f766e; --dikw-insight-bg: rgba(15, 118, 110, 0.1);
+  --dikw-action: #b45309; --dikw-action-hover: #92400e; --dikw-action-bg: rgba(180, 83, 9, 0.12); --dikw-action-fg: #faf8f4;
+  --status-ok: #15803d; --status-warn: #b45309; --status-error: #b91c1c;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05); --grid-dot-color: rgba(120, 113, 108, 0.18);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg-canvas); color: var(--text-primary);
+  font: 14px/1.5 var(--font-sans); transition: var(--theme-transition);
+}
+code, .mono, .metric, .data-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--dikw-insight); outline-offset: 2px; }
+
+/* ---------- app shell ---------- */
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100vh; }
+.topbar {
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: 0 var(--space-4); background: var(--bg-surface);
+  border-bottom: var(--border-width) solid var(--border-default);
+}
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; letter-spacing: -0.01em; }
+.brand-mark {
+  width: 22px; height: 22px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--dikw-insight), var(--dikw-action));
+}
+.crumbs { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: 13px; }
+.crumbs a { color: var(--text-secondary); text-decoration: none; }
+.crumbs a:hover { color: var(--dikw-insight); }
+.crumbs .sep { color: var(--border-strong); }
+.crumbs .current { color: var(--text-primary); font-weight: 600; }
+.search {
+  margin-left: auto; display: flex; align-items: center; gap: var(--space-3);
+  min-width: 320px; padding: 6px var(--space-3); border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle); border: var(--border-width) solid var(--border-default);
+  color: var(--text-muted); cursor: pointer;
+}
+.search kbd, .kbd {
+  font: 11px var(--font-mono); padding: 1px 5px; border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border-strong); color: var(--text-secondary); background: var(--bg-surface);
+}
+.env-chip, .user-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--border-default); background: var(--bg-surface); font-size: 12px; color: var(--text-secondary);
+}
+.bell { position: relative; padding: 6px 8px; border-radius: var(--radius-md); border: var(--border-width) solid var(--border-default); background: var(--bg-surface); cursor: pointer; }
+.bell .count {
+  position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: var(--radius-pill); background: var(--dikw-insight); color: var(--bg-surface);
+  font: 600 10px/16px var(--font-mono); text-align: center;
+}
+
+.body { display: grid; grid-template-columns: 216px 1fr 320px; min-height: 0; }
+.nav {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-3);
+  background: var(--bg-surface); border-right: var(--border-width) solid var(--border-default);
+}
+.nav-section { margin: var(--space-3) 0 var(--space-1); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-2); padding: 8px 10px; border-radius: var(--radius-md);
+  border: var(--border-width) solid transparent; background: none; cursor: pointer; text-align: left; color: var(--text-secondary);
+}
+.nav-item:hover { background: var(--bg-surface-subtle); }
+.nav-item.is-active { background: var(--dikw-insight-bg); border-color: color-mix(in srgb, var(--dikw-insight) 35%, transparent); color: var(--dikw-insight); font-weight: 600; }
+.nav-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+.nav-item.is-active .dot { background: var(--dikw-insight); }
+.nav-item .badge { margin-left: auto; font: 600 11px var(--font-mono); padding: 0 6px; border-radius: var(--radius-pill); background: var(--bg-surface-subtle); color: var(--text-secondary); }
+.nav-footer { margin-top: auto; display: grid; gap: var(--space-2); }
+.theme-menu { display: grid; gap: 2px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--bg-surface-subtle); }
+.theme-menu button {
+  padding: 5px 8px; border-radius: var(--radius-sm); border: var(--border-width) solid transparent;
+  background: none; text-align: left; font-size: 12px; color: var(--text-secondary); cursor: pointer;
+}
+.theme-menu button.is-active { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); font-weight: 600; }
+
+.main { min-width: 0; overflow: auto; padding: var(--space-6); display: grid; gap: var(--space-6); align-content: start; }
+.rail { padding: var(--space-6) var(--space-4); border-left: var(--border-width) solid var(--border-default); background: var(--bg-surface); display: grid; gap: var(--space-4); align-content: start; overflow: auto; }
+
+/* ---------- context header + DIKW rail ---------- */
+.context { display: grid; gap: var(--space-3); }
+.context-top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.context h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-pill);
+  background: var(--dikw-data-bg); color: var(--dikw-data); font: 500 11px var(--font-mono);
+}
+.meta { display: flex; gap: var(--space-4); flex-wrap: wrap; color: var(--text-muted); font-size: 12px; }
+.meta b { color: var(--text-secondary); font-weight: 500; }
+.dikw-rail { display: flex; align-items: center; gap: var(--space-2); }
+.stage {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--border-default); color: var(--text-muted);
+  font: 600 11px var(--font-mono); letter-spacing: 0.04em; background: var(--bg-surface);
+}
+.stage .fill { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+.stage.is-done { color: var(--text-secondary); border-color: var(--border-strong); }
+.stage.is-done .fill { background: var(--dikw-data); }
+.stage.is-info .fill { background: var(--dikw-info); }
+.stage.is-insight { color: var(--dikw-insight); border-color: color-mix(in srgb, var(--dikw-insight) 40%, transparent); background: var(--dikw-insight-bg); }
+.stage.is-insight .fill { background: var(--dikw-insight); }
+.stage.is-action { color: var(--dikw-action); border-color: color-mix(in srgb, var(--dikw-action) 45%, transparent); background: var(--dikw-action-bg); }
+.stage.is-action .fill { background: var(--dikw-action); }
+.stage-arrow { color: var(--border-strong); font-size: 12px; }
+.stage small { font: 500 10px var(--font-sans); letter-spacing: 0; color: var(--text-muted); }
+
+/* ---------- panels, cards, tables ---------- */
+.panel { background: var(--bg-surface); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--border-default); }
+.panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+.panel-head p { margin: 2px 0 0; color: var(--text-muted); font-size: 12px; }
+.panel-body { padding: var(--space-4); }
+.canvas { position: relative; height: 300px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.canvas-dot-grid { background-image: radial-gradient(var(--grid-dot-color) 1px, transparent 1px); background-size: 24px 24px; }
+.node {
+  position: absolute; width: 220px; padding: var(--space-3); background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+  display: grid; gap: 6px;
+}
+.node.is-selected { border-color: var(--dikw-insight); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dikw-insight) 22%, transparent); }
+.node-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.node-name { font-weight: 600; }
+.node-meta { display: flex; gap: var(--space-2); align-items: center; color: var(--text-muted); font-size: 11px; }
+.node-insight { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dikw-insight); }
+.node-insight .fill { width: 6px; height: 6px; border-radius: 50%; background: var(--dikw-insight); }
+.edge { position: absolute; height: 2px; background: var(--dikw-data); }
+.edge-label {
+  position: absolute; padding: 1px 6px; border-radius: var(--radius-sm); background: var(--bg-surface);
+  border: var(--border-width) solid var(--border-default); font: 11px var(--font-mono); color: var(--text-secondary);
+}
+.handle { position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--dikw-data); border: 2px solid var(--bg-surface); }
+.handle.left { left: -5px; } .handle.right { right: -5px; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th {
+  position: sticky; top: 0; background: var(--bg-surface-subtle); color: var(--text-secondary);
+  font: 600 11px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; text-align: left;
+  padding: 0 var(--space-3); height: var(--row-height-compact); border-bottom: var(--border-width) solid var(--border-default);
+}
+.data-table td { height: var(--row-height-compact); padding: 0 var(--space-3); border-bottom: var(--border-width) solid var(--border-default); color: var(--text-secondary); }
+.data-table tr.is-selected td { background: var(--dikw-insight-bg); }
+.data-table td.num, .data-table th.num { text-align: right; }
+.data-table tbody tr:hover td { background: var(--bg-surface-subtle); }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: var(--radius-pill); font: 600 11px var(--font-mono); border: var(--border-width) solid transparent; }
+.pill .fill { width: 6px; height: 6px; border-radius: 50%; }
+.pill.ok { color: var(--status-ok); background: color-mix(in srgb, var(--status-ok) 12%, transparent); }
+.pill.ok .fill { background: var(--status-ok); }
+.pill.warn { color: var(--status-warn); background: color-mix(in srgb, var(--status-warn) 14%, transparent); }
+.pill.warn .fill { background: var(--status-warn); }
+.pill.error { color: var(--status-error); background: color-mix(in srgb, var(--status-error) 12%, transparent); }
+.pill.error .fill { background: var(--status-error); }
+.pill.muted { color: var(--text-muted); background: var(--bg-surface-subtle); }
+.pill.muted .fill { background: var(--border-strong); }
+
+.insight {
+  border: var(--border-width) solid color-mix(in srgb, var(--dikw-insight) 35%, transparent);
+  background: var(--dikw-insight-bg); border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-2);
+}
+.insight h3 { margin: 0; font: 600 12px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--dikw-insight); }
+.insight p { margin: 0; font: 400 16px/1.45 var(--font-insight); color: var(--text-primary); }
+.insight .confidence { font: 500 11px var(--font-mono); color: var(--text-muted); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.kpi { padding: var(--space-3); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); }
+.kpi .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi .value { font: 600 20px var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.actions { display: grid; gap: var(--space-2); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid var(--border-default); background: var(--bg-surface-subtle);
+  color: var(--text-primary); cursor: pointer; font-weight: 500;
+}
+.btn:hover { border-color: var(--border-strong); }
+.btn-primary { background: var(--dikw-action); border-color: var(--dikw-action); color: var(--dikw-action-fg); font-weight: 600; }
+.btn-primary:hover { background: var(--dikw-action-hover); border-color: var(--dikw-action-hover); }
+.btn-danger { background: none; border-color: color-mix(in srgb, var(--status-error) 55%, transparent); color: var(--status-error); }
+.btn-ghost { background: none; border-color: transparent; color: var(--text-secondary); }
+.rail h3 { margin: 0 0 var(--space-2); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.rail-card { display: grid; gap: var(--space-3); padding: var(--space-4); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.rail-card .row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 12px; color: var(--text-secondary); }
+.rail-card .row b { color: var(--text-primary); font-weight: 500; }
+.note { font-size: 12px; color: var(--text-muted); }
+
+.status-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.status-cell { padding: var(--space-3); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-md); display: grid; gap: 4px; }
+.status-cell .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+.split { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-4); }
+.list { display: grid; gap: var(--space-2); align-content: start; }
+.list-item { padding: var(--space-3); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); cursor: pointer; display: grid; gap: 2px; text-align: left; }
+.list-item.is-selected { border-color: var(--dikw-insight); background: var(--dikw-insight-bg); }
+.list-item b { font-weight: 600; }
+.list-item span { color: var(--text-muted); font-size: 12px; }
+
+/* ---------- command palette ---------- */
+.overlay { position: fixed; inset: 0; background: color-mix(in srgb, var(--text-primary) 45%, transparent); display: none; place-items: start center; padding-top: 12vh; }
+.overlay.is-open { display: grid; }
+.palette { width: min(640px, 92vw); background: var(--bg-surface-elevated); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: 0 24px 60px color-mix(in srgb, var(--text-primary) 30%, transparent); overflow: hidden; }
+.palette input { width: 100%; height: 48px; padding: 0 var(--space-4); border: 0; border-bottom: var(--border-width) solid var(--border-default); background: none; color: var(--text-primary); font: 15px var(--font-sans); }
+.palette input:focus { outline: none; }
+.palette-group { padding: var(--space-2) var(--space-2) 0; }
+.palette-group h4 { margin: var(--space-2) var(--space-2) var(--space-1); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.palette-item { display: flex; align-items: center; gap: var(--space-3); padding: 7px var(--space-3); border-radius: var(--radius-md); color: var(--text-secondary); cursor: pointer; }
+.palette-item.is-active, .palette-item:hover { background: var(--dikw-insight-bg); color: var(--dikw-insight); }
+.palette-item .kind { margin-left: auto; font: 11px var(--font-mono); color: var(--text-muted); }
+.palette-foot { display: flex; gap: var(--space-4); padding: var(--space-2) var(--space-4); border-top: var(--border-width) solid var(--border-default); color: var(--text-muted); font-size: 11px; }
+
+.view { display: none; }
+.view.is-active { display: grid; gap: var(--space-6); align-content: start; }
+.empty { padding: var(--space-8); text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+@media (max-width: 1180px) { .body { grid-template-columns: 64px 1fr 280px; } .nav-item span:not(.dot):not(.badge), .nav-section, .theme-menu button span { display: none; } }
+@media (max-width: 900px) { .body { grid-template-columns: 64px 1fr; } .rail { display: none; } .search { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"></span><span>Alembic</span></div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="#">control-plane-e2e</a><span class="sep">/</span>
+      <a href="#">production</a><span class="sep">/</span>
+      <span class="current" id="crumb-current">orders-db</span>
+    </nav>
+    <button class="search" id="open-palette" aria-label="Open command palette">
+      <span>Search datasets, pipelines, insights…</span><span class="kbd">⌘K</span>
+    </button>
+    <span class="env-chip">env <b>production</b></span>
+    <button class="bell" aria-label="Tasks">✉<span class="count">1</span></button>
+    <span class="user-chip">Alice Builder</span>
+  </header>
+
+  <div class="body">
+    <nav class="nav" aria-label="Primary">
+      <div class="nav-section">Author</div>
+      <button class="nav-item is-active" data-view="workspace"><span class="dot"></span><span>Workspace</span></button>
+      <button class="nav-item" data-view="catalog"><span class="dot"></span><span>Catalog</span></button>
+      <div class="nav-section">Operate</div>
+      <button class="nav-item" data-view="deployments"><span class="dot"></span><span>Deployments</span></button>
+      <button class="nav-item" data-view="tasks"><span class="dot"></span><span>Tasks</span><span class="badge">1</span></button>
+      <button class="nav-item" data-view="access"><span class="dot"></span><span>Access</span></button>
+      <div class="nav-footer">
+        <div class="theme-menu" role="group" aria-label="Theme">
+          <button data-theme-choice="optical-prism" class="is-active"><span>Optical Prism</span></button>
+          <button data-theme-choice="mission-control"><span>Mission Control</span></button>
+          <button data-theme-choice="architectural-atelier"><span>Architectural Atelier</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- ============ WORKSPACE ============ -->
+      <section class="view is-active" id="view-workspace">
+        <div class="context">
+          <div class="context-top">
+            <h1>Orders Database</h1>
+            <span class="chip">database</span>
+            <span class="pill ok"><span class="fill"></span>trusted</span>
+          </div>
+          <div class="dikw-rail" aria-label="Distillation stage">
+            <span class="stage is-done"><span class="fill"></span>RAW <small>data</small></span><span class="stage-arrow">→</span>
+            <span class="stage is-info"><span class="fill"></span>CURATED <small>info</small></span><span class="stage-arrow">→</span>
+            <span class="stage is-insight"><span class="fill"></span>DERIVED <small>insight</small></span><span class="stage-arrow">→</span>
+            <span class="stage"><span class="fill"></span>ACTIONED <small>action</small></span>
+          </div>
+          <div class="meta">
+            <span>id <b class="mono">orders-db</b></span><span>owner <b>orders-team</b></span>
+            <span>contract <b class="mono">CONTRACT-ORDERS-DB · 1.0.0</b></span><span>SLA <b>15 minutes</b></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2>Topology</h2><p>Two assets, one governed link · drag to arrange</p></div>
+            <span class="note">Data layer: quiet, monospaced ids</span></div>
+          <div class="canvas canvas-dot-grid">
+            <div class="node" style="left: 8%; top: 96px;">
+              <span class="handle right"></span>
+              <div class="node-head"><span class="node-name">Raw Trips Database</span><span class="chip">database</span></div>
+              <div class="node-meta"><code>raw-trips-db</code><span>orders-team</span></div>
+              <span class="node-insight"><span class="fill"></span>fresh · passing</span>
+            </div>
+            <div class="edge" style="left: calc(8% + 220px); top: 136px; width: calc(44% - 220px);"></div>
+            <span class="edge-label" style="left: calc(8% + 226px); top: 110px;">source:iceberg-rest</span>
+            <div class="node is-selected" style="left: 52%; top: 96px;">
+              <span class="handle left"></span><span class="handle right"></span>
+              <div class="node-head"><span class="node-name">Orders Database</span><span class="chip">database</span></div>
+              <div class="node-meta"><code>orders-db</code><span>orders-team</span></div>
+              <span class="node-insight"><span class="fill"></span>trusted · healthy</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2>Recent runs</h2><p>Raw layer · compact density</p></div><span class="note">tabular numerals</span></div>
+          <table class="data-table">
+            <thead><tr><th>Run</th><th>Started</th><th class="num">Duration</th><th class="num">Rows</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="is-selected"><td>run-9f2c</td><td>2026-12-19 19:06:53</td><td class="num">00:04:12</td><td class="num">1,284,930</td><td><span class="pill ok"><span class="fill"></span>succeeded</span></td></tr>
+              <tr><td>run-9f2b</td><td>2026-12-19 18:06:51</td><td class="num">00:04:09</td><td class="num">1,281,004</td><td><span class="pill ok"><span class="fill"></span>succeeded</span></td></tr>
+              <tr><td>run-9f2a</td><td>2026-12-19 17:06:50</td><td class="num">00:06:41</td><td class="num">1,279,552</td><td><span class="pill warn"><span class="fill"></span>late</span></td></tr>
+              <tr><td>run-9f29</td><td>2026-12-19 16:06:49</td><td class="num">00:04:05</td><td class="num">1,277,118</td><td><span class="pill ok"><span class="fill"></span>succeeded</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CATALOG ============ -->
+      <section class="view" id="view-catalog">
+        <div class="context">
+          <div class="context-top"><h1>Product catalog</h1><span class="chip">2 products</span></div>
+          <div class="meta"><span>Governed data products with trust, lineage, compatibility and provenance</span></div>
+        </div>
+        <div class="split">
+          <div class="list" role="list">
+            <button class="list-item is-selected"><b>orders-db</b><span>database · orders-team</span></button>
+            <button class="list-item"><b>raw-trips-db</b><span>database · orders-team</span></button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Orders Database</h2><p>orders-db · database · owner orders-team</p></div><span class="pill ok"><span class="fill"></span>published</span></div>
+            <div class="panel-body" style="display:grid; gap: var(--space-4);">
+              <div class="status-matrix">
+                <div class="status-cell"><span class="label">Trust</span><span class="pill ok"><span class="fill"></span>trusted</span></div>
+                <div class="status-cell"><span class="label">Freshness</span><span class="pill ok"><span class="fill"></span>fresh</span></div>
+                <div class="status-cell"><span class="label">Quality</span><span class="pill ok"><span class="fill"></span>passing</span></div>
+                <div class="status-cell"><span class="label">Health</span><span class="pill ok"><span class="fill"></span>healthy</span></div>
+              </div>
+              <table class="data-table">
+                <tbody>
+                  <tr><th>Classification</th><td>internal</td></tr>
+                  <tr><th>Contract / schema</th><td>CONTRACT-ORDERS-DB · 1.0.0</td></tr>
+                  <tr><th>SLA window</th><td>15 minutes</td></tr>
+                  <tr><th>Last successful run</th><td>2026-12-19T19:06:53Z</td></tr>
+                  <tr><th>Declared links</th><td>source:raw-trips-db</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DEPLOYMENTS ============ -->
+      <section class="view" id="view-deployments">
+        <div class="context">
+          <div class="context-top"><h1>Deployments</h1><span class="chip">production</span></div>
+          <div class="dikw-rail">
+            <span class="stage is-done"><span class="fill"></span>PLANNED <small>data</small></span><span class="stage-arrow">→</span>
+            <span class="stage is-info"><span class="fill"></span>GATED <small>info</small></span><span class="stage-arrow">→</span>
+            <span class="stage is-insight"><span class="fill"></span>APPROVED <small>insight</small></span><span class="stage-arrow">→</span>
+            <span class="stage is-action"><span class="fill"></span>APPLIED <small>action</small></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>History</h2><p>Latest deployments for this workspace</p></div><span class="note">select a row to inspect its plan</span></div>
+          <table class="data-table">
+            <thead><tr><th>Deployment</th><th>Action</th><th>Status</th><th>Initiator</th><th>Executed as</th><th>Created</th></tr></thead>
+            <tbody>
+              <tr class="is-selected"><td>dep-38b11727</td><td>rollback</td><td><span class="pill ok"><span class="fill"></span>rolled_back</span></td><td>alice@…</td><td>product-orders-runtime</td><td>2026-12-19 19:07</td></tr>
+              <tr><td>dep-a0856192</td><td>apply</td><td><span class="pill ok"><span class="fill"></span>succeeded</span></td><td>bob@…</td><td>product-orders-runtime</td><td>2026-12-19 19:06</td></tr>
+              <tr><td>dep-46b2c67d</td><td>plan</td><td><span class="pill muted"><span class="fill"></span>planned</span></td><td>alice@…</td><td>—</td><td>2026-12-19 19:05</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Plan · dep-38b11727</h2><p>Deterministic plan, approval gates, source provenance</p></div><span class="pill ok"><span class="fill"></span>gate allowed</span></div>
+          <div class="panel-body" style="display:grid; gap: var(--space-3);">
+            <table class="data-table">
+              <thead><tr><th class="num">#</th><th>Step</th><th>Target</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td>drop table</td><td class="mono">platform.cp_e2e_orders.orders</td><td><span class="pill ok"><span class="fill"></span>done</span></td></tr>
+                <tr><td class="num">2</td><td>drop table</td><td class="mono">platform.cp_e2e_orders.raw_trips</td><td><span class="pill ok"><span class="fill"></span>done</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TASKS ============ -->
+      <section class="view" id="view-tasks">
+        <div class="context"><div class="context-top"><h1>Task inbox</h1><span class="chip">1 open</span></div>
+          <div class="meta"><span>Human tasks assigned through project profiles</span></div></div>
+        <div class="split">
+          <div class="list">
+            <button class="list-item is-selected"><b>Approve apply · orders-db</b><span>dep-a0856192 · created 19:06</span></button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Approve apply</h2><p>Process instance 5839d58f · deployment dep-a0856192</p></div><span class="pill warn"><span class="fill"></span>awaiting approval</span></div>
+            <div class="panel-body" style="display:grid; gap: var(--space-3);">
+              <table class="data-table"><tbody>
+                <tr><th>Workspace</th><td>production</td></tr>
+                <tr><th>Candidate profiles</th><td>platform-approvers</td></tr>
+                <tr><th>Created</th><td>2026-12-19 19:06</td></tr>
+              </tbody></table>
+              <label style="display:grid; gap:4px; font-size:12px; color:var(--text-secondary);">Rationale
+                <input style="height:34px; padding:0 10px; border-radius:var(--radius-md); border:var(--border-width) solid var(--border-strong); background:var(--bg-surface); color:var(--text-primary);" value="Reviewed plan hash and gate result">
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ACCESS ============ -->
+      <section class="view" id="view-access">
+        <div class="context"><div class="context-top"><h1>Access and principals</h1><span class="chip">read-only</span></div>
+          <div class="meta"><span>Effective OIDC principal, security-group profile mapping and product service principals</span></div></div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Principal</h2><p>Alice Builder · user</p></div><span class="pill muted"><span class="fill"></span>product-builders</span></div>
+          <table class="data-table"><tbody>
+            <tr><th>Subject</th><td class="mono">C1QxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTESBWxvY2Fs</td></tr>
+            <tr><th>Audiences</th><td>control-plane</td></tr>
+            <tr><th>Profile registry version</th><td>1.0</td></tr>
+          </tbody></table>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Effective permissions</h2><p>builder v1.0 · 5 permissions</p></div></div>
+          <div class="panel-body" style="display:flex; gap: var(--space-2); flex-wrap:wrap;">
+            <code class="chip">asset.publish</code><code class="chip">asset.read</code><code class="chip">asset.write</code><code class="chip">catalog.read</code><code class="chip">trust.read</code>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rail" aria-label="Insight and actions">
+      <div class="insight">
+        <h3>Insight</h3>
+        <p>Orders Database is trusted and fresh: the last run finished inside the 15-minute SLA, all 128 quality checks passed, and the upstream link from Raw Trips is healthy.</p>
+        <span class="confidence">confidence 0.96 · 14 days without a breach</span>
+      </div>
+      <div>
+        <h3>Actions</h3>
+        <div class="actions">
+          <button class="btn btn-primary">Request plan</button>
+          <button class="btn">Record observation</button>
+          <button class="btn">Open contract</button>
+          <button class="btn btn-ghost">Copy asset id</button>
+        </div>
+      </div>
+      <div class="rail-card">
+        <div class="row"><span>Approval</span><b>1 awaiting · bob@…</b></div>
+        <div class="row"><span>Last deployment</span><b class="mono">dep-38b11727</b></div>
+        <div class="row"><span>Executed as</span><b>product-orders-runtime</b></div>
+      </div>
+      <p class="note">The action accent appears only on the single primary trigger per context.</p>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palette">
+    <input id="palette-input" placeholder="Jump to a dataset, pipeline, insight or action…" autocomplete="off">
+    <div class="palette-group">
+      <h4>Navigate</h4>
+      <div class="palette-item is-active">Workspace<span class="kind">g w</span></div>
+      <div class="palette-item">Catalog<span class="kind">g c</span></div>
+      <div class="palette-item">Deployments<span class="kind">g d</span></div>
+      <div class="palette-item">Tasks<span class="kind">g t</span></div>
+    </div>
+    <div class="palette-group">
+      <h4>Datasets</h4>
+      <div class="palette-item">orders-db<span class="kind">database · trusted</span></div>
+      <div class="palette-item">raw-trips-db<span class="kind">database · fresh</span></div>
+    </div>
+    <div class="palette-group">
+      <h4>Actions</h4>
+      <div class="palette-item">Request plan<span class="kind">⏎</span></div>
+      <div class="palette-item">Record observation<span class="kind">⏎</span></div>
+    </div>
+    <div class="palette-group">
+      <h4>Theme</h4>
+      <div class="palette-item" data-theme-choice="optical-prism">Optical Prism<span class="kind">light</span></div>
+      <div class="palette-item" data-theme-choice="mission-control">Mission Control<span class="kind">dark</span></div>
+      <div class="palette-item" data-theme-choice="architectural-atelier">Architectural Atelier<span class="kind">warm</span></div>
+    </div>
+    <div class="palette-foot"><span><span class="kbd">↑↓</span> navigate</span><span><span class="kbd">⏎</span> open</span><span><span class="kbd">esc</span> close</span></div>
+  </div>
+</div>
+
+<script>
+  var root = document.documentElement;
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    try { localStorage.setItem('alembic-theme', theme); } catch (e) {}
+    document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-theme-choice') === theme);
+    });
+  }
+  document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+    b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-choice')); });
+  });
+  setTheme(root.getAttribute('data-theme'));
+
+  var crumb = { workspace: 'orders-db', catalog: 'catalog', deployments: 'deployments', tasks: 'tasks', access: 'access' };
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var view = item.getAttribute('data-view');
+      document.querySelectorAll('.nav-item').forEach(function (n) { n.classList.toggle('is-active', n === item); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('is-active', v.id === 'view-' + view); });
+      document.getElementById('crumb-current').textContent = crumb[view];
+    });
+  });
+
+  var overlay = document.getElementById('palette');
+  function togglePalette(open) {
+    overlay.classList.toggle('is-open', open);
+    if (open) { document.getElementById('palette-input').focus(); }
+  }
+  document.getElementById('open-palette').addEventListener('click', function () { togglePalette(true); });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) { togglePalette(false); } });
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); togglePalette(!overlay.classList.contains('is-open')); }
+    if (e.key === 'Escape') { togglePalette(false); }
+  });
+</script>
+</body>
+</html>

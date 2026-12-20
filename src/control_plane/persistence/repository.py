@@ -7,6 +7,7 @@
 # @arch-rel: REL-API-DB-03
 # @arch-rel: REL-API-DB-04
 # @arch-rel: REL-API-DB-05
+# @arch-rel: REL-API-DB-07
 
 All persistence is parameterized, transactional and versioned. Assets and
 workspaces carry optimistic version columns; manifest import and asset link
@@ -117,6 +118,12 @@ class ControlPlaneRepository(Protocol):
     def get_workflow_instance(
         self, process_instance_id: str
     ) -> dict[str, Any] | None: ...
+    def list_workflow_instances(
+        self, deployment_id: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]: ...
+    def update_workflow_instance(
+        self, process_instance_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
 
     def create_git_connection(self, data: Mapping[str, Any]) -> dict[str, Any]: ...
     def get_git_connection(
@@ -138,6 +145,48 @@ class ControlPlaneRepository(Protocol):
     def get_webhook_delivery(
         self, provider: str, delivery_id: str
     ) -> dict[str, Any] | None: ...
+    def update_project_repository(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def create_project_proposal(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_project_proposal(
+        self, proposal_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None: ...
+    def list_project_proposals(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def update_project_proposal(
+        self, proposal_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
+    def create_project_version(
+        self,
+        project_id: str,
+        *,
+        desired_state: Mapping[str, Any],
+        sha256: str,
+        source_environment: str | None,
+        created_by: str,
+    ) -> dict[str, Any]: ...
+    def get_project_version(
+        self, project_id: str, version: str
+    ) -> dict[str, Any] | None: ...
+    def list_project_versions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def create_project_promotion(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_project_promotion(
+        self, promotion_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None: ...
+    def list_project_promotions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def update_project_promotion(
+        self, promotion_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
 
     def create_deployment_job(
         self,
@@ -211,6 +260,37 @@ class ControlPlaneRepository(Protocol):
         provenance: Mapping[str, Any],
     ) -> dict[str, Any]: ...
     def sync_profile_registry(self, registry: Any) -> None: ...
+    def ping(self) -> bool: ...
+    def record_operational_action(
+        self,
+        *,
+        kind: str,
+        status: str,
+        actor_subject: str,
+        rationale: str,
+        metadata: Mapping[str, Any] | None = None,
+        expires_at: str | None = None,
+    ) -> dict[str, Any]: ...
+    def get_operational_action(self, action_id: str) -> dict[str, Any] | None: ...
+    def list_operational_actions(
+        self, *, kind: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]: ...
+    def close_operational_action(
+        self,
+        action_id: str,
+        *,
+        closed_by: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def record_worker_heartbeat(
+        self,
+        worker_id: str,
+        *,
+        service: str,
+        environment: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def list_worker_heartbeats(self) -> list[dict[str, Any]]: ...
 
 
 class PostgresRepository:
@@ -219,6 +299,11 @@ class PostgresRepository:
 
     def _connect(self) -> psycopg.Connection[Any]:
         return psycopg.connect(self.dsn, row_factory=dict_row)
+
+    def ping(self) -> bool:
+        with self._connect() as conn:
+            row = conn.execute("SELECT 1 AS ok").fetchone()
+        return bool(row and row["ok"] == 1)
 
     # ------------------------------------------------------------------
     # Projects and workspaces
@@ -250,6 +335,7 @@ class PostgresRepository:
             "owner": row["owner"],
             "description": row.get("description", ""),
             "projectProfile": row["project_profile"],
+            "deliveryMode": row.get("delivery_mode", "ui-managed"),
             "source": source,
             "workspaceIds": [item["id"] for item in workspace_rows],
             "version": row["version"],
@@ -266,8 +352,8 @@ class PostgresRepository:
                     """
                     INSERT INTO projects (
                         id, name, owner, description, project_profile,
-                        created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        delivery_mode, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING *
                     """,
                     (
@@ -276,6 +362,7 @@ class PostgresRepository:
                         data["owner"],
                         data.get("description", ""),
                         data["projectProfile"],
+                        str(data.get("deliveryMode") or "ui-managed"),
                         now,
                         now,
                     ),
@@ -433,6 +520,392 @@ class PostgresRepository:
             ).fetchall()
             return [self._workspace_record(row) for row in rows]
 
+    def update_workspace_target(
+        self, workspace_id: str, deployment_target_id: str | None
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE workspaces SET
+                    deployment_target_id = %s,
+                    version = version + 1, updated_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (deployment_target_id, workspace_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"workspace {workspace_id!r} not found")
+            return self._workspace_record(row)
+
+    # ------------------------------------------------------------------
+    # Deployment targets and cross-workspace links
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _deployment_target_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "kind": row["kind"],
+            "logical": bool(row["logical"]),
+            "region": row.get("region", "local"),
+            "capabilities": list(row.get("capabilities") or []),
+            "credentialsRef": row.get("credentials_ref"),
+            "configuration": dict(row.get("configuration") or {}),
+            "quotas": dict(row.get("quotas") or {}),
+            "networkPolicy": dict(row.get("network_policy") or {}),
+            "healthStatus": row.get("health_status", "unknown"),
+            "healthCheckedAt": (
+                _iso(row["health_checked_at"])
+                if row.get("health_checked_at") is not None
+                else None
+            ),
+            "version": row.get("version", 1),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_deployment_target(self, data: Mapping[str, Any]) -> dict[str, Any]:
+        target_id = new_id("dt")
+        now = utc_now()
+        kind = str(data.get("kind", "logical"))
+        logical = kind == "logical"
+        health_status = str(
+            data.get("healthStatus") or ("healthy" if logical else "unknown")
+        )
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO deployment_targets (
+                    id, name, kind, logical, region, capabilities,
+                    credentials_ref, configuration, quotas, network_policy,
+                    health_status, health_checked_at, version, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, 1, %s, %s
+                ) RETURNING *
+                """,
+                (
+                    target_id,
+                    data["name"],
+                    kind,
+                    logical,
+                    str(data.get("region") or "local"),
+                    Jsonb(list(data.get("capabilities") or [])),
+                    data.get("credentialsRef"),
+                    Jsonb(dict(data.get("configuration") or {})),
+                    Jsonb(dict(data.get("quotas") or {})),
+                    Jsonb(dict(data.get("networkPolicy") or {})),
+                    health_status,
+                    data.get("healthCheckedAt"),
+                    now,
+                    now,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._deployment_target_record(row)
+
+    def get_deployment_target(self, target_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM deployment_targets WHERE id = %s", (target_id,)
+            ).fetchone()
+            return self._deployment_target_record(row) if row is not None else None
+
+    def list_deployment_targets(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM deployment_targets ORDER BY created_at, id"
+            ).fetchall()
+            return [self._deployment_target_record(row) for row in rows]
+
+    def update_deployment_target(
+        self, target_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        column_map = {
+            "name": ("name", False),
+            "kind": ("kind", False),
+            "region": ("region", False),
+            "capabilities": ("capabilities", True),
+            "credentialsRef": ("credentials_ref", False),
+            "configuration": ("configuration", True),
+            "quotas": ("quotas", True),
+            "networkPolicy": ("network_policy", True),
+            "healthStatus": ("health_status", False),
+            "healthCheckedAt": ("health_checked_at", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in data.items():
+            if key not in column_map:
+                continue
+            column, is_json = column_map[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(value) if is_json else value)
+        if "kind" in data:
+            assignments.append("logical = %s")
+            params.append(str(data["kind"]) == "logical")
+        assignments.extend(["version = version + 1", "updated_at = now()"])
+        params.append(target_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE deployment_targets SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"deployment target {target_id!r} not found")
+            return self._deployment_target_record(row)
+
+    def delete_deployment_target(self, target_id: str) -> None:
+        with self._connect() as conn:
+            pinned = conn.execute(
+                "SELECT 1 FROM workspaces WHERE deployment_target_id = %s LIMIT 1",
+                (target_id,),
+            ).fetchone()
+            if pinned is not None:
+                raise ConflictError(
+                    "deployment target is still pinned to a workspace"
+                )
+            row = conn.execute(
+                "DELETE FROM deployment_targets WHERE id = %s RETURNING id",
+                (target_id,),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"deployment target {target_id!r} not found")
+
+    @staticmethod
+    def _cross_workspace_link_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "assetId": row["asset_id"],
+            "targetAssetId": row["target_asset_id"],
+            "role": row["role"],
+            "protocol": row.get("protocol"),
+            "dataClassification": row["data_classification"],
+            "rationale": row["rationale"],
+            "status": row["status"],
+            "requestedBy": row["requested_by"],
+            "approvedBy": row.get("approved_by"),
+            "createdAt": _iso(row["created_at"]),
+            "decidedAt": (
+                _iso(row["decided_at"]) if row.get("decided_at") is not None else None
+            ),
+        }
+
+    def create_cross_workspace_link_request(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        request_id = new_id("cwl")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO cross_workspace_link_requests (
+                    id, asset_id, target_asset_id, role, protocol,
+                    data_classification, rationale, status, requested_by, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, 'pending', %s, now())
+                RETURNING *
+                """,
+                (
+                    request_id,
+                    data["assetId"],
+                    data["targetAssetId"],
+                    data["role"],
+                    data.get("protocol"),
+                    data["dataClassification"],
+                    data["rationale"],
+                    data["requestedBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._cross_workspace_link_record(row)
+
+    def get_cross_workspace_link_request(
+        self, request_id: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM cross_workspace_link_requests WHERE id = %s",
+                (request_id,),
+            ).fetchone()
+            return self._cross_workspace_link_record(row) if row is not None else None
+
+    def list_cross_workspace_link_requests(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM cross_workspace_link_requests "
+                "ORDER BY created_at, id"
+            ).fetchall()
+            return [self._cross_workspace_link_record(row) for row in rows]
+
+    def decide_cross_workspace_link_request(
+        self,
+        request_id: str,
+        *,
+        status: str,
+        approved_by: str,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE cross_workspace_link_requests SET
+                    status = %s, approved_by = %s, decided_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (status, approved_by, request_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(
+                    f"cross-workspace link request {request_id!r} not found"
+                )
+            return self._cross_workspace_link_record(row)
+
+    # ------------------------------------------------------------------
+    # Operational actions and worker heartbeats
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _operational_action_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "kind": row["kind"],
+            "status": row["status"],
+            "actorSubject": row["actor_subject"],
+            "rationale": row["rationale"],
+            "metadata": dict(row.get("metadata") or {}),
+            "expiresAt": _opt_iso(row.get("expires_at")),
+            "closedBy": row.get("closed_by"),
+            "closedAt": _opt_iso(row.get("closed_at")),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def record_operational_action(
+        self,
+        *,
+        kind: str,
+        status: str,
+        actor_subject: str,
+        rationale: str,
+        metadata: Mapping[str, Any] | None = None,
+        expires_at: str | None = None,
+    ) -> dict[str, Any]:
+        action_id = new_id("op")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO operational_actions (
+                    id, kind, status, actor_subject, rationale, metadata,
+                    expires_at, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
+                RETURNING *
+                """,
+                (
+                    action_id,
+                    kind,
+                    status,
+                    actor_subject,
+                    rationale,
+                    _json(dict(metadata or {})),
+                    expires_at,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._operational_action_record(row)
+
+    def get_operational_action(self, action_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM operational_actions WHERE id = %s", (action_id,)
+            ).fetchone()
+            return self._operational_action_record(row) if row is not None else None
+
+    def list_operational_actions(
+        self, *, kind: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        safe_limit = max(1, min(int(limit), 500))
+        with self._connect() as conn:
+            if kind is None:
+                rows = conn.execute(
+                    "SELECT * FROM operational_actions "
+                    "ORDER BY created_at DESC, id DESC LIMIT %s",
+                    (safe_limit,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM operational_actions WHERE kind = %s "
+                    "ORDER BY created_at DESC, id DESC LIMIT %s",
+                    (kind, safe_limit),
+                ).fetchall()
+            return [self._operational_action_record(row) for row in rows]
+
+    def close_operational_action(
+        self,
+        action_id: str,
+        *,
+        closed_by: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE operational_actions SET
+                    status = 'closed',
+                    closed_by = %s,
+                    closed_at = now(),
+                    metadata = metadata || %s,
+                    updated_at = now()
+                WHERE id = %s
+                RETURNING *
+                """,
+                (closed_by, _json(dict(metadata or {})), action_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"operational action {action_id!r} not found")
+            return self._operational_action_record(row)
+
+    @staticmethod
+    def _worker_heartbeat_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "workerId": row["worker_id"],
+            "service": row["service"],
+            "environment": row["environment"],
+            "lastSeenAt": _iso(row["last_seen_at"]),
+            "metadata": dict(row.get("metadata") or {}),
+        }
+
+    def record_worker_heartbeat(
+        self,
+        worker_id: str,
+        *,
+        service: str,
+        environment: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO worker_heartbeats (
+                    worker_id, service, environment, last_seen_at, metadata
+                ) VALUES (%s, %s, %s, now(), %s)
+                ON CONFLICT (worker_id) DO UPDATE SET
+                    service = EXCLUDED.service,
+                    environment = EXCLUDED.environment,
+                    last_seen_at = now(),
+                    metadata = EXCLUDED.metadata
+                RETURNING *
+                """,
+                (worker_id, service, environment, _json(dict(metadata or {}))),
+            ).fetchone()
+            assert row is not None
+            return self._worker_heartbeat_record(row)
+
+    def list_worker_heartbeats(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM worker_heartbeats ORDER BY worker_id"
+            ).fetchall()
+            return [self._worker_heartbeat_record(row) for row in rows]
+
     # ------------------------------------------------------------------
     # Assets and links
     # ------------------------------------------------------------------
@@ -512,12 +985,20 @@ class PostgresRepository:
             "updatedAt": _iso(row["updated_at"]),
         }
 
+    _CLASSIFICATION_RANK = {
+        "public": 0,
+        "internal": 1,
+        "confidential": 2,
+        "restricted": 3,
+    }
+
     def _validate_asset_links(
         self,
         conn: psycopg.Connection[Any],
         workspace_id: str,
         asset_id: str,
         links: Any,
+        asset_classification: str | None = None,
     ) -> None:
         for index, link in enumerate(links or []):
             if not isinstance(link, Mapping):
@@ -534,7 +1015,8 @@ class PostgresRepository:
                     ],
                 )
             row = conn.execute(
-                "SELECT workspace_id FROM assets WHERE id = %s", (target,)
+                "SELECT workspace_id, classification FROM assets WHERE id = %s",
+                (target,),
             ).fetchone()
             if row is None:
                 raise ValidationError(
@@ -547,15 +1029,71 @@ class PostgresRepository:
                     ],
                 )
             if row["workspace_id"] != workspace_id:
-                raise ValidationError(
-                    f"link target {target!r} is in another workspace",
-                    details=[
-                        {
-                            "path": f"links[{index}].targetAssetId",
-                            "message": f"link target {target!r} is not in workspace",
-                        }
-                    ],
+                current_row = conn.execute(
+                    "SELECT classification FROM assets WHERE id = %s", (asset_id,)
+                ).fetchone()
+                current_classification = (
+                    asset_classification
+                    or (current_row["classification"] if current_row else "public")
                 )
+                target_classification = row["classification"]
+                declared = link.get("dataClassification")
+                role = link.get("role")
+                if declared not in self._CLASSIFICATION_RANK:
+                    raise ValidationError(
+                        "cross-workspace link requires a valid dataClassification",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification is required for cross-workspace links",
+                            }
+                        ],
+                    )
+                minimum_rank = max(
+                    self._CLASSIFICATION_RANK.get(current_classification, 0),
+                    self._CLASSIFICATION_RANK.get(target_classification, 0),
+                )
+                if self._CLASSIFICATION_RANK[declared] < minimum_rank:
+                    raise ValidationError(
+                        "cross-workspace link classification is insufficient",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification must cover both assets",
+                            }
+                        ],
+                    )
+                approval = conn.execute(
+                    """
+                    SELECT data_classification FROM cross_workspace_link_requests
+                    WHERE asset_id = %s AND target_asset_id = %s AND role = %s
+                      AND status = 'approved'
+                    ORDER BY decided_at DESC LIMIT 1
+                    """,
+                    (asset_id, target, role),
+                ).fetchone()
+                if approval is None:
+                    raise ValidationError(
+                        f"cross-workspace link to {target!r} requires an approved request",
+                        details=[
+                            {
+                                "path": f"links[{index}].targetAssetId",
+                                "message": "cross-workspace link requires an approved request",
+                            }
+                        ],
+                    )
+                if self._CLASSIFICATION_RANK[declared] < self._CLASSIFICATION_RANK.get(
+                    approval["data_classification"], 0
+                ):
+                    raise ValidationError(
+                        "cross-workspace link classification is below the approved request",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification must cover the approved request",
+                            }
+                        ],
+                    )
 
     @staticmethod
     def _replace_links(
@@ -613,7 +1151,11 @@ class PostgresRepository:
             ).fetchone() is None:
                 raise NotFoundError(f"workspace {workspace_id!r} not found")
             self._validate_asset_links(
-                conn, workspace_id, str(asset["id"]), asset.get("links")
+                conn,
+                workspace_id,
+                str(asset["id"]),
+                asset.get("links"),
+                asset_classification=asset.get("classification"),
             )
             try:
                 conn.execute(
@@ -719,7 +1261,11 @@ class PostgresRepository:
             if asset.get("workspaceId") != current["workspace_id"]:
                 raise ValidationError("asset workspaceId cannot be changed")
             self._validate_asset_links(
-                conn, current["workspace_id"], asset_id, asset.get("links")
+                conn,
+                current["workspace_id"],
+                asset_id,
+                asset.get("links"),
+                asset_classification=asset.get("classification"),
             )
             conn.execute(
                 """
@@ -857,7 +1403,9 @@ class PostgresRepository:
             "action": row["action"],
             "status": row["status"],
             "initiator": row["initiator"],
+            "initiatorKind": row.get("initiator_kind", "user"),
             "executedAs": row["executed_as"],
+            "executedAsKind": row.get("executed_as_kind", "user"),
             "targetRevision": row.get("target_revision"),
             "rationale": row.get("rationale"),
             "planHash": row.get("plan_hash"),
@@ -884,10 +1432,11 @@ class PostgresRepository:
             row = conn.execute(
                 """
                 INSERT INTO deployments (
-                    id, workspace_id, action, status, initiator, executed_as,
-                    target_revision, rationale, source_commit, source_repository,
-                    source_manifest_path, created_at, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    id, workspace_id, action, status, initiator, initiator_kind,
+                    executed_as, executed_as_kind, target_revision, rationale,
+                    source_commit, source_repository, source_manifest_path,
+                    created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
                 """,
                 (
@@ -896,7 +1445,12 @@ class PostgresRepository:
                     data["action"],
                     data.get("status", "queued"),
                     data.get("initiator", ""),
+                    data.get("initiatorKind", "user"),
                     data.get("executedAs", data.get("initiator", "")),
+                    data.get(
+                        "executedAsKind",
+                        data.get("initiatorKind", "user"),
+                    ),
                     data.get("targetRevision"),
                     data.get("rationale"),
                     data.get("sourceCommit"),
@@ -939,6 +1493,8 @@ class PostgresRepository:
             "rationale": "rationale",
             "targetRevision": "target_revision",
             "executedAs": "executed_as",
+            "executedAsKind": "executed_as_kind",
+            "initiatorKind": "initiator_kind",
         }
         unknown = set(fields) - set(column_map)
         if unknown:
@@ -1078,6 +1634,56 @@ class PostgresRepository:
                 else None
             )
 
+    def list_workflow_instances(
+        self, deployment_id: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        bounded = max(1, min(int(limit), 500))
+        with self._connect() as conn:
+            if deployment_id is None:
+                rows = conn.execute(
+                    "SELECT * FROM workflow_instances "
+                    "ORDER BY started_at DESC, process_instance_id DESC LIMIT %s",
+                    (bounded,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM workflow_instances WHERE deployment_id = %s "
+                    "ORDER BY started_at DESC, process_instance_id DESC LIMIT %s",
+                    (deployment_id, bounded),
+                ).fetchall()
+            return [self._workflow_instance_record(row) for row in rows]
+
+    def update_workflow_instance(
+        self, process_instance_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        column_map = {
+            "status": "status",
+            "metadata": "metadata",
+        }
+        unknown = set(fields) - set(column_map)
+        if unknown:
+            raise ValueError(
+                "unknown workflow instance field(s): "
+                + ", ".join(sorted(unknown))
+            )
+        assignments = ["updated_at = now()"]
+        params: list[Any] = []
+        for key, value in fields.items():
+            assignments.append(f"{column_map[key]} = %s")
+            params.append(_json(value) if key == "metadata" else value)
+        params.append(process_instance_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE workflow_instances SET {', '.join(assignments)} "
+                "WHERE process_instance_id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(
+                    f"workflow instance {process_instance_id!r} not found"
+                )
+            return self._workflow_instance_record(row)
+
     # ------------------------------------------------------------------
     # Git connections, syncs and webhook deliveries
     # ------------------------------------------------------------------
@@ -1128,6 +1734,362 @@ class PostgresRepository:
                 (provider, repository),
             ).fetchone()
             return self._git_connection_record(row) if row is not None else None
+
+    def update_project_repository(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            connection = conn.execute(
+                """
+                INSERT INTO git_connections (
+                    provider, repository, manifest_path, credentials_ref,
+                    default_branch, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, now(), now())
+                ON CONFLICT (provider, repository) DO UPDATE SET
+                    manifest_path = EXCLUDED.manifest_path,
+                    credentials_ref = COALESCE(EXCLUDED.credentials_ref, git_connections.credentials_ref),
+                    default_branch = COALESCE(EXCLUDED.default_branch, git_connections.default_branch),
+                    updated_at = now()
+                RETURNING *
+                """,
+                (
+                    data["provider"],
+                    data["repository"],
+                    data["manifestPath"],
+                    data.get("credentialsRef"),
+                    data.get("defaultBranch"),
+                ),
+            ).fetchone()
+            assert connection is not None
+            row = conn.execute(
+                """
+                UPDATE projects SET
+                    source_provider = %s,
+                    source_repository = %s,
+                    source_manifest_path = %s,
+                    source_default_branch = %s,
+                    delivery_mode = %s,
+                    version = version + 1,
+                    updated_at = now()
+                WHERE id = %s
+                RETURNING *
+                """,
+                (
+                    data["provider"],
+                    data["repository"],
+                    data["manifestPath"],
+                    data.get("defaultBranch") or "main",
+                    data.get("deliveryMode") or "git-managed",
+                    project_id,
+                ),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            return self._project_record(conn, row)
+
+    @staticmethod
+    def _project_proposal_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "provider": row["provider"],
+            "repository": row["repository"],
+            "branch": row["branch"],
+            "baseBranch": row["base_branch"],
+            "baseCommitSha": row["base_commit_sha"],
+            "commitSha": row["commit_sha"],
+            "manifestPath": row["manifest_path"],
+            "title": row["title"],
+            "body": row.get("body", ""),
+            "pullRequestNumber": row.get("pull_request_number"),
+            "pullRequestUrl": row.get("pull_request_url"),
+            "pipelineStatus": row.get("pipeline_status", "unknown"),
+            "drift": dict(row.get("drift") or {}),
+            "createdBy": row["created_by"],
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_project_proposal(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        proposal_id = new_id("prop")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO project_proposals (
+                    id, project_id, provider, repository, branch, base_branch,
+                    base_commit_sha, commit_sha, manifest_path, title, body,
+                    pull_request_number, pull_request_url, pipeline_status,
+                    drift, created_by, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, now(), now()
+                ) RETURNING *
+                """,
+                (
+                    proposal_id,
+                    data["projectId"],
+                    data["provider"],
+                    data["repository"],
+                    data["branch"],
+                    data["baseBranch"],
+                    data["baseCommitSha"],
+                    data["commitSha"],
+                    data["manifestPath"],
+                    data["title"],
+                    data.get("body", ""),
+                    data.get("pullRequestNumber"),
+                    data.get("pullRequestUrl"),
+                    data.get("pipelineStatus", "unknown"),
+                    _json(dict(data.get("drift") or {})),
+                    data["createdBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._project_proposal_record(row)
+
+    def get_project_proposal(
+        self, proposal_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            if project_id is None:
+                row = conn.execute(
+                    "SELECT * FROM project_proposals WHERE id = %s",
+                    (proposal_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM project_proposals WHERE id = %s AND project_id = %s",
+                    (proposal_id, project_id),
+                ).fetchone()
+            return self._project_proposal_record(row) if row is not None else None
+
+    def list_project_proposals(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_proposals WHERE project_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_proposal_record(row) for row in rows]
+
+    def update_project_proposal(
+        self, proposal_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        mapping = {
+            "pipelineStatus": ("pipeline_status", False),
+            "drift": ("drift", True),
+            "commitSha": ("commit_sha", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in fields.items():
+            if key not in mapping:
+                continue
+            column, is_json = mapping[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(dict(value)) if is_json else value)
+        assignments.append("updated_at = now()")
+        params.append(proposal_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE project_proposals SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"proposal {proposal_id!r} not found")
+            return self._project_proposal_record(row)
+
+    @staticmethod
+    def _project_version_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "version": row["version"],
+            "desiredState": dict(row.get("desired_state") or {}),
+            "sha256": row["sha256"],
+            "sourceEnvironment": row.get("source_environment"),
+            "createdBy": row["created_by"],
+            "createdAt": _iso(row["created_at"]),
+        }
+
+    def create_project_version(
+        self,
+        project_id: str,
+        *,
+        desired_state: Mapping[str, Any],
+        sha256: str,
+        source_environment: str | None,
+        created_by: str,
+    ) -> dict[str, Any]:
+        version_id = new_id("pver")
+        with self._connect() as conn:
+            if conn.execute(
+                "SELECT 1 FROM projects WHERE id = %s", (project_id,)
+            ).fetchone() is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            row = conn.execute(
+                "SELECT coalesce(max(sequence), 0) AS max_seq "
+                "FROM project_versions WHERE project_id = %s",
+                (project_id,),
+            ).fetchone()
+            sequence = int(row["max_seq"]) + 1 if row else 1
+            version = f"v{sequence}"
+            inserted = conn.execute(
+                """
+                INSERT INTO project_versions (
+                    id, project_id, version, sequence, desired_state,
+                    sha256, source_environment, created_by, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, now())
+                RETURNING *
+                """,
+                (
+                    version_id,
+                    project_id,
+                    version,
+                    sequence,
+                    Jsonb(dict(desired_state)),
+                    sha256,
+                    source_environment,
+                    created_by,
+                ),
+            ).fetchone()
+            assert inserted is not None
+            return self._project_version_record(inserted)
+
+    def get_project_version(
+        self, project_id: str, version: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM project_versions WHERE project_id = %s AND version = %s",
+                (project_id, version),
+            ).fetchone()
+            return self._project_version_record(row) if row is not None else None
+
+    def list_project_versions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_versions WHERE project_id = %s "
+                "ORDER BY sequence DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_version_record(row) for row in rows]
+
+    @staticmethod
+    def _project_promotion_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "version": row.get("version"),
+            "environment": row["environment"],
+            "sourceEnvironment": row.get("source_environment"),
+            "action": row["action"],
+            "status": row["status"],
+            "rationale": row["rationale"],
+            "diff": dict(row.get("diff") or {}),
+            "platformDeploymentId": row.get("platform_deployment_id"),
+            "planHash": row.get("plan_hash"),
+            "requestedBy": row["requested_by"],
+            "approvedBy": row.get("approved_by"),
+            "result": dict(row.get("result") or {}),
+            "error": row.get("error"),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_project_promotion(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        promotion_id = new_id("promo")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO project_promotions (
+                    id, project_id, version, environment, source_environment,
+                    action, status, rationale, diff, requested_by,
+                    created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, 'pending_approval', %s, %s, %s, now(), now())
+                RETURNING *
+                """,
+                (
+                    promotion_id,
+                    data["projectId"],
+                    data.get("version"),
+                    data["environment"],
+                    data.get("sourceEnvironment"),
+                    data["action"],
+                    data["rationale"],
+                    _json(dict(data.get("diff") or {})),
+                    data["requestedBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._project_promotion_record(row)
+
+    def get_project_promotion(
+        self, promotion_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            if project_id is None:
+                row = conn.execute(
+                    "SELECT * FROM project_promotions WHERE id = %s",
+                    (promotion_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM project_promotions WHERE id = %s AND project_id = %s",
+                    (promotion_id, project_id),
+                ).fetchone()
+            return self._project_promotion_record(row) if row is not None else None
+
+    def list_project_promotions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_promotions WHERE project_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_promotion_record(row) for row in rows]
+
+    def update_project_promotion(
+        self, promotion_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        mapping = {
+            "status": ("status", False),
+            "approvedBy": ("approved_by", False),
+            "platformDeploymentId": ("platform_deployment_id", False),
+            "planHash": ("plan_hash", False),
+            "result": ("result", True),
+            "error": ("error", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in fields.items():
+            if key not in mapping:
+                continue
+            column, is_json = mapping[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(dict(value)) if is_json and isinstance(value, Mapping) else value)
+        assignments.append("updated_at = now()")
+        params.append(promotion_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE project_promotions SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"promotion {promotion_id!r} not found")
+            return self._project_promotion_record(row)
 
     @staticmethod
     def _git_sync_record(row: Mapping[str, Any]) -> dict[str, Any]:
@@ -1529,6 +2491,7 @@ class PostgresRepository:
             "steps": list(row.get("steps") or []),
             "gateResult": row.get("gate_result") or {},
             "summary": row.get("summary"),
+            "deploymentTargetId": row.get("deployment_target_id"),
             "createdAt": _iso(row["created_at"]),
             "updatedAt": _iso(row["updated_at"]),
         }
@@ -1544,14 +2507,15 @@ class PostgresRepository:
                 """
                 INSERT INTO deployment_plans (
                     deployment_id, workspace_id, plan_hash, steps,
-                    gate_result, summary, created_at, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, now(), now())
+                    gate_result, summary, deployment_target_id, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
                 ON CONFLICT (deployment_id) DO UPDATE SET
                     workspace_id = EXCLUDED.workspace_id,
                     plan_hash = EXCLUDED.plan_hash,
                     steps = EXCLUDED.steps,
                     gate_result = EXCLUDED.gate_result,
                     summary = EXCLUDED.summary,
+                    deployment_target_id = EXCLUDED.deployment_target_id,
                     updated_at = now()
                 RETURNING *
                 """,
@@ -1562,6 +2526,7 @@ class PostgresRepository:
                     Jsonb(list(plan.get("steps") or [])),
                     _json(dict(plan.get("gateResult") or {})),
                     plan.get("summary"),
+                    plan.get("deploymentTargetId"),
                 ),
             ).fetchone()
             assert row is not None
@@ -1674,6 +2639,7 @@ class PostgresRepository:
             "processInstanceId": row.get("process_instance_id"),
             "processDefinitionKey": row.get("process_definition_key"),
             "processDefinitionVersion": row.get("process_definition_version"),
+            "planHash": row.get("plan_hash"),
             "createdAt": _iso(row["created_at"]),
         }
 
@@ -1687,8 +2653,8 @@ class PostgresRepository:
                 INSERT INTO deployment_approvals (
                     id, deployment_id, task_id, approver_subject, decision,
                     rationale, process_instance_id, process_definition_key,
-                    process_definition_version, created_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, now())
+                    process_definition_version, plan_hash, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now())
                 RETURNING *
                 """,
                 (
@@ -1701,6 +2667,7 @@ class PostgresRepository:
                     record.get("processInstanceId"),
                     record.get("processDefinitionKey"),
                     record.get("processDefinitionVersion"),
+                    record.get("planHash"),
                 ),
             ).fetchone()
             assert row is not None
@@ -1763,8 +2730,8 @@ class PostgresRepository:
                     INSERT INTO projects (
                         id, name, owner, description, project_profile,
                         source_provider, source_repository, source_manifest_path,
-                        last_synced_commit, created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        last_synced_commit, delivery_mode, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         project_id,
@@ -1776,6 +2743,7 @@ class PostgresRepository:
                         repository,
                         manifest_path,
                         commit_sha,
+                        str(spec.get("deliveryMode") or "ui-managed"),
                         now,
                         now,
                     ),

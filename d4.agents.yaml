@@ -15,13 +15,23 @@ agents:
     paths:
       allow:
         - src/**
-        - apps/**
         - contracts/**
         - config/**
         - docs/**
         - iac/**
         - scripts/**
         - tests/**
+        - tools/**
+        - schema/**
+        - themes/**
+        - skills/**
+        - .agents/**
+        - .claude/**
+        - .opencode/**
+        - .cursor/**
+        - templates/**
+        - .github/**
+        - d4_linter.py
         - system.arch.yaml
         - pyproject.toml
         - requirements.txt

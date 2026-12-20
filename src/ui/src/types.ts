@@ -67,6 +67,7 @@ export interface ProjectSummary {
   owner: string;
   description?: string;
   projectProfile: string;
+  deliveryMode?: "git-managed" | "ui-managed";
   workspaceIds?: string[];
   source?: Record<string, string>;
   version?: number;
@@ -117,7 +118,9 @@ export interface DeploymentRecord {
   action: "plan" | "apply" | "rollback";
   status: string;
   initiator: string;
+  initiatorKind?: string;
   executedAs?: string;
+  executedAsKind?: string;
   createdAt: string;
   updatedAt?: string;
   targetRevision?: string | null;
@@ -171,6 +174,38 @@ export interface WorkflowTask {
   workspaceId?: string;
   createdAt: string;
   rationaleRequired?: boolean;
+  planHash?: string;
+  planSummary?: string;
+  gateAllowed?: boolean;
+  gateReasons?: string[];
+  gateWarnings?: string[];
+}
+
+export interface DeploymentApproval {
+  id: string;
+  deploymentId: string;
+  taskId: string;
+  approverSubject: string;
+  decision: "approved" | "rejected";
+  rationale?: string | null;
+  planHash?: string | null;
+  processInstanceId?: string | null;
+  processDefinitionKey?: string | null;
+  processDefinitionVersion?: number | null;
+  createdAt: string;
+}
+
+export interface WorkflowInstance {
+  processInstanceId: string;
+  processDefinitionKey: string;
+  processDefinitionVersion: number;
+  deploymentId?: string | null;
+  workspaceId?: string | null;
+  businessKey: string;
+  status: string;
+  metadata: Record<string, unknown>;
+  startedAt: string;
+  updatedAt: string;
 }
 
 export interface AuditEvent {
@@ -183,6 +218,8 @@ export interface AuditEvent {
   executed_as: { subject: string; kind: string };
   rationale?: string | null;
   correlation_id?: string;
+  /** Redacted event metadata the API returns (for example the deployment id). */
+  metadata?: Record<string, unknown>;
 }
 
 export interface ServicePrincipal {
@@ -211,4 +248,55 @@ export interface TrustSnapshotCreate {
 export interface TrustSnapshot extends TrustSnapshotCreate {
   id: string;
   createdAt: string;
+}
+
+export interface GitProposal {
+  id: string;
+  projectId: string;
+  provider: string;
+  repository: string;
+  branch: string;
+  baseBranch: string;
+  baseCommitSha: string;
+  commitSha: string;
+  manifestPath: string;
+  title: string;
+  body?: string;
+  pullRequestNumber?: number | null;
+  pullRequestUrl?: string | null;
+  pipelineStatus: string;
+  drift: { status?: string; localHash?: string; remoteHash?: string | null; repositoryCommit?: string | null };
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ProjectVersion {
+  id: string;
+  projectId: string;
+  version: string;
+  desiredState: Record<string, unknown>;
+  sha256: string;
+  sourceEnvironment?: string | null;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface ProjectPromotion {
+  id: string;
+  projectId: string;
+  version?: string | null;
+  environment: "develop" | "uat" | "production";
+  sourceEnvironment?: string | null;
+  action: "apply" | "rollback";
+  status: string;
+  rationale: string;
+  diff: { summary?: Record<string, number>; changes?: unknown[] };
+  platformDeploymentId?: string | null;
+  planHash?: string | null;
+  requestedBy: string;
+  approvedBy?: string | null;
+  result?: Record<string, unknown>;
+  createdAt: string;
+  updatedAt?: string;
 }

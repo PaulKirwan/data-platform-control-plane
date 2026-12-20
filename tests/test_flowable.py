@@ -3,13 +3,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from control_plane.workflow.bpmn import (
+from control_plane.governance.workflow.bpmn import (
     BpmnValidationError,
     bundled_workflow_definitions,
     validate_bpmn_xml,
 )
 from control_plane.core.errors import DomainError, NotFoundError
-from control_plane.workflow.flowable import FlowableClient
+from control_plane.governance.workflow.flowable import FlowableClient
 from tests.flowable_fake import FlowableFake
 
 
@@ -151,3 +151,30 @@ def test_flowable_client_fails_closed_on_outage_timeout_and_missing_task():
     fake.timeout = False
     with pytest.raises(NotFoundError):
         client.complete_task("missing-task", {"approved": True})
+
+
+def test_flowable_client_unclaims_task_by_clearing_assignee():
+    fake = FlowableFake()
+    client = make_client(fake)
+    definition = bundled_workflow_definitions()["deployment-approval"]
+    client.deploy_definition(
+        "deployment-approval", definition["resourceName"], definition["xml"]
+    )
+    started = client.start_process(
+        "deployment-approval", business_key="dep-unclaim", variables={}
+    )
+    task = client.list_tasks(process_instance_id=started["processInstanceId"])[0]
+    client.claim_task(task["taskId"], "approver-subject")
+    claimed = client.list_tasks(process_instance_id=started["processInstanceId"])[0]
+    assert claimed["status"] == "claimed"
+    assert claimed["assignee"] == "approver-subject"
+
+    unclaimed = client.unclaim_task(task["taskId"])
+    assert unclaimed["status"] == "open"
+    refreshed = client.list_tasks(process_instance_id=started["processInstanceId"])[0]
+    assert refreshed["status"] == "open"
+    assert not refreshed.get("assignee")
+    puts = [entry for entry in fake.requests if entry["method"] == "PUT"]
+    assert len(puts) == 1
+    assert puts[0]["path"].endswith(f"/runtime/tasks/{task['taskId']}")
+    assert puts[0]["body"] == {"assignee": None}
