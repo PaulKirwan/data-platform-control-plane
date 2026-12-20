@@ -576,12 +576,23 @@
   - [x] Live source connection `zava-postgres-source` validates and discovers `retail.*` tables against KeyVault broker
 - **Notes:** Release v1.2.5; redeployed control-plane stack and verified Test 05 live.
 
+### [CP-T-151] Zava feedback 015: Silver/Gold transformation trigger and UI
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` / `DEC-CP-032` / `EWP-CONTROL-PLANE-28`
+- **Depends on:** CP-T-150
+- **Acceptance:**
+  - [x] Migration 0008 `transformation_runs`; repository/API `GET/POST /api/v1/workspaces/{workspaceId}/transformations` with target mapping, RBAC, audit, redacted trigger failure
+  - [x] UI Workspace **Transformations** dialog with Silver/Gold triggers, rationale and recent run history
+  - [x] Backend/UI tests red-green; OpenAPI v1.2.6; live trigger of platform jobs and Zava Test 09 verification
+- **Notes:** Platform-owned job code remains in data-platform (DP-T-019); control plane triggers registered jobs only.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 49 |
-| Done | 48 |
+| Total tracked tasks | 50 |
+| Done | 49 |
 | In progress | 0 |
 | Todo | 1 |
 | Blocked | 0 |

@@ -351,3 +351,19 @@ export interface IngestionRun {
   updatedAt?: string;
   version?: number;
 }
+
+
+export interface TransformationRun {
+  id: string;
+  workspaceId: string;
+  target: "silver" | "gold";
+  job: string;
+  dagsterRunId?: string | null;
+  status: "triggered" | "failed";
+  rationale?: string;
+  error?: string | null;
+  triggeredBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  version?: number;
+}

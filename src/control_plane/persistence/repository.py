@@ -106,6 +106,17 @@ class ControlPlaneRepository(Protocol):
         self, workspace_id: str, asset_id: str | None = None
     ) -> list[dict[str, Any]]: ...
 
+    def create_transformation_run(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def update_transformation_run(
+        self, run_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
+    def get_transformation_run(self, run_id: str) -> dict[str, Any] | None: ...
+    def list_transformation_runs(
+        self, workspace_id: str
+    ) -> list[dict[str, Any]]: ...
+
     def create_workspace(
         self, project_id: str, data: Mapping[str, Any]
     ) -> dict[str, Any]: ...
@@ -1605,6 +1616,104 @@ class PostgresRepository:
                     (workspace_id, asset_id),
                 ).fetchall()
             return [self._ingestion_run_record(row) for row in rows]
+
+    @staticmethod
+    def _transformation_run_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "workspaceId": row["workspace_id"],
+            "target": row["target"],
+            "job": row["job"],
+            "dagsterRunId": row.get("dagster_run_id"),
+            "status": row["status"],
+            "rationale": row.get("rationale", ""),
+            "error": row.get("error"),
+            "triggeredBy": row["triggered_by"],
+            "version": row.get("version", 1),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_transformation_run(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        run_id = new_id("trf")
+        now = utc_now()
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO transformation_runs (
+                    id, workspace_id, target, job, status, rationale,
+                    triggered_by, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING *
+                """,
+                (
+                    run_id,
+                    workspace_id,
+                    data["target"],
+                    data["job"],
+                    data.get("status", "triggered"),
+                    data.get("rationale", ""),
+                    data["triggeredBy"],
+                    now,
+                    now,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._transformation_run_record(row)
+
+    def update_transformation_run(
+        self, run_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        columns = {
+            "dagsterRunId": "dagster_run_id",
+            "status": "status",
+            "error": "error",
+            "rationale": "rationale",
+        }
+        assignments: list[str] = []
+        values: list[Any] = []
+        for key, value in fields.items():
+            column = columns.get(key)
+            if column is None:
+                raise ValidationError(f"unknown transformation run field {key!r}")
+            assignments.append(f"{column} = %s")
+            values.append(value)
+        if not assignments:
+            current = self.get_transformation_run(run_id)
+            if current is None:
+                raise NotFoundError(f"transformation run {run_id!r} not found")
+            return current
+        assignments.extend(["version = version + 1", "updated_at = now()"])
+        values.append(run_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE transformation_runs SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                tuple(values),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"transformation run {run_id!r} not found")
+            return self._transformation_run_record(row)
+
+    def get_transformation_run(self, run_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM transformation_runs WHERE id = %s", (run_id,)
+            ).fetchone()
+            return self._transformation_run_record(row) if row is not None else None
+
+    def list_transformation_runs(
+        self, workspace_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM transformation_runs WHERE workspace_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (workspace_id,),
+            ).fetchall()
+            return [self._transformation_run_record(row) for row in rows]
 
     # ------------------------------------------------------------------
     # Trust snapshots

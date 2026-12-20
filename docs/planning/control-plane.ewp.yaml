@@ -2869,3 +2869,77 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T16:45:00Z"
+  - id: EWP-CONTROL-PLANE-28
+    title: "Zava feedback 015 Silver/Gold transformation trigger v1.2.6"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Add governed Silver/Gold transformation triggers and UI over platform-owned
+      Dagster jobs with durable history, audit and RBAC.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    tasks:
+      - id: T-01
+        title: "Transformation run migration, repository and API"
+        status: done
+        acceptance: "GET/POST transformations maps silver/gold to platform jobs with history/audit/RBAC."
+      - id: T-02
+        title: "Workspace Transformations dialog"
+        status: done
+        acceptance: "UI triggers Silver/Gold with rationale and displays run history."
+      - id: T-03
+        title: "Live v1.2.6 deploy and Zava Test 09 verification"
+        status: done
+        acceptance: "Silver/Gold jobs triggered from UI and test passes."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Transformation triggers are server-authorized, audited and fail closed with redacted errors."
+        verification: test
+      - id: AC-02
+        text: "UI exposes Silver/Gold transformation controls and run history."
+        verification: test
+      - id: AC-03
+        text: "Live v1.2.6 verifies Zava Test 09."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest/UI/build/compose and Zava Test 09"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates green"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"

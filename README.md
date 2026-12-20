@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 216 backend tests pass with PostgreSQL and 143 UI Vitest tests pass):
+and skip when unavailable; currently 217 backend tests pass with PostgreSQL and 144 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -290,6 +290,15 @@ outputs and can be triggered through
 durable, audited run history. Asset authoring/edit includes full metadata,
 contract/trust and kind-specific configuration; canvas links send clean
 contract payloads.
+
+## Transformation trigger
+
+Workspace Silver/Gold transformations are triggered through
+`POST /api/v1/workspaces/{workspaceId}/transformations` (`target: silver|gold`,
+optional rationale) or the Workspace **Transformations** dialog. The API
+launches the platform-owned `zava_silver_transformation` /
+`zava_gold_transformation` Dagster jobs and stores durable run history with
+audit attribution. No arbitrary SQL or user job code is executed.
 
 ## Next steps
 

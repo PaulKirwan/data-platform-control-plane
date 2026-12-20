@@ -558,3 +558,74 @@ def test_http_dagster_runner_discovers_job_and_launches_run():
         missing_runner.trigger("reconcile_job")
     assert exc.value.status_code == 422
     assert exc.value.code == "pipeline_job_not_found"
+
+def test_transformation_runs_trigger_rbac_failure_and_history(
+    jwks, repo, token_factory
+):
+    tokens = _tokens(token_factory)
+    runner = FakeIngestionRunner(run_id="dagster-transform-run-1")
+    client, store = make_client(jwks, repo, ingestion_runner=runner)
+    project = client.post(
+        "/api/v1/projects",
+        headers=auth(tokens["builder"]),
+        json={"name": "zava-transform", "owner": "zava", "projectProfile": "viewer"},
+    ).json()
+    workspace = client.post(
+        f"/api/v1/projects/{project['id']}/workspaces",
+        headers=auth(tokens["builder"]),
+        json={"name": "dev", "environment": "development", "logicalIsolation": True},
+    ).json()
+    url = f"/api/v1/workspaces/{workspace['id']}/transformations"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=auth(tokens["viewer"])).status_code == 200
+    invalid = client.post(
+        url, headers=auth(tokens["builder"]), json={"target": "bronze"}
+    )
+    assert invalid.status_code == 422
+    denied = client.post(
+        url, headers=auth(tokens["viewer"]), json={"target": "silver"}
+    )
+    assert denied.status_code == 403
+
+    triggered = client.post(
+        url,
+        headers=auth(tokens["builder"]),
+        json={"target": "silver", "rationale": "Build Silver"},
+    )
+    assert triggered.status_code == 201, triggered.text
+    run = triggered.json()
+    assert run["target"] == "silver"
+    assert run["job"] == "zava_silver_transformation"
+    assert run["dagsterRunId"] == "dagster-transform-run-1"
+    assert run["status"] == "triggered"
+    assert run["triggeredBy"] == "alice"
+    assert runner.jobs == ["zava_silver_transformation"]
+    gold = client.post(
+        url,
+        headers=auth(tokens["builder"]),
+        json={"target": "gold", "rationale": "Build Gold"},
+    )
+    assert gold.status_code == 201, gold.text
+    assert gold.json()["job"] == "zava_gold_transformation"
+    history = client.get(url, headers=auth(tokens["viewer"]))
+    assert history.status_code == 200
+    assert [(item["target"], item["status"]) for item in history.json()] == [
+        ("gold", "triggered"),
+        ("silver", "triggered"),
+    ]
+    actions = [e["action"] for e in store.list_recent()]
+    assert "transformation.run_triggered" in actions
+
+    runner.error = RuntimeError("dagster unavailable token=topsecret")
+    failed = client.post(
+        url,
+        headers=auth(tokens["builder"]),
+        json={"target": "gold", "rationale": "Retry Gold"},
+    )
+    assert failed.status_code == 502
+    assert failed.json()["error"]["code"] == "transformation_trigger_failed"
+    assert "topsecret" not in failed.text
+    listed = client.get(url, headers=auth(tokens["viewer"])).json()
+    assert listed[0]["status"] == "failed"
+    assert "topsecret" not in str(listed)
+    assert all("topsecret" not in str(event) for event in store.list_recent())

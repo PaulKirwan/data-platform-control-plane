@@ -53,6 +53,7 @@ import type {
   ProjectSummary,
   ServicePrincipal,
   SourceConnection,
+  TransformationRun,
   WorkflowTask,
   WorkspaceSummary,
 } from "./types";
@@ -66,6 +67,7 @@ type DialogId =
   | "teardown"
   | "source"
   | "ingestion"
+  | "transformation"
   | null;
 type DeploymentAction = "plan" | "apply" | "rollback";
 
@@ -134,6 +136,7 @@ export default function App() {
   const [tasksRefreshing, setTasksRefreshing] = useState(false);
   const [sourceConnections, setSourceConnections] = useState<SourceConnection[]>([]);
   const [ingestionRuns, setIngestionRuns] = useState<IngestionRun[]>([]);
+  const [transformationRuns, setTransformationRuns] = useState<TransformationRun[]>([]);
   const [sourceName, setSourceName] = useState("");
   const [sourceEngine, setSourceEngine] = useState<"postgresql">("postgresql");
   const [sourceHost, setSourceHost] = useState("");
@@ -143,6 +146,7 @@ export default function App() {
   const [sourceUsername, setSourceUsername] = useState("");
   const [sourceSecretRef, setSourceSecretRef] = useState("");
   const [ingestionRationale, setIngestionRationale] = useState("");
+  const [transformationRationale, setTransformationRationale] = useState("");
   const [proposals, setProposals] = useState<GitProposal[]>([]);
   const [versions, setVersions] = useState<ProjectVersion[]>([]);
   const [promotions, setPromotions] = useState<ProjectPromotion[]>([]);
@@ -351,6 +355,21 @@ export default function App() {
     [api],
   );
 
+  const refreshTransformations = useCallback(
+    async (workspaceId: string) => {
+      if (!workspaceId) {
+        setTransformationRuns([]);
+        return;
+      }
+      try {
+        setTransformationRuns(await api.listTransformations(workspaceId));
+      } catch {
+        setTransformationRuns([]);
+      }
+    },
+    [api],
+  );
+
   const refreshApprovals = useCallback(
     async (deploymentId: string) => {
       if (!deploymentId) {
@@ -516,6 +535,14 @@ export default function App() {
       setSourceConnections([]);
     }
   }, [refreshSourceConnections, selectedWorkspaceId, sessionToken]);
+
+  useEffect(() => {
+    if (sessionToken && selectedWorkspaceId) {
+      void refreshTransformations(selectedWorkspaceId);
+    } else {
+      setTransformationRuns([]);
+    }
+  }, [refreshTransformations, selectedWorkspaceId, sessionToken]);
 
   useEffect(() => {
     if (!sessionToken || !selectedWorkspaceId || !selectedAssetId) {
@@ -897,6 +924,25 @@ export default function App() {
     }
   }
 
+  async function handleTriggerTransformation(target: "silver" | "gold") {
+    if (!selectedWorkspaceId) {
+      return;
+    }
+    await runAction(async () => {
+      const run = await api.triggerTransformation(selectedWorkspaceId, {
+        target,
+        rationale: transformationRationale.trim(),
+      });
+      setTransformationRationale("");
+      setTransformationRuns((current) => [run, ...current]);
+      setNotice(
+        `${target === "silver" ? "Silver" : "Gold"} transformation ${
+          run.dagsterRunId ?? run.id
+        } triggered.`,
+      );
+    });
+  }
+
   async function handleTrustObservation(assetId: string) {
     await runAction(async () => {
       const now = new Date().toISOString();
@@ -1238,6 +1284,18 @@ export default function App() {
               ? undefined
               : "Requires asset.write"
             : "Select a pipeline asset to trigger a run",
+      },
+      {
+        id: "transformations",
+        label: "Transformations",
+        kind: "secondary",
+        onClick: () => setDialog("transformation"),
+        disabled: !selectedWorkspaceId || !canWrite,
+        reason: !selectedWorkspaceId
+          ? "Select a workspace first"
+          : !canWrite
+            ? "Requires asset.write"
+            : undefined,
       },
     );
   }
@@ -2089,6 +2147,81 @@ export default function App() {
         ) : (
           <p className="cp-empty">Select a pipeline asset to trigger a governed ingestion run.</p>
         )}
+      </Dialog>
+
+      <Dialog
+        open={dialog === "transformation"}
+        title="Transformations"
+        onClose={() => setDialog(null)}
+      >
+        <div className="cp-form-grid">
+          <p className="cp-muted">
+            Run platform-owned Silver and Gold transformation jobs. Silver cleanses and validates
+            Bronze tables and records DQ results; Gold builds dimensional facts, dimensions and
+            business metrics in <code>platform.zava_gold</code>.
+          </p>
+          <label className="cp-field">
+            <span>Transformation rationale</span>
+            <textarea
+              aria-label="Transformation rationale"
+              rows={3}
+              placeholder="Why these transformations are requested"
+              value={transformationRationale}
+              onChange={(event) => setTransformationRationale(event.target.value)}
+            />
+          </label>
+          <div className="cp-actions">
+            <button
+              type="button"
+              className="cp-button cp-button-primary"
+              disabled={loading || !canWrite || !selectedWorkspaceId}
+              onClick={() => void handleTriggerTransformation("silver")}
+            >
+              Run Silver transformation
+            </button>
+            <button
+              type="button"
+              className="cp-button"
+              disabled={loading || !canWrite || !selectedWorkspaceId}
+              onClick={() => void handleTriggerTransformation("gold")}
+            >
+              Run Gold transformation
+            </button>
+          </div>
+          <section className="cp-panel" aria-label="Transformation runs">
+            <h2>Recent transformation runs</h2>
+            {transformationRuns.length === 0 ? (
+              <p className="cp-empty">No transformation runs recorded for this workspace.</p>
+            ) : (
+              <table className="data-table" aria-label="Transformation run history">
+                <thead>
+                  <tr>
+                    <th scope="col">Target</th>
+                    <th scope="col">Job</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Dagster run</th>
+                    <th scope="col">Triggered by</th>
+                    <th scope="col">Rationale</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transformationRuns.map((run) => (
+                    <tr key={run.id}>
+                      <td>{run.target}</td>
+                      <td>{run.job}</td>
+                      <td>{run.status}</td>
+                      <td>
+                        <code>{run.dagsterRunId ?? run.id}</code>
+                      </td>
+                      <td>{run.triggeredBy}</td>
+                      <td>{run.rationale || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </div>
       </Dialog>
     </>
   );
