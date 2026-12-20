@@ -988,6 +988,11 @@ def _validate_promotion_payload(payload: Any) -> dict[str, Any]:
 
 
 SOURCE_ENGINES = ("postgresql",)
+TRANSFORMATION_TARGETS = ("silver", "gold")
+TRANSFORMATION_JOBS = {
+    "silver": "zava_silver_transformation",
+    "gold": "zava_gold_transformation",
+}
 
 
 def _validate_source_connection_payload(payload: Any) -> dict[str, Any]:
@@ -1070,6 +1075,32 @@ def _validate_source_connection_payload(payload: Any) -> dict[str, Any]:
             errors.extend(exc.details or [])
     if errors:
         raise ValidationError("invalid source connection payload", details=errors)
+    return body
+
+
+def _validate_transformation_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"target", "rationale"},
+        required={"target"},
+    )
+    errors: list[dict[str, str]] = []
+    if body.get("target") not in TRANSFORMATION_TARGETS:
+        errors.append(
+            {
+                "path": "target",
+                "message": "target must be silver or gold",
+            }
+        )
+    rationale = body.get("rationale")
+    if rationale is not None and (
+        not isinstance(rationale, str) or len(rationale) > 1000
+    ):
+        errors.append(
+            {"path": "rationale", "message": "rationale is too long"}
+        )
+    if errors:
+        raise ValidationError("invalid transformation payload", details=errors)
     return body
 
 
@@ -3198,6 +3229,136 @@ def create_app(
                 "workspaceId": workspaceId,
                 "assetId": assetId,
                 "job": run["job"],
+                "dagsterRunId": dagster_run_id,
+            },
+        )
+        return run
+
+    # ------------------------------------------------------------------
+    # Governed Silver/Gold transformation runs
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/workspaces/{workspaceId}/transformations")
+    def list_transformation_runs(
+        workspaceId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        return repo.list_transformation_runs(workspaceId)
+
+    @app.post("/api/v1/workspaces/{workspaceId}/transformations", status_code=201)
+    def trigger_transformation_run(
+        workspaceId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        body = _validate_transformation_payload(payload)
+        target = body["target"]
+        job = TRANSFORMATION_JOBS[target]
+        runner = getattr(request.app.state, "ingestion_runner", None)
+        if runner is None:
+            raise ServiceUnavailableError(
+                "transformation runner is not configured",
+                code="ingestion_unavailable",
+            )
+        rationale = body.get("rationale") or ""
+        run = repo.create_transformation_run(
+            workspaceId,
+            {
+                "target": target,
+                "job": job,
+                "status": "triggered",
+                "rationale": rationale,
+                "triggeredBy": principal.subject,
+            },
+        )
+        correlation = _correlation_id(request)
+        try:
+            dagster_run_id = runner.trigger(job)
+        except DomainError as exc:
+            failed = repo.update_transformation_run(
+                run["id"],
+                status="failed",
+                error="transformation trigger failed",
+            )
+            request.app.state.audit.record(
+                principal,
+                action="transformation.run_failed",
+                resource_type="transformation_run",
+                resource_id=failed["id"],
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="transformation trigger failed",
+                correlation_id=correlation,
+                metadata={
+                    "workspaceId": workspaceId,
+                    "target": target,
+                    "job": job,
+                    "errorCode": exc.code,
+                },
+            )
+            raise
+        except Exception as exc:  # noqa: BLE001 - fail closed with redacted detail
+            failed = repo.update_transformation_run(
+                run["id"],
+                status="failed",
+                error="transformation trigger failed",
+            )
+            request.app.state.audit.record(
+                principal,
+                action="transformation.run_failed",
+                resource_type="transformation_run",
+                resource_id=failed["id"],
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="transformation trigger failed",
+                correlation_id=correlation,
+                metadata={
+                    "workspaceId": workspaceId,
+                    "target": target,
+                    "job": job,
+                    "errorCode": "transformation_trigger_failed",
+                },
+            )
+            raise DomainError(
+                502,
+                "transformation_trigger_failed",
+                "transformation trigger failed",
+            ) from exc
+        run = repo.update_transformation_run(
+            run["id"], dagsterRunId=dagster_run_id
+        )
+        request.app.state.audit.record(
+            principal,
+            action="transformation.run_triggered",
+            resource_type="transformation_run",
+            resource_id=run["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=rationale or f"trigger {target} transformation",
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": workspaceId,
+                "target": target,
+                "job": job,
                 "dagsterRunId": dagster_run_id,
             },
         )

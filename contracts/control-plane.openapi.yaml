@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 1.2.5
+  version: 1.2.6
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -1187,6 +1187,70 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           description: Pipeline orchestration unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workspaces/{workspaceId}/transformations:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [deployments]
+      operationId: listTransformations
+      summary: List governed Silver/Gold transformation runs for a workspace
+      responses:
+        '200':
+          description: Transformation runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransformationRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [deployments]
+      operationId: triggerTransformation
+      summary: Trigger a governed platform Silver or Gold transformation job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransformationRunCreate'
+      responses:
+        '201':
+          description: Transformation run triggered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransformationRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          description: Transformation orchestration rejected or failed the trigger
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Transformation orchestration unavailable
           content:
             application/json:
               schema:
@@ -3148,6 +3212,53 @@ components:
               type: string
             breakingChangeApproval:
               type: string
+    TransformationRunCreate:
+      type: object
+      additionalProperties: false
+      required: [target]
+      properties:
+        target:
+          type: string
+          enum: [silver, gold]
+        rationale:
+          type: string
+          maxLength: 1000
+    TransformationRun:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        workspaceId:
+          type: string
+        target:
+          type: string
+          enum: [silver, gold]
+        job:
+          type: string
+        dagsterRunId:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum: [triggered, failed]
+        rationale:
+          type: string
+        error:
+          type:
+          - string
+          - 'null'
+        triggeredBy:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     SourceConnectionCreate:
       type: object
       additionalProperties: false

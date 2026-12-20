@@ -17,6 +17,7 @@ import type {
   SourceConnection,
   TrustSnapshot,
   WorkspaceSummary,
+  TransformationRun,
   TrustSnapshotCreate,
   WorkflowInstance,
   WorkflowTask,
@@ -344,6 +345,20 @@ export function createApiClient(config: ApiClientConfig = {}) {
       request<IngestionRun>(
         "POST",
         `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/assets/${encodeURIComponent(assetId)}/ingestion-runs`,
+        { body },
+      ),
+    listTransformations: (workspaceId: string) =>
+      request<TransformationRun[]>(
+        "GET",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/transformations`,
+      ),
+    triggerTransformation: (
+      workspaceId: string,
+      body: { target: "silver" | "gold"; rationale?: string },
+    ) =>
+      request<TransformationRun>(
+        "POST",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/transformations`,
         { body },
       ),
     recordTrustSnapshot: (body: TrustSnapshotCreate) =>

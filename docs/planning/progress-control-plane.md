@@ -8,6 +8,34 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Zava feedback 015 Silver/Gold transformation trigger (delivered, CP-T-151 / v1.2.6)
+
+**Status after session:** delivered — Silver/Gold platform jobs triggerable from the UI with durable history
+
+### Completed
+
+- [x] Added migration 0008 `transformation_runs`, repository methods and `GET/POST /api/v1/workspaces/{workspaceId}/transformations`.
+- [x] Mapped targets to platform jobs `zava_silver_transformation`/`zava_gold_transformation`, triggered via Dagster runner with RBAC/audit/redacted failure history.
+- [x] Added Workspace **Transformations** dialog with Silver/Gold buttons, rationale and recent run history; API/types updated.
+- [x] Bumped version/OpenAPI/contract to **1.2.6**, tests/D4/planning/evidence updated and stack redeployed.
+- [x] Live verified Silver/Gold platform jobs from UI and Zava Test 09.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Continue Zava acceptance Tests 11–14.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-47`: transformation backend/UI tests, full gates, v1.2.6 deploy and Zava Test 09 live verification.
+
 ## 2026-12-20 — Zava feedback 012 broker authentication fix (delivered, CP-T-150 / v1.2.5)
 
 **Status after session:** delivered — KeyVault broker calls authenticate with OIDC bearer token; source validation/discovery live

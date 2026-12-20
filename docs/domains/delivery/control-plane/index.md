@@ -32,6 +32,9 @@ shared deployment engine and executes Deployment API requests.
   status. No credentials are stored or returned.
 - **Pipeline ingestion:** pipeline assets trigger their configured Dagster job
   through the API with rationale, initiator and durable run history.
+- **Silver/Gold transformations:** the Workspace Transformations dialog and
+  `POST /api/v1/workspaces/{workspaceId}/transformations` trigger platform-owned
+  Silver/Gold Dagster jobs with rationale, audit and durable history.
 - **Task inbox:** auto-refreshes on interval/focus while open; deployment reads
   are permission-gated so builder sessions do not request forbidden endpoints.
 

@@ -849,3 +849,28 @@ the palette.
 - **Traceability:** `CP-T-150`, `EWP-CONTROL-PLANE-27`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`,
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`, `DEC-CP-030`.
+
+
+## DEC-CP-032 — Governed Silver/Gold transformation trigger and UI
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Zava feedback `from-zava/015` found no Silver/Gold transformation
+  jobs or trigger UI after Bronze ingestion was delivered, blocking
+  transformations, Gold reporting and end-to-end validation.
+- **Decision:** Add workspace transformation runs (`migration 0008`
+  `transformation_runs`): `GET/POST /api/v1/workspaces/{workspaceId}/transformations`
+  validates target `silver|gold`, maps it to the configured platform-owned
+  Dagster job (`zava_silver_transformation`/`zava_gold_transformation`), launches
+  it through the existing Dagster GraphQL runner with rationale/initiator and
+  records durable triggered/failed history with redacted errors and audit. Add
+  the Workspace **Transformations** dialog (Silver/Gold buttons, rationale,
+  recent run history). Transformation code remains platform-owned/versioned;
+  the control plane only configures/triggers registered jobs and does not
+  execute arbitrary SQL.
+- **Consequences:** Silver/Gold transformations are triggerable/audited from
+  the canvas and their tables/DQ results become available in Unity Catalog.
+  New transformations require platform job/registry changes.
+- **Traceability:** `CP-T-151`, `EWP-CONTROL-PLANE-28`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `DEC-CP-030`, `DEC-DP-036`.

@@ -790,3 +790,10 @@ relationship, external and person; filter by stage when filing.
   calls with OIDC client-credentials tokens, wire API/deployer clients,
   distinguish redacted auth failures, rebuild/redeploy v1.2.5 and verify live
   source validation/table discovery through the KeyVault broker.
+
+
+## 13. Zava feedback 015: Silver/Gold transformation trigger (delivered, v1.2.6)
+
+- Execute `CP-T-151` / `DEC-CP-032`: add transformation-run migration/API/UI
+  mapping Silver/Gold to platform Dagster jobs with audit/history, bump to
+  v1.2.6 and verify live with Zava Test 09.

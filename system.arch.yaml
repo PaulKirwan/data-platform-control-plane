@@ -172,7 +172,7 @@ system:
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148"]
+          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148", "CP-T-151"]
           code_refs:
             - "src/ui/src/components/WorkspaceCanvas.tsx"
             - "src/ui/src/components/AssetEditorFields.tsx"
@@ -354,7 +354,7 @@ system:
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148"]
+          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148", "CP-T-151"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/delivery/platform/ingestion.py"

@@ -840,3 +840,34 @@ requests:
     started_at: "2026-12-20T16:25:00Z"
     completed_at: "2026-12-20T16:45:00Z"
     notes: "Zava feedback 012 broker auth fix under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-27
+    ewp: EWP-CONTROL-PLANE-28
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        status: done
+        result: "Added transformation_runs migration/API/UI, OpenAPI 1.2.6 and planning/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q && bash scripts/control-plane-up.sh && (cd ~/repos/zava-data && npm run test:e2e:09)"
+        status: done
+        result: "Backend/UI tests/build/compose green; stack v1.2.6; Zava Test 09 passed live."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 gates green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-47
+    started_at: "2026-12-20T18:40:00Z"
+    completed_at: "2026-12-20T19:15:00Z"
+    notes: "Zava feedback 015 transformation trigger under AGENT-CONTROL-PLANE-BUILDER."

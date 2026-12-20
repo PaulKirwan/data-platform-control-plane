@@ -12,6 +12,7 @@ import type {
   ProjectSummary,
   ServicePrincipal,
   SourceConnection,
+  TransformationRun,
   WorkflowTask,
   WorkspaceSummary,
 } from "../src/types";
@@ -124,6 +125,7 @@ let currentDeployments: DeploymentRecord[] = deployments;
 let currentAssets: AssetDefinition[] = [asset];
 let currentConnections: SourceConnection[] = [];
 let currentRuns: IngestionRun[] = [];
+let currentTransformations: TransformationRun[] = [];
 
 const api = {
   getPermissions: vi.fn(async () => currentSummary),
@@ -209,6 +211,24 @@ const api = {
     currentRuns = [run, ...currentRuns];
     return run;
   }),
+  listTransformations: vi.fn(async () => currentTransformations),
+  triggerTransformation: vi.fn(
+    async (workspaceId: string, body: { target: "silver" | "gold"; rationale?: string }) => {
+      const run: TransformationRun = {
+        id: `trf-${body.target}`,
+        workspaceId,
+        target: body.target,
+        job: `zava_${body.target}_transformation`,
+        dagsterRunId: `dagster-${body.target}-run`,
+        status: "triggered",
+        rationale: body.rationale ?? "",
+        triggeredBy: "alice",
+        createdAt: "2026-12-20T18:55:00Z",
+      };
+      currentTransformations = [run, ...currentTransformations];
+      return run;
+    },
+  ),
 };
 
 vi.mock("../src/api/client", () => ({
@@ -281,6 +301,7 @@ describe("App shell", () => {
     currentAssets = [asset];
     currentConnections = [];
     currentRuns = [];
+    currentTransformations = [];
     window.localStorage.clear();
     document.documentElement.setAttribute("data-theme", "optical-prism");
     Object.values(api).forEach((mock) => mock.mockClear());
@@ -773,5 +794,32 @@ describe("App shell", () => {
     };
     await renderApp();
     expect(api.listWorkspaceDeployments).not.toHaveBeenCalled();
+  });
+
+  it("opens Transformations and triggers Silver/Gold jobs with run history", async () => {
+    await renderApp();
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    fireEvent.click(within(rail).getByRole("button", { name: /transformations/i }));
+    const dialog = await screen.findByRole("dialog", { name: "Transformations" });
+    expect(within(dialog).getByText(/no transformation runs recorded/i)).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("Transformation rationale"), {
+      target: { value: "Build Zava Silver" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Run Silver transformation" }));
+    await waitFor(() =>
+      expect(api.triggerTransformation).toHaveBeenCalledWith("w1", {
+        target: "silver",
+        rationale: "Build Zava Silver",
+      }),
+    );
+    expect(await within(dialog).findByText("zava_silver_transformation")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Run Gold transformation" }));
+    await waitFor(() =>
+      expect(api.triggerTransformation).toHaveBeenCalledWith("w1", {
+        target: "gold",
+        rationale: "",
+      }),
+    );
+    expect(await within(dialog).findByText("zava_gold_transformation")).toBeInTheDocument();
   });
 });

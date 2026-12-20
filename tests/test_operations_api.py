@@ -25,7 +25,7 @@ def test_readiness_probe_reports_dependencies_and_fails_closed(
     assert ready.status_code == 200, ready.text
     body = ready.json()
     assert body["status"] == "ok"
-    assert body["version"] == "1.2.5"
+    assert body["version"] == "1.2.6"
     deps = {item["name"]: item for item in body["dependencies"]}
     assert deps["database"]["status"] == "healthy"
     assert deps["workflow_engine"]["status"] == "healthy"
