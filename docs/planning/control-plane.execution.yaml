@@ -902,3 +902,34 @@ requests:
     started_at: "2026-12-20T19:35:00Z"
     completed_at: "2026-12-20T20:20:00Z"
     notes: "Zava feedback 017 report definitions under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-29
+    ewp: EWP-CONTROL-PLANE-30
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        status: done
+        result: "Added migration 0009, Dagster run status reconciliation, OpenAPI 1.2.8 and planning/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q && bash scripts/control-plane-up.sh"
+        status: done
+        result: "Backend/UI tests/build/compose green; stack v1.2.8; live run history converged to success."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 gates green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-49
+    started_at: "2026-12-20T20:45:00Z"
+    completed_at: "2026-12-20T21:15:00Z"
+    notes: "Zava 018 minor observation run status reconciliation under AGENT-CONTROL-PLANE-BUILDER."

@@ -910,3 +910,31 @@ the palette.
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER`,
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`,
   `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `DEC-CP-022`, `DEC-DP-037`.
+
+
+## DEC-CP-034 — Reconcile ingestion and transformation run status with Dagster
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Zava ack `from-zava/018` reiterated that API run history for
+  ingestion and transformation triggers remained `triggered` even after the
+  corresponding Dagster runs succeeded. The Dagster run ids were stored and
+  authoritative, but users/API clients had to query Dagster separately to know
+  the final outcome.
+- **Decision:** Add a bounded Dagster `runOrError` status lookup to the existing
+  runner and reconcile `triggered`/`running` ingestion and transformation run
+  records when listing run history. Extend migration 0009 run status enums to
+  `triggered|running|success|failed`, map Dagster statuses
+  (`SUCCESS`->`success`, `FAILURE`/`CANCELED`->`failed`,
+  `STARTED`/`STARTING`/`CANCELING`->`running`, queued/not-started->`triggered`),
+  persist transitions with version increments, and keep reconciliation
+  fail-open for reads with redacted error text (`Dagster run failed`). List
+  endpoints remain authorized with `asset.read`; Dagster credentials/query
+  details are never exposed.
+- **Consequences:** API/UI run histories converge to final Dagster outcomes
+  without changing trigger semantics. If Dagster is temporarily unavailable,
+  listing still succeeds and leaves the last known status; a later read
+  reconciles once Dagster is reachable.
+- **Traceability:** `CP-T-153`, `EWP-CONTROL-PLANE-30`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
+  `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`, `DEC-CP-030`, `DEC-CP-032`.

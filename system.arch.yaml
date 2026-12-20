@@ -349,12 +349,12 @@ system:
             - "src/control_plane/delivery/git/provider.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
           name: "Deployment and Approval API"
-          description: "Accepts plan, apply, approval and rollback requests, records durable deployment jobs and returns deterministic plans and status."
+          description: "Accepts plan, apply, approval and rollback requests, records durable deployment jobs and returns deterministic plans and status; lists ingestion/transformation history with fail-open Dagster run status reconciliation."
           type: "module"
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148", "CP-T-151", "CP-T-152"]
+          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148", "CP-T-151", "CP-T-152", "CP-T-153"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/delivery/platform/ingestion.py"
@@ -621,7 +621,7 @@ system:
           tech_stack: ["PostgreSQL 16"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-020"]
+          plan_refs: ["CP-T-020", "CP-T-153"]
           code_refs:
             - "src/control_plane/persistence/repository.py"
             - "src/control_plane/persistence/migrations.py"

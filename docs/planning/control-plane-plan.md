@@ -805,3 +805,10 @@ relationship, external and person; filter by stage when filing.
   with dataset binding, metrics/dimensions, panels/visuals, filters, refresh
   mapping and query preview validation; map Gold-only datasets to Cube SQL data
   panels/Metabase questions; bump to v1.2.7 and verify live with Zava Test 12.
+
+
+## 15. Zava feedback 018 minor observation: Dagster run status reconciliation (delivered, v1.2.8)
+
+- Execute `CP-T-153` / `DEC-CP-034`: add migration 0009 status enums, Dagster
+  `runOrError` lookup and fail-open status reconciliation for ingestion and
+  transformation run history; bump to v1.2.8 and verify live convergence.

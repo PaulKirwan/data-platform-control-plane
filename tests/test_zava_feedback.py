@@ -34,12 +34,19 @@ class FakeIngestionRunner:
         self.run_id = run_id
         self.jobs: list[str] = []
         self.error: Exception | None = None
+        self.statuses: dict[str, str | None] = {}
+        self.status_error: Exception | None = None
 
     def trigger(self, job: str) -> str:
         self.jobs.append(job)
         if self.error is not None:
             raise self.error
         return self.run_id
+
+    def run_status(self, run_id: str) -> str | None:
+        if self.status_error is not None:
+            raise self.status_error
+        return self.statuses.get(run_id)
 
 
 def _tokens(token_factory):
@@ -710,3 +717,142 @@ def test_report_definition_validation_endpoint_rbac_gold_guard_and_preview(
     )
     assert missing.status_code == 422
     assert "semanticModel" in missing.text
+
+
+def test_run_history_reconciles_dagster_status_and_fails_open(
+    jwks, repo, token_factory
+):
+    tokens = _tokens(token_factory)
+    runner = FakeIngestionRunner(run_id="dagster-ing-run-1")
+    client, store = make_client(jwks, repo, ingestion_runner=runner)
+    project = client.post(
+        "/api/v1/projects",
+        headers=auth(tokens["builder"]),
+        json={"name": "zava-run-status", "owner": "zava", "projectProfile": "viewer"},
+    ).json()
+    workspace = client.post(
+        f"/api/v1/projects/{project['id']}/workspaces",
+        headers=auth(tokens["builder"]),
+        json={"name": "dev", "environment": "development", "logicalIsolation": True},
+    ).json()
+    workspace_id = workspace["id"]
+    pipeline = valid_pipeline_asset(
+        asset_id="zava-pipeline", workspace_id=workspace_id
+    )
+    assert (
+        client.post(
+            f"/api/v1/workspaces/{workspace_id}/assets",
+            headers=auth(tokens["builder"]),
+            json=pipeline,
+        ).status_code
+        == 201
+    )
+    ingest_url = (
+        f"/api/v1/workspaces/{workspace_id}/assets/zava-pipeline/ingestion-runs"
+    )
+    assert (
+        client.post(
+            ingest_url,
+            headers=auth(tokens["builder"]),
+            json={"rationale": "Load Bronze"},
+        ).status_code
+        == 201
+    )
+    runner.statuses["dagster-ing-run-1"] = "success"
+    listed = client.get(ingest_url, headers=auth(tokens["viewer"]))
+    assert listed.status_code == 200, listed.text
+    assert listed.json()[0]["status"] == "success"
+    persisted = repo.list_ingestion_runs(workspace_id, "zava-pipeline")[0]
+    assert persisted["status"] == "success"
+    version_after_success = persisted["version"]
+    assert client.get(ingest_url, headers=auth(tokens["viewer"])).json()[0]["version"] == version_after_success
+
+    runner.statuses["dagster-ing-run-1"] = "failed"
+    assert (
+        client.post(
+            ingest_url,
+            headers=auth(tokens["builder"]),
+            json={"rationale": "Retry Bronze"},
+        ).status_code
+        == 201
+    )
+    failed = client.get(ingest_url, headers=auth(tokens["viewer"]))
+    assert failed.status_code == 200, failed.text
+    assert failed.json()[0]["status"] == "failed"
+    assert failed.json()[0]["error"] == "Dagster run failed"
+    assert "dagster-ing-run-1" not in failed.json()[0]["error"]
+
+    runner.status_error = RuntimeError("dagster unavailable token=topsecret")
+    still = client.get(ingest_url, headers=auth(tokens["viewer"]))
+    assert still.status_code == 200
+    assert still.json()[0]["status"] == "failed"
+    assert "topsecret" not in still.text
+    assert all("topsecret" not in str(event) for event in store.list_recent())
+
+    transform_runner = FakeIngestionRunner(run_id="dagster-trf-run-1")
+    transform_client, _store = make_client(
+        jwks, repo, ingestion_runner=transform_runner
+    )
+    trf_url = f"/api/v1/workspaces/{workspace_id}/transformations"
+    assert (
+        transform_client.post(
+            trf_url,
+            headers=auth(tokens["builder"]),
+            json={"target": "gold", "rationale": "Build Gold"},
+        ).status_code
+        == 201
+    )
+    transform_runner.statuses["dagster-trf-run-1"] = "running"
+    running = transform_client.get(trf_url, headers=auth(tokens["viewer"]))
+    assert running.json()[0]["status"] == "running"
+    transform_runner.statuses["dagster-trf-run-1"] = "success"
+    assert (
+        transform_client.get(trf_url, headers=auth(tokens["viewer"])).json()[0][
+            "status"
+        ]
+        == "success"
+    )
+
+
+def test_http_dagster_runner_queries_and_normalizes_run_status():
+    import json
+
+    import httpx
+
+    from control_plane.delivery.platform.ingestion import HttpDagsterIngestionRunner
+
+    queries: list[dict[str, Any]] = []
+    dagster_status = {"value": "SUCCESS"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content.decode("utf-8"))
+        queries.append(payload)
+        if "runOrError" in payload["query"]:
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "runOrError": {
+                            "__typename": "Run",
+                            "runId": payload["variables"]["runId"],
+                            "status": dagster_status["value"],
+                        }
+                    }
+                },
+            )
+        return httpx.Response(200, json={"errors": [{"message": "unexpected"}]})
+
+    runner = HttpDagsterIngestionRunner(
+        base_url="http://dagster.test/graphql",
+        transport=httpx.MockTransport(handler),
+    )
+    assert runner.run_status("run-abc-123") == "success"
+    assert queries[0]["variables"] == {"runId": "run-abc-123"}
+    dagster_status["value"] = "STARTED"
+    assert runner.run_status("run-abc-123") == "running"
+    dagster_status["value"] = "FAILURE"
+    assert runner.run_status("run-abc-123") == "failed"
+    dagster_status["value"] = "CANCELED"
+    assert runner.run_status("run-abc-123") == "failed"
+    dagster_status["value"] = "QUEUED"
+    assert runner.run_status("run-abc-123") == "triggered"

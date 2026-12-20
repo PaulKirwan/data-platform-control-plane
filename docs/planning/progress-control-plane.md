@@ -8,6 +8,29 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Zava feedback 018 run status reconciliation (delivered, CP-T-153 / v1.2.8)
+
+**Status after session:** delivered — API/UI run histories converge to Dagster outcomes
+
+### Completed
+
+- [x] Migration 0009 expands `ingestion_runs`/`transformation_runs` status checks to `triggered|running|success|failed`.
+- [x] Added Dagster `runOrError` status lookup and fail-open reconciliation on run history list endpoints with versioned persistence and redacted failure text.
+- [x] Updated OpenAPI v1.2.8, UI types, tests/D4/planning/evidence and redeployed the stack.
+- [x] Live verified existing triggered run history converged to `success` from Dagster.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-49`: run-status reconciliation tests, gates, v1.2.8 deploy and live convergence.
+
 ## 2026-12-20 — Zava feedback 017 report definitions, visuals/filters and query preview (delivered, CP-T-152 / v1.2.7)
 
 **Status after session:** delivered — governed report definitions/validation and real BI panels

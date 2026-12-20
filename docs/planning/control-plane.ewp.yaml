@@ -3022,3 +3022,77 @@ packages:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
       - "docs/decisions.md"
+  - id: EWP-CONTROL-PLANE-30
+    title: "Zava feedback 018 Ingestion/transformation run status reconciliation v1.2.8"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Reconcile persisted ingestion/transformation run statuses with Dagster
+      final outcomes using fail-open GraphQL run status lookup.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+    tasks:
+      - id: T-01
+        title: "Migration 0009 status enums and repository updates"
+        status: done
+        acceptance: "Triggered/running/success/failed supported for both run tables."
+      - id: T-02
+        title: "Dagster run status lookup and fail-open list reconciliation"
+        status: done
+        acceptance: "List endpoints converge run statuses with redacted errors and version increments."
+      - id: T-03
+        title: "Tests, v1.2.8 deploy and live convergence verification"
+        status: done
+        acceptance: "Backend/UI/D4 green and live run history shows success."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Dagster run outcomes map to persisted run statuses with redacted failure text."
+        verification: test
+      - id: AC-02
+        text: "List endpoints remain available when Dagster status lookup fails."
+        verification: test
+      - id: AC-03
+        text: "Live v1.2.8 converges existing run history from triggered to success."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest/UI/build/compose and live convergence"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates green"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"

@@ -600,12 +600,22 @@
   - [x] Backend/UI tests red→green; OpenAPI v1.2.7; live report validation and Zava Test 12 verification
 - **Notes:** Data-platform registers the Zava Gold Cube semantic model and Grafana Cube SQL datasource (`DP-T-020`).
 
+### [CP-T-153] Zava feedback 018: reconcile ingestion/transformation run status with Dagster
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`, `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA` / `DEC-CP-034` / `EWP-CONTROL-PLANE-30`
+- **Depends on:** CP-T-152
+- **Acceptance:**
+  - [x] Migration 0009 run status enum `triggered|running|success|failed`; OpenAPI v1.2.8/UI types updated
+  - [x] Dagster `runOrError` status lookup and fail-open list reconciliation for ingestion/transformation runs with versioned updates/redacted errors
+  - [x] Backend tests red→green; live v1.2.8 deploy and existing run history converged to success
+- **Notes:** Resolves the minor observation in `from-zava/018`; trigger-time response still reports initial `triggered`.
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 51 |
-| Done | 50 |
+| Total tracked tasks | 52 |
+| Done | 51 |
 | In progress | 0 |
 | Todo | 1 |
 | Blocked | 0 |

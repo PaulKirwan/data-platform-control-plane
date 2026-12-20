@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 220 backend tests pass with PostgreSQL and 145 UI Vitest tests pass):
+and skip when unavailable; currently 222 backend tests pass with PostgreSQL and 145 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -308,6 +308,13 @@ and `panels` in addition to `semanticModel`, `refreshSchedule`, `format`,
 before deployment, rejects Bronze/Silver datasets, and deploys real Grafana
 data panels/filter variables or Metabase questions against the registered Cube
 semantic model.
+
+## Run history reconciliation
+
+Ingestion and transformation run history list endpoints reconcile
+`triggered`/`running` records with the authoritative Dagster run outcome
+(`success`/`failed`) and persist the transition; reads fail open if Dagster is
+unavailable and failure errors stay redacted.
 
 ## Next steps
 

@@ -343,7 +343,7 @@ export interface IngestionRun {
   assetId: string;
   job: string;
   dagsterRunId?: string | null;
-  status: "triggered" | "failed";
+  status: "triggered" | "running" | "success" | "failed";
   rationale?: string;
   error?: string | null;
   triggeredBy: string;
@@ -359,7 +359,7 @@ export interface TransformationRun {
   target: "silver" | "gold";
   job: string;
   dagsterRunId?: string | null;
-  status: "triggered" | "failed";
+  status: "triggered" | "running" | "success" | "failed";
   rationale?: string;
   error?: string | null;
   triggeredBy: string;

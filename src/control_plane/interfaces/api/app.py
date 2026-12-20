@@ -1078,6 +1078,48 @@ def _validate_source_connection_payload(payload: Any) -> dict[str, Any]:
     return body
 
 
+def _reconcile_run_history(
+    request: Request,
+    runs: list[dict[str, Any]],
+    kind: str,
+) -> list[dict[str, Any]]:
+    runner = getattr(request.app.state, "ingestion_runner", None)
+    lookup = getattr(runner, "run_status", None)
+    if not callable(lookup):
+        return runs
+    repo = _require_repository(request)
+    update = (
+        repo.update_ingestion_run
+        if kind == "ingestion"
+        else repo.update_transformation_run
+    )
+    refreshed: list[dict[str, Any]] = []
+    for run in runs:
+        current = run.get("status")
+        dagster_run_id = run.get("dagsterRunId")
+        if (
+            current in ("triggered", "running")
+            and isinstance(dagster_run_id, str)
+            and dagster_run_id
+        ):
+            try:
+                next_status = lookup(dagster_run_id)
+            except Exception:  # noqa: BLE001 - history reads fail open
+                next_status = None
+            if (
+                next_status in ("triggered", "running", "success", "failed")
+                and next_status != current
+            ):
+                fields: dict[str, Any] = {"status": next_status}
+                if next_status == "failed":
+                    fields["error"] = "Dagster run failed"
+                elif next_status == "success":
+                    fields["error"] = None
+                run = update(run["id"], **fields)
+        refreshed.append(run)
+    return refreshed
+
+
 def _validate_transformation_payload(payload: Any) -> dict[str, Any]:
     body = _validate_payload(
         payload,
@@ -3132,7 +3174,9 @@ def create_app(
         project = repo.get_project(workspace["projectId"]) if workspace else None
         if project is None or not _project_accessible(authz, principal, project):
             raise NotFoundError(f"asset {assetId!r} not found")
-        return repo.list_ingestion_runs(workspaceId, assetId)
+        return _reconcile_run_history(
+            request, repo.list_ingestion_runs(workspaceId, assetId), "ingestion"
+        )
 
     @app.post(
         "/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs",
@@ -3281,7 +3325,9 @@ def create_app(
         project = repo.get_project(workspace["projectId"])
         if project is None or not _project_accessible(authz, principal, project):
             raise NotFoundError(f"workspace {workspaceId!r} not found")
-        return repo.list_transformation_runs(workspaceId)
+        return _reconcile_run_history(
+            request, repo.list_transformation_runs(workspaceId), "transformation"
+        )
 
     @app.post("/api/v1/workspaces/{workspaceId}/transformations", status_code=201)
     def trigger_transformation_run(
