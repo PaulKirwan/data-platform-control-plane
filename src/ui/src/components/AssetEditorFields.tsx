@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type {
   AssetDefinition,
   AssetKind,
   AssetLayer,
   AssetTrustDeclaration,
+  ReportValidation,
   ServicePrincipal,
 } from "../types";
 import { defaultConfiguration, draftTrust } from "../model/workspaceModel";
@@ -46,14 +48,56 @@ function listText(value: unknown): string {
   return Array.isArray(value) ? value.join(", ") : "";
 }
 
+function panelsText(value: unknown): string {
+  if (!Array.isArray(value)) return "";
+  return value
+    .map((item) => {
+      if (typeof item === "string") return item;
+      if (!item || typeof item !== "object") return "";
+      const panel = item as Record<string, unknown>;
+      return [panel.title, panel.visual, panel.metric, panel.dimension]
+        .map((part) => String(part ?? ""))
+        .join(" | ")
+        .replace(/\s*\|\s*$/g, "");
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+function parsePanels(value: string): Array<Record<string, string>> {
+  return value
+    .split(/\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [title = "", visual = "", metric = "", dimension = ""] = line
+        .split("|")
+        .map((part) => part.trim());
+      const panel: Record<string, string> = { title };
+      if (visual) panel.visual = visual;
+      if (metric) panel.metric = metric;
+      if (dimension) panel.dimension = dimension;
+      return panel;
+    });
+}
+
 export interface AssetEditorFieldsProps {
   draft: AssetDefinition;
   servicePrincipals?: readonly ServicePrincipal[];
   onChange: (next: AssetDefinition) => void;
+  onPreviewReport?: (draft: AssetDefinition) => Promise<ReportValidation>;
 }
 
 /** Contract and kind-specific asset fields shared by create and edit dialogs. */
-export function AssetEditorFields({ draft, servicePrincipals = [], onChange }: AssetEditorFieldsProps) {
+export function AssetEditorFields({
+  draft,
+  servicePrincipals = [],
+  onChange,
+  onPreviewReport,
+}: AssetEditorFieldsProps) {
+  const [reportPreview, setReportPreview] = useState<ReportValidation | null>(null);
+  const [reportPreviewError, setReportPreviewError] = useState<string | null>(null);
+  const [reportPreviewLoading, setReportPreviewLoading] = useState(false);
   const configuration = draft.configuration ?? {};
   const trust: AssetTrustDeclaration = draft.trust ?? draftTrust();
   const lineage = trust.lineage ?? draftTrust().lineage;
@@ -92,6 +136,26 @@ export function AssetEditorFields({ draft, servicePrincipals = [], onChange }: A
         : draft.contract,
     });
   }
+
+  async function validateReportPreview() {
+    if (!onPreviewReport) return;
+    setReportPreviewLoading(true);
+    setReportPreviewError(null);
+    try {
+      setReportPreview(await onPreviewReport(draft));
+    } catch (cause) {
+      setReportPreview(null);
+      setReportPreviewError(cause instanceof Error ? cause.message : "Report validation failed");
+    } finally {
+      setReportPreviewLoading(false);
+    }
+  }
+
+  const reportPreviewText = reportPreview
+    ? reportPreview.queryPreview
+        .map((item) => `-- ${item.title}\n${item.query}`)
+        .join("\n\n")
+    : "";
 
   return (
     <>
@@ -530,6 +594,52 @@ export function AssetEditorFields({ draft, servicePrincipals = [], onChange }: A
             />
           </label>
           <label className="cp-field">
+            <span>Report dataset</span>
+            <input
+              aria-label="Report dataset"
+              placeholder="platform.zava_gold.fact_sales"
+              value={String(configuration.dataset ?? "")}
+              onChange={(event) => updateConfig("dataset", event.target.value)}
+            />
+          </label>
+          <label className="cp-field">
+            <span>Report dimensions</span>
+            <input
+              aria-label="Report dimensions"
+              placeholder="store_name, month"
+              value={listText(configuration.dimensions)}
+              onChange={(event) => updateConfig("dimensions", csv(event.target.value))}
+            />
+          </label>
+          <label className="cp-field">
+            <span>Report metrics or measures</span>
+            <input
+              aria-label="Report metrics or measures"
+              placeholder="net_sales, gross_profit"
+              value={listText(configuration.metrics)}
+              onChange={(event) => updateConfig("metrics", csv(event.target.value))}
+            />
+          </label>
+          <label className="cp-field">
+            <span>Report filters</span>
+            <input
+              aria-label="Report filters"
+              placeholder="store=West, category"
+              value={listText(configuration.filters)}
+              onChange={(event) => updateConfig("filters", csv(event.target.value))}
+            />
+          </label>
+          <label className="cp-field">
+            <span>Report panels or visuals</span>
+            <textarea
+              aria-label="Report panels or visuals"
+              rows={4}
+              placeholder="One panel per line: title | visual | metric | dimension"
+              value={panelsText(configuration.panels)}
+              onChange={(event) => updateConfig("panels", parsePanels(event.target.value))}
+            />
+          </label>
+          <label className="cp-field">
             <span>Report query</span>
             <textarea
               aria-label="Report query"
@@ -538,6 +648,37 @@ export function AssetEditorFields({ draft, servicePrincipals = [], onChange }: A
               onChange={(event) => updateConfig("query", event.target.value)}
             />
           </label>
+          <label className="cp-field">
+            <span>Report query preview</span>
+            <textarea
+              aria-label="Report query preview"
+              rows={4}
+              readOnly
+              placeholder="Validate query / preview to see generated Cube SQL."
+              value={reportPreviewText}
+            />
+          </label>
+          <div className="cp-actions">
+            <button
+              type="button"
+              className="cp-button"
+              disabled={reportPreviewLoading || !onPreviewReport}
+              onClick={() => void validateReportPreview()}
+            >
+              Validate query / preview
+            </button>
+          </div>
+          {reportPreviewError ? (
+            <p role="alert" className="cp-alert">
+              {reportPreviewError}
+            </p>
+          ) : null}
+          {reportPreview ? (
+            <p className="cp-muted">
+              {reportPreview.message} {reportPreview.panelCount} panel(s),{" "}
+              {reportPreview.refreshInterval} refresh over <code>{reportPreview.dataset}</code>.
+            </p>
+          ) : null}
         </>
       ) : null}
 

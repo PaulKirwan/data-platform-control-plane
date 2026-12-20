@@ -32,6 +32,27 @@ query ControlPlaneIngestionJobs {
 }
 """
 
+_RUN_STATUS_QUERY = """
+query ControlPlaneRunStatus($runId: ID!) {
+  runOrError(runId: $runId) {
+    __typename
+    ... on Run { runId status }
+    ... on RunNotFoundError { message }
+  }
+}
+"""
+
+_RUN_STATUS_MAP = {
+    "SUCCESS": "success",
+    "FAILURE": "failed",
+    "CANCELED": "failed",
+    "CANCELING": "running",
+    "STARTED": "running",
+    "STARTING": "running",
+    "QUEUED": "triggered",
+    "NOT_STARTED": "triggered",
+}
+
 _LAUNCH_QUERY = """
 mutation ControlPlaneLaunchRun($executionParams: ExecutionParams!) {
   launchRun(executionParams: $executionParams) {
@@ -48,6 +69,7 @@ mutation ControlPlaneLaunchRun($executionParams: ExecutionParams!) {
 
 class IngestionRunner(Protocol):
     def trigger(self, job: str) -> str: ...
+    def run_status(self, run_id: str) -> str | None: ...
 
 
 class HttpDagsterIngestionRunner:
@@ -194,3 +216,19 @@ class HttpDagsterIngestionRunner:
                 "pipeline orchestration returned no run id",
             )
         return run_id
+
+    def run_status(self, run_id: str) -> str | None:
+        """Look up and normalize a Dagster run status (fail-open for history reads)."""
+        if not isinstance(run_id, str) or not run_id.strip():
+            return None
+        try:
+            data = self._graphql(_RUN_STATUS_QUERY, {"runId": run_id.strip()})
+        except Exception:  # noqa: BLE001 - history reads stay available when Dagster is down
+            return None
+        result = data.get("runOrError")
+        if not isinstance(result, Mapping) or result.get("__typename") != "Run":
+            return None
+        raw = result.get("status")
+        if not isinstance(raw, str):
+            return None
+        return _RUN_STATUS_MAP.get(raw.upper())

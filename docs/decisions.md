@@ -874,3 +874,67 @@ the palette.
 - **Traceability:** `CP-T-151`, `EWP-CONTROL-PLANE-28`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
   `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `DEC-CP-030`, `DEC-DP-036`.
+
+
+## DEC-CP-033 — Governed report definitions: dataset binding, visuals, filters and query preview
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Zava feedback `from-zava/017` (ZAVA-DEF-013) found the report
+  asset dialog only exposed metadata (`semanticModel`, `refreshSchedule`,
+  `format`, `audience`, `query`). Dashboard/export desired state always emitted
+  one static Grafana text panel and ignored query; question reports needed a
+  free-form native query and no governed dataset/metric/dimension/filter model
+  or query preview existed. Test 12 could not define the three Zava reports
+  consuming Gold.
+- **Decision:** Extend the report contract/UI with optional governed
+  `dataset`, `metrics`, `dimensions`, `filters` and `panels` definitions.
+  Validate that report datasets never reference Bronze/Silver tables, validate
+  metric/dimension identifiers and filter safety, and render deterministic
+  Grafana data panels (Postgres/Cube SQL datasource `cube-sql`, panel queries
+  derived from semantic model metrics/dimensions, templated filters, refresh
+  mapping) alongside the governance panel, or Metabase saved questions with
+  generated/validated native SQL for question format. Add
+  `POST /api/v1/workspaces/{workspaceId}/reports/validate` returning the
+  normalized definition and query preview without executing or persisting
+  anything, backed by the same planner validation used at deploy time.
+- **Consequences:** Report assets can define real dashboards/visuals/filters
+  over governed Gold datasets and preview queries before deployment. The
+  control plane still never executes arbitrary user SQL: identifiers and filter
+  expressions are validated, datasets are Gold-only, and queries are
+  parameterized into the approved Cube SQL contract. Existing metadata-only
+  report definitions remain backward-compatible.
+- **Traceability:** `CP-T-152`, `EWP-CONTROL-PLANE-29`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `DEC-CP-022`, `DEC-DP-037`.
+
+
+## DEC-CP-034 — Reconcile ingestion and transformation run status with Dagster
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Zava ack `from-zava/018` reiterated that API run history for
+  ingestion and transformation triggers remained `triggered` even after the
+  corresponding Dagster runs succeeded. The Dagster run ids were stored and
+  authoritative, but users/API clients had to query Dagster separately to know
+  the final outcome.
+- **Decision:** Add a bounded Dagster `runOrError` status lookup to the existing
+  runner and reconcile `triggered`/`running` ingestion and transformation run
+  records when listing run history. Extend migration 0009 run status enums to
+  `triggered|running|success|failed`, map Dagster statuses
+  (`SUCCESS`->`success`, `FAILURE`/`CANCELED`->`failed`,
+  `STARTED`/`STARTING`/`CANCELING`->`running`, queued/not-started->`triggered`),
+  persist transitions with version increments, and keep reconciliation
+  fail-open for reads with redacted error text (`Dagster run failed`). List
+  endpoints remain authorized with `asset.read`; Dagster credentials/query
+  details are never exposed.
+- **Consequences:** API/UI run histories converge to final Dagster outcomes
+  without changing trigger semantics. If Dagster is temporarily unavailable,
+  listing still succeeds and leaves the last known status; a later read
+  reconciles once Dagster is reachable.
+- **Traceability:** `CP-T-153`, `EWP-CONTROL-PLANE-30`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
+  `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`, `DEC-CP-030`, `DEC-CP-032`.

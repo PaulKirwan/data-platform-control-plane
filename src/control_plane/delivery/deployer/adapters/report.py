@@ -260,6 +260,8 @@ class ReportBiAdapter:
                     else None
                 ),
                 "schemaVersion": dashboard.get("schemaVersion"),
+                "refresh": dashboard.get("refresh") or "",
+                "templating": dashboard.get("templating") or {"list": []},
                 "panels": dashboard.get("panels") or [],
             }
         )

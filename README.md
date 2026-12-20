@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 217 backend tests pass with PostgreSQL and 144 UI Vitest tests pass):
+and skip when unavailable; currently 222 backend tests pass with PostgreSQL and 145 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -299,6 +299,22 @@ optional rationale) or the Workspace **Transformations** dialog. The API
 launches the platform-owned `zava_silver_transformation` /
 `zava_gold_transformation` Dagster jobs and stores durable run history with
 audit attribution. No arbitrary SQL or user job code is executed.
+
+## Report definitions and query preview
+
+Report assets support governed `dataset`, `metrics`, `dimensions`, `filters`
+and `panels` in addition to `semanticModel`, `refreshSchedule`, `format`,
+`audience` and `query`. The report dialog previews/validates generated Cube SQL
+before deployment, rejects Bronze/Silver datasets, and deploys real Grafana
+data panels/filter variables or Metabase questions against the registered Cube
+semantic model.
+
+## Run history reconciliation
+
+Ingestion and transformation run history list endpoints reconcile
+`triggered`/`running` records with the authoritative Dagster run outcome
+(`success`/`failed`) and persist the transition; reads fail open if Dagster is
+unavailable and failure errors stay redacted.
 
 ## Next steps
 

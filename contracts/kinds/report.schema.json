@@ -55,6 +55,102 @@
               "minLength": 1,
               "maxLength": 4000,
               "description": "Native semantic query for Metabase saved questions (required when format=question)."
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+              "description": "Governed Gold dataset consumed by the report (for example platform.zava_gold.fact_sales). Bronze and Silver datasets are rejected by the planner."
+            },
+            "metrics": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "description": "Metric/measure identifiers exposed by the semantic model."
+            },
+            "dimensions": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "description": "Dimension identifiers exposed by the semantic model."
+            },
+            "filters": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": "Report filter names or safe key=value filter declarations."
+            },
+            "panels": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "visual": {
+                    "type": "string",
+                    "enum": [
+                      "stat",
+                      "table",
+                      "bar",
+                      "line",
+                      "timeseries",
+                      "pie",
+                      "gauge"
+                    ]
+                  },
+                  "metric": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "dimension": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "filters": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              },
+              "description": "Dashboard panels/visuals with optional metric/dimension/filter bindings."
             }
           }
         }

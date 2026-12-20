@@ -51,6 +51,7 @@ import type {
   ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
+  ReportValidation,
   ServicePrincipal,
   SourceConnection,
   TransformationRun,
@@ -799,6 +800,23 @@ export default function App() {
     setEditingAssetId(asset.id);
     setPendingDraft(JSON.parse(JSON.stringify(asset)) as AssetDefinition);
     setDialog("asset");
+  }
+
+  async function handlePreviewReport(draft: AssetDefinition): Promise<ReportValidation> {
+    if (!selectedWorkspaceId) {
+      throw new Error("Select a workspace before validating a report.");
+    }
+    return api.validateReport(selectedWorkspaceId, {
+      id: draft.id,
+      name: draft.name,
+      configuration: draft.configuration,
+      contract: draft.contract,
+      owner: draft.owner,
+      classification: draft.classification,
+      schemaVersion: draft.schemaVersion,
+      projectProfile: draft.projectProfile,
+      servicePrincipal: draft.servicePrincipal,
+    });
   }
 
   async function handleSaveAsset(event: React.FormEvent) {
@@ -1938,6 +1956,7 @@ export default function App() {
               draft={pendingDraft}
               servicePrincipals={servicePrincipals}
               onChange={setPendingDraft}
+              onPreviewReport={handlePreviewReport}
             />
             <div className="cp-actions">
               <button type="submit" className="cp-button cp-button-primary" disabled={loading}>

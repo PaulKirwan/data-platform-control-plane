@@ -343,7 +343,7 @@ export interface IngestionRun {
   assetId: string;
   job: string;
   dagsterRunId?: string | null;
-  status: "triggered" | "failed";
+  status: "triggered" | "running" | "success" | "failed";
   rationale?: string;
   error?: string | null;
   triggeredBy: string;
@@ -359,11 +359,27 @@ export interface TransformationRun {
   target: "silver" | "gold";
   job: string;
   dagsterRunId?: string | null;
-  status: "triggered" | "failed";
+  status: "triggered" | "running" | "success" | "failed";
   rationale?: string;
   error?: string | null;
   triggeredBy: string;
   createdAt: string;
   updatedAt?: string;
   version?: number;
+}
+
+export interface ReportValidation {
+  valid: boolean;
+  format: "dashboard" | "question" | "export";
+  resource: "grafana_dashboard" | "metabase_card";
+  semanticModel: string;
+  dataset: string;
+  refreshSchedule: string;
+  refreshInterval: string;
+  metrics: string[];
+  dimensions: string[];
+  filters: string[];
+  panelCount: number;
+  queryPreview: Array<{ title: string; query: string }>;
+  message: string;
 }
