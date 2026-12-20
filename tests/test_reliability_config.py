@@ -45,3 +45,17 @@ def test_compose_wires_metabase_report_settings_to_deployer():
     assert "METABASE_URL" in deployer_env
     assert "METABASE_USERNAME" in deployer_env
     assert "METABASE_PASSWORD" in deployer_env
+
+def test_compose_wires_remaining_adapter_platform_settings():
+    compose = yaml.safe_load((ROOT / "iac/compose.yaml").read_text())
+    deployer_env = compose["services"]["deployer"]["environment"]
+    for key in (
+        "SUPABASE_URL",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_ANON_KEY",
+        "DAGSTER_GRAPHQL_URL",
+        "PORTAINER_URL",
+        "PORTAINER_USERNAME",
+        "PORTAINER_PASSWORD",
+    ):
+        assert key in deployer_env

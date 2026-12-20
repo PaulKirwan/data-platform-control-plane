@@ -129,3 +129,32 @@ def test_worker_services_build_report_adapter_when_configured():
     engine, _workflow, _principal, _worker_id = build_worker_services(settings)
     report_adapter = engine.adapters.get("report")
     assert isinstance(report_adapter, ReportBiAdapter)
+
+def test_worker_services_build_remaining_adapters_when_configured():
+    from control_plane.core.config import Settings
+    from control_plane.deployer.adapters.agent_tool import AgentToolAdapter
+    from control_plane.deployer.adapters.component import ComponentAdapter
+    from control_plane.deployer.adapters.pipeline import PipelineAdapter
+    from control_plane.deployer.adapters.web import WebInterfaceAdapter
+    from control_plane.deployer.worker import build_worker_services
+
+    settings = Settings(
+        database_url="postgresql://test:test@127.0.0.1:1/test",
+        otel_endpoint="",
+        flowable_process_api_url="",
+        flowable_external_api_url="",
+        unity_catalog_url="http://uc.test",
+        oidc_token_url="http://dex.test/token",
+        supabase_url="http://supabase.test",
+        supabase_service_role_key="test-service-key",
+        supabase_anon_key="test-anon-key",
+        dagster_graphql_url="http://dagster.test/graphql",
+        portainer_url="http://portainer.test",
+        portainer_username="admin",
+        portainer_password="secret-portainer-password",
+    )
+    engine, _workflow, _principal, _worker_id = build_worker_services(settings)
+    assert isinstance(engine.adapters.get("web_interface"), WebInterfaceAdapter)
+    assert isinstance(engine.adapters.get("pipeline"), PipelineAdapter)
+    assert isinstance(engine.adapters.get("component"), ComponentAdapter)
+    assert isinstance(engine.adapters.get("agent_tool"), AgentToolAdapter)

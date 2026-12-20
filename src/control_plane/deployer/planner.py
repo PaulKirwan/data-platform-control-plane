@@ -15,6 +15,7 @@ import copy
 import hashlib
 import json
 import re
+import shlex
 from typing import Any, Iterable, Mapping, Sequence
 
 from ..core.errors import ValidationError
@@ -560,6 +561,310 @@ def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def desired_web_interface_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"web_interface asset {asset.get('id')!r} configuration must be an object"
+        )
+    route = config.get("route")
+    if (
+        not isinstance(route, str)
+        or not route.startswith("/")
+        or len(route) > 200
+        or re.fullmatch(r"/[A-Za-z0-9_./-]*", route) is None
+    ):
+        raise ValidationError(
+            f"web_interface asset {asset.get('id')!r} configuration.route is invalid"
+        )
+    auth_profile = config.get("authProfile")
+    if not isinstance(auth_profile, str) or not auth_profile.strip():
+        raise ValidationError(
+            f"web_interface asset {asset.get('id')!r} is missing configuration.authProfile"
+        )
+    auth_profile = auth_profile.strip()
+    if len(auth_profile) > 100:
+        raise ValidationError(
+            f"web_interface asset {asset.get('id')!r} configuration.authProfile is too long"
+        )
+    framework = str(config.get("framework", "static-esm"))
+    if framework not in ("static-esm", "react"):
+        raise ValidationError(
+            f"web_interface asset {asset.get('id')!r} has unsupported framework {framework!r}"
+        )
+    source_path = config.get("sourcePath")
+    if source_path is not None:
+        if (
+            not isinstance(source_path, str)
+            or not source_path
+            or source_path.startswith("/")
+            or ".." in source_path
+            or re.fullmatch(r"[A-Za-z0-9._/-]+", source_path) is None
+            or len(source_path) > 300
+        ):
+            raise ValidationError(
+                f"web_interface asset {asset.get('id')!r} configuration.sourcePath is invalid"
+            )
+    public = auth_profile.lower() in ("public", "anonymous")
+    bucket = "cp-web-" + hashlib.sha256(
+        str(asset.get("id")).encode("utf-8")
+    ).hexdigest()[:12]
+    manifest = {
+        "assetId": asset.get("id"),
+        "kind": "web_interface",
+        "name": asset.get("name"),
+        "route": route,
+        "authProfile": auth_profile,
+        "framework": framework,
+        "sourcePath": source_path,
+        "owner": asset.get("owner"),
+        "classification": asset.get("classification"),
+        "contract": asset.get("contract"),
+        "schemaVersion": asset.get("schemaVersion"),
+        "projectProfile": asset.get("projectProfile"),
+        "servicePrincipal": asset.get("servicePrincipal"),
+    }
+    return {
+        "resource": "supabase_bucket",
+        "bucket": {"name": bucket, "public": public},
+        "object": {"key": "control-plane.json", "content": manifest},
+    }
+
+
+def _string_list(value: Any, field: str, asset_id: str, *, unique: bool = False) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(
+        isinstance(item, str) and item.strip() for item in value
+    ):
+        raise ValidationError(
+            f"asset {asset_id!r} {field} must be an array of non-empty strings"
+        )
+    items = [item.strip() for item in value]
+    return sorted(set(items)) if unique else items
+
+
+def desired_pipeline_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"pipeline asset {asset.get('id')!r} configuration must be an object"
+        )
+    asset_id = str(asset.get("id"))
+    orchestrator = str(config.get("orchestrator", ""))
+    if orchestrator != "dagster":
+        raise ValidationError(
+            f"pipeline asset {asset_id!r} only supports orchestrator 'dagster'"
+        )
+    job = config.get("job")
+    if not isinstance(job, str) or not job.strip():
+        raise ValidationError(
+            f"pipeline asset {asset_id!r} is missing configuration.job"
+        )
+    job = job.strip()
+    if re.fullmatch(r"[A-Za-z0-9_.-]{2,160}", job) is None:
+        raise ValidationError(f"pipeline asset {asset_id!r} job name is invalid")
+    schedule = config.get("schedule")
+    if not isinstance(schedule, str) or not schedule.strip():
+        raise ValidationError(
+            f"pipeline asset {asset_id!r} is missing configuration.schedule"
+        )
+    schedule = schedule.strip()
+    if not schedule.startswith("@") and len(schedule.split()) != 5:
+        raise ValidationError(
+            f"pipeline asset {asset_id!r} schedule {schedule!r} must be a cron expression or @macro"
+        )
+    engine = str(config.get("engine", "spark"))
+    if engine not in ("spark", "flink"):
+        raise ValidationError(
+            f"pipeline asset {asset_id!r} has unsupported engine {engine!r}"
+        )
+    inputs = _string_list(config.get("inputs"), "configuration.inputs", asset_id, unique=True)
+    outputs = _string_list(config.get("outputs"), "configuration.outputs", asset_id, unique=True)
+    bucket = "cp-pipe-" + hashlib.sha256(
+        asset_id.encode("utf-8")
+    ).hexdigest()[:12]
+    manifest = {
+        "assetId": asset_id,
+        "kind": "pipeline",
+        "name": asset.get("name"),
+        "orchestrator": orchestrator,
+        "job": job,
+        "schedule": schedule,
+        "engine": engine,
+        "inputs": inputs,
+        "outputs": outputs,
+        "owner": asset.get("owner"),
+        "classification": asset.get("classification"),
+        "contract": asset.get("contract"),
+        "schemaVersion": asset.get("schemaVersion"),
+        "projectProfile": asset.get("projectProfile"),
+        "servicePrincipal": asset.get("servicePrincipal"),
+    }
+    return {
+        "resource": "supabase_bucket",
+        "bucket": {"name": bucket, "public": False},
+        "object": {"key": "control-plane.json", "content": manifest},
+    }
+
+
+def desired_component_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"component asset {asset.get('id')!r} configuration must be an object"
+        )
+    asset_id = str(asset.get("id"))
+    runtime = str(config.get("runtime", ""))
+    if runtime not in ("python", "container"):
+        raise ValidationError(
+            f"component asset {asset_id!r} has unsupported runtime {runtime!r}"
+        )
+    entrypoint = config.get("entrypoint")
+    if not isinstance(entrypoint, str) or not entrypoint.strip():
+        raise ValidationError(
+            f"component asset {asset_id!r} is missing configuration.entrypoint"
+        )
+    entrypoint = entrypoint.strip()
+    if len(entrypoint) > 300:
+        raise ValidationError(
+            f"component asset {asset_id!r} configuration.entrypoint is too long"
+        )
+    replicas = config.get("replicas", 1)
+    if isinstance(replicas, bool) or not isinstance(replicas, int):
+        raise ValidationError(
+            f"component asset {asset_id!r} configuration.replicas must be an integer"
+        )
+    if replicas < 1 or replicas > 100:
+        raise ValidationError(
+            f"component asset {asset_id!r} configuration.replicas must be between 1 and 100"
+        )
+    if runtime == "container":
+        image = config.get("image")
+        if not isinstance(image, str) or not image.strip() or len(image) > 300:
+            raise ValidationError(
+                f"component asset {asset_id!r} container runtime requires configuration.image"
+            )
+        image = image.strip()
+        command = shlex.split(entrypoint)
+        if not command:
+            raise ValidationError(
+                f"component asset {asset_id!r} entrypoint produced an empty command"
+            )
+    else:
+        image_value = config.get("image")
+        if image_value is None:
+            image = "data-platform/apps:latest"
+        elif not isinstance(image_value, str) or not image_value.strip():
+            raise ValidationError(
+                f"component asset {asset_id!r} configuration.image is invalid"
+            )
+        else:
+            image = image_value.strip()
+        command = [
+            "python",
+            "-m",
+            "uvicorn",
+            entrypoint,
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ]
+    labels = {
+        "control-plane.asset-id": asset_id,
+        "control-plane.asset-kind": "component",
+        "control-plane.classification": str(asset.get("classification")),
+        "control-plane.contract": str(asset.get("contract")),
+        "control-plane.owner": str(asset.get("owner")),
+        "control-plane.project-profile": str(asset.get("projectProfile")),
+        "control-plane.runtime": runtime,
+        "control-plane.schema-version": str(asset.get("schemaVersion")),
+        "control-plane.service-principal": str(asset.get("servicePrincipal")),
+    }
+    return {
+        "component": {
+            "assetId": asset_id,
+            "runtime": runtime,
+            "image": image,
+            "command": command,
+            "replicas": replicas,
+            "labels": labels,
+            "running": True,
+        }
+    }
+
+
+def desired_agent_tool_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"agent_tool asset {asset.get('id')!r} configuration must be an object"
+        )
+    asset_id = str(asset.get("id"))
+    tool_name = config.get("toolName")
+    if (
+        not isinstance(tool_name, str)
+        or re.fullmatch(r"[a-z][a-z0-9_-]{2,62}", tool_name) is None
+    ):
+        raise ValidationError(
+            f"agent_tool asset {asset_id!r} configuration.toolName is invalid"
+        )
+    if config.get("readOnly") is not True:
+        raise ValidationError(
+            f"agent_tool asset {asset_id!r} must be readOnly=true"
+        )
+    max_rows = config.get("maxRows")
+    if isinstance(max_rows, bool) or not isinstance(max_rows, int) or not 1 <= max_rows <= 100000:
+        raise ValidationError(
+            f"agent_tool asset {asset_id!r} configuration.maxRows is invalid"
+        )
+    timeout_seconds = config.get("timeoutSeconds")
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or not 1 <= timeout_seconds <= 300
+    ):
+        raise ValidationError(
+            f"agent_tool asset {asset_id!r} configuration.timeoutSeconds is invalid"
+        )
+    allowed_tables = config.get("allowedTables")
+    if allowed_tables is None:
+        allowed_tables = []
+    if not isinstance(allowed_tables, list) or not all(
+        isinstance(item, str) and item.strip() and len(item.strip()) <= 256
+        for item in allowed_tables
+    ):
+        raise ValidationError(
+            f"agent_tool asset {asset_id!r} configuration.allowedTables is invalid"
+        )
+    tables = sorted({item.strip() for item in allowed_tables})
+    bucket = "cp-agent-" + hashlib.sha256(
+        asset_id.encode("utf-8")
+    ).hexdigest()[:12]
+    manifest = {
+        "assetId": asset_id,
+        "kind": "agent_tool",
+        "name": asset.get("name"),
+        "toolName": tool_name,
+        "readOnly": True,
+        "maxRows": max_rows,
+        "timeoutSeconds": timeout_seconds,
+        "allowedTables": tables,
+        "owner": asset.get("owner"),
+        "classification": asset.get("classification"),
+        "contract": asset.get("contract"),
+        "schemaVersion": asset.get("schemaVersion"),
+        "projectProfile": asset.get("projectProfile"),
+        "servicePrincipal": asset.get("servicePrincipal"),
+    }
+    return {
+        "resource": "supabase_bucket",
+        "bucket": {"name": bucket, "public": False},
+        "object": {"key": "control-plane.json", "content": manifest},
+    }
+
+
 def order_assets(assets: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     by_id = {str(item.get("id")): item for item in assets}
     if not by_id:
@@ -666,6 +971,10 @@ class DeterministicPlanner:
                 "stream": desired_stream_state,
                 "logging": desired_logging_state,
                 "report": desired_report_state,
+                "web_interface": desired_web_interface_state,
+                "pipeline": desired_pipeline_state,
+                "component": desired_component_state,
+                "agent_tool": desired_agent_tool_state,
             }
             for asset in assets:
                 kind = str(asset.get("kind") or "")
@@ -678,7 +987,8 @@ class DeterministicPlanner:
                                 "path": f"assets.{asset.get('id')}.kind",
                                 "message": (
                                     "supported asset kinds are database, "
-                                    "stream, logging and report"
+                                    "stream, logging, report, web_interface, "
+                                    "pipeline, component and agent_tool"
                                 ),
                             }
                         ],

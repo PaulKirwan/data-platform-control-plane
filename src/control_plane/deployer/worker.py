@@ -30,9 +30,13 @@ from ..persistence.repository import PostgresRepository
 from ..workflow.flowable import FlowableClient
 from ..workflow.service import WorkflowService
 from .adapters.database import UnityCatalogAdapter
+from .adapters.agent_tool import AgentToolAdapter
+from .adapters.component import ComponentAdapter
 from .adapters.logging import LoggingGrafanaAdapter
+from .adapters.pipeline import PipelineAdapter
 from .adapters.report import ReportBiAdapter
 from .adapters.stream import KafkaApicurioAdapter
+from .adapters.web import WebInterfaceAdapter
 from .engine import DeploymentEngine
 from .planner import DeterministicPlanner
 from .policy import DeploymentPolicy
@@ -145,6 +149,34 @@ def build_worker_services(settings: Settings):
             grafana_password=settings.grafana_password,
             metabase_username=settings.metabase_username,
             metabase_password=settings.metabase_password,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    if settings.supabase_url and settings.supabase_service_role_key:
+        adapters["web_interface"] = WebInterfaceAdapter(
+            supabase_url=settings.supabase_url,
+            service_role_key=settings.supabase_service_role_key,
+            anon_key=settings.supabase_anon_key,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+        adapters["agent_tool"] = AgentToolAdapter(
+            supabase_url=settings.supabase_url,
+            service_role_key=settings.supabase_service_role_key,
+            anon_key=settings.supabase_anon_key,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+        if settings.dagster_graphql_url:
+            adapters["pipeline"] = PipelineAdapter(
+                supabase_url=settings.supabase_url,
+                service_role_key=settings.supabase_service_role_key,
+                anon_key=settings.supabase_anon_key,
+                dagster_graphql_url=settings.dagster_graphql_url,
+                timeout=settings.deployment_adapter_timeout_seconds,
+            )
+    if settings.portainer_url:
+        adapters["component"] = ComponentAdapter(
+            portainer_url=settings.portainer_url,
+            username=settings.portainer_username,
+            password=settings.portainer_password,
             timeout=settings.deployment_adapter_timeout_seconds,
         )
     engine = DeploymentEngine(

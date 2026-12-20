@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 6.4–6.7 remaining adapters: web, pipeline, component, agent tool (CP-T-124–127)
+
+**Status after session:** on-track — all eight asset kinds deploy through the governed lifecycle; Stage 6 complete
+
+### Completed
+
+- [x] `CP-T-124`–`127` (D4-first) — Recorded `DEC-CP-023`, added `TM-19`, extended observability contract, added four sidecar adapter components and eight relationships, bumped OpenAPI/package 0.9.0, opened `EWP-CONTROL-PLANE-19` / `RUN-CONTROL-PLANE-18` and recompiled before implementation.
+- [x] Planner: deterministic desired state for `web_interface` (private/public Supabase bucket + governance manifest with route/authProfile/framework/sourcePath), `pipeline` (orchestrator/job/schedule/engine/inputs/outputs manifest with validation), `component` (runtime/image/command/replicas/control-plane labels) and `agent_tool` (read-only allow-listed contract with maxRows/timeout/allowedTables).
+- [x] Adapters: `WebInterfaceAdapter` and `AgentToolAdapter` over shared Supabase Storage bucket/object convergence (404-on-400 handling, upsert, restore/delete, redacted errors); `PipelineAdapter` validating Dagster GraphQL jobs before storage convergence; `ComponentAdapter` through Portainer/Docker API with token auth, labelled containers, start/restart/replace/delete convergence and redacted errors.
+- [x] Engine/worker: per-kind dispatch with `supabase_web`, `supabase_dagster_pipeline`, `portainer_component`, `supabase_agent_tool` adapter telemetry; worker wires Supabase/Dagster/Portainer environment settings; compose/env example updated (local secrets remain in gitignored `iac/.env`).
+- [x] Verification: 189 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 gates green; rebuilt stack reports API version 0.9.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-remaining-adapters-e2e.py` provisioned, verified and rolled back all four kinds against Supabase Storage, Dagster and Portainer; report, logging, stream, database and fail-closed live drills remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Stage 6 complete. Follow-ups: dynamic Dagster schedule materialization from pipeline manifests, runtime agent-tool registry consumption, per-component network/resource quotas, Flowable/local metadata reconciliation, logging collector reload/alert rules, and Stage 7 physical targets/Stage 8 operational hardening.
+
+### Next Session
+
+1. Stage 7 — deployment targets, physical isolation and multi-runtime.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-28`: remaining adapter planner/adapter/engine tests, full suites, UI build and compose config.
+- `EVD-CONTROL-PLANE-29`: rebuilt reference stack and live Supabase/Dagster/Portainer remaining-adapter drill plus report/logging/stream/database/fail-closed regression drills.
+- `EVD-CONTROL-PLANE-30`: OpenAPI 0.9.0 and D4 governance gates.
+
 ## 2026-12-20 — Stage 6.3 report adapter (CP-T-123)
 
 **Status after session:** on-track — database, stream, logging and report assets deploy through the governed lifecycle

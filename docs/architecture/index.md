@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=17bc07484ee46c546a1cc10d47252ddbbb7d8126babc92ea8317574027d15d89 sidecar-sha256=89c069455fda0a03b362125c882e7cb2c319f3f5181772609c73af581034ab41 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=a073f156aa0b08e114ec22e7ad6583259e9262a4451d92b63ea571cc9948aff7 sidecar-sha256=f2605b80f5a1533aa3adf55a962e1e5bf3e6ef84c43a39c7e1ad54370e226eb4 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
 # [SYS-CONTROL-PLANE] Alembic Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)
@@ -29,7 +29,7 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE
-  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>[REL-DEPLOYER-DATAPLATFORM-05]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>[REL-DEPLOYER-DATAPLATFORM-05]<br/>[REL-DEPLOYER-DATAPLATFORM-06]<br/>[REL-DEPLOYER-DATAPLATFORM-07]<br/>[REL-DEPLOYER-DATAPLATFORM-08]<br/>[REL-DEPLOYER-DATAPLATFORM-09]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
   linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE -.->|"[REL-API-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces…"| EXT_DATA_PLATFORM
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626

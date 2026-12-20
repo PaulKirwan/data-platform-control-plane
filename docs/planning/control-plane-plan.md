@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; Stage 6.2 logging sink adapter delivered in v0.7.0; Stage 6.3 report adapter delivered in v0.8.0; remaining Stage 6 adapters and Stages 7–8 open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; Stage 6.2 logging sink adapter delivered in v0.7.0; Stage 6.1–6.7 all asset adapters delivered in v0.9.0; Stages 7–8 open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -485,7 +485,7 @@ and D4 assurance/conformance/linter gates.
 
 ### Stage 6 — Additional asset adapters
 
-**Status:** in progress — Stage 6.1 stream adapter (`CP-T-121`, `EWP-CONTROL-PLANE-16`) and Stage 6.2 logging sink adapter (`CP-T-122`, `EWP-CONTROL-PLANE-17`) delivered: Kafka/Apicurio stream topics/schemas, telemetry topic retention + governed Grafana logging dashboards, multi-adapter planning/apply/rollback and live reference drills; Stage 6.3 report adapter (`CP-T-123`, `EWP-CONTROL-PLANE-18`) delivered: Grafana dashboards and Metabase saved questions, multi-adapter planning/apply/rollback and live reference drill; remaining adapters open.
+**Status:** delivered in v0.9.0 — Stage 6.1 stream (`CP-T-121`), Stage 6.2 logging sink (`CP-T-122`), Stage 6.3 report (`CP-T-123`), and Stage 6.4–6.7 web interface, pipeline, component and agent-tool (`CP-T-124`–`127`) adapters delivered with governed plan/apply/rollback, service-principal attribution, audit/telemetry and live reference drills; all eight asset kinds are deployable. Git provider sync/adapters are active from the Stage 2 substrate.
 
 **Problem:** Expand product coverage after the deployment pattern is proven by
 the database adapter.
@@ -675,7 +675,8 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 6.1 stream adapter (`CP-T-121`): Kafka topic + Apicurio schema plan/apply/rollback, multi-adapter engine dispatch, OpenAPI 0.6.0 and live stream drill.
 - [x] Stage 6.2 logging sink adapter (`CP-T-122`): `platform.<signal>` telemetry topic retention/cleanup + governed Grafana dashboard plan/apply/update/rollback, OpenAPI 0.7.0 and live logging drill.
 - [x] Stage 6.3 report adapter (`CP-T-123`): Grafana dashboard/Metabase question plan/apply/update/rollback, OpenAPI 0.8.0 and live report drill.
-- [ ] Stage 6+ remaining adapters and physical target isolation gates.
+- [x] Stage 6.4–6.7 web interface, pipeline, component and agent-tool adapters (`CP-T-124`–`127`): Supabase Storage manifests, Dagster validation, Portainer containers and live drill (OpenAPI 0.9.0).
+- [ ] Stage 7 physical target isolation gates and Stage 8 operational hardening.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 
 ## 11. Risks and mitigations

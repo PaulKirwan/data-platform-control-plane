@@ -59,6 +59,7 @@ def make_engine(
     stream_adapter=None,
     logging_adapter=None,
     report_adapter=None,
+    additional_adapters=None,
 ):
     fake_uc = fake_uc or FakeUnityCatalog()
     broker = broker or FakeBroker()
@@ -87,6 +88,8 @@ def make_engine(
         extra_adapters["logging"] = logging_adapter
     if report_adapter is not None:
         extra_adapters["report"] = report_adapter
+    if additional_adapters is not None:
+        extra_adapters.update(additional_adapters)
     engine = DeploymentEngine(
         repo,
         planner=DeterministicPlanner(),

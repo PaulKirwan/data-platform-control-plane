@@ -256,6 +256,46 @@
   - [x] Remove inherited API healthcheck from the shared image so the deployer worker is not unhealthy; CI runs UI tests/build and compose config validation alongside backend/D4 gates
   - [x] Tests red→green (backend plan binding, SoD, visibility, claim, history/RBAC, migration; UI task plan facts/approvals) and live Flowable/UI smoke evidence captured
 
+### [CP-T-124] Web interface adapter (Supabase Storage)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER`, `REL-DEPLOYER-DATAPLATFORM-06`, `REL-DEPLOYER-DEPLOYER-07` / `EWP-CONTROL-PLANE-19` / `DEC-CP-023`
+- **Depends on:** CP-T-040
+- **Acceptance:**
+  - [x] Planner produces deterministic web interface desired state (private/public Supabase bucket + governance manifest with route/authProfile/framework/sourcePath, validating config)
+  - [x] Adapter converges bucket public flag/object content idempotently, restores prior state or deletes created bucket on rollback, and fails closed with redacted storage errors
+  - [x] Engine/worker dispatch and `supabase_web` adapter telemetry/audit; live Supabase bucket/object drill verified and rolled back
+
+### [CP-T-125] Pipeline adapter (Supabase Storage + Dagster validation)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER`, `REL-DEPLOYER-DATAPLATFORM-07`, `REL-DEPLOYER-DEPLOYER-08` / `EWP-CONTROL-PLANE-19` / `DEC-CP-023`
+- **Depends on:** CP-T-040
+- **Acceptance:**
+  - [x] Planner produces deterministic pipeline manifest (orchestrator/job/schedule/engine/inputs/outputs/governance) with validation
+  - [x] Adapter validates target Dagster job through GraphQL, converges manifest in platform storage, restores/deletes on rollback and fails closed on storage/Dagster errors
+  - [x] Engine/worker dispatch, `supabase_dagster_pipeline` telemetry/audit, live Dagster/storage drill verified and rolled back
+
+### [CP-T-126] Component adapter (Portainer / Docker containers)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER`, `REL-DEPLOYER-DATAPLATFORM-08`, `REL-DEPLOYER-DEPLOYER-09` / `EWP-CONTROL-PLANE-19` / `DEC-CP-023`
+- **Depends on:** CP-T-040
+- **Acceptance:**
+  - [x] Planner produces deterministic component desired state (runtime/image/command/replicas/labels) with validation
+  - [x] Adapter creates/starts/replaces/restarts/deletes containers through Portainer API with governance labels, idempotent observation and fail-closed redacted errors
+  - [x] Engine/worker dispatch, `portainer_component` telemetry/audit, live container create/verify/rollback drill
+
+### [CP-T-127] Agent tool adapter (read-only allow-listed contract in platform storage)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER`, `REL-DEPLOYER-DATAPLATFORM-09`, `REL-DEPLOYER-DEPLOYER-10` / `EWP-CONTROL-PLANE-19` / `DEC-CP-023`
+- **Depends on:** CP-T-040
+- **Acceptance:**
+  - [x] Planner produces deterministic read-only agent tool contract (toolName/readOnly/maxRows/timeoutSeconds/allowedTables/governance) with validation
+  - [x] Adapter converges private bucket/contract object idempotently, restores/deletes on rollback and fails closed with redacted storage errors
+  - [x] Engine/worker dispatch, `supabase_agent_tool` telemetry/audit, live storage contract drill verified and rolled back
+
 ### [CP-T-123] Report adapter (Grafana dashboards + Metabase questions)
 
 - **Status:** done

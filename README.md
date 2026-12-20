@@ -7,8 +7,7 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stages 0–5 and Stage 6.1–6.3 (stream, logging and report adapters) are
-> implemented in v0.8.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> **Status:** Stages 0–6 are implemented in v0.9.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
 > API, durable deployment jobs with deterministic plan-first approvals bound to
@@ -18,7 +17,9 @@ first API call.
 > Kafka/Apicurio stream adapter (topic provisioning, JSON schema registration,
 > compatibility rules and rollback), logging sink adapter (telemetry topic
 > retention/cleanup and governed Grafana dashboards), report adapter (governed
-> Grafana dashboards and Metabase saved questions),
+> Grafana dashboards and Metabase saved questions), web interface, pipeline,
+> component and agent-tool adapters (Supabase Storage manifests, Dagster job
+> validation and Portainer containers),
 > product service-principal registration/broker, provider-neutral keyvault
 > broker client, a React/TypeScript UI (OIDC PKCE login, canvas, catalog/trust
 > cards, deployment/approval preview and task inbox, access/audit view) and a

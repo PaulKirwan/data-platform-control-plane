@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=016ea71f59ffdf285cff43509e9894efe6fe587d3aa1c298e7d35ec499933718 sidecar-sha256=89c069455fda0a03b362125c882e7cb2c319f3f5181772609c73af581034ab41 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=6caa2b657c03861dfe6d8a0e7c8fd41261e1cad3e1536c2130d238fbf4b4fea3 sidecar-sha256=f2605b80f5a1533aa3adf55a962e1e5bf3e6ef84c43a39c7e1ad54370e226eb4 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.11.0 -->
 # Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -13,8 +13,8 @@ This component view focuses on **Deployment Engine**. It shows the container's c
 
 - **System:** Alembic Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 12 — 2 containers, 8 components, 2 externals
-- **Relationships:** 14; **boundary crossings:** 6
+- **Nodes:** 16 — 2 containers, 12 components, 2 externals
+- **Relationships:** 22; **boundary crossings:** 10
 
 ## Diagram
 
@@ -31,40 +31,56 @@ flowchart TD
   classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_DEPLOYER["[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine"]
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]</code><br/><b>Agent Tool Adapter (Supabase Storage)</b><br/><i>[Component: module; Python 3.12, Supabase Storage REST]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]</code><br/><b>Component Adapter (Portainer / Docker)</b><br/><i>[Component: module; Python 3.12, Portainer API, Docker Engine API]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]</code><br/><b>Database Adapter (Unity Catalog / Iceberg)</b><br/><i>[Component: module; Python 3.12, Unity Catalog REST, Iceberg REST]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER]</code><br/><b>Logging Sink Adapter (OTel / Grafana)</b><br/><i>[Component: module; Python 3.12, Kafka Admin Protocol, Grafana HTTP API]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]</code><br/><b>Pipeline Adapter (Supabase Storage / Dagster)</b><br/><i>[Component: module; Python 3.12, Supabase Storage REST, Dagster GraphQL]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER]</code><br/><b>Report Adapter (Grafana / Metabase)</b><br/><i>[Component: module; Python 3.12, Grafana HTTP API, Metabase HTTP API]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code><br/><b>Stream Adapter (Kafka / Apicurio)</b><br/><i>[Component: module; Python 3.12, Kafka Admin Protocol, Apicurio Registry REST]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]</code><br/><b>Web Interface Adapter (Supabase Storage)</b><br/><i>[Component: module; Python 3.12, Supabase Storage REST]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Alembic</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   class SYS_CONTROL_PLANE_CNT_DEPLOYER sysBoundary
   style SYS_CONTROL_PLANE_CNT_DEPLOYER fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
-  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-09]<br/>🔒 Plan and apply read-only agent<br/>tool contracts in platform storage…"| EXT_DATA_PLATFORM
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
+  linkStyle 1 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-10]<br/>Invoke agent tool adapter for<br/>approved agent tool asset operation…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-09]<br/>Invoke component adapter for<br/>approved component asset operations…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-03]<br/>Invoke database adapter for approved<br/>database asset operations (In-proc…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-05]<br/>Invoke logging sink adapter for<br/>approved logging asset operations…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-08]<br/>Invoke pipeline adapter for approved<br/>pipeline asset operations (In-proc…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-02]<br/>Consume approved deterministic plan<br/>and record rollback checkpoint (In-…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-06]<br/>Invoke report adapter for approved<br/>report asset operations (In-process)"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-04]<br/>Invoke stream adapter for approved<br/>stream asset operations (In-process)"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-07]<br/>Invoke web interface adapter for<br/>approved web asset operations…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_COMPONENTADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-08]<br/>🔒 Plan and apply component assets as<br/>containers through Portainer Docke…"| EXT_DATA_PLATFORM
+  linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>🔒 Plan and apply database assets<br/>through Unity Catalog and Iceberg…"| EXT_DATA_PLATFORM
-  linkStyle 6 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS -->|"[REL-DEPLOYER-DB-01]<br/>Claim deployment jobs and persist<br/>progress (PostgreSQL wire protocol…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS -->|"[REL-DEPLOYER-DEPLOYER-01]<br/>Dispatch queued deployment job to<br/>deterministic planner (In-process)"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-04]<br/>🔒 Plan and apply logging sinks<br/>through telemetry Kafka topics and…"| EXT_DATA_PLATFORM
-  linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 15 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PIPELINEADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-07]<br/>🔒 Plan and apply pipeline manifests<br/>in platform storage and validate Da…"| EXT_DATA_PLATFORM
+  linkStyle 16 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER -->|"[REL-DEPLOYER-DB-02]<br/>Read desired and observed state and<br/>write deterministic plans (PostgreS…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-05]<br/>🔒 Plan and apply report assets as<br/>governed Grafana dashboards and…"| EXT_DATA_PLATFORM
-  linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 18 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER -->|"[REL-DEPLOYER-IDP-01]<br/>🔒 Obtain product service-principal<br/>tokens and validate scopes (OAuth…"| EXT_IDP
-  linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 19 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-03]<br/>🔒 Plan and apply stream assets<br/>through Kafka and Apicurio Registry…"| EXT_DATA_PLATFORM
-  linkStyle 13 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 20 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_WEBADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-06]<br/>🔒 Plan and apply web interface<br/>assets as Supabase Storage buckets…"| EXT_DATA_PLATFORM
+  linkStyle 21 stroke:#DC2626,stroke-width:2px,color:#DC2626
 ```
 
 ## Legend
@@ -110,14 +126,28 @@ Dashed connectors are asynchronous (open arrowhead).
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></td>
       <td>Deployment Engine</td>
       <td>Container · service</td>
-      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client, Metabase HTTP API client</td>
-      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API, Metabase HTTP API</td>
+      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client, Metabase HTTP API client, Supabase Storage API client, Portainer Docker API client, Dagster GraphQL client</td>
+      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API, Metabase HTTP API, Supabase Storage API, Portainer / Docker Engine API, Dagster GraphQL API</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]</code></td>
+      <td>Agent Tool Adapter (Supabase Storage)</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Supabase Storage REST</td>
+      <td class="d4-std"></td>
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></td>
       <td>Apply and Rollback Executor</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]</code></td>
+      <td>Component Adapter (Portainer / Docker)</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Portainer API, Docker Engine API</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -139,6 +169,13 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Logging Sink Adapter (OTel / Grafana)</td>
       <td>Component · module</td>
       <td>Python 3.12, Kafka Admin Protocol, Grafana HTTP API</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]</code></td>
+      <td>Pipeline Adapter (Supabase Storage / Dagster)</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Supabase Storage REST, Dagster GraphQL</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -169,6 +206,13 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Python 3.12, Kafka Admin Protocol, Apicurio Registry REST</td>
       <td class="d4-std"></td>
     </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]</code></td>
+      <td>Web Interface Adapter (Supabase Storage)</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Supabase Storage REST</td>
+      <td class="d4-std"></td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -179,14 +223,18 @@ Dashed connectors are asynchronous (open arrowhead).
 - **Platform OIDC Identity Provider** `[EXT-IDP]` · owner: data-platform-team — Platform identity provider for human OIDC login and product service-principal client credentials; supplies group, audience and scope claims for authorization.
 - **Control-Plane Metadata Store** `[SYS-CONTROL-PLANE.CNT-DB]` · owner: data-platform-team — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index.
 - **Deployment Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` · owner: data-platform-team — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets.
+- **Agent Tool Adapter (Supabase Storage)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]` · owner: data-platform-team — Plans and provisions read-only allow-listed agent tool contracts in platform storage with tool name, row/timeout limits, allowed tables and governance metadata, with rollback.
 - **Apply and Rollback Executor** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]` · owner: data-platform-team — Executes approved plans idempotently in dependency order, records each adapter action and supports rollback to the prior revision.
+- **Component Adapter (Portainer / Docker)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]` · owner: data-platform-team — Plans and provisions governed component assets as Docker containers through the Portainer Docker API with selected image, command, replicas, governance labels, start/restart/delete convergence and rollback.
 - **Database Adapter (Unity Catalog / Iceberg)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]` · owner: data-platform-team — First asset adapter: plans and provisions governed schemas, tables and grants through Unity Catalog and Iceberg REST as the product service principal.
 - **Durable Deployment Job Worker** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]` · owner: data-platform-team — Claims scoped deployment jobs from the metadata store, enforces leases and retries and records progress with audit correlation IDs.
 - **Logging Sink Adapter (OTel / Grafana)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER]` · owner: data-platform-team — Plans and provisions governed logging sinks: ensures the telemetry Kafka topic and Grafana dashboard with retention, redaction policy, classification filter, alert route and observability table metadata, with idempotent updates and rollback.
+- **Pipeline Adapter (Supabase Storage / Dagster)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]` · owner: data-platform-team — Plans and provisions governed pipeline definitions as platform storage manifests and validates the target Dagster job exists, recording orchestrator, schedule, engine, inputs/outputs and governance metadata with rollback.
 - **Deterministic Plan Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]` · owner: data-platform-team — Diffs desired workspace and deployment-target state against observed platform state and emits a reviewable, ordered plan with policy checks.
 - **Report Adapter (Grafana / Metabase)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER]` · owner: data-platform-team — Plans and provisions governed reports: manages Grafana dashboards for dashboard/export reports and Metabase saved questions for question reports using the semantic model, refresh schedule, audience and governance metadata, with idempotent updates and rollback.
 - **Product Service Principal Broker** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]` · owner: data-platform-team — Obtains product-aligned service-principal tokens through OAuth 2.0 client credentials and scopes runtime tasks to the product's project profile; supports multiple principals per product.
 - **Stream Adapter (Kafka / Apicurio)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]` · owner: data-platform-team — Plans and provisions governed Kafka topics and Apicurio JSON schemas as the product service principal, enforcing retention, cleanup policy, partitions, schema compatibility, governance metadata and idempotent rollback.
+- **Web Interface Adapter (Supabase Storage)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]` · owner: data-platform-team — Plans and provisions governed static/Supabase-backed web interface assets as private/public storage buckets with governance manifests, route/auth-profile/framework metadata, idempotent updates and rollback.
 
 ## Relationships
 
@@ -197,12 +245,36 @@ Dashed connectors are asynchronous (open arrowhead).
   </thead>
   <tbody>
     <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-09]</code></td>
+      <td>Agent Tool Adapter (Supabase Storage)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Plan and apply read-only agent tool contracts in platform storage</td>
+      <td>Supabase Storage REST / HTTPS</td>
+      <td>sync</td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-02]</code></td>
       <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
       <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
       <td>Emit OTLP logs, metrics, traces and audit events</td>
       <td>OTLP/HTTP</td>
       <td>async</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-10]</code></td>
+      <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
+      <td>Agent Tool Adapter (Supabase Storage)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]</code></span></td>
+      <td>Invoke agent tool adapter for approved agent tool asset operations</td>
+      <td>In-process</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-09]</code></td>
+      <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
+      <td>Component Adapter (Portainer / Docker)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]</code></span></td>
+      <td>Invoke component adapter for approved component asset operations</td>
+      <td>In-process</td>
+      <td>sync</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-03]</code></td>
@@ -217,6 +289,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
       <td>Logging Sink Adapter (OTel / Grafana)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER]</code></span></td>
       <td>Invoke logging sink adapter for approved logging asset operations</td>
+      <td>In-process</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-08]</code></td>
+      <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
+      <td>Pipeline Adapter (Supabase Storage / Dagster)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]</code></span></td>
+      <td>Invoke pipeline adapter for approved pipeline asset operations</td>
       <td>In-process</td>
       <td>sync</td>
     </tr>
@@ -242,6 +322,22 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Stream Adapter (Kafka / Apicurio)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code></span></td>
       <td>Invoke stream adapter for approved stream asset operations</td>
       <td>In-process</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-07]</code></td>
+      <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
+      <td>Web Interface Adapter (Supabase Storage)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]</code></span></td>
+      <td>Invoke web interface adapter for approved web asset operations</td>
+      <td>In-process</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-08]</code></td>
+      <td>Component Adapter (Portainer / Docker)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Plan and apply component assets as containers through Portainer Docker API</td>
+      <td>Portainer API / Docker Engine API / HTTPS</td>
       <td>sync</td>
     </tr>
     <tr>
@@ -277,6 +373,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>sync</td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-07]</code></td>
+      <td>Pipeline Adapter (Supabase Storage / Dagster)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Plan and apply pipeline manifests in platform storage and validate Dagster jobs</td>
+      <td>Supabase Storage REST / Dagster GraphQL / HTTPS</td>
+      <td>sync</td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[REL-DEPLOYER-DB-02]</code></td>
       <td>Deterministic Plan Engine<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code></span></td>
       <td>Control-Plane Metadata Store<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB]</code></span></td>
@@ -308,6 +412,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Kafka Admin Protocol / Apicurio Registry REST / HTTP</td>
       <td>sync</td>
     </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-06]</code></td>
+      <td>Web Interface Adapter (Supabase Storage)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Plan and apply web interface assets as Supabase Storage buckets and manifests</td>
+      <td>Supabase Storage REST / HTTPS</td>
+      <td>sync</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -316,9 +428,13 @@ Dashed connectors are asynchronous (open arrowhead).
 
 These relationships cross the system boundary and require security review.
 
+- **`[REL-DEPLOYER-DATAPLATFORM-09]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER → EXT-DATA-PLATFORM — Plan and apply read-only agent tool contracts in platform storage
 - **`[REL-DEPLOYER-DATAPLATFORM-02]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY → EXT-DATA-PLATFORM — Emit OTLP logs, metrics, traces and audit events
+- **`[REL-DEPLOYER-DATAPLATFORM-08]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER → EXT-DATA-PLATFORM — Plan and apply component assets as containers through Portainer Docker API
 - **`[REL-DEPLOYER-DATAPLATFORM-01]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER → EXT-DATA-PLATFORM — Plan and apply database assets through Unity Catalog and Iceberg REST
 - **`[REL-DEPLOYER-DATAPLATFORM-04]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER → EXT-DATA-PLATFORM — Plan and apply logging sinks through telemetry Kafka topics and Grafana dashboards
+- **`[REL-DEPLOYER-DATAPLATFORM-07]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER → EXT-DATA-PLATFORM — Plan and apply pipeline manifests in platform storage and validate Dagster jobs
 - **`[REL-DEPLOYER-DATAPLATFORM-05]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER → EXT-DATA-PLATFORM — Plan and apply report assets as governed Grafana dashboards and Metabase questions
 - **`[REL-DEPLOYER-IDP-01]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER → EXT-IDP — Obtain product service-principal tokens and validate scopes
 - **`[REL-DEPLOYER-DATAPLATFORM-03]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER → EXT-DATA-PLATFORM — Plan and apply stream assets through Kafka and Apicurio Registry
+- **`[REL-DEPLOYER-DATAPLATFORM-06]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER → EXT-DATA-PLATFORM — Plan and apply web interface assets as Supabase Storage buckets and manifests

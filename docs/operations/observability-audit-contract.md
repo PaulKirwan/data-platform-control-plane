@@ -121,7 +121,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | `workflow.task.completed` | `1` | `process.key`, `decision` | Human approval outcomes. |
 | `workflow.task.wait` | `s` | `process.key`, `status` | Task wait time. |
 | `workflow.approval.plan_bound` | `1` | `process.key`, `decision`, `plan_matches` | Approval bound to/validated against reviewed plan hash. |
-| `adapter.call.duration` | `ms` | `adapter`, `operation`, `status`, `asset_id` | Database (`unity_catalog`), stream (`kafka_apicurio`), logging (`grafana_logging`) and report (`grafana_metabase`) adapter latency. |
+| `adapter.call.duration` | `ms` | `adapter`, `operation`, `status`, `asset_id` | Database (`unity_catalog`), stream (`kafka_apicurio`), logging (`grafana_logging`), report (`grafana_metabase`), web (`supabase_web`), pipeline (`supabase_dagster_pipeline`), component (`portainer_component`) and agent tool (`supabase_agent_tool`) adapter latency. |
 | `secret.resolve.duration` | `ms` | `provider`, `status`, `namespace` | Keyvault broker resolution latency/errors (platform broker). |
 
 ## 4. Fail-open and fail-closed rules
@@ -141,6 +141,8 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | Kafka/Apicurio stream adapter | Fail closed on broker/registry errors or authorization; topic config/schema changes are plan-bound and audited; partition shrinkage rejected; rollback restores prior observed state. | `adapter.call.duration{adapter="kafka_apicurio"}`, `deployment.step.*` audit events, failed job alerts. |
 | Logging sink adapter | Fail closed on malformed dataset/filter, Kafka or Grafana errors/authorization; topic retention/dashboard changes are plan-bound and audited; rollback restores prior topic settings and removes created dashboards. | `adapter.call.duration{adapter="grafana_logging"}`, `deployment.step.*` audit events, failed job alerts. |
 | Report adapter | Fail closed on malformed report config, missing question query, or Grafana/Metabase errors/authorization; dashboard/question changes are plan-bound and audited; rollback restores/removes resources without credential leakage. | `adapter.call.duration{adapter="grafana_metabase"}`, `deployment.step.*` audit events, failed job alerts. |
+| Web/pipeline/agent-tool storage adapters | Fail closed on malformed config or Supabase/Dagster errors/authorization; bucket/object manifests and Dagster job validation are plan-bound and audited; rollback restores/removes storage resources. | `adapter.call.duration{adapter="supabase_web,supabase_dagster_pipeline,supabase_agent_tool"}`, `deployment.step.*` audit events. |
+| Component adapter | Fail closed on malformed component config or Portainer/Docker errors/authorization; container create/start/replace/delete is plan-bound and audited; credentials never logged. | `adapter.call.duration{adapter="portainer_component"}`, `deployment.step.*` audit events. |
 
 ## 5. SLOs and alerting
 

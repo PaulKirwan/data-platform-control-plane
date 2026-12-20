@@ -66,6 +66,13 @@ class Settings:
     metabase_url: str = ""
     metabase_username: str = ""
     metabase_password: str = ""
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_anon_key: str = ""
+    dagster_graphql_url: str = ""
+    portainer_url: str = ""
+    portainer_username: str = ""
+    portainer_password: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -195,6 +202,13 @@ class Settings:
             metabase_url=env("METABASE_URL", ""),
             metabase_username=env("METABASE_USERNAME", ""),
             metabase_password=env("METABASE_PASSWORD", ""),
+            supabase_url=env("SUPABASE_URL", ""),
+            supabase_service_role_key=env("SUPABASE_SERVICE_ROLE_KEY", ""),
+            supabase_anon_key=env("SUPABASE_ANON_KEY", ""),
+            dagster_graphql_url=env("DAGSTER_GRAPHQL_URL", ""),
+            portainer_url=env("PORTAINER_URL", ""),
+            portainer_username=env("PORTAINER_USERNAME", ""),
+            portainer_password=env("PORTAINER_PASSWORD", ""),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(
                 "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"

@@ -1950,3 +1950,128 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T09:40:00Z"
+  - id: EWP-CONTROL-PLANE-19
+    title: "Stage 6.4-6.7 remaining asset adapters: web interface, pipeline, component and agent tool"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Complete Stage 6 asset-kind coverage with governed adapters for web
+      interfaces, pipelines, components and agent tools using platform storage,
+      Dagster validation and Portainer containers, with live verification and
+      D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-06
+        - REL-DEPLOYER-DEPLOYER-07
+        - REL-DEPLOYER-DATAPLATFORM-07
+        - REL-DEPLOYER-DEPLOYER-08
+        - REL-DEPLOYER-DATAPLATFORM-08
+        - REL-DEPLOYER-DEPLOYER-09
+        - REL-DEPLOYER-DATAPLATFORM-09
+        - REL-DEPLOYER-DEPLOYER-10
+    constraints:
+      - "Web/pipeline/agent-tool manifests and component container definitions are deterministic and plan/approval-bound; storage buckets are private unless the asset explicitly uses a public auth profile."
+      - "Pipeline deployment validates the Dagster job exists; component deployment validates image/command/replicas and applies governance labels; failures fail closed without leaking Supabase/Portainer credentials."
+      - "Rollback restores prior storage public flags/objects or deletes created buckets, and deletes/recreates containers to prior state."
+      - "Strict D4-first updates, red->green TDD and live Supabase/Dagster/Portainer drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-WEB-INTERFACE
+      - CONTRACT-CONTROL-PLANE-ASSET-PIPELINE
+      - CONTRACT-CONTROL-PLANE-ASSET-COMPONENT
+      - CONTRACT-CONTROL-PLANE-ASSET-AGENT-TOOL
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Planner desired state for remaining asset kinds"
+        status: done
+        acceptance: "Deterministic web/pipeline/component/agent-tool desired state with config validation and mixed workspace planning."
+      - id: T-02
+        title: "Supabase Storage and Portainer adapters"
+        status: done
+        acceptance: "Idempotent bucket/object and container observe/converge/rollback with auth separation, Dagster validation and fail-closed redacted errors."
+      - id: T-03
+        title: "Worker/compose wiring and live remaining-adapter drill"
+        status: done
+        acceptance: "Worker builds all four adapters; compose/env example wires Supabase, Dagster and Portainer; live drill provisions, verifies and rolls back all four asset kinds."
+      - id: T-04
+        title: "Docs, evidence and D4 gates"
+        status: done
+        acceptance: "OpenAPI 0.9.0, DEC-CP-023/TM-19/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Web interface, pipeline, component and agent-tool assets plan/apply/rollback deterministically with governance metadata."
+        verification: test
+      - id: AC-02
+        text: "Adapters are idempotent, fail closed on platform/auth errors without leaking credentials, and restore/delete resources on rollback."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies and rolls back all four remaining asset kinds against Supabase Storage, Dagster and Portainer."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.9.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Remaining adapter planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Supabase/Dagster/Portainer remaining-adapter drill provisions, verifies and rolls back all four kinds"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.9.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:50:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:55:00Z"

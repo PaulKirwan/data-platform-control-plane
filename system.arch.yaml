@@ -359,7 +359,7 @@ system:
       name: "Deployment Engine"
       description: "Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets."
       type: "service"
-      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client", "Kafka Admin client", "Apicurio Registry REST client", "Grafana HTTP API client", "Metabase HTTP API client"]
+      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client", "Kafka Admin client", "Apicurio Registry REST client", "Grafana HTTP API client", "Metabase HTTP API client", "Supabase Storage API client", "Portainer Docker API client", "Dagster GraphQL client"]
       owner: "data-platform-team"
       standards:
         - "OAuth 2.0 Client Credentials"
@@ -369,8 +369,11 @@ system:
         - "Apicurio Registry REST"
         - "Grafana HTTP API"
         - "Metabase HTTP API"
+        - "Supabase Storage API"
+        - "Portainer / Docker Engine API"
+        - "Dagster GraphQL API"
       status: active
-      plan_refs: ["CP-T-040", "CP-T-121", "CP-T-122", "CP-T-123"]
+      plan_refs: ["CP-T-040", "CP-T-121", "CP-T-122", "CP-T-123", "CP-T-124", "CP-T-125", "CP-T-126", "CP-T-127"]
       code_refs:
         - "src/control_plane/deployer/engine.py"
         - "src/control_plane/deployer/worker.py"
@@ -457,6 +460,46 @@ system:
           plan_refs: ["CP-T-123"]
           code_refs:
             - "src/control_plane/deployer/adapters/report.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
+          name: "Web Interface Adapter (Supabase Storage)"
+          description: "Plans and provisions governed static/Supabase-backed web interface assets as private/public storage buckets with governance manifests, route/auth-profile/framework metadata, idempotent updates and rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Supabase Storage REST"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-124"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/web.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
+          name: "Pipeline Adapter (Supabase Storage / Dagster)"
+          description: "Plans and provisions governed pipeline definitions as platform storage manifests and validates the target Dagster job exists, recording orchestrator, schedule, engine, inputs/outputs and governance metadata with rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Supabase Storage REST", "Dagster GraphQL"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-125"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/pipeline.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
+          name: "Component Adapter (Portainer / Docker)"
+          description: "Plans and provisions governed component assets as Docker containers through the Portainer Docker API with selected image, command, replicas, governance labels, start/restart/delete convergence and rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Portainer API", "Docker Engine API"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-126"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/component.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
+          name: "Agent Tool Adapter (Supabase Storage)"
+          description: "Plans and provisions read-only allow-listed agent tool contracts in platform storage with tool name, row/timeout limits, allowed tables and governance metadata, with rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Supabase Storage REST"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-127"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/agent_tool.py"
 
     - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
       name: "Workflow Engine"
@@ -952,3 +995,79 @@ system:
       data_classification: "internal: adapter commands"
       status: active
       plan_refs: ["CP-T-123"]
+    - id: REL-DEPLOYER-DATAPLATFORM-06
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply web interface assets as Supabase Storage buckets and manifests"
+      protocol: "Supabase Storage REST / HTTPS"
+      sync: true
+      data_classification: "confidential: web interface configuration and governance metadata"
+      resilience: "Idempotent bucket/object ensure; fail closed on storage error or authorization; service-role key only"
+      status: active
+      plan_refs: ["CP-T-124"]
+    - id: REL-DEPLOYER-DEPLOYER-07
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
+      label: "Invoke web interface adapter for approved web asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-124"]
+    - id: REL-DEPLOYER-DATAPLATFORM-07
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply pipeline manifests in platform storage and validate Dagster jobs"
+      protocol: "Supabase Storage REST / Dagster GraphQL / HTTPS"
+      sync: true
+      data_classification: "confidential: pipeline configuration, schedules and governance metadata"
+      resilience: "Idempotent manifest ensure and Dagster job validation; fail closed on storage/GraphQL error"
+      status: active
+      plan_refs: ["CP-T-125"]
+    - id: REL-DEPLOYER-DEPLOYER-08
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
+      label: "Invoke pipeline adapter for approved pipeline asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-125"]
+    - id: REL-DEPLOYER-DATAPLATFORM-08
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply component assets as containers through Portainer Docker API"
+      protocol: "Portainer API / Docker Engine API / HTTPS"
+      sync: true
+      data_classification: "confidential: component image, command, replicas and labels"
+      resilience: "Idempotent container create/start/replace/delete; fail closed on Portainer/Docker error; credentials never logged"
+      status: active
+      plan_refs: ["CP-T-126"]
+    - id: REL-DEPLOYER-DEPLOYER-09
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
+      label: "Invoke component adapter for approved component asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-126"]
+    - id: REL-DEPLOYER-DATAPLATFORM-09
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply read-only agent tool contracts in platform storage"
+      protocol: "Supabase Storage REST / HTTPS"
+      sync: true
+      data_classification: "confidential: agent tool contract and allow-listed tables"
+      resilience: "Idempotent bucket/object ensure; fail closed on storage error or authorization; service-role key only"
+      status: active
+      plan_refs: ["CP-T-127"]
+    - id: REL-DEPLOYER-DEPLOYER-10
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
+      label: "Invoke agent tool adapter for approved agent tool asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-127"]

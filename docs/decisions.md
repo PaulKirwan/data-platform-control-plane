@@ -588,3 +588,38 @@ the palette.
 - **Traceability:** `CP-T-123`, `EWP-CONTROL-PLANE-18`,
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`,
   `REL-DEPLOYER-DATAPLATFORM-05`, `REL-DEPLOYER-DEPLOYER-06`.
+
+## DEC-CP-023 — Remaining Stage 6 adapters: Supabase Storage manifests, Dagster validation and Portainer containers
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 6 closes with web_interface, pipeline, component and
+  agent_tool adapters. The reference platform provides Supabase Storage,
+  Dagster GraphQL and Portainer with Docker socket access. The control plane
+  must keep plan/apply/rollback, product service-principal attribution, trust
+  gates and audit/telemetry consistent.
+- **Decision:** Implement four adapters: (1) web_interface manages a
+  deterministic private/public Supabase Storage bucket with a governance
+  manifest containing route/authProfile/framework/sourcePath; (2) pipeline
+  validates the target Dagster job exists through GraphQL and stores the
+  governed pipeline manifest (orchestrator/job/schedule/engine/inputs/outputs)
+  in platform storage; (3) component manages one or more Docker containers
+  through the Portainer API with selected image, command, replicas and
+  governance labels, replacing/restarting on drift and deleting on rollback;
+  (4) agent_tool stores a private read-only allow-listed tool contract
+  (toolName/readOnly/maxRows/timeoutSeconds/allowedTables) in platform storage.
+  Supabase service-role/anon keys and Portainer credentials come from
+  environment/secret-broker references only and are never logged; failures
+  fail closed with redacted errors. Dynamic Dagster schedule materialization
+  from pipeline manifests and runtime tool-registry consumption remain
+  follow-ups while the governed manifests/contracts and validated Dagster
+  job binding are active.
+- **Consequences:** Every asset kind in the sidecar now has a governed
+  plan/approval/apply/rollback adapter. Container deployments require images
+  already available to the Portainer endpoint; storage manifests are versioned
+  by content and rollback restores previous public flags/objects or deletes
+  created buckets.
+- **Traceability:** `CP-T-124` to `CP-T-127`, `EWP-CONTROL-PLANE-19`,
+  `CNT-DEPLOYER.CMP-WEBADAPTER`, `CMP-PIPELINEADAPTER`,
+  `CMP-COMPONENTADAPTER`, `CMP-AGENTTOOLADAPTER`,
+  `REL-DEPLOYER-DATAPLATFORM-06` to `-09`.

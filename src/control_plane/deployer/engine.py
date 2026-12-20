@@ -3,6 +3,10 @@
 # @arch-rel: REL-DEPLOYER-DEPLOYER-04
 # @arch-rel: REL-DEPLOYER-DEPLOYER-05
 # @arch-rel: REL-DEPLOYER-DEPLOYER-06
+# @arch-rel: REL-DEPLOYER-DEPLOYER-07
+# @arch-rel: REL-DEPLOYER-DEPLOYER-08
+# @arch-rel: REL-DEPLOYER-DEPLOYER-09
+# @arch-rel: REL-DEPLOYER-DEPLOYER-10
 # @arch-rel: REL-DEPLOYER-DATAPLATFORM-02
 # @arch-rel: REL-API-API-03
 """Durable deployment engine: jobs, plans, trust gates, apply and rollback.
@@ -438,7 +442,7 @@ class DeploymentEngine:
                 details=[
                     {
                         "path": f"assets.{asset.get('id')}.kind",
-                        "message": "supported asset kinds are database, stream, logging and report",
+                        "message": "supported asset kinds are database, stream, logging, report, web_interface, pipeline, component and agent_tool",
                     }
                 ],
             )
