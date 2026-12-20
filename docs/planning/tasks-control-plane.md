@@ -506,14 +506,72 @@
   - [x] Backend/UI tests, build, compose config, D4/assurance/conformance and evidence updated
 - **Notes:** `React #310` occurred on the OIDC callback transition; running UI container was also stale (1.1.0 bundle). Recreated stack serves build 1.2.3.
 
+### [CP-T-145] Zava feedback: project description and profile semantics/edit
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` / `DEC-CP-030` / `EWP-CONTROL-PLANE-26`
+- **Depends on:** CP-T-144
+- **Acceptance:**
+  - [x] New/Edit project dialog includes Project description and sends persisted description
+  - [x] `PUT /api/v1/projects/{projectId}` updates description/profile with RBAC/visibility tests and audit `project.updated`
+  - [x] Dialog explains profile access rule and warns for restrictive profiles; project description renders in the rail
+- **Notes:** Backend test covers builder-only visibility and profile update restoring viewer/deployer visibility.
+
+### [CP-T-146] Zava feedback: asset metadata, kind-specific config, edit path and link payload
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW` / `DEC-CP-030` / `EWP-CONTROL-PLANE-26`
+- **Depends on:** CP-T-144
+- **Acceptance:**
+  - [x] Asset contract optional `layer` + migration 0007 persistence; kind `*_ref` configuration values require `secret://`
+  - [x] Shared asset create/edit form exposes Description, Classification, Layer, Source system, Lifecycle, Contract, Schema version, Freshness SLA, Trust quality declaration and all kind-specific configuration fields
+  - [x] Edit asset rail action updates via clean schema-only payload; canvas link creation strips server fields (no HTTP 422)
+  - [x] Trust cards/asset details show layer, source system, quality gate and source connection reference; tests red→green
+- **Notes:** Product database namespace mapping remains one `catalog.schema.table` asset as documented.
+
+### [CP-T-147] Zava feedback: governed source connections with secret references
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA` / `DEC-CP-030` / `EWP-CONTROL-PLANE-26`
+- **Depends on:** CP-T-144
+- **Acceptance:**
+  - [x] Source connection metadata API (`GET/POST /api/v1/workspaces/{id}/source-connections`) requires host/database/schema/username + `secret://` ref only
+  - [x] Validate and discover endpoints resolve via KeyVault broker, persist validated/failed state and discovered tables, redact errors and audit outcomes
+  - [x] UI Source connections dialog can register, validate and discover PostgreSQL tables; asset detail exposes source system/source connection
+  - [x] RBAC, fail-closed redaction, migration/repository and API tests red→green
+- **Notes:** Live validation depends on a seeded KeyVault broker secret reference; broker absence fails closed with 503.
+
+### [CP-T-148] Zava feedback: governed pipeline ingestion run trigger and history
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` / `DEC-CP-030` / `EWP-CONTROL-PLANE-26`
+- **Depends on:** CP-T-146
+- **Acceptance:**
+  - [x] `POST/GET /api/v1/workspaces/{id}/assets/{assetId}/ingestion-runs` validates pipeline kind/job and triggers Dagster GraphQL `launchRun` with rationale/initiator and redacted failures
+  - [x] Migration 0007 `ingestion_runs` retains triggered/failed history; RBAC and audit tested
+  - [x] UI trigger dialog and ingestion run history on workspace pipeline asset; compose API wire receives Dagster GraphQL URL
+  - [x] Pipeline dialog exposes orchestrator/job/schedule/engine/inputs/outputs
+- **Notes:** Final Dagster run status polling/refresh is a follow-up; trigger records the launched Dagster run id.
+
+### [CP-T-149] Zava feedback: task inbox auto-refresh and builder deployment fetch gating
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL` / `DEC-CP-030` / `EWP-CONTROL-PLANE-26`
+- **Depends on:** CP-T-144
+- **Acceptance:**
+  - [x] Task inbox polls every 3s and refreshes on focus/visibility with visible refreshing state
+  - [x] Deployment fetches are gated by `deployment.read`; builder sessions no longer request forbidden deployments
+  - [x] UI tests cover focus-triggered inbox refresh and builder no-deployment-fetch behaviour
+- **Notes:** Existing manual Refresh tasks remains available.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 35 |
-| Done | 31 |
-| In progress | 1 |
-| Todo | 3 |
+| Total tracked tasks | 48 |
+| Done | 47 |
+| In progress | 0 |
+| Todo | 1 |
 | Blocked | 0 |
 
 ## Done definition

@@ -17,6 +17,24 @@ shared deployment engine and executes Deployment API requests.
 - [Agent engineering and coding standards](standards/agent-coding-standards.md) — coding and D4 governance rules
 - [Implementation plan](../../../planning/control-plane-plan.md) and [tasks](../../../planning/tasks-control-plane.md)
 
+## Authoring and operations
+
+- **Projects:** create/edit name, owner, description and project profile;
+  the dialog states the access rule (a principal sees a project only when their
+  granted profile includes every permission of the project profile) and warns
+  when a restrictive profile would hide it from deployer/approver/viewer flows.
+- **Assets:** create and edit every asset kind with metadata, contract/trust
+  and kind-specific configuration; canvas links and edits send contract-clean
+  payloads and preserve optimistic versioning.
+- **Source connections:** governed PostgreSQL connectivity stored as host/
+  database/schema/username plus a `secret://` reference; validation and table
+  discovery resolve through the KeyVault broker and fail closed with redacted
+  status. No credentials are stored or returned.
+- **Pipeline ingestion:** pipeline assets trigger their configured Dagster job
+  through the API with rationale, initiator and durable run history.
+- **Task inbox:** auto-refreshes on interval/focus while open; deployment reads
+  are permission-gated so builder sessions do not request forbidden endpoints.
+
 ## Delivery flows
 
 - **Git-managed projects:** the control plane binds a project to its external

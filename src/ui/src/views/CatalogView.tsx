@@ -202,15 +202,19 @@ export function CatalogView({
 
             <table className="data-table" aria-label="Product facts">
               {rows([
+                ["Layer", selected.layer ?? "not declared"],
                 ["Classification", selected.classification],
                 ["Lifecycle", selected.lifecycleStatus],
                 ["Contract / schema", `${selected.contract} · ${selected.schemaVersion}`],
                 ["SLA window", selected.freshnessSla],
+                ["Quality gate", selected.quality?.deploymentGate ?? "not declared"],
                 ["Last successful run", selected.lastSuccessfulRun ?? "unknown"],
               ])}
             </table>
             <table className="data-table" aria-label="Lineage">
               {rows([
+                ["Source system", selected.lineage.sourceSystem ?? "not declared"],
+                ["Lineage mode", selected.lineage.mode ?? "not declared"],
                 ["Declared links", list(selected.lineage.declaredLinks)],
                 ["Runtime upstream", list(selected.lineage.runtimeUpstream)],
                 ["Provenance fields", list(selected.lineage.provenanceFields)],

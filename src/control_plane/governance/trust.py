@@ -229,6 +229,8 @@ def build_trust_card(
             "provenanceFields": list(
                 lineage_trust.get("provenanceFields") or []
             ),
+            "sourceSystem": lineage_trust.get("sourceSystem"),
+            "mode": lineage_trust.get("mode"),
         },
         "provenance": provenance_out,
         "access": {
@@ -243,6 +245,22 @@ def build_trust_card(
             ),
         },
     }
+    quality_trust = trust.get("quality") or {}
+    card["quality"] = {
+        "deploymentGate": quality_trust.get("deploymentGate"),
+        "quarantineTarget": quality_trust.get("quarantineTarget"),
+        "checks": [
+            {
+                "id": item.get("id"),
+                "description": item.get("description"),
+                "severity": item.get("severity"),
+            }
+            for item in (quality_trust.get("checks") or [])
+            if isinstance(item, Mapping)
+        ],
+    }
+    if asset.get("layer") is not None:
+        card["layer"] = asset["layer"]
     if asset.get("description") is not None:
         card["description"] = asset["description"]
     return card

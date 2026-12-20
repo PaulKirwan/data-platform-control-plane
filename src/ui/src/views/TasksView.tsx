@@ -15,6 +15,7 @@ export interface TasksViewProps {
   auditEvents: readonly AuditEvent[];
   canDecide: boolean;
   loading?: boolean;
+  refreshing?: boolean;
   error?: string | null;
   onDecision: (
     taskId: string,
@@ -109,6 +110,7 @@ export function TasksView({
   auditEvents,
   canDecide,
   loading = false,
+  refreshing = false,
   error = null,
   onDecision,
   onClaim,
@@ -133,11 +135,17 @@ export function TasksView({
               <h2 id="tasks-inbox-heading">Inbox</h2>
               <p className="cp-muted">
                 {tasks.length} task{tasks.length === 1 ? "" : "s"}
+                {refreshing ? " · Refreshing tasks…" : ""}
               </p>
             </div>
           </header>
 
           {loading ? <SkeletonRows label="Loading tasks" rows={3} /> : null}
+          {refreshing ? (
+            <p role="status" className="cp-muted">
+              Refreshing tasks…
+            </p>
+          ) : null}
 
           {error ? (
             <p role="alert" className="cp-alert">

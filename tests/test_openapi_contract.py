@@ -10,7 +10,7 @@ OPENAPI_PATH = Path(__file__).resolve().parents[1] / "contracts" / "control-plan
 def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     document = yaml.safe_load(OPENAPI_PATH.read_text(encoding="utf-8"))
     assert document["openapi"] == "3.1.0"
-    assert document["info"]["version"] == "1.2.3"
+    assert document["info"]["version"] == "1.2.4"
     paths = document["paths"]
     assert "/api/v1/trust/snapshots" in paths
     assert "post" in paths["/api/v1/trust/snapshots"]
@@ -64,3 +64,16 @@ def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     assert {"candidateProfiles", "deploymentId", "workspaceId", "rationaleRequired"} <= set(task_props)
     assert "ref" in schemas["ProjectSync"]["properties"]
     assert "updatedAt" in schemas["ProjectSync"]["properties"]
+    assert "put" in paths["/api/v1/projects/{projectId}"]
+    assert "get" in paths["/api/v1/workspaces/{workspaceId}/source-connections"]
+    assert "post" in paths["/api/v1/workspaces/{workspaceId}/source-connections"]
+    assert "post" in paths["/api/v1/source-connections/{connectionId}/validate"]
+    assert "post" in paths["/api/v1/source-connections/{connectionId}/discover"]
+    assert "get" in paths["/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs"]
+    assert "post" in paths["/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs"]
+    assert "layer" in schemas["Asset"]["properties"]
+    assert "layer" in schemas["ProductTrustCard"]["properties"]
+    assert "quality" in schemas["ProductTrustCard"]["properties"]
+    assert {"sourceSystem", "mode"} <= set(schemas["ProductTrustCard"]["properties"]["lineage"]["properties"])
+    assert "SourceConnection" in schemas
+    assert "IngestionRun" in schemas

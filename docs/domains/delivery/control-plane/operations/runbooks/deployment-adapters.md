@@ -21,3 +21,19 @@
 
 - Adapter failure ratio returns below threshold; a controlled approved apply or
   rollback succeeds with audited outcome and clean telemetry.
+
+## Source connection / ingestion run failures
+
+1. `source_connection.validation_failed` / `source_connection.discovery_failed`
+   in audit: verify the `secret://` reference exists in the KeyVault broker and
+   the network from the control-plane API to the source and broker is allowed.
+   Responses and persisted `lastError` are intentionally generic/redacted.
+   `status=failed` persists until the next successful validation.
+2. `ingestion.run_failed` in audit: verify `DAGSTER_GRAPHQL_URL` is reachable
+   from the API container, the pipeline asset's configured job is registered in
+   Dagster, and the API service account is allowed to launch runs. The trigger
+   response returns no secrets; check the persisted run record (`failed`) and
+   correlation ID.
+3. `ingestion.run_triggered` records the Dagster run id. Final run status
+   polling/refresh remains a console/Dagster follow-up; use the recorded run id
+   and correlation ID to correlate with Dagster and OTLP telemetry.

@@ -7,12 +7,14 @@ import type {
   DeploymentPlan,
   DeploymentRecord,
   GitProposal,
+  IngestionRun,
   PermissionSummary,
   ProjectPromotion,
   ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
+  SourceConnection,
   TrustSnapshot,
   WorkspaceSummary,
   TrustSnapshotCreate,
@@ -203,6 +205,11 @@ export function createApiClient(config: ApiClientConfig = {}) {
       ),
     createProject: (body: { name: string; owner: string; projectProfile: string; description?: string }) =>
       request<ProjectSummary>("POST", "/api/v1/projects", { body }),
+    updateProject: (
+      projectId: string,
+      body: { name: string; owner: string; projectProfile: string; description?: string },
+    ) =>
+      request<ProjectSummary>("PUT", `/api/v1/projects/${encodeURIComponent(projectId)}`, { body }),
     deleteProject: (projectId: string) =>
       request<void>("DELETE", `/api/v1/projects/${encodeURIComponent(projectId)}`),
     listWorkspaces: (projectId: string) =>
@@ -290,6 +297,54 @@ export function createApiClient(config: ApiClientConfig = {}) {
       request<WorkflowTask>(
         "POST",
         `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/unclaim`,
+      ),
+    listSourceConnections: (workspaceId: string) =>
+      request<SourceConnection[]>(
+        "GET",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/source-connections`,
+      ),
+    createSourceConnection: (
+      workspaceId: string,
+      body: {
+        name: string;
+        engine: "postgresql";
+        host: string;
+        port: number;
+        database: string;
+        schema: string;
+        username: string;
+        secretRef: string;
+      },
+    ) =>
+      request<SourceConnection>(
+        "POST",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/source-connections`,
+        { body },
+      ),
+    validateSourceConnection: (connectionId: string) =>
+      request<SourceConnection>(
+        "POST",
+        `/api/v1/source-connections/${encodeURIComponent(connectionId)}/validate`,
+      ),
+    discoverSourceConnectionTables: (connectionId: string) =>
+      request<SourceConnection>(
+        "POST",
+        `/api/v1/source-connections/${encodeURIComponent(connectionId)}/discover`,
+      ),
+    listIngestionRuns: (workspaceId: string, assetId: string) =>
+      request<IngestionRun[]>(
+        "GET",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/assets/${encodeURIComponent(assetId)}/ingestion-runs`,
+      ),
+    triggerIngestionRun: (
+      workspaceId: string,
+      assetId: string,
+      body: { rationale?: string },
+    ) =>
+      request<IngestionRun>(
+        "POST",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/assets/${encodeURIComponent(assetId)}/ingestion-runs`,
+        { body },
       ),
     recordTrustSnapshot: (body: TrustSnapshotCreate) =>
       request<TrustSnapshot>("POST", "/api/v1/trust/snapshots", { body }),

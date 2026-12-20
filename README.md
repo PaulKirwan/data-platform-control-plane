@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 207 backend tests pass with PostgreSQL and 136 UI Vitest tests pass):
+and skip when unavailable; currently 214 backend tests pass with PostgreSQL and 143 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -273,6 +273,19 @@ bundled BPMN definitions) and the built UI. API/deployer join the external
 endpoints are configured through environment variables. Local env credential
 fallbacks are development-only; point `SECRET_BROKER_URL` at the platform
 KeyVault broker once `control-plane/service-principals/*` secrets are seeded.
+
+## Source connections and pipeline ingestion
+
+Workspace source connections are registered through the UI/API with host,
+database, schema, username and a `secret://` reference only
+(`/api/v1/workspaces/{workspaceId}/source-connections`). Validation and table
+discovery resolve through the KeyVault broker and fail closed with redacted
+errors. Pipeline assets expose Dagster orchestrator/job/schedule/engine/inputs/
+outputs and can be triggered through
+`/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs` with a
+durable, audited run history. Asset authoring/edit includes full metadata,
+contract/trust and kind-specific configuration; canvas links send clean
+contract payloads.
 
 ## Next steps
 

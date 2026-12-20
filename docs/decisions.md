@@ -775,3 +775,51 @@ the palette.
   container cannot serve stale bundles.
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`, `CP-T-144`,
   `EWP-CONTROL-PLANE-25`.
+
+
+## DEC-CP-030 — Zava acceptance feedback: authoring metadata, source connectivity, ingestion runs and usability fixes
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** The Zava acceptance exercise reported eight open defects after
+  the P0 login fix (`from-zava/004`–`011`): project description missing and
+  project profile semantics unexplained/uneditable; asset dialog missing
+  metadata/contract/trust controls, kind-specific configuration and edit path;
+  canvas link creation sending server-managed fields (HTTP 422); no governed
+  source connectivity; no ingestion trigger capability; stale task inbox; and
+  builder sessions fetching forbidden deployments (HTTP 403).
+- **Decision:**
+  - Add project description plus `PUT /api/v1/projects/{projectId}` for
+    description/profile edits, document the profile access rule in the dialog
+    and warn for restrictive profiles while keeping `viewer` as default.
+  - Extend the asset contract with optional `layer` (migration 0007), expose
+    all metadata/contract/trust fields and kind-specific configuration in a
+    shared create/edit form, add an Edit asset rail action, strip server-managed
+    fields from all asset PUT payloads (including canvas links), and render
+    layer/source/quality declarations on asset details and trust cards.
+  - Add governed `source_connections` metadata (migration 0007): host/database/
+    schema/username plus `secret://` reference only; validation and table
+    discovery resolve through the KeyVault broker, persist `validated`/`failed`
+    status + discovered tables, fail closed with redacted errors, and audit
+    registration/validation/discovery. Restrict kind-configuration `*_ref`
+    values to `secret://` references.
+  - Add governed pipeline ingestion records and `POST .../ingestion-runs`
+    triggers through Dagster GraphQL (`launchRun`) with rationale, initiator,
+    status and redacted errors, plus UI trigger dialog and run history while the
+    pipeline asset form exposes orchestrator/job/schedule/engine/inputs/outputs.
+  - Auto-refresh the approver task inbox on interval/focus/visibility with a
+    visible refreshing state, and gate deployment fetches on `deployment.read`
+    so builder sessions produce no expected 403 console noise.
+  - Release as **v1.2.4**, rebuild/redeploy the control-plane stack and re-run
+    Zava UI acceptance tests against the live containers.
+- **Consequences:** Source credentials remain outside metadata/browser/audit;
+  validation fails closed when the broker or secret is unavailable. Pipeline
+  ingestion triggers require Dagster GraphQL connectivity and an API service
+  account allowed to launch the configured job; run polling to final Dagster
+  state remains a follow-up. Asset layer is optional for backward compatibility
+  and single-table database assets remain the supported namespace mapping.
+- **Traceability:** `CP-T-145`, `CP-T-146`, `CP-T-147`, `CP-T-148`,
+  `CP-T-149`, `EWP-CONTROL-PLANE-26`, `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`,
+  `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`.

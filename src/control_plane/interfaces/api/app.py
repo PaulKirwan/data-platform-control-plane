@@ -71,6 +71,11 @@ from ...delivery.platform.deployment import (
     HttpPlatformDeploymentClient,
     PromotionService,
 )
+from ...delivery.platform.ingestion import HttpDagsterIngestionRunner
+from ...delivery.platform.source_connections import (
+    PostgresSourceProbe,
+    SourceConnectionService,
+)
 from ...identity.oidc import AuthError, OIDCVerifier, Principal
 from ...identity.profiles import ProfileRegistry, load_profile_registry
 from ...identity.rbac import Authorizer, PermissionDenied
@@ -85,7 +90,7 @@ from ...observability.telemetry import OTLPEmitter
 from ...operations.readiness import ReadinessProbe
 from ...operations.slo import load_operations_config
 from ...persistence.repository import ControlPlaneRepository, PostgresRepository, utc_now
-from ...secrets.broker import HttpSecretBrokerClient
+from ...secrets.broker import HttpSecretBrokerClient, validate_secret_reference
 from ...governance.workflow.bpmn import validate_bpmn_xml
 from ...governance.workflow.flowable import FlowableClient
 from ...governance.workflow.service import WorkflowService
@@ -978,6 +983,109 @@ def _validate_promotion_payload(payload: Any) -> dict[str, Any]:
     return body
 
 
+SOURCE_ENGINES = ("postgresql",)
+
+
+def _validate_source_connection_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "name",
+            "engine",
+            "host",
+            "port",
+            "database",
+            "schema",
+            "username",
+            "secretRef",
+        },
+        required={
+            "name",
+            "engine",
+            "host",
+            "port",
+            "database",
+            "schema",
+            "username",
+            "secretRef",
+        },
+    )
+    errors: list[dict[str, str]] = []
+    name = body.get("name")
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        errors.append(
+            {
+                "path": "name",
+                "message": "name must match ^[a-z][a-z0-9-]{2,62}$",
+            }
+        )
+    engine = body.get("engine")
+    if engine not in SOURCE_ENGINES:
+        errors.append(
+            {
+                "path": "engine",
+                "message": f"engine must be one of {', '.join(SOURCE_ENGINES)}",
+            }
+        )
+    host = body.get("host")
+    if (
+        not isinstance(host, str)
+        or not host.strip()
+        or len(host) > 255
+        or any(char.isspace() for char in host)
+    ):
+        errors.append({"path": "host", "message": "host is invalid"})
+    port = body.get("port")
+    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+        errors.append({"path": "port", "message": "port must be between 1 and 65535"})
+    for field, limit in (("database", 128), ("schema", 128), ("username", 128)):
+        value = body.get(field)
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > limit
+            or any(char.isspace() for char in value)
+        ):
+            errors.append({"path": field, "message": f"{field} is invalid"})
+    secret_ref = body.get("secretRef")
+    if (
+        not isinstance(secret_ref, str)
+        or len(secret_ref) > 500
+        or any(char.isspace() for char in secret_ref)
+    ):
+        errors.append(
+            {
+                "path": "secretRef",
+                "message": "secretRef must be a secret:// reference",
+            }
+        )
+    else:
+        try:
+            validate_secret_reference(secret_ref)
+        except ValidationError as exc:
+            errors.extend(exc.details or [])
+    if errors:
+        raise ValidationError("invalid source connection payload", details=errors)
+    return body
+
+
+def _validate_ingestion_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"rationale"},
+        required=set(),
+    )
+    rationale = body.get("rationale")
+    if rationale is not None and (
+        not isinstance(rationale, str) or len(rationale) > 1000
+    ):
+        raise ValidationError(
+            "rationale is too long",
+            details=[{"path": "rationale", "message": "rationale is too long"}],
+        )
+    return body
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -995,6 +1103,8 @@ def create_app(
     target_validator: Any | None = None,
     readiness_probe: Any | None = None,
     platform_deployment_client: Any | None = None,
+    source_probe: Any | None = None,
+    ingestion_runner: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -1042,6 +1152,16 @@ def create_app(
     if secret_broker is None and settings.secret_broker_url:
         secret_broker = HttpSecretBrokerClient(
             base_url=settings.secret_broker_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    if source_probe is None and secret_broker is not None:
+        source_probe = PostgresSourceProbe(secret_broker)
+    source_connection_service: SourceConnectionService | None = None
+    if repository is not None:
+        source_connection_service = SourceConnectionService(repository, source_probe)
+    if ingestion_runner is None and settings.dagster_graphql_url:
+        ingestion_runner = HttpDagsterIngestionRunner(
+            base_url=settings.dagster_graphql_url,
             timeout=settings.deployment_adapter_timeout_seconds,
         )
     if repository is not None and git_provider_client is None:
@@ -1193,6 +1313,8 @@ def create_app(
     app.state.promotion_service = promotion_service
     app.state.deployment_engine = deployment_engine
     app.state.secret_broker = secret_broker
+    app.state.source_connection_service = source_connection_service
+    app.state.ingestion_runner = ingestion_runner
     emitter.attach_fastapi(app)
 
     async def current_principal(
@@ -2076,6 +2198,42 @@ def create_app(
             raise NotFoundError(f"project {projectId!r} not found")
         return project
 
+    @app.put("/api/v1/projects/{projectId}")
+    def update_project(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        registry: ProfileRegistry = request.app.state.profile_registry
+        repo = _require_repository(request)
+        current = repo.get_project(projectId)
+        if current is None or not _project_accessible(authz, principal, current):
+            raise NotFoundError(f"project {projectId!r} not found")
+        body = _validate_project_payload(payload, registry)
+        body.setdefault("description", current.get("description", ""))
+        project = repo.update_project(projectId, body)
+        request.app.state.audit.record(
+            principal,
+            action="project.updated",
+            resource_type="project",
+            resource_id=projectId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"update project {project['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "name": project["name"],
+                "owner": project["owner"],
+                "projectProfile": project["projectProfile"],
+                "previousProjectProfile": current.get("projectProfile"),
+                "version": project["version"],
+            },
+        )
+        return project
+
     def _accessible_project(
         request: Request, principal: Principal, project_id: str
     ) -> tuple[Authorizer, Authorizer.__class__ if False else Any, dict[str, Any]]:
@@ -2481,6 +2639,183 @@ def create_app(
         return service_principal
 
     # ------------------------------------------------------------------
+    # Governed source connections
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/workspaces/{workspaceId}/source-connections")
+    def list_source_connections(
+        workspaceId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        return repo.list_source_connections(workspaceId)
+
+    @app.post(
+        "/api/v1/workspaces/{workspaceId}/source-connections",
+        status_code=201,
+    )
+    def create_source_connection(
+        workspaceId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        body = _validate_source_connection_payload(payload)
+        connection = repo.create_source_connection(workspaceId, body)
+        request.app.state.audit.record(
+            principal,
+            action="source_connection.created",
+            resource_type="source_connection",
+            resource_id=connection["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"register source connection {connection['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "workspaceId": workspaceId,
+                "engine": connection["engine"],
+                "host": connection["host"],
+                "database": connection["database"],
+                "schema": connection["schema"],
+                "secretRef": connection["secretRef"],
+            },
+        )
+        return connection
+
+    def _accessible_source_connection(
+        request: Request, principal: Principal, connection_id: str
+    ) -> tuple[Any, Any, Authorizer, dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        repo = _require_repository(request)
+        connection = repo.get_source_connection(connection_id)
+        if connection is None:
+            raise NotFoundError(f"source connection {connection_id!r} not found")
+        workspace = repo.get_workspace(connection["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"source connection {connection_id!r} not found")
+        return repo, connection, authz, connection
+
+    @app.post("/api/v1/source-connections/{connectionId}/validate")
+    def validate_source_connection(
+        connectionId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo, connection, _authz, _ = _accessible_source_connection(
+            request, principal, connectionId
+        )
+        service: SourceConnectionService | None = getattr(
+            request.app.state, "source_connection_service", None
+        )
+        if service is None:
+            raise ServiceUnavailableError(
+                "source connection validation is not configured",
+                code="source_probe_unavailable",
+            )
+        try:
+            validated = service.validate(connectionId)
+        except DomainError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="source_connection.validation_failed",
+                resource_type="source_connection",
+                resource_id=connectionId,
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="source connection validation failed",
+                correlation_id=_correlation_id(request),
+                metadata={"status": "failed", "error": exc.code},
+            )
+            raise
+        request.app.state.audit.record(
+            principal,
+            action="source_connection.validated",
+            resource_type="source_connection",
+            resource_id=connectionId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"validated source connection {connection['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "workspaceId": connection["workspaceId"],
+                "engine": connection["engine"],
+                "status": validated["status"],
+            },
+        )
+        return validated
+
+    @app.post("/api/v1/source-connections/{connectionId}/discover")
+    def discover_source_connection_tables(
+        connectionId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo, connection, _authz, _ = _accessible_source_connection(
+            request, principal, connectionId
+        )
+        service: SourceConnectionService | None = getattr(
+            request.app.state, "source_connection_service", None
+        )
+        if service is None:
+            raise ServiceUnavailableError(
+                "source table discovery is not configured",
+                code="source_probe_unavailable",
+            )
+        try:
+            discovered = service.discover_tables(connectionId)
+        except DomainError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="source_connection.discovery_failed",
+                resource_type="source_connection",
+                resource_id=connectionId,
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="source table discovery failed",
+                correlation_id=_correlation_id(request),
+                metadata={"error": exc.code},
+            )
+            raise
+        request.app.state.audit.record(
+            principal,
+            action="source_connection.tables_discovered",
+            resource_type="source_connection",
+            resource_id=connectionId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"discovered source tables for {connection['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "workspaceId": connection["workspaceId"],
+                "schema": connection["schema"],
+                "tableCount": len(discovered["discoveredTables"]),
+            },
+        )
+        return discovered
+
+    # ------------------------------------------------------------------
     # Assets
     # ------------------------------------------------------------------
     @app.get("/api/v1/workspaces/{workspaceId}/assets")
@@ -2702,6 +3037,159 @@ def create_app(
             },
         )
         return asset
+
+    # ------------------------------------------------------------------
+    # Governed pipeline ingestion runs
+    # ------------------------------------------------------------------
+    @app.get(
+        "/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs"
+    )
+    def list_ingestion_runs(
+        workspaceId: str,
+        assetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        asset = repo.get_asset(assetId)
+        if asset is None or asset.get("workspaceId") != workspaceId:
+            raise NotFoundError(f"asset {assetId!r} not found")
+        workspace = repo.get_workspace(workspaceId)
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        return repo.list_ingestion_runs(workspaceId, assetId)
+
+    @app.post(
+        "/api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs",
+        status_code=201,
+    )
+    def trigger_ingestion_run(
+        workspaceId: str,
+        assetId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        asset = repo.get_asset(assetId)
+        if asset is None or asset.get("workspaceId") != workspaceId:
+            raise NotFoundError(f"asset {assetId!r} not found")
+        workspace = repo.get_workspace(workspaceId)
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"asset {assetId!r} not found")
+        body = _validate_ingestion_payload(payload)
+        if asset.get("kind") != "pipeline":
+            raise ValidationError(
+                "ingestion runs require a pipeline asset",
+                details=[
+                    {
+                        "path": "assetId",
+                        "message": "asset kind must be pipeline",
+                    }
+                ],
+            )
+        config = asset.get("configuration") or {}
+        job = config.get("job")
+        if not isinstance(job, str) or not job.strip():
+            raise ValidationError(
+                "pipeline asset has no configured job",
+                details=[{"path": "configuration.job", "message": "job is required"}],
+            )
+        runner = getattr(request.app.state, "ingestion_runner", None)
+        if runner is None:
+            raise ServiceUnavailableError(
+                "pipeline ingestion runner is not configured",
+                code="ingestion_unavailable",
+            )
+        rationale = body.get("rationale") or ""
+        run = repo.create_ingestion_run(
+            workspaceId,
+            {
+                "assetId": assetId,
+                "job": job.strip(),
+                "status": "triggered",
+                "rationale": rationale,
+                "triggeredBy": principal.subject,
+            },
+        )
+        correlation = _correlation_id(request)
+        try:
+            dagster_run_id = runner.trigger(job.strip())
+        except DomainError as exc:
+            safe_code = exc.code if isinstance(exc, DomainError) else "ingestion_trigger_failed"
+            failed = repo.update_ingestion_run(
+                run["id"],
+                status="failed",
+                error="pipeline trigger failed",
+            )
+            request.app.state.audit.record(
+                principal,
+                action="ingestion.run_failed",
+                resource_type="ingestion_run",
+                resource_id=failed["id"],
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="pipeline ingestion trigger failed",
+                correlation_id=correlation,
+                metadata={
+                    "workspaceId": workspaceId,
+                    "assetId": assetId,
+                    "job": run["job"],
+                    "errorCode": safe_code,
+                },
+            )
+            raise
+        except Exception as exc:  # noqa: BLE001 - fail closed with redacted detail
+            failed = repo.update_ingestion_run(
+                run["id"],
+                status="failed",
+                error="pipeline trigger failed",
+            )
+            request.app.state.audit.record(
+                principal,
+                action="ingestion.run_failed",
+                resource_type="ingestion_run",
+                resource_id=failed["id"],
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="pipeline ingestion trigger failed",
+                correlation_id=correlation,
+                metadata={
+                    "workspaceId": workspaceId,
+                    "assetId": assetId,
+                    "job": run["job"],
+                    "errorCode": "ingestion_trigger_failed",
+                },
+            )
+            raise DomainError(
+                502,
+                "ingestion_trigger_failed",
+                "pipeline trigger failed",
+            ) from exc
+        run = repo.update_ingestion_run(run["id"], dagsterRunId=dagster_run_id)
+        request.app.state.audit.record(
+            principal,
+            action="ingestion.run_triggered",
+            resource_type="ingestion_run",
+            resource_id=run["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=rationale or f"trigger pipeline {assetId}",
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": workspaceId,
+                "assetId": assetId,
+                "job": run["job"],
+                "dagsterRunId": dagster_run_id,
+            },
+        )
+        return run
 
     # ------------------------------------------------------------------
     # Trust observations, catalog and trust cards

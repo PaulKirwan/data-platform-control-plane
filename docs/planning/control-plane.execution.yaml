@@ -777,3 +777,34 @@ requests:
     started_at: "2026-12-20T14:50:00Z"
     completed_at: "2026-12-20T15:00:00Z"
     notes: "P0 login blank-page fix under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-25
+    ewp: EWP-CONTROL-PLANE-26
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "iac/**"
+          - "docs/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        status: done
+        result: "Implemented Zava feedback fixes, migration 0007, source connections, ingestion runs, asset kind editor and clean link payload; bumped to v1.2.4."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q && bash scripts/control-plane-up.sh && (cd ~/repos/zava-data && npm run test:unit && npm run test:e2e:01)"
+        status: done
+        result: "Full pytest/UI/build/compose green; stack recreated at v1.2.4; Zava tests re-run live."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and assurance/conformance green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-45
+    started_at: "2026-12-20T15:15:00Z"
+    completed_at: "2026-12-20T16:00:00Z"
+    notes: "Zava acceptance feedback fixes under AGENT-CONTROL-PLANE-BUILDER."
