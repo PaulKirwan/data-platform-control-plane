@@ -67,6 +67,7 @@ export interface ProjectSummary {
   owner: string;
   description?: string;
   projectProfile: string;
+  deliveryMode?: "git-managed" | "ui-managed";
   workspaceIds?: string[];
   source?: Record<string, string>;
   version?: number;
@@ -247,4 +248,55 @@ export interface TrustSnapshotCreate {
 export interface TrustSnapshot extends TrustSnapshotCreate {
   id: string;
   createdAt: string;
+}
+
+export interface GitProposal {
+  id: string;
+  projectId: string;
+  provider: string;
+  repository: string;
+  branch: string;
+  baseBranch: string;
+  baseCommitSha: string;
+  commitSha: string;
+  manifestPath: string;
+  title: string;
+  body?: string;
+  pullRequestNumber?: number | null;
+  pullRequestUrl?: string | null;
+  pipelineStatus: string;
+  drift: { status?: string; localHash?: string; remoteHash?: string | null; repositoryCommit?: string | null };
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ProjectVersion {
+  id: string;
+  projectId: string;
+  version: string;
+  desiredState: Record<string, unknown>;
+  sha256: string;
+  sourceEnvironment?: string | null;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface ProjectPromotion {
+  id: string;
+  projectId: string;
+  version?: string | null;
+  environment: "develop" | "uat" | "production";
+  sourceEnvironment?: string | null;
+  action: "apply" | "rollback";
+  status: string;
+  rationale: string;
+  diff: { summary?: Record<string, number>; changes?: unknown[] };
+  platformDeploymentId?: string | null;
+  planHash?: string | null;
+  requestedBy: string;
+  approvedBy?: string | null;
+  result?: Record<string, unknown>;
+  createdAt: string;
+  updatedAt?: string;
 }

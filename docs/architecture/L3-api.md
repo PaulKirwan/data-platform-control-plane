@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=435833fce0854422c5c9d9f0de222957cc3cec71deb193e0a1b20ecbfbef40cf sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=7991f3380b315f51f58f600cc9b32c5e392d6a1c9b4262555d0ce785f4f06f88 sidecar-sha256=587f61192a8197dea3915ffd2e7380c5d47e7d03b38828c936d39bebf773a590 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-API` · **Traceability:** `SYS-CONTROL-PLANE.CNT-API`
@@ -13,8 +13,8 @@ This component view focuses on **Control Plane API**. It shows the container's c
 
 - **System:** Alembic Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 17 — 4 containers, 10 components, 3 externals
-- **Relationships:** 24; **boundary crossings:** 5
+- **Nodes:** 19 — 4 containers, 12 components, 3 externals
+- **Relationships:** 28; **boundary crossings:** 7
 
 ## Diagram
 
@@ -35,9 +35,11 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]</code><br/><b>Project, Workspace and Product Catalog</b><br/><i>[Component: module; Python 3.12, Pydantic]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]</code><br/><b>Asset and Product Trust Contract Validator</b><br/><i>[Component: module; Python 3.12, JSON Schema 2020-12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]</code><br/><b>Deployment and Approval API</b><br/><i>[Component: module; Python 3.12, FastAPI]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]</code><br/><b>Project Repository and Proposal Client</b><br/><i>[Component: module; Python 3.12, Git provider REST APIs, Forgejo/Gitea API]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code><br/><b>Git Project Manifest Sync</b><br/><i>[Component: module; Python 3.12, Git provider REST API, HMAC webhook verification]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_OPS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-OPS]</code><br/><b>Operational Readiness, SLO and Recovery Service</b><br/><i>[Component: module; Python 3.12, PostgreSQL, pg_dump/pg_restore, JSON Schema 2020-12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_POLICY["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]</code><br/><b>Deployment Policy and Approval Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]</code><br/><b>UI-Managed Project Promotion Service</b><br/><i>[Component: module; Python 3.12, PostgreSQL, OIDC client credentials, Platform Deployment API]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_RBAC["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code><br/><b>Security Group and Project Profile Engine</b><br/><i>[Component: module; Python 3.12, OIDC / JWKS]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS]</code><br/><b>Deployment Target and Cross-Workspace Link API</b><br/><i>[Component: module; Python 3.12, PostgreSQL, HTTP health checks, Portainer Docker API]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_API_CMP_TRUST["<code>[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]</code><br/><b>Product Trust and Health Service</b><br/><i>[Component: module; Python 3.12, OpenLineage, OpenTelemetry]</i>"]:::component
@@ -62,21 +64,27 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-API-04]<br/>Resolve effective permissions for<br/>the user and product service…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-DB-02]<br/>Persist deployment jobs, approvals<br/>and rollback records (PostgreSQL…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI -->|"[REL-API-WORKFLOW-01]<br/>Start and advance BPMN<br/>approval/lifecycle workflows and…"| SYS_CONTROL_PLANE_CNT_WORKFLOW
-  SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-GIT-01]<br/>🔒 Fetch project manifests at a<br/>pinned commit and open reviewable…"| EXT_GIT
+  SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS -->|"[REL-API-FORGE-01]<br/>🔒 Bind project repositories and open<br/>branch/commit/pull-request proposa…"| EXT_GIT
   linkStyle 10 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-GIT-01]<br/>🔒 Fetch project manifests at a<br/>pinned commit and open reviewable…"| EXT_GIT
+  linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-API-05]<br/>Import validated project manifests<br/>into the catalog at a pinned commit…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC -->|"[REL-API-DB-04]<br/>Store Git connection metadata,<br/>webhook delivery receipts and synce…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_API_CMP_OPS -->|"[REL-API-API-07]<br/>Audit break-glass, secret/key<br/>rotation and recovery/chaos drill…"| SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT
   SYS_CONTROL_PLANE_CNT_API_CMP_OPS -->|"[REL-API-DB-07]<br/>Persist operational action records,<br/>break-glass/rotation/drill evidence…"| SYS_CONTROL_PLANE_CNT_DB
+  SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION -->|"[REL-API-DATAPLATFORM-03]<br/>🔒 Promote UI-managed immutable<br/>project versions through the…"| EXT_DATA_PLATFORM
+  linkStyle 16 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_RBAC -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
-  linkStyle 15 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 17 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS -->|"[REL-API-DB-06]<br/>Persist deployment targets,<br/>workspace pins and cross-workspace…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DATAPLATFORM-02]<br/>🔒 Observe runtime freshness,<br/>quality, health and OpenLineage…"| EXT_DATA_PLATFORM
-  linkStyle 17 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 19 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-API-06]<br/>Read asset definitions, links,<br/>contracts and deployment provenance…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_API_CMP_TRUST -->|"[REL-API-DB-05]<br/>Persist trust snapshots, freshness<br/>and health status and lineage…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-04]<br/>Request plans, apply/rollback and…"| SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-06]<br/>Create manifest proposals and<br/>display PR, pipeline and drift…"| SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-07]<br/>Create immutable versions and<br/>request/approve UI-managed…"| SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-03]<br/>Read effective project profiles,<br/>group mappings and principal…"| SYS_CONTROL_PLANE_CNT_API_CMP_RBAC
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API_CMP_TRUST
 ```
@@ -156,6 +164,13 @@ Dashed connectors are asynchronous (open arrowhead).
       <td class="d4-std"></td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]</code></td>
+      <td>Project Repository and Proposal Client</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Git provider REST APIs, Forgejo/Gitea API</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code></td>
       <td>Git Project Manifest Sync</td>
       <td>Component · module</td>
@@ -174,6 +189,13 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Deployment Policy and Approval Engine</td>
       <td>Component · module</td>
       <td>Python 3.12</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]</code></td>
+      <td>UI-Managed Project Promotion Service</td>
+      <td>Component · module</td>
+      <td>Python 3.12, PostgreSQL, OIDC client credentials, Platform Deployment API</td>
       <td class="d4-std"></td>
     </tr>
     <tr>
@@ -232,9 +254,11 @@ Dashed connectors are asynchronous (open arrowhead).
 - **Project, Workspace and Product Catalog** `[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]` · owner: data-platform-team — Maintains the versioned project/workspace/asset graph, source/destination links, environment/deployment-target records and searchable product catalog metadata exposed to the trust card view.
 - **Asset and Product Trust Contract Validator** `[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]` · owner: data-platform-team — Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes.
 - **Deployment and Approval API** `[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]` · owner: data-platform-team — Accepts plan, apply, approval and rollback requests, records durable deployment jobs and returns deterministic plans and status.
+- **Project Repository and Proposal Client** `[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]` · owner: data-platform-team — Binds projects to their own Git repositories (Forgejo/Gitea/GitHub/GitLab), exports the governed manifest, creates real branches/commits/pull requests with base-commit optimistic concurrency checks, and reports PR/pipeline/drift status without executing project deployment.
 - **Git Project Manifest Sync** `[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]` · owner: data-platform-team — Connects GitHub or similar Git providers: verifies signed webhooks, polls repositories when configured, imports declarative project manifests at a pinned commit, and opens reviewable pull requests for canvas-authored changes.
 - **Operational Readiness, SLO and Recovery Service** `[SYS-CONTROL-PLANE.CNT-API.CMP-OPS]` · owner: data-platform-team — Exposes public readiness dependency checks, validates and serves SLO/alert definitions, tracks deployer worker heartbeats and records audited break-glass, secret/key rotation, backup/restore and chaos drill operations.
 - **Deployment Policy and Approval Engine** `[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]` · owner: data-platform-team — Evaluates deployment policy requirements, separation-of-duties and approval rules before a plan can be applied.
+- **UI-Managed Project Promotion Service** `[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]` · owner: data-platform-team — Stores immutable desired-state project versions, computes promotion diffs, enforces separation-of-duties approval, and submits UI-managed promotions/rollbacks to the platform Deployment API using scoped service-principal credentials; records governance state only and never executes project deployment.
 - **Security Group and Project Profile Engine** `[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]` · owner: data-platform-team — Maps OIDC group and audience claims to versioned project profiles, evaluates permissions on every request and binds product service principals to scoped profiles.
 - **Deployment Target and Cross-Workspace Link API** `[SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS]` · owner: data-platform-team — Registers logical and physical deployment targets with capabilities, region, credentials references, health, quotas and network policy; runs target smoke validation; pins workspaces to targets; and manages explicit cross-workspace link requests with classification checks and separation-of-duties approval.
 - **Product Trust and Health Service** `[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]` · owner: data-platform-team — Builds user-facing product trust cards and catalog search by combining contract/compatibility metadata, declared source/destination links, runtime lineage/provenance, freshness/quality/health observations and project-profile access scope; evaluates publish/deploy trust gates.
@@ -331,6 +355,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>sync</td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[REL-API-FORGE-01]</code></td>
+      <td>Project Repository and Proposal Client<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]</code></span></td>
+      <td>Git Provider (GitHub or similar)<br><span class="d4-muted"><code>[EXT-GIT]</code></span></td>
+      <td>Bind project repositories and open branch/commit/pull-request proposals with base-commit concurrency checks and pipeline status</td>
+      <td>Git / HTTPS REST (Forgejo/Gitea/GitHub/GitLab)</td>
+      <td>sync</td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[REL-API-GIT-01]</code></td>
       <td>Git Project Manifest Sync<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]</code></span></td>
       <td>Git Provider (GitHub or similar)<br><span class="d4-muted"><code>[EXT-GIT]</code></span></td>
@@ -368,6 +400,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Control-Plane Metadata Store<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB]</code></span></td>
       <td>Persist operational action records, break-glass/rotation/drill evidence and deployer worker heartbeats</td>
       <td>PostgreSQL wire protocol / TLS</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-API-DATAPLATFORM-03]</code></td>
+      <td>UI-Managed Project Promotion Service<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Promote UI-managed immutable project versions through the platform Deployment API</td>
+      <td>HTTPS / JSON / OIDC client credentials</td>
       <td>sync</td>
     </tr>
     <tr>
@@ -435,6 +475,22 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>sync</td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[REL-CANVAS-API-06]</code></td>
+      <td>Control Plane Canvas UI<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code></span></td>
+      <td>Project Repository and Proposal Client<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]</code></span></td>
+      <td>Create manifest proposals and display PR, pipeline and drift status</td>
+      <td>HTTPS / JSON</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-CANVAS-API-07]</code></td>
+      <td>Control Plane Canvas UI<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code></span></td>
+      <td>UI-Managed Project Promotion Service<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]</code></span></td>
+      <td>Create immutable versions and request/approve UI-managed promotions</td>
+      <td>HTTPS / JSON</td>
+      <td>sync</td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[REL-CANVAS-API-03]</code></td>
       <td>Control Plane Canvas UI<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code></span></td>
       <td>Security Group and Project Profile Engine<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]</code></span></td>
@@ -460,6 +516,8 @@ These relationships cross the system boundary and require security review.
 
 - **`[REL-GIT-API-01]`** EXT-GIT → SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC — Deliver signed push and pull-request webhook events
 - **`[REL-API-DATAPLATFORM-01]`** SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT → EXT-DATA-PLATFORM — Emit OTLP logs, metrics, traces and audit events
+- **`[REL-API-FORGE-01]`** SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS → EXT-GIT — Bind project repositories and open branch/commit/pull-request proposals with base-commit concurrency checks and pipeline status
 - **`[REL-API-GIT-01]`** SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC → EXT-GIT — Fetch project manifests at a pinned commit and open reviewable canvas pull requests
+- **`[REL-API-DATAPLATFORM-03]`** SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION → EXT-DATA-PLATFORM — Promote UI-managed immutable project versions through the platform Deployment API
 - **`[REL-API-IDP-01]`** SYS-CONTROL-PLANE.CNT-API.CMP-RBAC → EXT-IDP — Validate bearer tokens and resolve group and scope claims
 - **`[REL-API-DATAPLATFORM-02]`** SYS-CONTROL-PLANE.CNT-API.CMP-TRUST → EXT-DATA-PLATFORM — Observe runtime freshness, quality, health and OpenLineage provenance signals

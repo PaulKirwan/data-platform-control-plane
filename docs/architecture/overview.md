@@ -7,7 +7,7 @@ Compiled views live under `docs/architecture/`; start with the generated
 [`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
 [`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
 
-> Stage 0 governance and Stages 1–8 are delivered in v1.0.0, with all eight asset-kind
+> Stage 0 governance, Stages 1–8 and Phase E Git proposal/promotion integration are delivered in v1.1.0, with all eight asset-kind
 > adapters, logical/physical deployment targets and operational hardening active: identity/RBAC/audit/OTLP, PostgreSQL metadata/
 > trust/Git/workflow substrate, kind-specific asset contracts, deterministic
 > deployment engine (durable jobs, leases/retries, trust/separation-of-duty

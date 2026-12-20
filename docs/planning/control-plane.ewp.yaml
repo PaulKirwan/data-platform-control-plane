@@ -2313,3 +2313,118 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T10:18:00Z"
+  - id: EWP-CONTROL-PLANE-22
+    title: "Phase E control-plane Git proposal client and UI-managed promotion"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Implement the control-plane half of DEC-DP-031/DEC-DP-032 under
+      DEC-CP-026: bind projects to external repositories, support Forgejo/Gitea
+      branch/commit/PR proposals with base-commit concurrency, display PR,
+      pipeline and drift status, and promote immutable UI-managed versions
+      through the platform Deployment API only with diff and approval.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-FORGE-01
+        - REL-API-DATAPLATFORM-03
+        - REL-CANVAS-API-06
+        - REL-CANVAS-API-07
+    constraints:
+      - "Control plane never executes project deployment for Git/UI-managed flows; UI-managed promotion calls only the platform Deployment API with scoped service-principal credentials."
+      - "Git provider tokens/deployment client secrets are secret/env references only, never in browser/manifests/audit/logs; base-commit conflicts fail closed without force-push."
+      - "UI-managed promotion requires separation of duties (requester != approver), immutable version diff and platform plan-hash binding; git-managed projects reject UI promotion."
+      - "Strict D4-first, red->green TDD, live Forgejo/Woodpecker/control-plane dual-workflow drill and refreshed evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    tasks:
+      - id: T-01
+        title: "Schema, repository, provider and proposal API"
+        status: done
+        acceptance: "Migration 0006 delivery mode/binding/proposals/versions/promotions; Forgejo/Gitea branch+commit+PR with base SHA checks; proposal status/drift; RBAC/audit/validation tests."
+      - id: T-02
+        title: "UI-managed versions, promotions and platform Deployment API client"
+        status: done
+        acceptance: "Immutable versions, diff, SoD approval/reject/rollback, platform client store-version/plan/apply/rollback as svc-control-plane; git-managed rejection; fail-closed tests."
+      - id: T-03
+        title: "Git/promotion UI and live dual-workflow drill"
+        status: done
+        acceptance: "GitView Save and propose change + promotion UI; live UI/IDE PR -> Forgejo/Woodpecker pipeline -> Deployment API and UI-managed develop->uat->production with approval/rollback; OpenAPI 1.1.0/evidence."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Projects support git-managed/ui-managed modes and Forgejo/Gitea repository binding/proposal flow with real branch/commit/PR, base-commit checks, pipeline status and drift."
+        verification: test
+      - id: AC-02
+        text: "UI-managed promotion stores immutable versions, computes diffs, enforces SoD approval and calls the platform Deployment API only; git-managed projects reject UI promotion."
+        verification: test
+      - id: AC-03
+        text: "Live dual-workflow drill passes: UI/IDE PR+merge -> Woodpecker pipeline -> platform Deployment API; UI-managed promotion develop->uat->production with approval and rollback."
+        verification: manual
+      - id: AC-04
+        text: "OpenAPI 1.1.0, D4/contracts/EWP/evidence/execution and UI/backend suites green."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend migration/repository/provider/proposal/promotion tests and UI Vitest/build"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live dual-workflow Git/CI/platform promotion drill"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 1.1.0 gates"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T11:10:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T11:30:00Z"

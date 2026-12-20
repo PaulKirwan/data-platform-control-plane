@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=d83c41186812ca52e60fb2dd8cafddb195c7e187eb97a8477c7c7f188887db5a sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=4a17f8f708646b817b970eb385d42873720b273363342f72f9c4afacbfe59e4a sidecar-sha256=587f61192a8197dea3915ffd2e7380c5d47e7d03b38828c936d39bebf773a590 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -26,9 +26,11 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API] Contr
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG]\n**Project, Workspace and Product Catalog**\n//Component: module; Python 3.12, Pydantic//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS, "[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]\n**Asset and Product Trust Contract Validator**\n//Component: module; Python 3.12, JSON Schema 2020-12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, "[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]\n**Deployment and Approval API**\n//Component: module; Python 3.12, FastAPI//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS, "[SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS]\n**Project Repository and Proposal Client**\n//Component: module; Python 3.12, Git provider REST APIs, Forgejo/Gitea API//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, "[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]\n**Git Project Manifest Sync**\n//Component: module; Python 3.12, Git provider REST API, HMAC webhook verification//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, "[SYS-CONTROL-PLANE.CNT-API.CMP-OPS]\n**Operational Readiness, SLO and Recovery Service**\n//Component: module; Python 3.12, PostgreSQL, pg_dump/pg_restore, JSON Schema 2020-12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_POLICY, "[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]\n**Deployment Policy and Approval Engine**\n//Component: module; Python 3.12//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION, "[SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION]\n**UI-Managed Project Promotion Service**\n//Component: module; Python 3.12, PostgreSQL, OIDC client credentials, Platform Deployment API//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]\n**Security Group and Project Profile Engine**\n//Component: module; Python 3.12, OIDC / JWKS//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS, "[SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS]\n**Deployment Target and Cross-Workspace Link API**\n//Component: module; Python 3.12, PostgreSQL, HTTP health checks, Portainer Docker API//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, "[SYS-CONTROL-PLANE.CNT-API.CMP-TRUST]\n**Product Trust and Health Service**\n//Component: module; Python 3.12, OpenLineage, OpenTelemetry//", "", $tags="d4_component")
@@ -50,11 +52,13 @@ Rel(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, SYS_CONTROL_PLANE_CNT_API_CMP_POLIC
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[REL-API-API-04]\nResolve effective permissions for\nthe user and product service…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-02]\nPersist deployment jobs, approvals\nand rollback records (PostgreSQL…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, SYS_CONTROL_PLANE_CNT_WORKFLOW, "[REL-API-WORKFLOW-01]\nStart and advance BPMN\napproval/lifecycle workflows and…", "REST / HTTPS / JSON")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS, EXT_GIT, "[REL-API-FORGE-01]\n🔒 Bind project repositories and open\nbranch/commit/pull-request proposa…", "Git / HTTPS REST (Forgejo/Gitea/GitHub/GitLab)", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-API-API-05]\nImport validated project manifests\ninto the catalog at a pinned commit…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-04]\nStore Git connection metadata,\nwebhook delivery receipts and synce…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT, "[REL-API-API-07]\nAudit break-glass, secret/key\nrotation and recovery/chaos drill…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-07]\nPersist operational action records,\nbreak-glass/rotation/drill evidence…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-03]\n🔒 Promote UI-managed immutable\nproject versions through the…", "HTTPS / JSON / OIDC client credentials", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-06]\nPersist deployment targets,\nworkspace pins and cross-workspace…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n🔒 Observe runtime freshness,\nquality, health and OpenLineage…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
@@ -62,6 +66,8 @@ Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, 
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-05]\nPersist trust snapshots, freshness\nand health status and lineage…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-CANVAS-API-01]\nEdit projects, workspaces, assets\nand source/destination links (HTTPS…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, "[REL-CANVAS-API-02]\n[REL-CANVAS-API-04]\nRequest plans, apply/rollback and…", "HTTPS / JSON")
+Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_GITPROPOSALS, "[REL-CANVAS-API-06]\nCreate manifest proposals and\ndisplay PR, pipeline and drift…", "HTTPS / JSON")
+Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_PROMOTION, "[REL-CANVAS-API-07]\nCreate immutable versions and\nrequest/approve UI-managed…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[REL-CANVAS-API-03]\nRead effective project profiles,\ngroup mappings and principal…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, "[REL-CANVAS-API-05]\nBrowse products and trust cards with\nfreshness, lineage, compatibility…", "HTTPS / JSON")
 @enduml

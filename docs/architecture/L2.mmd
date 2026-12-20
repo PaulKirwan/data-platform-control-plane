@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=614af64f54fcb60f68c2940e6139d855d924a5f79a737b06efc75dadede4966e sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.11.0
+%% d4-generated: model-sha256=a17589dae60353de8b6e8cdd244905b1f5e08f594327f37b5d8987a35fdedc35 sidecar-sha256=587f61192a8197dea3915ffd2e7380c5d47e7d03b38828c936d39bebf773a590 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.11.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -28,11 +28,11 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE_CNT_CANVAS
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE_CNT_CANVAS
-  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DATAPLATFORM-02]<br/>🔒 Observe runtime freshness,<br/>quality, health and OpenLineage…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-API-DATAPLATFORM-03]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
   linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API -.->|"[REL-API-DATAPLATFORM-01]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626
-  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-GIT-01]<br/>🔒 Fetch project manifests at a<br/>pinned commit and open reviewable…"| EXT_GIT
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-FORGE-01,REL-API-GIT-01]<br/>🔒 Bind project repositories and open<br/>branch/commit/pull-request proposa…"| EXT_GIT
   linkStyle 5 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-IDP-01]<br/>🔒 Validate bearer tokens and resolve<br/>group and scope claims (OIDC / HTT…"| EXT_IDP
   linkStyle 6 stroke:#DC2626,stroke-width:2px,color:#DC2626
@@ -40,7 +40,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-WORKFLOW-01]<br/>Start and advance BPMN<br/>approval/lifecycle workflows and…"| SYS_CONTROL_PLANE_CNT_WORKFLOW
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-IDP-01]<br/>🔒 Authenticate users with OIDC<br/>Authorization Code + PKCE (OIDC /…"| EXT_IDP
   linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
-  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-03]<br/>[REL-CANVAS-API-04]<br/>[REL-CANVAS-API-05]<br/>Edit projects, workspaces, assets…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-03]<br/>[REL-CANVAS-API-04]<br/>[REL-CANVAS-API-05]<br/>[REL-CANVAS-API-06]<br/>[REL-CANVAS-API-07]<br/>Edit projects, workspaces, assets…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>[REL-DEPLOYER-DATAPLATFORM-05]<br/>[REL-DEPLOYER-DATAPLATFORM-06]<br/>[REL-DEPLOYER-DATAPLATFORM-07]<br/>[REL-DEPLOYER-DATAPLATFORM-08]<br/>[REL-DEPLOYER-DATAPLATFORM-09]<br/>🔒 Plan and apply database assets…"| EXT_DATA_PLATFORM
   linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM

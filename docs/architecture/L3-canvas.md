@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=f40a9b8706eb5b349378d558d1a0170d1d084e57747b4e2f809dd796e7b94316 sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=40c14b1d5656c77f8e6d961939d6c5061ffcca9f3819010c5bc26cb942af7dc6 sidecar-sha256=587f61192a8197dea3915ffd2e7380c5d47e7d03b38828c936d39bebf773a590 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=markdown generator=d4-compiler/2.11.0 -->
 # Control Plane Canvas UI — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-CANVAS` · **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS`
@@ -13,8 +13,8 @@ This component view focuses on **Control Plane Canvas UI**. It shows the contain
 
 - **System:** Alembic Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 12 — 2 containers, 7 components, 1 external, 2 persons
-- **Relationships:** 10; **boundary crossings:** 1
+- **Nodes:** 13 — 2 containers, 8 components, 1 external, 2 persons
+- **Relationships:** 11; **boundary crossings:** 1
 
 ## Diagram
 
@@ -36,6 +36,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Lifecycle and Task Decision Views</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_PROMOTIONVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]</code><br/><b>Git Proposals and UI Promotion View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code><br/><b>Application Shell, Navigation and Command Palette</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]</code><br/><b>Design System Theme Layer</b><br/><i>[Component: module; React, TypeScript, CSS custom properties]</i>"]:::component
   end
@@ -54,6 +55,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW -->|"[REL-CANVAS-API-02]<br/>Request plans, apply/rollback and<br/>inspect deployment audit history…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_PROMOTIONVIEW -->|"[REL-CANVAS-API-06]<br/>[REL-CANVAS-API-07]<br/>Create manifest proposals and…"| SYS_CONTROL_PLANE_CNT_API
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL -->|"[REL-CANVAS-SHELL-01]<br/>Host the canvas views with<br/>navigation, context header, action…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
   SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME -->|"[REL-CANVAS-THEME-01]<br/>Apply design-system tokens and the<br/>selected theme to the canvas views…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
 ```
@@ -146,6 +148,13 @@ flowchart TD
       <td class="d4-std"></td>
     </tr>
     <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]</code></td>
+      <td>Git Proposals and UI Promotion View</td>
+      <td>Component · module</td>
+      <td>React, TypeScript</td>
+      <td class="d4-std"></td>
+    </tr>
+    <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code></td>
       <td>Application Shell, Navigation and Command Palette</td>
       <td>Component · module</td>
@@ -175,6 +184,7 @@ flowchart TD
 - **Drag-and-Drop Workspace Canvas** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]` · owner: data-platform-team — Edits project and workspace topologies: asset nodes, source and destination links, environment bindings and product service-principal assignments. The workspace view binds the selected asset to the context header, the distillation rail, the status pill and the asset detail panel; every stage and status derives from API facts only.
 - **Product Catalog and Trust Card View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]` · owner: data-platform-team — User-facing searchable product catalog and product trust card: owner, contract/version, classification, freshness and health, quality and gate status, lineage/provenance, Git/deployment provenance, access scope and compatibility/deprecation policy. Trust, freshness, quality and health render as a status matrix and the product list reports its selection to the action rail.
 - **Deployment Lifecycle and Task Decision Views** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]` · owner: data-platform-team — Shows the deployment lifecycle rail, the compact deployment history with row selection, the deterministic plan with steps and gate verdict, waiting and decided approvals, and the workflow task inbox with the recent decision trail for a workspace.
+- **Git Proposals and UI Promotion View** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]` · owner: data-platform-team — Shows project delivery mode and repository binding, provides Save and propose change with PR link/commit/pipeline status and drift display, and lets ui-managed projects create immutable versions and request/approve/reject develop-to-uat-to-production promotions with diff and rollback state.
 - **Application Shell, Navigation and Command Palette** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]` · owner: data-platform-team — DIKW application shell: top bar with breadcrumbs and context switchers, left navigation rail, contextual action rail with one primary action, context header with the 4-stage distillation rail, dialogs and the Cmd+K command palette. Under 900 px the rail becomes a bottom sheet, the palette and dialogs trap focus, and reduced motion is honoured.
 - **Design System Theme Layer** `[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]` · owner: data-platform-team — Alembic design-system tokens for the three end-user themes (optical-prism, mission-control, architectural-atelier), theme persistence in localStorage and the theme switch used by every canvas view.
 
@@ -240,6 +250,20 @@ flowchart TD
       <td>Deployment Lifecycle and Task Decision Views<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code></span></td>
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Request plans, apply/rollback and inspect deployment audit history</td>
+      <td>HTTPS / JSON</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-CANVAS-API-06]</code></td>
+      <td>Git Proposals and UI Promotion View<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]</code></span></td>
+      <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
+      <td>Create manifest proposals and display PR, pipeline and drift status</td>
+      <td>HTTPS / JSON</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-CANVAS-API-07]</code></td>
+      <td>Git Proposals and UI Promotion View<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]</code></span></td>
+      <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
+      <td>Create immutable versions and request/approve UI-managed promotions</td>
       <td>HTTPS / JSON</td>
     </tr>
     <tr>

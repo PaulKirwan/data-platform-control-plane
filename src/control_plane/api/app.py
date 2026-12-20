@@ -11,6 +11,8 @@
 # @arch-rel: REL-API-DATAPLATFORM-02
 # @arch-rel: REL-API-DB-07
 # @arch-rel: REL-API-API-07
+# @arch-rel: REL-API-FORGE-01
+# @arch-rel: REL-API-DATAPLATFORM-03
 
 Provides:
 - OIDC bearer authentication and security-group -> project-profile permissions;
@@ -58,8 +60,17 @@ from ..deployer.planner import DeterministicPlanner
 from ..deployer.policy import DeploymentPolicy
 from ..deployer.spbroker import HttpServicePrincipalBroker
 from ..domain.trust import build_trust_card, filter_trust_cards, parse_timestamp
-from ..git.provider import HttpGitProviderClient
+from ..git.provider import (
+    HttpGitProviderClient,
+    validate_commit_sha,
+    validate_manifest_path,
+)
+from ..git.proposals import GitProposalService
 from ..git.sync import GitSyncService
+from ..platform.deployment import (
+    HttpPlatformDeploymentClient,
+    PromotionService,
+)
 from ..identity.oidc import AuthError, OIDCVerifier, Principal
 from ..identity.profiles import ProfileRegistry, load_profile_registry
 from ..identity.rbac import Authorizer, PermissionDenied
@@ -214,7 +225,7 @@ def _validate_project_payload(
 ) -> dict[str, Any]:
     body = _validate_payload(
         payload,
-        allowed={"name", "owner", "projectProfile", "description"},
+        allowed={"name", "owner", "projectProfile", "description", "deliveryMode"},
         required={"name", "owner", "projectProfile"},
     )
     errors: list[dict[str, str]] = []
@@ -246,6 +257,14 @@ def _validate_project_payload(
     ):
         errors.append(
             {"path": "description", "message": "description is too long"}
+        )
+    delivery_mode = body.get("deliveryMode")
+    if delivery_mode is not None and delivery_mode not in ("git-managed", "ui-managed"):
+        errors.append(
+            {
+                "path": "deliveryMode",
+                "message": "deliveryMode must be git-managed or ui-managed",
+            }
         )
     if errors:
         raise ValidationError("invalid project payload", details=errors)
@@ -803,6 +822,162 @@ def _parse_iso_datetime(value: Any) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
+PROPOSAL_PROVIDERS = ("github", "gitlab", "generic", "forgejo", "gitea")
+DELIVERY_MODES = ("git-managed", "ui-managed")
+PROMOTION_ENVIRONMENTS = ("develop", "uat", "production")
+
+
+def _validate_repository_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "provider",
+            "repository",
+            "manifestPath",
+            "defaultBranch",
+            "credentialsRef",
+            "deliveryMode",
+        },
+        required={"provider", "repository", "manifestPath"},
+    )
+    errors: list[dict[str, str]] = []
+    if body.get("provider") not in PROPOSAL_PROVIDERS:
+        errors.append(
+            {"path": "provider", "message": "provider must be a supported Git provider"}
+        )
+    repository = body.get("repository")
+    if (
+        not isinstance(repository, str)
+        or not repository.strip()
+        or len(repository) > 200
+        or any(char.isspace() for char in repository)
+        or ".." in repository
+    ):
+        errors.append({"path": "repository", "message": "repository is invalid"})
+    try:
+        validate_manifest_path(body.get("manifestPath"))
+    except ValidationError as exc:
+        errors.extend(exc.details or [])
+    default_branch = body.get("defaultBranch")
+    if default_branch is not None and (
+        not isinstance(default_branch, str)
+        or not default_branch.strip()
+        or len(default_branch) > 200
+    ):
+        errors.append({"path": "defaultBranch", "message": "defaultBranch is invalid"})
+    credentials_ref = body.get("credentialsRef")
+    if credentials_ref is not None and (
+        not isinstance(credentials_ref, str)
+        or not credentials_ref.startswith("secret://")
+        or any(char.isspace() for char in credentials_ref)
+    ):
+        errors.append(
+            {
+                "path": "credentialsRef",
+                "message": "credentialsRef must be a secret:// reference",
+            }
+        )
+    if body.get("deliveryMode") is not None and body.get("deliveryMode") not in DELIVERY_MODES:
+        errors.append(
+            {"path": "deliveryMode", "message": "deliveryMode must be git-managed or ui-managed"}
+        )
+    if errors:
+        raise ValidationError("invalid repository binding payload", details=errors)
+    return body
+
+
+def _validate_proposal_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"title", "body", "branch", "base", "baseCommitSha"},
+        required={"title"},
+    )
+    errors: list[dict[str, str]] = []
+    title = body.get("title")
+    if not isinstance(title, str) or not title.strip() or len(title) > 300:
+        errors.append({"path": "title", "message": "title is required"})
+    if "body" in body and (
+        not isinstance(body["body"], str) or len(body["body"]) > 5000
+    ):
+        errors.append({"path": "body", "message": "body must be a short string"})
+    for field in ("branch", "base"):
+        if field in body and (
+            not isinstance(body[field], str)
+            or not body[field].strip()
+            or len(body[field]) > 200
+        ):
+            errors.append({"path": field, "message": f"{field} is invalid"})
+    if "baseCommitSha" in body:
+        try:
+            validate_commit_sha(body["baseCommitSha"], field="baseCommitSha")
+        except ValidationError as exc:
+            errors.extend(exc.details or [])
+    if errors:
+        raise ValidationError("invalid proposal payload", details=errors)
+    return body
+
+
+def _validate_version_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"sourceEnvironment", "rationale"},
+        required=set(),
+    )
+    source = body.get("sourceEnvironment")
+    if source is not None and (
+        not isinstance(source, str) or not source.strip() or len(source) > 120
+    ):
+        raise ValidationError("sourceEnvironment is invalid")
+    rationale = body.get("rationale")
+    if rationale is not None and (
+        not isinstance(rationale, str) or len(rationale) > 1000
+    ):
+        raise ValidationError("rationale is too long")
+    return body
+
+
+def _validate_promotion_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "version",
+            "environment",
+            "sourceEnvironment",
+            "action",
+            "rationale",
+        },
+        required={"environment", "action", "rationale"},
+    )
+    errors: list[dict[str, str]] = []
+    if body.get("environment") not in PROMOTION_ENVIRONMENTS:
+        errors.append(
+            {
+                "path": "environment",
+                "message": "environment must be develop, uat or production",
+            }
+        )
+    if body.get("action") not in ("apply", "rollback"):
+        errors.append({"path": "action", "message": "action must be apply or rollback"})
+    rationale = body.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        errors.append({"path": "rationale", "message": "rationale is required"})
+    version = body.get("version")
+    if version is not None and (
+        not isinstance(version, str) or not version.strip() or len(version) > 64
+    ):
+        errors.append({"path": "version", "message": "version is invalid"})
+    source_environment = body.get("sourceEnvironment")
+    if source_environment is not None and (
+        not isinstance(source_environment, str) or not source_environment.strip()
+    ):
+        errors.append(
+            {"path": "sourceEnvironment", "message": "sourceEnvironment is invalid"}
+        )
+    if errors:
+        raise ValidationError("invalid promotion payload", details=errors)
+    return body
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -819,6 +994,7 @@ def create_app(
     oidc_token_transport: httpx.BaseTransport | None = None,
     target_validator: Any | None = None,
     readiness_probe: Any | None = None,
+    platform_deployment_client: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -873,6 +1049,8 @@ def create_app(
             github_api_url=settings.git_github_api_url,
             gitlab_api_url=settings.git_gitlab_api_url,
             generic_api_url=settings.git_generic_api_url,
+            forgejo_api_url=settings.git_forgejo_api_url,
+            gitea_api_url=settings.git_gitea_api_url,
             timeout=settings.git_provider_timeout_seconds,
             secret_broker=secret_broker,
         )
@@ -926,6 +1104,33 @@ def create_app(
             webhook_secret_previous=settings.git_webhook_secret_previous,
             service=settings.service_name,
             environment=settings.environment,
+        )
+    git_proposal_service: GitProposalService | None = None
+    if repository is not None and git_provider_client is not None:
+        git_proposal_service = GitProposalService(
+            repository,
+            git_provider_client,
+            validator,
+            audit,
+            authorizer=authorizer,
+            service=settings.service_name,
+            environment=settings.environment,
+        )
+    if platform_deployment_client is None and settings.platform_deployment_api_url:
+        platform_deployment_client = HttpPlatformDeploymentClient(
+            base_url=settings.platform_deployment_api_url,
+            token_url=settings.oidc_token_url,
+            client_id=settings.platform_deployment_client_id,
+            client_secret=settings.platform_deployment_client_secret,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    promotion_service: PromotionService | None = None
+    if repository is not None:
+        promotion_service = PromotionService(
+            repository,
+            platform_deployment_client,
+            audit,
+            authorizer=authorizer,
         )
 
     target_validator = target_validator or TargetSmokeValidator(
@@ -984,6 +1189,8 @@ def create_app(
     app.state.operations_config = operations_config
     app.state.readiness_probe = readiness_probe
     app.state.git_sync_service = git_sync_service
+    app.state.git_proposal_service = git_proposal_service
+    app.state.promotion_service = promotion_service
     app.state.deployment_engine = deployment_engine
     app.state.secret_broker = secret_broker
     emitter.attach_fastapi(app)
@@ -1854,6 +2061,240 @@ def create_app(
             for project in repo.list_projects()
             if _project_accessible(authz, principal, project)
         ]
+
+    @app.get("/api/v1/projects/{projectId}")
+    def get_project(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        return project
+
+    def _accessible_project(
+        request: Request, principal: Principal, project_id: str
+    ) -> tuple[Authorizer, Authorizer.__class__ if False else Any, dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        repo = _require_repository(request)
+        project = repo.get_project(project_id)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {project_id!r} not found")
+        return authz, repo, project
+
+    @app.put("/api/v1/projects/{projectId}/repository")
+    def bind_project_repository(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        project = repo.get_project(projectId)
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"project {projectId!r} not found")
+        body = _validate_repository_payload(payload)
+        service: GitProposalService | None = request.app.state.git_proposal_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "git proposal service is not configured",
+                code="git_sync_unavailable",
+            )
+        return service.bind_repository(
+            principal, projectId, body, correlation_id=_correlation_id(request)
+        )
+
+    @app.post("/api/v1/projects/{projectId}/proposals", status_code=201)
+    def create_project_proposal(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.write")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        body = _validate_proposal_payload(payload)
+        service: GitProposalService | None = request.app.state.git_proposal_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "git proposal service is not configured",
+                code="git_sync_unavailable",
+            )
+        return service.create_proposal(
+            principal, projectId, body, correlation_id=_correlation_id(request)
+        )
+
+    @app.get("/api/v1/projects/{projectId}/proposals")
+    def list_project_proposals(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        service: GitProposalService | None = request.app.state.git_proposal_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "git proposal service is not configured",
+                code="git_sync_unavailable",
+            )
+        return service.list_proposals(projectId)
+
+    @app.get("/api/v1/projects/{projectId}/proposals/{proposalId}")
+    def get_project_proposal(
+        projectId: str,
+        proposalId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        service: GitProposalService | None = request.app.state.git_proposal_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "git proposal service is not configured",
+                code="git_sync_unavailable",
+            )
+        return service.get_proposal(
+            principal, projectId, proposalId, correlation_id=_correlation_id(request)
+        )
+
+    @app.post("/api/v1/projects/{projectId}/versions", status_code=201)
+    def create_project_version(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.write")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        body = _validate_version_payload(payload)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.create_version(
+            principal, projectId, body, correlation_id=_correlation_id(request)
+        )
+
+    @app.get("/api/v1/projects/{projectId}/versions")
+    def list_project_versions(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.list_versions(projectId)
+
+    @app.post("/api/v1/projects/{projectId}/promotions", status_code=201)
+    def request_project_promotion(
+        projectId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.write")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        body = _validate_promotion_payload(payload)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.create_promotion(
+            principal, projectId, body, correlation_id=_correlation_id(request)
+        )
+
+    @app.get("/api/v1/projects/{projectId}/promotions")
+    def list_project_promotions(
+        projectId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.list_promotions(projectId)
+
+    @app.post("/api/v1/projects/{projectId}/promotions/{promotionId}/approve")
+    def approve_project_promotion(
+        projectId: str,
+        promotionId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        body = _validate_rationale_payload(payload)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.approve_promotion(
+            principal,
+            projectId,
+            promotionId,
+            body["rationale"],
+            correlation_id=_correlation_id(request),
+        )
+
+    @app.post("/api/v1/projects/{projectId}/promotions/{promotionId}/reject")
+    def reject_project_promotion(
+        projectId: str,
+        promotionId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        _accessz, _repo, _project = _accessible_project(request, principal, projectId)
+        body = _validate_rationale_payload(payload)
+        service: PromotionService | None = request.app.state.promotion_service
+        if service is None:
+            raise ServiceUnavailableError(
+                "promotion service is not configured",
+                code="promotion_unavailable",
+            )
+        return service.reject_promotion(
+            principal,
+            projectId,
+            promotionId,
+            body["rationale"],
+            correlation_id=_correlation_id(request),
+        )
 
     @app.post("/api/v1/projects", status_code=201)
     def create_project(

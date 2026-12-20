@@ -647,3 +647,38 @@ requests:
     started_at: "2026-12-20T10:10:00Z"
     completed_at: "2026-12-20T10:18:00Z"
     notes: "Stage 8 operational hardening and v1.0.0 release readiness under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-21
+    ewp: EWP-CONTROL-PLANE-22
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented migration 0006, repository binding/delivery modes, Forgejo/Gitea branch/commit/PR proposals with base-commit checks and drift/pipeline status, immutable versions/diffs/SoD approvals calling only the platform Deployment API, GitView UI, OpenAPI 1.1.0 and docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "207 pytest tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; compose config valid."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/policy/EWP/evidence/execution/linter green; live dual-workflow and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-37
+      - EVD-CONTROL-PLANE-38
+      - EVD-CONTROL-PLANE-39
+    started_at: "2026-12-20T11:05:00Z"
+    completed_at: "2026-12-20T11:30:00Z"
+    notes: "Phase E control-plane Git/promotion increment under AGENT-CONTROL-PLANE-BUILDER."

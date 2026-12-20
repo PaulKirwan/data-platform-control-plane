@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=f5e1f0c4cabd704e3fe8454bebef2fe33e0acb0b29133a5e8c18db6224c50d92 sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=15f31e4418e1fd29621b5168ef177daaca213f97d0f20eedf63207386c11b495 sidecar-sha256=587f61192a8197dea3915ffd2e7380c5d47e7d03b38828c936d39bebf773a590 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Container>
 
@@ -37,14 +37,14 @@ Person(PER_BUILDER, "[PER-BUILDER]\n**Data Product Builder**\n//Person: internal
 Rel(EXT_GIT, SYS_CONTROL_PLANE_CNT_API, "[REL-GIT-API-01]\n🔒 Deliver signed push and\npull-request webhook events (HTTPS…", "HTTPS / JSON / HMAC SHA-256", $tags="cross_boundary")
 Rel(PER_APPROVER, SYS_CONTROL_PLANE_CNT_CANVAS, "[REL-APPROVER-CANVAS-01]\nReview plans, approvals and audit\nhistory (HTTPS / OIDC session)", "HTTPS / OIDC session")
 Rel(PER_BUILDER, SYS_CONTROL_PLANE_CNT_CANVAS, "[REL-BUILDER-CANVAS-01]\nDesign workspace topologies and\nrequest deployments (HTTPS / OIDC…", "HTTPS / OIDC session")
-Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n🔒 Observe runtime freshness,\nquality, health and OpenLineage…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n[REL-API-DATAPLATFORM-03]\n🔒 Observe runtime freshness,…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-01]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
-Rel(SYS_CONTROL_PLANE_CNT_API, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_API, EXT_GIT, "[REL-API-FORGE-01,REL-API-GIT-01]\n🔒 Bind project repositories and open\nbranch/commit/pull-request proposa…", "Git / HTTPS REST (Forgejo/Gitea/GitHub/GitLab)", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05,REL-API-DB-06]\n[REL-API-DB-07]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_WORKFLOW, "[REL-API-WORKFLOW-01]\nStart and advance BPMN\napproval/lifecycle workflows and…", "REST / HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, EXT_IDP, "[REL-CANVAS-IDP-01]\n🔒 Authenticate users with OIDC\nAuthorization Code + PKCE (OIDC /…", "OIDC / HTTPS", $tags="cross_boundary")
-Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API, "[REL-CANVAS-API-01]\n[REL-CANVAS-API-02]\n[REL-CANVAS-API-03]\n[REL-CANVAS-API-04]\n[REL-CANVAS-API-05]\nEdit projects, workspaces, assets…", "HTTPS / JSON")
+Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API, "[REL-CANVAS-API-01]\n[REL-CANVAS-API-02]\n[REL-CANVAS-API-03]\n[REL-CANVAS-API-04]\n[REL-CANVAS-API-05]\n[REL-CANVAS-API-06]\n[REL-CANVAS-API-07]\nEdit projects, workspaces, assets…", "HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-01]\n[REL-DEPLOYER-DATAPLATFORM-03]\n[REL-DEPLOYER-DATAPLATFORM-04]\n[REL-DEPLOYER-DATAPLATFORM-05]\n[REL-DEPLOYER-DATAPLATFORM-06]\n[REL-DEPLOYER-DATAPLATFORM-07]\n[REL-DEPLOYER-DATAPLATFORM-08]\n[REL-DEPLOYER-DATAPLATFORM-09]\n🔒 Plan and apply database assets…", "HTTPS / JSON", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, EXT_IDP, "[REL-DEPLOYER-IDP-01]\n🔒 Obtain product service-principal\ntokens and validate scopes (OAuth…", "OAuth 2.0 client credentials / HTTPS", $tags="cross_boundary")

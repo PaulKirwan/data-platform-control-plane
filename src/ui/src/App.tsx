@@ -30,6 +30,7 @@ import { ALEMBIC_THEMES, setTheme } from "./theme";
 import { AccessView } from "./views/AccessView";
 import { CatalogView } from "./views/CatalogView";
 import { DeploymentsView } from "./views/DeploymentsView";
+import { GitView } from "./views/GitView";
 import { TasksView } from "./views/TasksView";
 import { WorkspaceView } from "./views/WorkspaceView";
 import type {
@@ -40,7 +41,10 @@ import type {
   DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
+  GitProposal,
   PermissionSummary,
+  ProjectPromotion,
+  ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
@@ -124,6 +128,11 @@ export default function App() {
   const [plan, setPlan] = useState<DeploymentPlan | null>(null);
   const [approvals, setApprovals] = useState<DeploymentApproval[]>([]);
   const [tasks, setTasks] = useState<WorkflowTask[]>([]);
+  const [proposals, setProposals] = useState<GitProposal[]>([]);
+  const [versions, setVersions] = useState<ProjectVersion[]>([]);
+  const [promotions, setPromotions] = useState<ProjectPromotion[]>([]);
+  const [gitError, setGitError] = useState<string | null>(null);
+  const [gitLoading, setGitLoading] = useState(false);
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [loading, setLoading] = useState(false);
   const [authSummaryError, setAuthSummaryError] = useState<string | null>(null);
@@ -322,6 +331,31 @@ export default function App() {
     }
   }, [api, canViewAudit]);
 
+  const refreshGit = useCallback(async () => {
+    if (!selectedProjectId) {
+      setProposals([]);
+      setVersions([]);
+      setPromotions([]);
+      return;
+    }
+    setGitError(null);
+    setGitLoading(true);
+    try {
+      const [proposalList, versionList, promotionList] = await Promise.all([
+        api.listProposals(selectedProjectId),
+        api.listVersions(selectedProjectId),
+        api.listPromotions(selectedProjectId),
+      ]);
+      setProposals(proposalList);
+      setVersions(versionList);
+      setPromotions(promotionList);
+    } catch (cause) {
+      setGitError(errorMessage(cause));
+    } finally {
+      setGitLoading(false);
+    }
+  }, [api, selectedProjectId]);
+
   useEffect(() => {
   if (!sessionToken) {
       return;
@@ -416,10 +450,13 @@ export default function App() {
     if (section === "tasks") {
       void refreshTasks();
     }
-    if (section === "deployments" || section === "tasks" || section === "access") {
+    if (section === "deployments" || section === "tasks" || section === "access" || section === "git") {
       void loadAudit();
     }
-  }, [loadAudit, refreshTasks, section]);
+    if (section === "git") {
+      void refreshGit();
+    }
+  }, [loadAudit, refreshGit, refreshTasks, section]);
 
   useEffect(() => {
     if (!sessionToken || !selectedWorkspaceId) {
@@ -720,6 +757,136 @@ export default function App() {
       />
     );
   }
+
+  const handleBindRepository = useCallback(
+    async (body: {
+      provider: string;
+      repository: string;
+      manifestPath: string;
+      defaultBranch?: string;
+      credentialsRef?: string;
+      deliveryMode?: "git-managed" | "ui-managed";
+    }) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        await api.bindProjectRepository(selectedProjectId, body);
+        await refreshProjects(selectedProjectId);
+        await refreshGit();
+        setNotice("Repository binding updated.");
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, refreshProjects, selectedProjectId],
+  );
+
+  const handleCreateProposal = useCallback(
+    async (body: { title: string; body?: string }) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        const created = await api.createProposal(selectedProjectId, body);
+        await refreshGit();
+        setNotice(`Proposal created: PR ${created.pullRequestNumber ?? ""} ${created.commitSha.slice(0, 8)}`);
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
+
+  const handleRefreshProposal = useCallback(
+    async (proposalId: string) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      try {
+        await api.getProposal(selectedProjectId, proposalId);
+        await refreshGit();
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
+
+  const handleCreateVersion = useCallback(
+    async (body: { sourceEnvironment?: string; rationale?: string }) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        const created = await api.createVersion(selectedProjectId, body);
+        await refreshGit();
+        setNotice(`Immutable version ${created.version} created.`);
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
+
+  const handleRequestPromotion = useCallback(
+    async (body: {
+      version?: string;
+      environment: "develop" | "uat" | "production";
+      sourceEnvironment?: string;
+      action: "apply" | "rollback";
+      rationale: string;
+    }) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        const created = await api.requestPromotion(selectedProjectId, body);
+        await refreshGit();
+        setNotice(`Promotion request ${created.id} pending approval.`);
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
+
+  const handleApprovePromotion = useCallback(
+    async (promotionId: string, rationale: string) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        await api.approvePromotion(selectedProjectId, promotionId, rationale);
+        await refreshGit();
+        setNotice("Promotion approved and submitted to the platform Deployment API.");
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
+
+  const handleRejectPromotion = useCallback(
+    async (promotionId: string, rationale: string) => {
+      if (!selectedProjectId) {
+        return;
+      }
+      setGitError(null);
+      try {
+        await api.rejectPromotion(selectedProjectId, promotionId, rationale);
+        await refreshGit();
+      } catch (cause) {
+        setGitError(errorMessage(cause));
+      }
+    },
+    [api, refreshGit, selectedProjectId],
+  );
 
   const navItems = SECTIONS.map((item) => ({
     id: item.id,
@@ -1121,6 +1288,26 @@ export default function App() {
               </p>
             </section>
           )
+        ) : null}
+
+        {section === "git" ? (
+          <GitView
+            project={selectedProject}
+            proposals={proposals}
+            versions={versions}
+            promotions={promotions}
+            canWrite={canWrite}
+            canApprove={canApprove}
+            loading={gitLoading}
+            error={gitError}
+            onBindRepository={(body) => void handleBindRepository(body)}
+            onCreateProposal={(body) => void handleCreateProposal(body)}
+            onRefreshProposal={(id) => void handleRefreshProposal(id)}
+            onCreateVersion={(body) => void handleCreateVersion(body)}
+            onRequestPromotion={(body) => void handleRequestPromotion(body)}
+            onApprovePromotion={(id, rationale) => void handleApprovePromotion(id, rationale)}
+            onRejectPromotion={(id, rationale) => void handleRejectPromotion(id, rationale)}
+          />
         ) : null}
 
         {section === "tasks" ? (

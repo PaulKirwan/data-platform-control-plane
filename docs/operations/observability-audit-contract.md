@@ -49,7 +49,7 @@ Implemented action vocabulary (non-exhaustive): `project.created`,
 `git.project.synced`, `git.project.sync_failed`,
 `git.project.sync_rejected`, `git.webhook.accepted`,
 `git.project.canvas_pr_opened`, `git.project.canvas_pr_failed`,
-`authorization.denied`, `deployment_target.created`, `deployment_target.updated`, `deployment_target.smoke_passed`, `deployment_target.smoke_failed`, `workspace.target.changed`, `cross_workspace_link.requested`, `cross_workspace_link.approved`, `cross_workspace_link.rejected`, `operations.break_glass.activated`, `operations.break_glass.closed`, `operations.secret_rotation.recorded`, `operations.drill.recorded`.
+`authorization.denied`, `deployment_target.created`, `deployment_target.updated`, `deployment_target.smoke_passed`, `deployment_target.smoke_failed`, `workspace.target.changed`, `cross_workspace_link.requested`, `cross_workspace_link.approved`, `cross_workspace_link.rejected`, `operations.break_glass.activated`, `operations.break_glass.closed`, `operations.secret_rotation.recorded`, `operations.drill.recorded`, `git.repository.bound`, `git.proposal.created`, `git.proposal.failed`, `git.proposal.status_refreshed`, `project.version.created`, `project.promotion.requested`, `project.promotion.approved`, `project.promotion.rejected`, `project.promotion.failed`.
 
 ### Redaction rules
 

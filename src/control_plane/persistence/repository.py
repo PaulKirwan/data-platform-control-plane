@@ -145,6 +145,48 @@ class ControlPlaneRepository(Protocol):
     def get_webhook_delivery(
         self, provider: str, delivery_id: str
     ) -> dict[str, Any] | None: ...
+    def update_project_repository(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def create_project_proposal(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_project_proposal(
+        self, proposal_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None: ...
+    def list_project_proposals(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def update_project_proposal(
+        self, proposal_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
+    def create_project_version(
+        self,
+        project_id: str,
+        *,
+        desired_state: Mapping[str, Any],
+        sha256: str,
+        source_environment: str | None,
+        created_by: str,
+    ) -> dict[str, Any]: ...
+    def get_project_version(
+        self, project_id: str, version: str
+    ) -> dict[str, Any] | None: ...
+    def list_project_versions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def create_project_promotion(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_project_promotion(
+        self, promotion_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None: ...
+    def list_project_promotions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]: ...
+    def update_project_promotion(
+        self, promotion_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
 
     def create_deployment_job(
         self,
@@ -293,6 +335,7 @@ class PostgresRepository:
             "owner": row["owner"],
             "description": row.get("description", ""),
             "projectProfile": row["project_profile"],
+            "deliveryMode": row.get("delivery_mode", "ui-managed"),
             "source": source,
             "workspaceIds": [item["id"] for item in workspace_rows],
             "version": row["version"],
@@ -309,8 +352,8 @@ class PostgresRepository:
                     """
                     INSERT INTO projects (
                         id, name, owner, description, project_profile,
-                        created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        delivery_mode, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING *
                     """,
                     (
@@ -319,6 +362,7 @@ class PostgresRepository:
                         data["owner"],
                         data.get("description", ""),
                         data["projectProfile"],
+                        str(data.get("deliveryMode") or "ui-managed"),
                         now,
                         now,
                     ),
@@ -1691,6 +1735,362 @@ class PostgresRepository:
             ).fetchone()
             return self._git_connection_record(row) if row is not None else None
 
+    def update_project_repository(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            connection = conn.execute(
+                """
+                INSERT INTO git_connections (
+                    provider, repository, manifest_path, credentials_ref,
+                    default_branch, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, now(), now())
+                ON CONFLICT (provider, repository) DO UPDATE SET
+                    manifest_path = EXCLUDED.manifest_path,
+                    credentials_ref = COALESCE(EXCLUDED.credentials_ref, git_connections.credentials_ref),
+                    default_branch = COALESCE(EXCLUDED.default_branch, git_connections.default_branch),
+                    updated_at = now()
+                RETURNING *
+                """,
+                (
+                    data["provider"],
+                    data["repository"],
+                    data["manifestPath"],
+                    data.get("credentialsRef"),
+                    data.get("defaultBranch"),
+                ),
+            ).fetchone()
+            assert connection is not None
+            row = conn.execute(
+                """
+                UPDATE projects SET
+                    source_provider = %s,
+                    source_repository = %s,
+                    source_manifest_path = %s,
+                    source_default_branch = %s,
+                    delivery_mode = %s,
+                    version = version + 1,
+                    updated_at = now()
+                WHERE id = %s
+                RETURNING *
+                """,
+                (
+                    data["provider"],
+                    data["repository"],
+                    data["manifestPath"],
+                    data.get("defaultBranch") or "main",
+                    data.get("deliveryMode") or "git-managed",
+                    project_id,
+                ),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            return self._project_record(conn, row)
+
+    @staticmethod
+    def _project_proposal_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "provider": row["provider"],
+            "repository": row["repository"],
+            "branch": row["branch"],
+            "baseBranch": row["base_branch"],
+            "baseCommitSha": row["base_commit_sha"],
+            "commitSha": row["commit_sha"],
+            "manifestPath": row["manifest_path"],
+            "title": row["title"],
+            "body": row.get("body", ""),
+            "pullRequestNumber": row.get("pull_request_number"),
+            "pullRequestUrl": row.get("pull_request_url"),
+            "pipelineStatus": row.get("pipeline_status", "unknown"),
+            "drift": dict(row.get("drift") or {}),
+            "createdBy": row["created_by"],
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_project_proposal(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        proposal_id = new_id("prop")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO project_proposals (
+                    id, project_id, provider, repository, branch, base_branch,
+                    base_commit_sha, commit_sha, manifest_path, title, body,
+                    pull_request_number, pull_request_url, pipeline_status,
+                    drift, created_by, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, now(), now()
+                ) RETURNING *
+                """,
+                (
+                    proposal_id,
+                    data["projectId"],
+                    data["provider"],
+                    data["repository"],
+                    data["branch"],
+                    data["baseBranch"],
+                    data["baseCommitSha"],
+                    data["commitSha"],
+                    data["manifestPath"],
+                    data["title"],
+                    data.get("body", ""),
+                    data.get("pullRequestNumber"),
+                    data.get("pullRequestUrl"),
+                    data.get("pipelineStatus", "unknown"),
+                    _json(dict(data.get("drift") or {})),
+                    data["createdBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._project_proposal_record(row)
+
+    def get_project_proposal(
+        self, proposal_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            if project_id is None:
+                row = conn.execute(
+                    "SELECT * FROM project_proposals WHERE id = %s",
+                    (proposal_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM project_proposals WHERE id = %s AND project_id = %s",
+                    (proposal_id, project_id),
+                ).fetchone()
+            return self._project_proposal_record(row) if row is not None else None
+
+    def list_project_proposals(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_proposals WHERE project_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_proposal_record(row) for row in rows]
+
+    def update_project_proposal(
+        self, proposal_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        mapping = {
+            "pipelineStatus": ("pipeline_status", False),
+            "drift": ("drift", True),
+            "commitSha": ("commit_sha", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in fields.items():
+            if key not in mapping:
+                continue
+            column, is_json = mapping[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(dict(value)) if is_json else value)
+        assignments.append("updated_at = now()")
+        params.append(proposal_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE project_proposals SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"proposal {proposal_id!r} not found")
+            return self._project_proposal_record(row)
+
+    @staticmethod
+    def _project_version_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "version": row["version"],
+            "desiredState": dict(row.get("desired_state") or {}),
+            "sha256": row["sha256"],
+            "sourceEnvironment": row.get("source_environment"),
+            "createdBy": row["created_by"],
+            "createdAt": _iso(row["created_at"]),
+        }
+
+    def create_project_version(
+        self,
+        project_id: str,
+        *,
+        desired_state: Mapping[str, Any],
+        sha256: str,
+        source_environment: str | None,
+        created_by: str,
+    ) -> dict[str, Any]:
+        version_id = new_id("pver")
+        with self._connect() as conn:
+            if conn.execute(
+                "SELECT 1 FROM projects WHERE id = %s", (project_id,)
+            ).fetchone() is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            row = conn.execute(
+                "SELECT coalesce(max(sequence), 0) AS max_seq "
+                "FROM project_versions WHERE project_id = %s",
+                (project_id,),
+            ).fetchone()
+            sequence = int(row["max_seq"]) + 1 if row else 1
+            version = f"v{sequence}"
+            inserted = conn.execute(
+                """
+                INSERT INTO project_versions (
+                    id, project_id, version, sequence, desired_state,
+                    sha256, source_environment, created_by, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, now())
+                RETURNING *
+                """,
+                (
+                    version_id,
+                    project_id,
+                    version,
+                    sequence,
+                    Jsonb(dict(desired_state)),
+                    sha256,
+                    source_environment,
+                    created_by,
+                ),
+            ).fetchone()
+            assert inserted is not None
+            return self._project_version_record(inserted)
+
+    def get_project_version(
+        self, project_id: str, version: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM project_versions WHERE project_id = %s AND version = %s",
+                (project_id, version),
+            ).fetchone()
+            return self._project_version_record(row) if row is not None else None
+
+    def list_project_versions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_versions WHERE project_id = %s "
+                "ORDER BY sequence DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_version_record(row) for row in rows]
+
+    @staticmethod
+    def _project_promotion_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "projectId": row["project_id"],
+            "version": row.get("version"),
+            "environment": row["environment"],
+            "sourceEnvironment": row.get("source_environment"),
+            "action": row["action"],
+            "status": row["status"],
+            "rationale": row["rationale"],
+            "diff": dict(row.get("diff") or {}),
+            "platformDeploymentId": row.get("platform_deployment_id"),
+            "planHash": row.get("plan_hash"),
+            "requestedBy": row["requested_by"],
+            "approvedBy": row.get("approved_by"),
+            "result": dict(row.get("result") or {}),
+            "error": row.get("error"),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_project_promotion(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        promotion_id = new_id("promo")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO project_promotions (
+                    id, project_id, version, environment, source_environment,
+                    action, status, rationale, diff, requested_by,
+                    created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, 'pending_approval', %s, %s, %s, now(), now())
+                RETURNING *
+                """,
+                (
+                    promotion_id,
+                    data["projectId"],
+                    data.get("version"),
+                    data["environment"],
+                    data.get("sourceEnvironment"),
+                    data["action"],
+                    data["rationale"],
+                    _json(dict(data.get("diff") or {})),
+                    data["requestedBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._project_promotion_record(row)
+
+    def get_project_promotion(
+        self, promotion_id: str, project_id: str | None = None
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            if project_id is None:
+                row = conn.execute(
+                    "SELECT * FROM project_promotions WHERE id = %s",
+                    (promotion_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM project_promotions WHERE id = %s AND project_id = %s",
+                    (promotion_id, project_id),
+                ).fetchone()
+            return self._project_promotion_record(row) if row is not None else None
+
+    def list_project_promotions(
+        self, project_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM project_promotions WHERE project_id = %s "
+                "ORDER BY created_at DESC, id DESC",
+                (project_id,),
+            ).fetchall()
+            return [self._project_promotion_record(row) for row in rows]
+
+    def update_project_promotion(
+        self, promotion_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        mapping = {
+            "status": ("status", False),
+            "approvedBy": ("approved_by", False),
+            "platformDeploymentId": ("platform_deployment_id", False),
+            "planHash": ("plan_hash", False),
+            "result": ("result", True),
+            "error": ("error", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in fields.items():
+            if key not in mapping:
+                continue
+            column, is_json = mapping[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(dict(value)) if is_json and isinstance(value, Mapping) else value)
+        assignments.append("updated_at = now()")
+        params.append(promotion_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE project_promotions SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"promotion {promotion_id!r} not found")
+            return self._project_promotion_record(row)
+
     @staticmethod
     def _git_sync_record(row: Mapping[str, Any]) -> dict[str, Any]:
         return {
@@ -2330,8 +2730,8 @@ class PostgresRepository:
                     INSERT INTO projects (
                         id, name, owner, description, project_profile,
                         source_provider, source_repository, source_manifest_path,
-                        last_synced_commit, created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        last_synced_commit, delivery_mode, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         project_id,
@@ -2343,6 +2743,7 @@ class PostgresRepository:
                         repository,
                         manifest_path,
                         commit_sha,
+                        str(spec.get("deliveryMode") or "ui-managed"),
                         now,
                         now,
                     ),

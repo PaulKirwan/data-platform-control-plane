@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 1.0.0
+  version: 1.1.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -364,6 +364,349 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/repository:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    put:
+      tags: [git]
+      operationId: bindProjectRepository
+      summary: Bind a project to its own Git repository and delivery mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [provider, repository, manifestPath]
+              properties:
+                provider:
+                  type: string
+                  enum: [github, gitlab, generic, forgejo, gitea]
+                repository:
+                  type: string
+                manifestPath:
+                  type: string
+                defaultBranch:
+                  type: string
+                credentialsRef:
+                  type: string
+                  pattern: '^secret://'
+                deliveryMode:
+                  type: string
+                  enum: [git-managed, ui-managed]
+      responses:
+        '200':
+          description: Updated project repository binding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/proposals:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [git]
+      operationId: listProjectProposals
+      summary: List repository proposals for a project
+      responses:
+        '200':
+          description: Proposals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [git]
+      operationId: createProjectProposal
+      summary: Save and propose current project manifest as branch, commit and pull request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [title]
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                branch:
+                  type: string
+                base:
+                  type: string
+                baseCommitSha:
+                  type: string
+                  pattern: '^[0-9a-f]{40}$'
+      responses:
+        '201':
+          description: Proposal created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/proposals/{proposalId}:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: proposalId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [git]
+      operationId: getProjectProposal
+      summary: Refresh and return proposal PR/pipeline status and manifest drift
+      responses:
+        '200':
+          description: Proposal with refreshed status and drift
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitProposal'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/versions:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [promotions]
+      operationId: listProjectVersions
+      summary: List immutable UI-managed project versions
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [promotions]
+      operationId: createProjectVersion
+      summary: Snapshot current UI-managed project manifest as an immutable version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                sourceEnvironment:
+                  type: string
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Immutable version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/promotions:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [promotions]
+      operationId: listProjectPromotions
+      summary: List UI-managed promotion/rollback requests and governance status
+      responses:
+        '200':
+          description: Promotions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [promotions]
+      operationId: requestProjectPromotion
+      summary: Request approval to promote or roll back an immutable version through the platform Deployment API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [environment, action, rationale]
+              properties:
+                version:
+                  type: string
+                environment:
+                  type: string
+                  enum: [develop, uat, production]
+                sourceEnvironment:
+                  type: string
+                action:
+                  type: string
+                  enum: [apply, rollback]
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Pending promotion request with diff
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/projects/{projectId}/promotions/{promotionId}/approve:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: promotionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [promotions]
+      operationId: approveProjectPromotion
+      summary: Approve a promotion and submit version plan/apply or rollback to the platform Deployment API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Promotion executed or failed closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/promotions/{promotionId}/reject:
+    parameters:
+    - name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: promotionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [promotions]
+      operationId: rejectProjectPromotion
+      summary: Reject a pending UI-managed promotion request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Rejected promotion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPromotion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/deployment-targets:
     get:
       tags: [deployments]
@@ -698,6 +1041,24 @@ paths:
   /api/v1/projects/{projectId}:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags:
+      - projects
+      operationId: getProject
+      summary: Get project including delivery mode and repository binding
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags:
       - projects
@@ -1372,6 +1733,9 @@ components:
           type: string
         projectProfile:
           type: string
+        deliveryMode:
+          type: string
+          enum: [git-managed, ui-managed]
         workspaceIds:
           type: array
           items:
@@ -1403,6 +1767,8 @@ components:
           - github
           - gitlab
           - generic
+          - forgejo
+          - gitea
         repository:
           type: string
         manifestPath:
@@ -1626,6 +1992,158 @@ components:
         metadata:
           type: object
         startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GitProposal:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - provider
+      - repository
+      - branch
+      - baseBranch
+      - baseCommitSha
+      - commitSha
+      - manifestPath
+      - title
+      - status
+      - pipelineStatus
+      - createdBy
+      - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        provider:
+          type: string
+        repository:
+          type: string
+        branch:
+          type: string
+        baseBranch:
+          type: string
+        baseCommitSha:
+          type: string
+        commitSha:
+          type: string
+        manifestPath:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        pullRequestNumber:
+          type:
+          - integer
+          - 'null'
+        pullRequestUrl:
+          type:
+          - string
+          - 'null'
+        pipelineStatus:
+          type: string
+        drift:
+          type: object
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProjectVersion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - version
+      - desiredState
+      - sha256
+      - createdBy
+      - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        version:
+          type: string
+        desiredState:
+          type: object
+        sha256:
+          type: string
+        sourceEnvironment:
+          type:
+          - string
+          - 'null'
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProjectPromotion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - projectId
+      - environment
+      - action
+      - status
+      - rationale
+      - diff
+      - requestedBy
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        version:
+          type:
+          - string
+          - 'null'
+        environment:
+          type: string
+        sourceEnvironment:
+          type:
+          - string
+          - 'null'
+        action:
+          type: string
+        status:
+          type: string
+          enum: [pending_approval, applied, failed, rejected, rolled_back]
+        rationale:
+          type: string
+        diff:
+          type: object
+        platformDeploymentId:
+          type:
+          - string
+          - 'null'
+        planHash:
+          type:
+          - string
+          - 'null'
+        requestedBy:
+          type: string
+        approvedBy:
+          type:
+          - string
+          - 'null'
+        result:
+          type: object
+        createdAt:
           type: string
           format: date-time
         updatedAt:

@@ -35,7 +35,7 @@ from ..identity.oidc import Principal
 from ..identity.rbac import Authorizer
 from ..persistence.repository import new_id, utc_now
 
-PROVIDERS = ("github", "gitlab", "generic")
+PROVIDERS = ("github", "gitlab", "generic", "forgejo", "gitea")
 ACTIONS = ("sync", "plan", "apply")
 MAX_MANIFEST_BYTES = 1_000_000
 SYNC_REQUEST_KEYS = {

@@ -35,6 +35,9 @@ EXPECTED_TABLES = {
     "deployment_plans",
     "deployment_actions",
     "deployment_approvals",
+    "project_proposals",
+    "project_versions",
+    "project_promotions",
 }
 
 

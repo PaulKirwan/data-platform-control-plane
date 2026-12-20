@@ -219,6 +219,17 @@ system:
           code_refs:
             - "src/ui/src/api/client.ts"
             - "src/ui/src/auth/oidc.ts"
+        - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW
+          name: "Git Proposals and UI Promotion View"
+          description: "Shows project delivery mode and repository binding, provides Save and propose change with PR link/commit/pipeline status and drift display, and lets ui-managed projects create immutable versions and request/approve/reject develop-to-uat-to-production promotions with diff and rollback state."
+          type: "module"
+          tech_stack: ["React", "TypeScript"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["DP-T-013"]
+          code_refs:
+            - "src/ui/src/views/GitView.tsx"
+            - "src/ui/src/api/client.ts"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME
           name: "Design System Theme Layer"
           description: "Alembic design-system tokens for the three end-user themes (optical-prism, mission-control, architectural-atelier), theme persistence in localStorage and the theme switch used by every canvas view."
@@ -353,6 +364,30 @@ system:
           plan_refs: ["CP-T-070"]
           code_refs:
             - "src/control_plane/deployer/targets.py"
+            - "src/control_plane/api/app.py"
+            - "src/control_plane/persistence/repository.py"
+        - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+          name: "Project Repository and Proposal Client"
+          description: "Binds projects to their own Git repositories (Forgejo/Gitea/GitHub/GitLab), exports the governed manifest, creates real branches/commits/pull requests with base-commit optimistic concurrency checks, and reports PR/pipeline/drift status without executing project deployment."
+          type: "module"
+          tech_stack: ["Python 3.12", "Git provider REST APIs", "Forgejo/Gitea API"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["DP-T-013"]
+          code_refs:
+            - "src/control_plane/git/provider.py"
+            - "src/control_plane/git/proposals.py"
+            - "src/control_plane/api/app.py"
+        - id: SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
+          name: "UI-Managed Project Promotion Service"
+          description: "Stores immutable desired-state project versions, computes promotion diffs, enforces separation-of-duties approval, and submits UI-managed promotions/rollbacks to the platform Deployment API using scoped service-principal credentials; records governance state only and never executes project deployment."
+          type: "module"
+          tech_stack: ["Python 3.12", "PostgreSQL", "OIDC client credentials", "Platform Deployment API"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["DP-T-013"]
+          code_refs:
+            - "src/control_plane/platform/deployment.py"
             - "src/control_plane/api/app.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-OPS
@@ -833,6 +868,44 @@ system:
       resilience: "Buffered exporter; telemetry failure does not block mutations"
       status: active
       plan_refs: ["CP-T-013"]
+    - id: REL-API-FORGE-01
+      source: SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+      target: EXT-GIT
+      label: "Bind project repositories and open branch/commit/pull-request proposals with base-commit concurrency checks and pipeline status"
+      protocol: "Git / HTTPS REST (Forgejo/Gitea/GitHub/GitLab)"
+      sync: true
+      data_classification: "internal: project manifests and proposal metadata"
+      resilience: "Optimistic concurrency on base commit; conflicts fail closed without force-push; credentials via secret references only"
+      status: active
+      plan_refs: ["DP-T-013"]
+    - id: REL-API-DATAPLATFORM-03
+      source: SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
+      target: EXT-DATA-PLATFORM
+      label: "Promote UI-managed immutable project versions through the platform Deployment API"
+      protocol: "HTTPS / JSON / OIDC client credentials"
+      sync: true
+      data_classification: "confidential: deployment requests and approval metadata"
+      resilience: "Plan-hash binding; retry with backoff; fail closed on stale plan, outage or authorization error; control plane never executes project deployment"
+      status: active
+      plan_refs: ["DP-T-013"]
+    - id: REL-CANVAS-API-06
+      source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW
+      target: SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+      label: "Create manifest proposals and display PR, pipeline and drift status"
+      protocol: "HTTPS / JSON"
+      sync: true
+      data_classification: "internal: project proposals and repository status"
+      status: active
+      plan_refs: ["DP-T-013"]
+    - id: REL-CANVAS-API-07
+      source: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW
+      target: SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
+      label: "Create immutable versions and request/approve UI-managed promotions"
+      protocol: "HTTPS / JSON"
+      sync: true
+      data_classification: "confidential: promotion governance and approval metadata"
+      status: active
+      plan_refs: ["DP-T-013"]
     - id: REL-API-DATAPLATFORM-02
       source: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
       target: EXT-DATA-PLATFORM

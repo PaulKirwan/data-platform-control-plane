@@ -11,6 +11,20 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.11.0)
 - [D4 skill](https://github.com/PaulKirwan/d4-docs/blob/main/skills/d4/SKILL.md)
 - [`system.arch.yaml`](system.arch.yaml)
 
+## Order of work (mandatory)
+
+1. **Complete the D4 work before any coding.** For every change, first update
+   `system.arch.yaml`, the hand-written architecture/decision/ops docs,
+   contracts and EWP/planning artifacts, then recompile views and tickets and
+   run the D4 gates (`d4_doctor`, compiler, linter, determinism). Start
+   implementation only after the D4 artifacts are consistent and green.
+2. **Maintain the planning docs.** Keep
+   `docs/planning/control-plane-plan.md`, `tasks-control-plane.md`,
+   `progress-control-plane.md`, decisions, the relevant
+   EWP/evidence/execution files and generated `tickets.md` current before
+   declaring work complete. Never rely on chat or commit messages as the
+   tracking record.
+
 ## Mandatory TDD and engineering standards
 
 - **Strict TDD red → green → refactor is mandatory** for every behavioral
@@ -25,13 +39,6 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.11.0)
 - Security tests for anonymous 401, wrong-profile 403, disallowed JWT
   algorithm/issuer/audience/expiry, service-principal isolation, redaction and
   fail-closed paths are required alongside positive tests.
-
-
-- **D4-first is mandatory:** before building, deploying or running verification
-  for any behavioral or architecture change, update the D4 sidecar
-  (`system.arch.yaml`), hand-written architecture/decision/ops docs, contracts
-  and EWP/plan artifacts and recompile generated views/tickets. Never build
-  first and retrofit documentation afterward.
 
 ## Rules
 

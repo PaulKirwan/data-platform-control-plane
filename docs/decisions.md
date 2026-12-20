@@ -681,3 +681,36 @@ the palette.
   infrastructure follow-ups documented in runbooks.
 - **Traceability:** `CP-T-080`, `EWP-CONTROL-PLANE-21`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-OPS`, `REL-API-DB-07`, `REL-API-API-07`.
+
+## DEC-CP-026 — Git proposal client and UI-managed promotion through the platform Deployment API
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Phase E (`DEC-DP-031`/`DEC-DP-032`) makes project repositories
+  and CI pipelines external and establishes the platform Deployment API with
+  the shared deployment engine. The control plane must stop acting as project
+  deployment operator for new delivery flows while providing real Git proposal
+  and UI-managed promotion workflows.
+- **Decision:** Add project `deliveryMode` (`git-managed|ui-managed`), repository
+  binding, Forgejo/Gitea provider support with real branch/commit/PR operations
+  and base-commit optimistic concurrency, and a proposal API/UI with
+  PR/commit/pipeline-status and manifest drift display. For `git-managed`
+  projects the control plane only proposes changes and displays status; project
+  deployment runs in the project pipeline and calls the platform Deployment API
+  with project contract/config and provenance. For `ui-managed` projects the
+  control plane stores immutable versions, computes promotion diffs, requires
+  separation-of-duties approval, and submits `apply`/`rollback` promotions to the
+  platform Deployment API (including storing the immutable version there) using
+  the `svc-control-plane` service principal. The control plane records
+  governance/approval state and never executes project deployment for these
+  flows; the legacy workspace deployment endpoint remains for pre-Phase-E
+  compatibility and is not used by Git/UI-managed project promotion.
+- **Consequences:** One deployment engine runs in the platform; the control
+  plane is a Git client, governance UI and approval recorder. Git provider
+  tokens and deployment client secrets come from environment/secret references
+  only and are never exposed to the browser or logs.
+- **Traceability:** `DP-T-013`, `EWP-CONTROL-PLANE-22`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW`,
+  `REL-API-FORGE-01`, `REL-API-DATAPLATFORM-03`.

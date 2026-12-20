@@ -95,3 +95,74 @@ class GitProviderFake:
         }
         self.pull_requests.append(result)
         return result
+
+    def set_commit_status(
+        self,
+        provider: str,
+        repository: str,
+        commit_sha: str,
+        status: str,
+    ) -> None:
+        if not hasattr(self, "commit_statuses"):
+            self.commit_statuses = {}
+        self.commit_statuses[(provider, repository, commit_sha)] = status
+
+    def create_proposal(
+        self,
+        provider: str,
+        repository: str,
+        *,
+        branch: str,
+        base: str,
+        base_commit_sha: str,
+        manifest_path: str,
+        content: str,
+        title: str,
+        body: str,
+    ) -> dict[str, Any]:
+        self.calls.append(
+            {
+                "action": "create_proposal",
+                "provider": provider,
+                "repository": repository,
+                "branch": branch,
+                "base": base,
+                "baseCommitSha": base_commit_sha,
+                "manifestPath": manifest_path,
+                "content": content,
+                "title": title,
+                "body": body,
+            }
+        )
+        if self.fail_next is not None:
+            exc = self.fail_next
+            self.fail_next = None
+            raise exc
+        return {
+            "provider": provider,
+            "repository": repository,
+            "branch": branch,
+            "base": base,
+            "baseCommitSha": base_commit_sha,
+            "commitSha": "c" * 40,
+            "manifestPath": manifest_path,
+            "title": title,
+            "number": 7,
+            "url": f"https://git.example/{repository}/pull/7",
+        }
+
+    def get_commit_status(
+        self, provider: str, repository: str, commit_sha: str
+    ) -> str:
+        self.calls.append(
+            {
+                "action": "get_commit_status",
+                "provider": provider,
+                "repository": repository,
+                "commitSha": commit_sha,
+            }
+        )
+        statuses = getattr(self, "commit_statuses", {})
+        return str(
+            statuses.get((provider, repository, commit_sha), "pending")
+        )

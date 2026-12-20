@@ -362,6 +362,19 @@
   - [x] Live operations drill covers readiness, SLO/alert status, break-glass, rotation record, backup/restore, Flowable outage fail-closed/recovery and worker heartbeat
   - [x] Runbooks, on-call map, rotation/break-glass procedures and release checklist complete; final evidence bundle, D4 gates, release v1.0.0 tagged/pushed
 
+
+### [CP-T-140] Git proposal client and UI-managed project promotion
+
+- **Status:** done
+- **Traceability:** `DP-T-013` / `DEC-CP-026` / `EWP-CONTROL-PLANE-22` / `SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS` / `CMP-PROMOTION` / `CNT-CANVAS.CMP-PROMOTIONVIEW`
+- **Depends on:** `CP-T-080`, platform `DP-T-012`
+- **Acceptance:**
+  - [x] Project repository binding and `git-managed`/`ui-managed` delivery modes; Forgejo/Gitea provider support; migration 0006 and repository/API validation
+  - [x] Proposal API opens real branch/commit/PR with base-commit concurrency checks, stores proposal metadata, refreshes pipeline status and computes manifest drift; audited
+  - [x] Immutable project versions and UI-managed promotion API with diff, separation-of-duties approval/rejection and rollback calling only the platform Deployment API as `svc-control-plane`; git-managed projects reject UI promotion
+  - [x] UI Git view: Save and propose change, PR link/commit/pipeline status/drift; UI-managed version/promotion diff and approval/rollback display
+  - [x] OpenAPI 1.1.0, tests, live dual-workflow drill evidence and docs/planning updates
+
 ## Platform alignment (2026-12-19)
 
 ### [CP-T-095] D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme

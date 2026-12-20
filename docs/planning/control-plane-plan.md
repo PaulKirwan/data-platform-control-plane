@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** complete for the v1.0.0 release (Stages 0–8 delivered: OIDC/RBAC/audit/OTLP foundation, governed assets and trust gates, deployment engine with all eight asset-kind adapters, workflow hardening, deployment targets/cross-workspace approvals, and operational hardening with live drills/evidence)
+**Status:** complete for v1.1.0 (Stages 0–8 delivered in v1.0.0; Phase E Git proposal client and UI-managed promotion delivered under `DP-T-013` / `DEC-CP-026` / `EWP-CONTROL-PLANE-22` while the platform owns the shared deployment engine)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -683,6 +683,19 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 7 deployment targets, isolation hooks and cross-workspace approvals (`CP-T-070`): OpenAPI 0.10.0, migration 0004 and live target/cross-workspace drill.
 - [x] Stage 8 operational hardening (`CP-T-080`) and final v1.0.0 release readiness: OpenAPI 1.0.0, migration 0005, live operations/backup/restore/chaos drill and release evidence bundle.
 - [x] Docs, diagrams, tickets and evidence regenerated and committed per stage; final release bundle generated for v1.0.0.
+
+### Phase E — Git proposal client and UI-managed promotion (delivered, v1.1.0)
+
+**Traceability:** `DP-T-013`, `DEC-CP-026`, `EWP-CONTROL-PLANE-22`.
+
+- Project repository binding and `git-managed`/`ui-managed` delivery modes;
+  Forgejo/Gitea provider support with real branch/commit/PR operations and
+  base-commit concurrency checks.
+- Proposal API/UI ("Save and propose change") with PR link, commit SHA,
+  pipeline status and manifest drift display.
+- Immutable project versions and UI-managed promotion (`develop` -> `uat` ->
+  `production`) with diff, separation-of-duties approval and rollback through
+  the platform Deployment API only; git-managed projects reject UI promotion.
 
 ## 11. Risks and mitigations
 

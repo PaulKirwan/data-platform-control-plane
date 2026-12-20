@@ -6,8 +6,9 @@
 # near-black title), chip-styled edge labels and muted slate connectors.
 # Colour is reserved for cross-boundary edges.
 #
-# Project override: wider nodes for long control-plane IDs. The cross-boundary
-# width of 2 is the candidate's print-friendly value.
+# Project override: wider nodes for long control-plane IDs within the D4 hard
+# viewport budget for the expanded API view. The cross-boundary width of 2 is
+# the candidate's print-friendly value.
 #
 # Semantic invariants (ID badges, anatomy, status suffixes, async dashes,
 # cross-boundary alerts) are not themeable.
@@ -82,7 +83,7 @@ typography:
 layout:
   label_align: left
   node_padding: 12
-  node_width: 340
+  node_width: 320
   # Taller boxes so wrapped stereotype/standards lines fit the anatomy padding
   # (D4-L058 vertical fit).
   node_height: 120

@@ -8,6 +8,37 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Phase E Git proposal client and UI-managed promotion (delivered, CP-T-140 / v1.1.0)
+
+**Status after session:** delivered — control plane is a Git proposal client and governance/promotion UI; platform hosts the shared deployment engine
+
+### Completed
+
+- [x] D4-first (`DEC-CP-026` / `EWP-CONTROL-PLANE-22` / `RUN-CONTROL-PLANE-21`): sidecar `CMP-GITPROPOSALS`, `CMP-PROMOTION`, `CMP-PROMOTIONVIEW`, relationships `REL-API-FORGE-01`, `REL-API-DATAPLATFORM-03`, `REL-CANVAS-API-06/07`, `TM-22`, audit vocabulary, OpenAPI 1.1.0, plan/tasks/EWP updated and compiled before implementation.
+- [x] Migration 0006/repository: project `deliveryMode` (`git-managed|ui-managed`), Forgejo/Gitea provider support, repository binding, `project_proposals`, `project_versions`, `project_promotions`, proposal/version/promotion records and updates; project GET and repository binding APIs with validation/audit.
+- [x] Git proposals: real Forgejo/Gitea branch, commit and pull-request operations (plus GitHub/GitLab provider paths), base-commit optimistic concurrency (`base_commit_changed` 409, no force-push), manifest export/validation, commit pipeline status refresh, manifest drift (`in-sync|drifted|unknown`), secret-reference-only credentials and redacted audit.
+- [x] UI-managed promotion: immutable project version snapshots with SHA-256; structural promotion diff; SoD approval/reject (`separation_of_duties_violation` 409); approval stores the version on the platform Deployment API, requests a plan, binds planHash and applies/rolls back through the platform API using the `svc-control-plane` service principal; platform outage marks promotions failed and returns 503; git-managed projects reject UI promotion.
+- [x] UI: `GitView` added to navigation (repository binding, "Save and propose change", PR link/commit/pipeline status/drift table, UI-managed version creation and promotion diff/approval/reject controls); typed API client methods and types added; Vitest coverage for GitView.
+- [x] Verification: control-plane 207 pytest tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; live `scripts/control-plane-git-e2e.py` passed workflow 1 (control-plane UI proposal -> Forgejo PR/merge -> Woodpecker pipeline -> platform Deployment API -> `dev_git_e2e_ui.orders`), workflow 2 (IDE-style PR/merge -> pipeline -> `orders_v2`), workflow 3 (UI-managed v1 promoted develop->uat->production through platform API with approval, production rollback verified, cleanup); baseline database e2e and fail-closed smoke remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Residual infrastructure follow-ups: production branch protection/required checks, rootless/isolated Woodpecker runner, control-plane frontend CSP hardening and secret-manager rotation automation.
+
+### Next Session
+
+1. Operate v1.1.0 via Git/CI and platform Deployment API; no open Phase E tasks.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-37`: backend migration/provider/proposal/promotion tests and UI Vitest/build.
+- `EVD-CONTROL-PLANE-38`: live dual-workflow Git/CI/platform promotion drill plus baseline regression drills.
+- `EVD-CONTROL-PLANE-39`: OpenAPI 1.1.0/contracts/sidecar/D4 gates and release evidence.
+
 ## 2026-12-20 — Stage 8 operational hardening and v1.0.0 release readiness (CP-T-080)
 
 **Status after session:** on-track — Stages 0–8 complete; v1.0.0 release ready

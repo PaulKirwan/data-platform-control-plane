@@ -58,6 +58,11 @@ class Settings:
     git_github_api_url: str = "https://api.github.com"
     git_gitlab_api_url: str = "https://gitlab.com/api/v4"
     git_generic_api_url: str = ""
+    git_forgejo_api_url: str = ""
+    git_gitea_api_url: str = ""
+    platform_deployment_api_url: str = ""
+    platform_deployment_client_id: str = "svc-control-plane"
+    platform_deployment_client_secret: str = ""
 
     secret_broker_url: str = ""
     unity_catalog_url: str = "http://unitycatalog:8080/api/2.1/unity-catalog"
@@ -201,6 +206,15 @@ class Settings:
                 "GIT_GITLAB_API_URL", "https://gitlab.com/api/v4"
             ),
             git_generic_api_url=env("GIT_GENERIC_API_URL", ""),
+            git_forgejo_api_url=env("GIT_FORGEJO_API_URL", ""),
+            git_gitea_api_url=env("GIT_GITEA_API_URL", ""),
+            platform_deployment_api_url=env("PLATFORM_DEPLOYMENT_API_URL", ""),
+            platform_deployment_client_id=env(
+                "PLATFORM_DEPLOYMENT_CLIENT_ID", "svc-control-plane"
+            ),
+            platform_deployment_client_secret=env(
+                "PLATFORM_DEPLOYMENT_CLIENT_SECRET", ""
+            ),
             secret_broker_url=env("SECRET_BROKER_URL", ""),
             unity_catalog_url=env(
                 "UNITY_CATALOG_URL",

@@ -38,6 +38,7 @@ def make_client(
     webhook_secret_previous: str = "",
     target_validator=None,
     readiness_probe=None,
+    platform_deployment_client=None,
 ):
     settings = Settings(
         service_name="control-plane-api",
@@ -82,6 +83,7 @@ def make_client(
         git_provider_client=git_provider or GitProviderFake(),
         target_validator=target_validator,
         readiness_probe=readiness_probe,
+        platform_deployment_client=platform_deployment_client,
     )
     return TestClient(app), store
 

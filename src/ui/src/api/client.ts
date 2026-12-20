@@ -6,7 +6,10 @@ import type {
   DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
+  GitProposal,
   PermissionSummary,
+  ProjectPromotion,
+  ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
@@ -118,6 +121,86 @@ export function createApiClient(config: ApiClientConfig = {}) {
   return {
     getPermissions: () => request<PermissionSummary>("GET", "/api/v1/me/permissions"),
     listProjects: () => request<ProjectSummary[]>("GET", "/api/v1/projects"),
+    getProject: (projectId: string) =>
+      request<ProjectSummary>("GET", `/api/v1/projects/${encodeURIComponent(projectId)}`),
+    bindProjectRepository: (
+      projectId: string,
+      body: {
+        provider: string;
+        repository: string;
+        manifestPath: string;
+        defaultBranch?: string;
+        credentialsRef?: string;
+        deliveryMode?: "git-managed" | "ui-managed";
+      },
+    ) =>
+      request<ProjectSummary>(
+        "PUT",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/repository`,
+        { body },
+      ),
+    listProposals: (projectId: string) =>
+      request<GitProposal[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals`,
+      ),
+    createProposal: (
+      projectId: string,
+      body: { title: string; body?: string; branch?: string; base?: string; baseCommitSha?: string },
+    ) =>
+      request<GitProposal>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals`,
+        { body },
+      ),
+    getProposal: (projectId: string, proposalId: string) =>
+      request<GitProposal>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/proposals/${encodeURIComponent(proposalId)}`,
+      ),
+    listVersions: (projectId: string) =>
+      request<ProjectVersion[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/versions`,
+      ),
+    createVersion: (projectId: string, body: { sourceEnvironment?: string; rationale?: string }) =>
+      request<ProjectVersion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/versions`,
+        { body },
+      ),
+    listPromotions: (projectId: string) =>
+      request<ProjectPromotion[]>(
+        "GET",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions`,
+      ),
+    requestPromotion: (
+      projectId: string,
+      body: {
+        version?: string;
+        environment: "develop" | "uat" | "production";
+        sourceEnvironment?: string;
+        action: "apply" | "rollback";
+        rationale: string;
+      },
+    ) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions`,
+        { body },
+      ),
+    approvePromotion: (projectId: string, promotionId: string, rationale: string) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions/${encodeURIComponent(promotionId)}/approve`,
+        { body: { rationale } },
+      ),
+    rejectPromotion: (projectId: string, promotionId: string, rationale: string) =>
+      request<ProjectPromotion>(
+        "POST",
+        `/api/v1/projects/${encodeURIComponent(projectId)}/promotions/${encodeURIComponent(promotionId)}/reject`,
+        { body: { rationale } },
+      ),
     createProject: (body: { name: string; owner: string; projectProfile: string; description?: string }) =>
       request<ProjectSummary>("POST", "/api/v1/projects", { body }),
     deleteProject: (projectId: string) =>
