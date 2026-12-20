@@ -1,12 +1,45 @@
 # Progress Log: PLAN-CONTROL-PLANE-01
 
-**Related:** [Plan](control-plane-plan.md) · [Tasks](tasks-control-plane.md) · [Architecture](../architecture/overview.md) · [Decisions](../decisions.md) · [D4 tickets](tickets.md)
+**Related:** [Plan](control-plane-plan.md) · [Tasks](tasks-control-plane.md) · [Architecture](../domains/delivery/control-plane/architecture/overview.md) · [Decisions](../decisions.md) · [D4 tickets](tickets.md)
 
 **Subject:** PLAN-CONTROL-PLANE-01
 **Rule:** Add a dated entry at the end of every work session. Newest entry at
 the top. Never delete entries; corrections are new entries referencing the old one.
 
 ---
+
+## 2026-12-20 — Domain-aligned control-plane package and documentation layout (delivered, CP-T-141 / v1.2.0)
+
+**Status after session:** delivered — packages, imports, docs, generated architecture outputs and v1.2.0 release metadata updated
+
+### Completed
+
+- [x] Recorded `DEC-CP-027`, `CP-T-141`, `EWP-CONTROL-PLANE-23` / `RUN-CONTROL-PLANE-22` and updated the D4 system description; compiled and validated before moving code.
+
+### Completed
+
+- [x] Moved `src/control_plane/` into bounded-context packages: `core` (config/errors/bootstrap), `interfaces/api`, `identity`, `governance/{contracts,trust,workflow}`, `delivery/{deployer,git,platform}`, `persistence`, `observability`, `operations`, `secrets`; updated relative/absolute imports, pyproject package data, Dockerfile, Compose commands, scripts, tests and D4 `code_refs`.
+- [x] Moved hand-written docs to `docs/domains/delivery/control-plane/` (index, architecture, operations/runbooks, security, standards); recompiled D4 render targets under the domain path; refreshed links and generated SVGs for six-format publication; added architecture render scripts.
+- [x] Published the snapshot into the data-platform site via `scripts/docs/sync-control-plane-docs.py` with provenance manifest/`--check`; included decisions/planning context for links; docs MCP loads the control-plane sidecar and decisions.
+- [x] Bumped control-plane version to `1.2.0` (pyproject, package, OpenAPI 1.2.0, D4 API contract, tests); updated README/AGENTS layout and verification counts.
+- [x] Verification: 207 backend tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 doctor/compile/tickets/contracts/EWP/evidence/execution/linter green; central snapshot sync check passed.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Operate v1.2.0 from the domain-organized package layout and published control-plane architecture section; re-sync the central snapshot after future control-plane docs changes.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-40`: backend/UI tests, build, compose config and package-layout verification.
+- `EVD-CONTROL-PLANE-41`: D4 gates, docs link/sync checks and v1.2.0 release bundle.
 
 ## 2026-12-20 — Phase E Git proposal client and UI-managed promotion (delivered, CP-T-140 / v1.1.0)
 
@@ -61,7 +94,7 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ### Next Session
 
-1. No remaining control-plane roadmap stages; operate via `docs/operations/runbooks/` and alert route `platform-alerts`. Platform follow-ups remain in `data-platform` (deployment API/Git-CI testbed, collector alert provisioning, automated trust observation feed, production OpenBao/Dex hardening).
+1. No remaining control-plane roadmap stages; operate via `docs/domains/delivery/control-plane/operations/runbooks/` and alert route `platform-alerts`. Platform follow-ups remain in `data-platform` (deployment API/Git-CI testbed, collector alert provisioning, automated trust observation feed, production OpenBao/Dex hardening).
 
 ### Evidence Added
 
@@ -553,7 +586,7 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 - [x] `CP-T-050` — Completed the React/TypeScript/Vite SPA under `src/ui/`: App shell with OIDC Authorization Code + PKCE login/callback/logout, project/workspace/service-principal/asset authoring, workspace canvas wiring, catalog trust cards, deployment history/plan/apply/rollback preview, approval task inbox with rationale enforcement, access/principal/audit views, trust observations, RBAC-aware states and production Docker/nginx build. Fixed model/client typing and added lifecycle API client tests.
 - [x] `CP-T-042` (live drill portion) — Verified Flowable Open Source 8.0.0 live in compose: bootstrap deployed versioned BPMN definitions through the live REST context path, human approval tasks completed through the control-plane API with candidate profile mapping, external deployment-apply tasks completed by the deployer, and rollback outcomes preserved (`rolled_back` rather than overwritten as `applied`).
-- [x] `CP-T-090` — Delivered the base working local reference: service-principal registration/list, workspace deployment history and project teardown API with RBAC/audit/OpenAPI 0.4.0; `control_plane.bootstrap` migrations/profile sync/bundled workflow bootstrap; compose wiring for UI/API/deployer/PostgreSQL/Flowable/bootstrap on the shared `data-platform_default` network; `UnityCatalogAdapter` UC token exchange, Iceberg REST namespace/table create/update/delete, normalized owner/properties/grants and rollback cleanup; idempotent external-task handling and service-principal JWT subject mapping; repeatable `scripts/control-plane-e2e.py`, `scripts/control-plane-up.sh` and `scripts/control-plane-down.sh`.
+- [x] `CP-T-090` — Delivered the base working local reference: service-principal registration/list, workspace deployment history and project teardown API with RBAC/audit/OpenAPI 0.4.0; `control_plane.core.bootstrap` migrations/profile sync/bundled workflow bootstrap; compose wiring for UI/API/deployer/PostgreSQL/Flowable/bootstrap on the shared `data-platform_default` network; `UnityCatalogAdapter` UC token exchange, Iceberg REST namespace/table create/update/delete, normalized owner/properties/grants and rollback cleanup; idempotent external-task handling and service-principal JWT subject mapping; repeatable `scripts/control-plane-e2e.py`, `scripts/control-plane-up.sh` and `scripts/control-plane-down.sh`.
 - [x] Live local reference drill against platform Dex + Flowable + Unity Catalog passed end to end: created project/workspace/service principals and two linked governed database assets, recorded trust observations, planned (2 creates, deterministic hash, gate allowed), applied with approver task (executed as `product-orders-runtime`), verified created `platform.cp_e2e_orders.raw_trips` / `platform.cp_e2e_orders.orders` governance properties and runtime SELECT grants, recorded post-deploy trust observation/card (`trusted`/`fresh`), rolled back with approver task, verified UC tables 404 and empty namespace removed, then deleted project metadata. Also verified the browser-style OIDC Authorization Code + PKCE login flow through Dex, the UI callback and API authentication.
 - [x] Bumped control-plane API/package/contracts to v0.4.0 / OpenAPI 0.4.0; refreshed D4 sidecar/views/tickets and planning/evidence/execution artifacts; UI production build tested.
 
@@ -644,7 +677,7 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ### Completed
 
-- [x] `CP-T-001` — Threat model (`docs/security/threat-model.md`) covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, partial apply, secret leakage, RBAC escalation, BPMN/manifest abuse, audit tamper and telemetry leakage; observability/audit contract (`docs/operations/observability-audit-contract.md`) with event fields, redaction, OTLP metrics/traces, SLOs, retention and fail-open/closed rules; linked from architecture overview, plan and docs index.
+- [x] `CP-T-001` — Threat model (`docs/domains/delivery/control-plane/security/threat-model.md`) covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, partial apply, secret leakage, RBAC escalation, BPMN/manifest abuse, audit tamper and telemetry leakage; observability/audit contract (`docs/domains/delivery/control-plane/operations/observability-audit-contract.md`) with event fields, redaction, OTLP metrics/traces, SLOs, retention and fail-open/closed rules; linked from architecture overview, plan and docs index.
 - [x] `CP-T-003` — EWP/evidence/execution baseline (`docs/planning/control-plane.*.yaml`) and CI `d4 assure` + `conformance` gate against a compose-derived runtime snapshot; Stage 0 governance review recorded.
 - [x] `CP-T-020` — Versioned PostgreSQL schema with forward/rollback migrations, checksum guard and migration CLI under `src/control_plane/persistence/`; projects/workspaces/assets/links/profiles/principals/deployments/trust snapshots/git syncs/workflow correlation tables; optimistic versioning; append-only audit trigger; integration tests.
 - [x] `CP-T-021` — Governed project/workspace/asset graph API with RBAC and optimistic concurrency; JSON Schema asset/trust/manifest validation with graph and inline-secret rejection; trust snapshot ingestion with redaction/source timestamps; catalog search and product trust cards with explicit fresh/stale/unknown, passing/failing/unknown and healthy/degraded/unhealthy/unknown statuses, profile visibility and fail-closed publish/deploy gates; OpenAPI contract updated to 0.2.0.
@@ -687,7 +720,7 @@ the top. Never delete entries; corrections are new entries referencing the old o
 - [x] `CP-T-014` — FastAPI baseline: `/health`, `/api/v1/me/permissions`, `/api/v1/access/check`, `/api/v1/audit/events`; 401/403 handlers, denied-access audit, no raw token exposure (`src/control_plane/app.py`).
 - [x] `CP-T-015` — 21 tests passing (identity, RBAC, audit, telemetry, API); CI workflow runs pytest.
 - [x] D4 sidecar activation for `CNT-API`, `CMP-RBAC`, `CMP-AUDIT`, `REL-API-IDP-01`, `REL-API-API-04`, `REL-API-DATAPLATFORM-01` with annotations, code_refs, test references and plan_refs; diagrams/tickets regenerated.
-- [x] `CP-T-016` — Cross-project data-platform D4/docs integration complete: `EXT-CONTROL-PLANE` and planned OIDC/OTLP/UC flows in `data-platform/system.arch.yaml`; `docs/spikes/control-plane-integration.md`, `DEC-DP-029`, status/operations docs and regenerated views/checks in `data-platform`.
+- [x] `CP-T-016` — Cross-project data-platform D4/docs integration complete: `EXT-CONTROL-PLANE` and planned OIDC/OTLP/UC flows in `data-platform/system.arch.yaml`; `docs/evidence/control-plane-integration.md`, `DEC-DP-029`, status/operations docs and regenerated views/checks in `data-platform`.
 - [x] `CP-T-041` — Evaluated workflow engines and selected Flowable Open Source 8.0.0 (Apache-2.0 BPMN/DMN on PostgreSQL); modelled `CNT-WORKFLOW` and relationships `REL-API-WORKFLOW-01` / `REL-WORKFLOW-DB-01`; integration is `CP-T-042` in Stage 2/4.
 
 ### In Progress

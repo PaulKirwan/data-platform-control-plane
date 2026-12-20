@@ -7,11 +7,11 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError
-from control_plane.deployer.adapters.database import UnityCatalogAdapter
-from control_plane.deployer.engine import DeploymentEngine
-from control_plane.deployer.planner import DeterministicPlanner
-from control_plane.deployer.policy import DeploymentPolicy
-from control_plane.deployer.spbroker import ServicePrincipalToken
+from control_plane.delivery.deployer.adapters.database import UnityCatalogAdapter
+from control_plane.delivery.deployer.engine import DeploymentEngine
+from control_plane.delivery.deployer.planner import DeterministicPlanner
+from control_plane.delivery.deployer.policy import DeploymentPolicy
+from control_plane.delivery.deployer.spbroker import ServicePrincipalToken
 from control_plane.identity.oidc import Principal
 from control_plane.observability.audit import AuditRecorder, MemoryAuditStore
 from control_plane.observability.telemetry import OTLPEmitter

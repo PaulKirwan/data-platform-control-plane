@@ -33,7 +33,7 @@ _spec.loader.exec_module(e2e)
 _SRC = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
-from control_plane.deployer.adapters.stream import KafkaPythonAdmin  # noqa: E402
+from control_plane.delivery.deployer.adapters.stream import KafkaPythonAdmin  # noqa: E402
 
 PROJECT = "control-plane-stream-e2e"
 WORKSPACE = "production"

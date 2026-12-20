@@ -5,6 +5,7 @@ __pycache__/
 .obsidian/
 *.png
 *.svg
+!docs/domains/delivery/control-plane/architecture/*.svg
 .env
 .env.*
 !.env.example

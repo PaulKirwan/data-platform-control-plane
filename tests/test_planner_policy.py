@@ -5,13 +5,13 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from control_plane.core.errors import ValidationError
-from control_plane.deployer.planner import (
+from control_plane.delivery.deployer.planner import (
     DeterministicPlanner,
     build_rollback_steps,
     desired_database_state,
     order_assets,
 )
-from control_plane.deployer.policy import DeploymentPolicy
+from control_plane.delivery.deployer.policy import DeploymentPolicy
 from tests.support import valid_asset
 
 

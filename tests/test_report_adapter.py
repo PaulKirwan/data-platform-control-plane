@@ -6,8 +6,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.report import ReportBiAdapter
-from control_plane.deployer.planner import desired_report_state
+from control_plane.delivery.deployer.adapters.report import ReportBiAdapter
+from control_plane.delivery.deployer.planner import desired_report_state
 from tests.logging_fake import FakeGrafana
 from tests.report_fake import FakeMetabase
 from tests.support import valid_report_asset

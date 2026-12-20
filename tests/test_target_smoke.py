@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 
-from control_plane.deployer.targets import TargetSmokeValidator
+from control_plane.delivery.deployer.targets import TargetSmokeValidator
 from tests.portainer_fake import FakePortainer
 
 

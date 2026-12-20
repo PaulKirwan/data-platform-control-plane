@@ -9,10 +9,10 @@ import pytest
 import yaml
 
 from control_plane.observability.audit import AuditRecorder, MemoryAuditStore
-from control_plane.contracts.validator import ContractValidator
+from control_plane.governance.contracts.validator import ContractValidator
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.git.provider import HttpGitProviderClient
-from control_plane.git.sync import GitSyncService, validate_manifest_path
+from control_plane.delivery.git.provider import HttpGitProviderClient
+from control_plane.delivery.git.sync import GitSyncService, validate_manifest_path
 from control_plane.identity.oidc import Principal
 from control_plane.identity.profiles import load_profile_registry
 from control_plane.identity.rbac import Authorizer

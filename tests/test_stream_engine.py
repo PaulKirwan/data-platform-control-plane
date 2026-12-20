@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from control_plane.deployer.adapters.stream import KafkaApicurioAdapter
+from control_plane.delivery.deployer.adapters.stream import KafkaApicurioAdapter
 from tests.stream_fake import FakeApicurioRegistry, FakeKafkaAdmin
 from tests.support import valid_manifest, valid_stream_asset
 from tests.test_deployment_engine import (

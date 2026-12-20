@@ -23,7 +23,7 @@ artifacts.
 - [Workflow templates](https://github.com/PaulKirwan/d4-docs/tree/main/templates/documents)
 
 If the project already has D4 docs, read its `system.arch.yaml` and
-`docs/architecture/` before proposing changes.
+`docs/domains/delivery/control-plane/architecture/` before proposing changes.
 
 ## Workflow
 
@@ -64,7 +64,7 @@ From the project root:
 python3 tools/d4_compile.py render \
   --arch system.arch.yaml \
   --target mermaid --level 2 \
-  --out docs/architecture/architecture-L2.mmd
+  --out docs/domains/delivery/control-plane/architecture/architecture-L2.mmd
 ```
 
 Repeat for the required targets/levels. Each artifact must carry the provenance
@@ -81,7 +81,7 @@ views:
     sidecar: system.arch.yaml
     level: 2
     format: drawio
-    output: docs/architecture/L2-dataflow.drawio
+    output: docs/domains/delivery/control-plane/architecture/L2-dataflow.drawio
     include:
       protocols: [Kafka, JDBC]
 ```

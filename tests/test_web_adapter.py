@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.web import WebInterfaceAdapter
-from control_plane.deployer.planner import desired_web_interface_state
+from control_plane.delivery.deployer.adapters.web import WebInterfaceAdapter
+from control_plane.delivery.deployer.planner import desired_web_interface_state
 from tests.supabase_fake import FakeSupabaseStorage
 from tests.support import valid_web_interface_asset
 

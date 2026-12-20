@@ -2,7 +2,7 @@
 
 All values come from environment variables with local-development defaults.
 OIDC and telemetry are fail-closed/fail-open respectively as documented in
-docs/architecture/overview.md and docs/planning/control-plane-plan.md.
+docs/domains/delivery/control-plane/architecture/overview.md and docs/planning/control-plane-plan.md.
 """
 from __future__ import annotations
 

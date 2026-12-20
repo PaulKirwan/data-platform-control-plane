@@ -16,9 +16,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
 COPY config ./config
 COPY contracts ./contracts
-COPY docs/operations/runbooks ./docs/operations/runbooks
+COPY docs/domains/delivery/control-plane/operations/runbooks ./docs/domains/delivery/control-plane/operations/runbooks
 
 USER controlplane
 EXPOSE 8100
 
-CMD ["uvicorn", "control_plane.api.app:app", "--host", "0.0.0.0", "--port", "8100"]
+CMD ["uvicorn", "control_plane.interfaces.api.app:app", "--host", "0.0.0.0", "--port", "8100"]

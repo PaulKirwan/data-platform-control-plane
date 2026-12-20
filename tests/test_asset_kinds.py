@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from control_plane.contracts.validator import ContractValidationError, ContractValidator
+from control_plane.governance.contracts.validator import ContractValidationError, ContractValidator
 from tests.support import valid_asset
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "kinds"
@@ -83,7 +83,7 @@ def test_semantic_asset_validation_rejects_bad_sla_contract_and_identity(validat
 
 
 def test_validate_manifest_profiles_rejects_unknown_profiles(validator):
-    from control_plane.domain.trust import build_trust_card  # noqa: F401
+    from control_plane.governance.trust import build_trust_card  # noqa: F401
     from tests.support import valid_manifest
 
     manifest = valid_manifest()

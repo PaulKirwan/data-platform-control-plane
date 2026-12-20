@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.pipeline import PipelineAdapter
-from control_plane.deployer.planner import desired_pipeline_state
+from control_plane.delivery.deployer.adapters.pipeline import PipelineAdapter
+from control_plane.delivery.deployer.planner import desired_pipeline_state
 from tests.dagster_fake import FakeDagster
 from tests.supabase_fake import FakeSupabaseStorage
 from tests.support import valid_pipeline_asset

@@ -682,3 +682,36 @@ requests:
     started_at: "2026-12-20T11:05:00Z"
     completed_at: "2026-12-20T11:30:00Z"
     notes: "Phase E control-plane Git/promotion increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-22
+    ewp: EWP-CONTROL-PLANE-23
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "scripts/**"
+          - "iac/**"
+          - "pyproject.toml"
+          - "system.arch.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        status: done
+        result: "Moved control_plane packages into bounded contexts and hand-written docs into docs/domains/delivery/control-plane; updated imports, pyproject, Docker/Compose, scripts, tests, D4 code/render paths and version 1.2.0; generated SVG renders for central publication."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "207 pytest tests passed with PostgreSQL 16.9; 135 UI Vitest tests and TypeScript/Vite build passed; compose config valid."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and central doc snapshot/link checks green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-40
+      - EVD-CONTROL-PLANE-41
+    started_at: "2026-12-20T12:00:00Z"
+    completed_at: "2026-12-20T12:50:00Z"
+    notes: "Domain-aligned control-plane package/docs layout under AGENT-CONTROL-PLANE-BUILDER."

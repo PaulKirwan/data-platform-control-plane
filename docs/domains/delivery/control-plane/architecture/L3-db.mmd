@@ -1,0 +1,23 @@
+%% d4-generated: model-sha256=4c40318f6e4de7d605f501f218162cf0cd44348f0bb0e52bafb5c17b54f1b4ae sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=mermaid generator=d4-compiler/2.11.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  subgraph SYS_CONTROL_PLANE_CNT_DB["[SYS-CONTROL-PLANE.CNT-DB] Control-Plane Metadata Store"]
+    SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
+  end
+  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client, Metabase HTTP API client, Supabase Storage API client, Portainer Docker API client, Dagster GraphQL client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API, Metabase HTTP API, Supabase Storage API, Portainer / Docker Engine API, Dagster GraphQL API"]:::container
+  SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
+  class SYS_CONTROL_PLANE_CNT_DB sysBoundary
+  style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05,REL-API-DB-06]<br/>[REL-API-DB-07]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
+  SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
+  SYS_CONTROL_PLANE_CNT_WORKFLOW -->|"[REL-WORKFLOW-DB-01]<br/>Persist process definitions, runtime<br/>executions, human tasks and histor…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA

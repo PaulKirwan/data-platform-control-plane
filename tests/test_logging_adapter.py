@@ -7,8 +7,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.logging import LoggingGrafanaAdapter
-from control_plane.deployer.planner import desired_logging_state
+from control_plane.delivery.deployer.adapters.logging import LoggingGrafanaAdapter
+from control_plane.delivery.deployer.planner import desired_logging_state
 from tests.logging_fake import FakeGrafana
 from tests.stream_fake import FakeKafkaAdmin
 from tests.support import valid_logging_asset

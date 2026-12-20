@@ -1,0 +1,38 @@
+' d4-generated: model-sha256=4d6f9373789075eae797f90f062f41775522c1329f64e245b1b75d059070b360 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=1 focus=- target=plantuml generator=d4-compiler/2.11.0
+@startuml
+!include <C4/C4_Container>
+
+AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#64748B", $fontColor="#0F172A")
+AddElementTag("d4_container", $bgColor="#FFFFFF", $borderColor="#2563EB", $fontColor="#0F172A")
+AddElementTag("d4_db", $bgColor="#FFFFFF", $borderColor="#4F46E5", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FFFFFF", $borderColor="#DB2777", $fontColor="#0F172A", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#FFFFFF", $borderColor="#0D9488", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#FFFFFF", $borderColor="#0284C7", $fontColor="#0F172A")
+AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#64748B", $fontColor="#334155")
+AddElementTag("d4_person_internal", $bgColor="#FFFFFF", $borderColor="#60A5FA", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FFFBEB", $borderColor="#F59E0B", $fontColor="#78350F")
+AddElementTag("d4_deprecated", $bgColor="#F8FAFC", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
+AddRelTag("async", $lineStyle=DashedLine())
+AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=2)
+AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=DashedLine())
+skinparam defaultFontName Inter
+skinparam ArrowFontName Inter
+skinparam defaultFontSize 12
+skinparam backgroundColor #F1F5F9
+hide stereotype
+
+System(SYS_CONTROL_PLANE, "[SYS-CONTROL-PLANE] Alembic Control Plane", $tags="d4_system")
+System_Ext(EXT_DATA_PLATFORM, "[EXT-DATA-PLATFORM]\n**Alembic**\n//External System//\n🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka", "", $tags="d4_ext")
+System_Ext(EXT_GIT, "[EXT-GIT]\n**Git Provider (GitHub or similar)**\n//External System//\n🏷️ Standards: Git, GitHub App / signed webhooks, OIDC", "", $tags="d4_ext")
+System_Ext(EXT_IDP, "[EXT-IDP]\n**Platform OIDC Identity Provider**\n//External System//\n🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials", "", $tags="d4_ext")
+Person(PER_APPROVER, "[PER-APPROVER]\n**Platform Approver**\n//Person: internal_person//", $tags="d4_person_internal")
+Person(PER_BUILDER, "[PER-BUILDER]\n**Data Product Builder**\n//Person: internal_person//", $tags="d4_person_internal")
+
+Rel(EXT_GIT, SYS_CONTROL_PLANE, "[REL-GIT-API-01]\n🔒 Deliver signed push and\npull-request webhook events (HTTPS…", "HTTPS / JSON / HMAC SHA-256", $tags="cross_boundary")
+Rel(PER_APPROVER, SYS_CONTROL_PLANE, "[REL-APPROVER-CANVAS-01]\nReview plans, approvals and audit\nhistory (HTTPS / OIDC session)", "HTTPS / OIDC session")
+Rel(PER_BUILDER, SYS_CONTROL_PLANE, "[REL-BUILDER-CANVAS-01]\nDesign workspace topologies and\nrequest deployments (HTTPS / OIDC…", "HTTPS / OIDC session")
+Rel(SYS_CONTROL_PLANE, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n[REL-API-DATAPLATFORM-03]\n[REL-DEPLOYER-DATAPLATFORM-01]\n[REL-DEPLOYER-DATAPLATFORM-03]\n[REL-DEPLOYER-DATAPLATFORM-04]\n[REL-DEPLOYER-DATAPLATFORM-05]\n[REL-DEPLOYER-DATAPLATFORM-06]\n[REL-DEPLOYER-DATAPLATFORM-07]\n[REL-DEPLOYER-DATAPLATFORM-08]\n[REL-DEPLOYER-DATAPLATFORM-09]\n🔒 Observe runtime freshness,…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-01]\n[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces…", "OTLP/HTTP", $tags="async, cross_boundary")
+Rel(SYS_CONTROL_PLANE, EXT_GIT, "[REL-API-FORGE-01,REL-API-GIT-01]\n🔒 Bind project repositories and open\nbranch/commit/pull-request proposa…", "Git / HTTPS REST (Forgejo/Gitea/GitHub/GitLab)", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE, EXT_IDP, "[REL-API-IDP-01,REL-CANVAS-IDP-01]\n[REL-DEPLOYER-IDP-01]\n🔒 Validate bearer tokens and resolv…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
+@enduml

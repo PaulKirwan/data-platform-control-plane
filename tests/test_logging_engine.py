@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from control_plane.deployer.adapters.logging import LoggingGrafanaAdapter
+from control_plane.delivery.deployer.adapters.logging import LoggingGrafanaAdapter
 from tests.logging_fake import FakeGrafana
 from tests.stream_fake import FakeKafkaAdmin
 from tests.support import valid_logging_asset, valid_manifest

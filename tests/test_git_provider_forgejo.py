@@ -6,7 +6,7 @@ import json
 import httpx
 
 from control_plane.core.errors import DomainError
-from control_plane.git.provider import HttpGitProviderClient
+from control_plane.delivery.git.provider import HttpGitProviderClient
 
 
 def _forgejo_transport(requests_seen):

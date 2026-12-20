@@ -4,9 +4,9 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ServiceUnavailableError, ValidationError
-from control_plane.deployer.spbroker import HttpServicePrincipalBroker
-from control_plane.git.provider import HttpGitProviderClient
-from control_plane.secret_broker.broker import (
+from control_plane.delivery.deployer.spbroker import HttpServicePrincipalBroker
+from control_plane.delivery.git.provider import HttpGitProviderClient
+from control_plane.secrets.broker import (
     HttpSecretBrokerClient,
     validate_secret_reference,
 )

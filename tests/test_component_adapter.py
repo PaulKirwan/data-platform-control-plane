@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.component import ComponentAdapter
-from control_plane.deployer.planner import desired_component_state
+from control_plane.delivery.deployer.adapters.component import ComponentAdapter
+from control_plane.delivery.deployer.planner import desired_component_state
 from tests.portainer_fake import FakePortainer
 from tests.support import valid_component_asset
 

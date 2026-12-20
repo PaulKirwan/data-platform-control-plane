@@ -33,14 +33,14 @@ first API call.
 - [Implementation plan](docs/planning/control-plane-plan.md) — multi-stage plan
   from governance/identity foundation through the database adapter, React/TS
   canvas, additional adapters and multi-runtime physical isolation.
-- [Architecture overview](docs/architecture/overview.md) — system boundary,
+- [Architecture overview](docs/domains/delivery/control-plane/architecture/overview.md) — system boundary,
   identity model, asset model, deployment lifecycle and isolation strategy.
-- [Architecture index](docs/architecture/index.md) — generated D4 landing page
+- [Architecture index](docs/domains/delivery/control-plane/architecture/index.md) — generated D4 landing page
   with L1/L2/L3 views in Mermaid, Draw.io, PlantUML, Structurizr and Markdown.
 - [Architecture decisions](docs/decisions.md) — why the control plane is a
   separate repository/sidecar, React/TypeScript, database-adapter first, and
   how user and service-principal identity are separated.
-- [Agent engineering and coding standards](docs/standards/agent-coding-standards.md)
+- [Agent engineering and coding standards](docs/domains/delivery/control-plane/standards/agent-coding-standards.md)
   — strict red→green→refactor TDD and stack-specific coding, security, D4 and
   review standards.
 - [Generated tickets](docs/planning/tickets.md) — D4 work breakdown derived from
@@ -91,17 +91,17 @@ first API call.
 | Path | Purpose |
 | :--- | :--- |
 | `system.arch.yaml` | D4 sidecar — source of truth for the control-plane model |
-| `docs/architecture/` | Generated D4 views and hand-written architecture overview |
+| `docs/domains/delivery/control-plane/architecture/` | Generated D4 views and hand-written architecture overview |
 | `docs/planning/` | Multi-stage plan, tasks, progress, EWP/evidence/execution and generated D4 tickets |
-| `docs/security/`, `docs/operations/` | Threat model and observability/audit contract |
-| `docs/standards/` | Agent engineering and coding standards |
+| `docs/domains/delivery/control-plane/security/`, `docs/domains/delivery/control-plane/operations/` | Threat model and observability/audit contract |
+| `docs/domains/delivery/control-plane/standards/` | Agent engineering and coding standards |
 | `contracts/` | Baseline asset/product-trust/project-manifest JSON Schemas and control-plane OpenAPI contract |
 | `d4.policy.yaml` | D4 governance policy and risk-tier assignment (`high`) |
 | `d4.contracts.yaml` | D4 contract references |
 | `d4.agents.yaml` | Declarative governed-agent profile and approval rules |
 | `runtime.yaml` | Design-baseline runtime snapshot for drift/assurance |
 | `themes/anatomy.yaml` | Project D4 diagram theme (v2.11 anatomy candidate) |
-| `src/`, `tests/`, `iac/` | Implementation (`src/control_plane/` subpackages), tests and reference compose infrastructure |
+| `src/`, `tests/`, `iac/` | Implementation (`src/control_plane/` bounded-context packages and `src/ui/`), tests and reference compose infrastructure |
 | `templates/documents/` | D4 document/EWP/evidence/plan templates |
 
 ## D4 tooling (v2.11.0)
@@ -132,7 +132,7 @@ python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml -
 ```
 
 The sidecar remains the source of truth; never hand-edit generated `.mmd`,
-`.drawio`, `.puml`, `.dsl` or `.md` artifacts under `docs/architecture/`.
+`.drawio`, `.puml`, `.dsl` or `.md` artifacts under `docs/domains/delivery/control-plane/architecture/`.
 
 ## Stage 1 baseline (implemented)
 
@@ -141,41 +141,38 @@ in the `identity/` and `observability/` packages and exposes the baseline
 `/health`, `/api/v1/me/permissions`, `/api/v1/access/check` and
 `/api/v1/audit/events` endpoints.
 
-## Stage 2 substrate (implemented)
+## Bounded-context package layout
 
-Package layout under `src/control_plane/`:
+Application code lives under `src/control_plane/` and is organized by bounded
+context:
 
-- `api/app.py` — FastAPI routes for projects/workspaces/assets (base + kind
-  contracts), catalog/trust cards, trust snapshots, deployments/plans, workflow
-  definitions/tasks, Git manifest sync and signed webhooks;
-- `core/` — settings and domain errors;
-- `identity/` — `oidc.py` OIDC/JWKS verification, `profiles.py` versioned
-  project profiles, `rbac.py` server-side authorization;
+- `interfaces/api/app.py` — FastAPI routes for projects/workspaces/assets,
+  catalog/trust cards, deployments/plans, workflow tasks, Git sync/proposals,
+  UI-managed promotion and operations;
+- `core/` — settings, domain errors and bootstrap;
+- `identity/` — OIDC/JWKS verification, versioned project profiles and
+  server-side RBAC;
+- `governance/` — contracts (`contracts/validator.py`), trust cards and
+  publish/deploy gates (`trust.py`), and BPMN/Flowable workflow orchestration
+  (`workflow/`);
+- `delivery/` — deployment engine, planner, policy, adapters, durable worker
+  and service-principal broker (`deployer/`); Git provider/manifest/proposal
+  client (`git/`); and platform Deployment API promotion client (`platform/`);
+- `persistence/` — PostgreSQL repository, forward/rollback migrations and SQL
+  schema;
 - `observability/` — immutable audit records/redaction and fail-open OTLP
   telemetry;
-- `contracts/validator.py` + `contracts/kinds/*.schema.json` — base and
-  kind-specific asset configuration validation (database, stream, logging,
-  report, web interface, pipeline, component, read-only agent tool), trust/
-  manifest schemas, graph/profile checks and inline-secret rejection;
-- `domain/trust.py` — explicit freshness/quality/health statuses, trust cards,
-  catalog filters and fail-closed publish/deploy gates;
-- `persistence/` — PostgreSQL repository, forward/rollback migrations, SQL
-  schema and migration CLI;
-- `workflow/` — BPMN subset validator, versioned definitions, Flowable REST/
-  external-worker adapter and approval/task workflow service;
-- `git/` — Git provider REST adapter, manifest sync, signed webhook handling
-  and canvas pull-request export;
-- `deployer/` — durable job worker/lease/retry engine, deterministic planner,
-  policy/trust gates, service-principal token broker, Unity Catalog/Iceberg
-  adapter and apply/rollback executor with per-step audit/telemetry;
-- `secret_broker/` — provider-neutral `HttpSecretBrokerClient` for `secret://`
-  references resolved through the platform keyvault broker API (OpenBao behind
-  the broker; swappable provider; no direct provider SDK).
+- `operations/` — readiness, SLO/alert configuration and backup/restore tooling;
+- `secrets/` — provider-neutral `HttpSecretBrokerClient` for `secret://`
+  references resolved through the platform KeyVault broker.
+
+The React/TypeScript UI lives under `src/ui/`. Hand-written documentation is
+under `docs/domains/delivery/control-plane/`; planning, evidence and decisions
+remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 128 tests pass with PostgreSQL and 20 UI
-Vitest tests pass):
+and skip when unavailable; currently 207 backend tests pass with PostgreSQL and 135 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -197,13 +194,13 @@ The task breakdown and progress log are in
 and
 [`docs/planning/progress-control-plane.md`](docs/planning/progress-control-plane.md).
 Threat modelling and operational contracts are in
-[`docs/security/threat-model.md`](docs/security/threat-model.md) and
-[`docs/operations/observability-audit-contract.md`](docs/operations/observability-audit-contract.md).
+[`docs/domains/delivery/control-plane/security/threat-model.md`](docs/domains/delivery/control-plane/security/threat-model.md) and
+[`docs/domains/delivery/control-plane/operations/observability-audit-contract.md`](docs/domains/delivery/control-plane/operations/observability-audit-contract.md).
 
 ## Keyvault boundary
 
 Credential/secret resolution uses `secret://<path>` references through the
-provider-neutral `HttpSecretBrokerClient` (`secret_broker/broker.py`) against
+provider-neutral `HttpSecretBrokerClient` (`secrets/broker.py`) against
 the platform keyvault broker API/sidecar; OpenBao is the first backend behind
 the platform broker and can be swapped without control-plane changes. No
 OpenBao/provider SDK is embedded, and secret values/broker tokens are never

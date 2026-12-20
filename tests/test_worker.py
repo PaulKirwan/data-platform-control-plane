@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from control_plane.deployer.worker import run_once
+from control_plane.delivery.deployer.worker import run_once
 from control_plane.identity.oidc import Principal
 
 
@@ -50,7 +50,7 @@ def test_worker_run_once_drains_jobs_and_external_tasks():
 
 def test_worker_services_wire_workflow_service_into_engine():
     from control_plane.core.config import Settings
-    from control_plane.deployer.worker import build_worker_services
+    from control_plane.delivery.deployer.worker import build_worker_services
 
     settings = Settings(
         database_url="postgresql://test:test@127.0.0.1:1/test",
@@ -68,8 +68,8 @@ def test_worker_services_wire_workflow_service_into_engine():
 
 def test_worker_services_build_stream_adapter_when_configured():
     from control_plane.core.config import Settings
-    from control_plane.deployer.adapters.stream import KafkaApicurioAdapter
-    from control_plane.deployer.worker import build_worker_services
+    from control_plane.delivery.deployer.adapters.stream import KafkaApicurioAdapter
+    from control_plane.delivery.deployer.worker import build_worker_services
 
     settings = Settings(
         database_url="postgresql://test:test@127.0.0.1:1/test",
@@ -87,8 +87,8 @@ def test_worker_services_build_stream_adapter_when_configured():
 
 def test_worker_services_build_logging_adapter_when_configured():
     from control_plane.core.config import Settings
-    from control_plane.deployer.adapters.logging import LoggingGrafanaAdapter
-    from control_plane.deployer.worker import build_worker_services
+    from control_plane.delivery.deployer.adapters.logging import LoggingGrafanaAdapter
+    from control_plane.delivery.deployer.worker import build_worker_services
 
     settings = Settings(
         database_url="postgresql://test:test@127.0.0.1:1/test",
@@ -108,8 +108,8 @@ def test_worker_services_build_logging_adapter_when_configured():
 
 def test_worker_services_build_report_adapter_when_configured():
     from control_plane.core.config import Settings
-    from control_plane.deployer.adapters.report import ReportBiAdapter
-    from control_plane.deployer.worker import build_worker_services
+    from control_plane.delivery.deployer.adapters.report import ReportBiAdapter
+    from control_plane.delivery.deployer.worker import build_worker_services
 
     settings = Settings(
         database_url="postgresql://test:test@127.0.0.1:1/test",
@@ -132,11 +132,11 @@ def test_worker_services_build_report_adapter_when_configured():
 
 def test_worker_services_build_remaining_adapters_when_configured():
     from control_plane.core.config import Settings
-    from control_plane.deployer.adapters.agent_tool import AgentToolAdapter
-    from control_plane.deployer.adapters.component import ComponentAdapter
-    from control_plane.deployer.adapters.pipeline import PipelineAdapter
-    from control_plane.deployer.adapters.web import WebInterfaceAdapter
-    from control_plane.deployer.worker import build_worker_services
+    from control_plane.delivery.deployer.adapters.agent_tool import AgentToolAdapter
+    from control_plane.delivery.deployer.adapters.component import ComponentAdapter
+    from control_plane.delivery.deployer.adapters.pipeline import PipelineAdapter
+    from control_plane.delivery.deployer.adapters.web import WebInterfaceAdapter
+    from control_plane.delivery.deployer.worker import build_worker_services
 
     settings = Settings(
         database_url="postgresql://test:test@127.0.0.1:1/test",
@@ -163,7 +163,7 @@ def test_worker_services_build_remaining_adapters_when_configured():
 def test_record_worker_heartbeat_uses_safe_metadata_and_never_raises():
     from control_plane import __version__
     from control_plane.core.config import Settings
-    from control_plane.deployer.worker import record_worker_heartbeat
+    from control_plane.delivery.deployer.worker import record_worker_heartbeat
 
     calls = []
 

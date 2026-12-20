@@ -97,7 +97,7 @@
           },
           "runbook": {
             "type": "string",
-            "pattern": "^docs/operations/runbooks/[a-z0-9-]+\\.md$"
+            "pattern": "^docs/domains/delivery/control-plane/operations/runbooks/[a-z0-9-]+\\.md$"
           }
         }
       }
@@ -155,7 +155,7 @@
           },
           "runbook": {
             "type": "string",
-            "pattern": "^docs/operations/runbooks/[a-z0-9-]+\\.md$"
+            "pattern": "^docs/domains/delivery/control-plane/operations/runbooks/[a-z0-9-]+\\.md$"
           }
         }
       }

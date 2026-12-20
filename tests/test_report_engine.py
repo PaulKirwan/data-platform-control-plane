@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from control_plane.deployer.adapters.report import ReportBiAdapter
+from control_plane.delivery.deployer.adapters.report import ReportBiAdapter
 from tests.logging_fake import FakeGrafana
 from tests.report_fake import FakeMetabase
 from tests.support import valid_manifest, valid_report_asset

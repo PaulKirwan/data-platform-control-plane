@@ -6,11 +6,11 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.stream import (
+from control_plane.delivery.deployer.adapters.stream import (
     KafkaApicurioAdapter,
     parse_retention_ms,
 )
-from control_plane.deployer.planner import desired_stream_state
+from control_plane.delivery.deployer.planner import desired_stream_state
 from tests.stream_fake import FakeApicurioRegistry, FakeKafkaAdmin
 from tests.support import valid_stream_asset
 

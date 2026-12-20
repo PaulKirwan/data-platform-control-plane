@@ -1,9 +1,9 @@
 # Plan: Alembic Control Plane — Multi-Product Asset and Deployment Control Plane
 
-**Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
+**Related:** [Architecture overview](../domains/delivery/control-plane/architecture/overview.md) · [Architecture index](../domains/delivery/control-plane/architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** complete for v1.1.0 (Stages 0–8 delivered in v1.0.0; Phase E Git proposal client and UI-managed promotion delivered under `DP-T-013` / `DEC-CP-026` / `EWP-CONTROL-PLANE-22` while the platform owns the shared deployment engine)
+**Status:** complete for v1.2.0 (Stages 0–8 delivered in v1.0.0; Phase E Git proposal client and UI-managed promotion delivered under `DP-T-013` / `DEC-CP-026` / `EWP-CONTROL-PLANE-22` while the platform owns the shared deployment engine)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -129,7 +129,7 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 | Git provider (GitHub or similar) with webhook/polling API and branch protection | external platform | required by project deployment contract | for Stage 2/4/5 |
 | Flowable Open Source 8.0.0 (BPMN 2.0; JDK 17+/Spring Boot 4) and PostgreSQL | workflow engine | selected; REST adapter, BPMN definitions and compose config implemented; live container smoke pending | no for substrate; needed for live approval drills |
 | EWP / evidence / execution baseline and conformance gate | governance | done in Stage 0 (`docs/planning/control-plane.*.yaml`, CI conformance gate) | no |
-| Threat model and observability contract | security / operations | done in Stage 0 (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`) | no |
+| Threat model and observability contract | security / operations | done in Stage 0 (`docs/domains/delivery/control-plane/security/threat-model.md`, `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`) | no |
 
 ## 5. Architecture baseline already established
 
@@ -155,7 +155,7 @@ governed approval routing, not a replacement for the RBAC/policy engine.
 - All control-plane containers/components/relationships are `planned` until
   implementation begins; D4 identifies them for tickets and code/test
   annotations.
-- Generated architecture views are under `docs/architecture/`:
+- Generated architecture views are under `docs/domains/delivery/control-plane/architecture/`:
   `index.md`, `L1.*`, `L2.*`, and `L3-{api,canvas,deployer,db}.*` in Mermaid,
   Draw.io, PlantUML, Structurizr and Markdown.
 - Contracts: `contracts/asset.schema.json` (asset definition baseline),
@@ -180,7 +180,7 @@ foundation must make the safe path the default path.
   `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
   (`d4.agents.yaml`) and design runtime snapshot (`runtime.yaml`).
-- Threat model and observability/audit contract written (`docs/security/threat-model.md`, `docs/operations/observability-audit-contract.md`).
+- Threat model and observability/audit contract written (`docs/domains/delivery/control-plane/security/threat-model.md`, `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`).
 - EWP / evidence / execution baseline established and D4 assurance/conformance gates active in CI.
 - CI gates for compile drift, ticket freshness, contracts, agent profiles,
   runtime validation and boundary-aware lint.
@@ -573,7 +573,7 @@ can double-apply an approved job.
 **Changes:**
 
 - Add service-principal registration/list, workspace deployment history,
-  project teardown and a durable `control_plane.bootstrap` command (migrations,
+  project teardown and a durable `control_plane.core.bootstrap` command (migrations,
   profile sync, bundled BPMN definitions) with server-side RBAC and audit.
 - Wire reference compose: bootstrap, API, deployer, Flowable, PostgreSQL and a
   built React/TypeScript UI service on the shared `data-platform_default`
@@ -741,3 +741,18 @@ relationship, external and person; filter by stage when filing.
 - [x] Baseline EWP/evidence/execution artifacts and `d4 assure`/`conformance`
       CI gate.
 - [x] Stage 0 design review recorded; Stage 1 and Stage 2 substrate delivered.
+
+## 8. Domain-aligned package and documentation layout (delivered, v1.2.0)
+
+- Execute `CP-T-141` under `DEC-CP-027` / `EWP-CONTROL-PLANE-23`: organize
+  `src/control_plane/` into bounded-context packages and move hand-written docs to
+  `docs/domains/delivery/control-plane/` while keeping D4 planning/evidence paths
+  and deterministic architecture outputs stable.
+- Publish the control-plane architecture and selected docs into the data-platform
+  documentation site through the checked-in snapshot and drift check.
+
+### Verification gates
+
+- [x] Backend pytest (207 passed with PostgreSQL 16.9), UI Vitest (135 passed)/build and Compose config updated for new imports.
+- [x] D4 doctor/compile/tickets/contracts/EWP/evidence/execution/linter green; docs links and central snapshot sync check pass.
+- [x] Docs links and central snapshot sync check pass; evidence refreshed (`EVD-CONTROL-PLANE-40`, `EVD-CONTROL-PLANE-41`).

@@ -3,7 +3,7 @@ schema_version: "1.0"
 system:
   id: SYS-CONTROL-PLANE
   name: "Alembic Control Plane"
-  description: "Multi-product control plane for defining, governing and deploying platform data products and assets through a workspace canvas with OIDC user and product service-principal identity."
+  description: "Multi-product control plane for defining, governing and deploying platform data products and assets through a workspace canvas with OIDC user and product service-principal identity. Implementation packages and documentation are organized by bounded context (core, interfaces, identity, governance, delivery, persistence, observability, operations and secrets)."
   owner: "data-platform-team"
   standards:
     - "OIDC Core 1.0"
@@ -16,136 +16,136 @@ system:
 
   render_targets:
     - format: "architecture-index"
-      output: "{docs}/architecture/index.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/index.md"
       zoom_level: 1
     - format: "mermaid"
-      output: "{docs}/architecture/L1.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L1.mmd"
       zoom_level: 1
     - format: "drawio"
-      output: "{docs}/architecture/L1.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L1.drawio"
       zoom_level: 1
     - format: "plantuml"
-      output: "{docs}/architecture/L1.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L1.puml"
       zoom_level: 1
     - format: "structurizr"
-      output: "{docs}/architecture/L1.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L1.dsl"
       zoom_level: 1
     - format: "markdown"
-      output: "{docs}/architecture/L1.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L1.md"
       zoom_level: 1
     - format: "mermaid"
-      output: "{docs}/architecture/L2.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L2.mmd"
       zoom_level: 2
     - format: "drawio"
-      output: "{docs}/architecture/L2.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L2.drawio"
       zoom_level: 2
     - format: "plantuml"
-      output: "{docs}/architecture/L2.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L2.puml"
       zoom_level: 2
     - format: "structurizr"
-      output: "{docs}/architecture/L2.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L2.dsl"
       zoom_level: 2
     - format: "markdown"
-      output: "{docs}/architecture/L2.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L2.md"
       zoom_level: 2
     - format: "mermaid"
-      output: "{docs}/architecture/L3-api.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-api.mmd"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-API"
     - format: "drawio"
-      output: "{docs}/architecture/L3-api.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-api.drawio"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-API"
     - format: "plantuml"
-      output: "{docs}/architecture/L3-api.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-api.puml"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-API"
     - format: "structurizr"
-      output: "{docs}/architecture/L3-api.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-api.dsl"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-API"
     - format: "markdown"
-      output: "{docs}/architecture/L3-api.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-api.md"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-API"
     - format: "mermaid"
-      output: "{docs}/architecture/L3-canvas.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-canvas.mmd"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-CANVAS"
     - format: "drawio"
-      output: "{docs}/architecture/L3-canvas.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-canvas.drawio"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-CANVAS"
     - format: "plantuml"
-      output: "{docs}/architecture/L3-canvas.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-canvas.puml"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-CANVAS"
     - format: "structurizr"
-      output: "{docs}/architecture/L3-canvas.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-canvas.dsl"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-CANVAS"
     - format: "markdown"
-      output: "{docs}/architecture/L3-canvas.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-canvas.md"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-CANVAS"
     - format: "mermaid"
-      output: "{docs}/architecture/L3-deployer.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-deployer.mmd"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DEPLOYER"
     - format: "drawio"
-      output: "{docs}/architecture/L3-deployer.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-deployer.drawio"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DEPLOYER"
     - format: "plantuml"
-      output: "{docs}/architecture/L3-deployer.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-deployer.puml"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DEPLOYER"
     - format: "structurizr"
-      output: "{docs}/architecture/L3-deployer.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-deployer.dsl"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DEPLOYER"
     - format: "markdown"
-      output: "{docs}/architecture/L3-deployer.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-deployer.md"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DEPLOYER"
     - format: "mermaid"
-      output: "{docs}/architecture/L3-workflow.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-workflow.mmd"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-WORKFLOW"
     - format: "drawio"
-      output: "{docs}/architecture/L3-workflow.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-workflow.drawio"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-WORKFLOW"
     - format: "plantuml"
-      output: "{docs}/architecture/L3-workflow.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-workflow.puml"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-WORKFLOW"
     - format: "structurizr"
-      output: "{docs}/architecture/L3-workflow.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-workflow.dsl"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-WORKFLOW"
     - format: "markdown"
-      output: "{docs}/architecture/L3-workflow.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-workflow.md"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-WORKFLOW"
     - format: "mermaid"
-      output: "{docs}/architecture/L3-db.mmd"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-db.mmd"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DB"
     - format: "drawio"
-      output: "{docs}/architecture/L3-db.drawio"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-db.drawio"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DB"
     - format: "plantuml"
-      output: "{docs}/architecture/L3-db.puml"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-db.puml"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DB"
     - format: "structurizr"
-      output: "{docs}/architecture/L3-db.dsl"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-db.dsl"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DB"
     - format: "markdown"
-      output: "{docs}/architecture/L3-db.md"
+      output: "{docs}/domains/delivery/control-plane/architecture/L3-db.md"
       zoom_level: 3
       focus: "SYS-CONTROL-PLANE.CNT-DB"
 
@@ -272,7 +272,7 @@ system:
       status: active
       plan_refs: ["CP-T-014", "CP-T-015", "CP-T-020", "CP-T-021", "CP-T-022", "CP-T-030", "CP-T-040", "CP-T-042"]
       code_refs:
-        - "src/control_plane/api/app.py"
+        - "src/control_plane/interfaces/api/app.py"
         - "src/control_plane/core/config.py"
       components:
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
@@ -284,7 +284,7 @@ system:
           status: active
           plan_refs: ["CP-T-020", "CP-T-021"]
           code_refs:
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
           name: "Security Group and Project Profile Engine"
@@ -307,8 +307,8 @@ system:
           status: active
           plan_refs: ["CP-T-040"]
           code_refs:
-            - "src/control_plane/deployer/policy.py"
-            - "src/control_plane/domain/trust.py"
+            - "src/control_plane/delivery/deployer/policy.py"
+            - "src/control_plane/governance/trust.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
           name: "Asset and Product Trust Contract Validator"
           description: "Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes."
@@ -318,7 +318,7 @@ system:
           status: active
           plan_refs: ["CP-T-021", "CP-T-030"]
           code_refs:
-            - "src/control_plane/contracts/validator.py"
+            - "src/control_plane/governance/contracts/validator.py"
             - "contracts/kinds/database.schema.json"
             - "contracts/kinds/agent_tool.schema.json"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
@@ -330,8 +330,8 @@ system:
           status: active
           plan_refs: ["CP-T-021", "CP-T-030"]
           code_refs:
-            - "src/control_plane/domain/trust.py"
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/governance/trust.py"
+            - "src/control_plane/interfaces/api/app.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
           name: "Git Project Manifest Sync"
           description: "Connects GitHub or similar Git providers: verifies signed webhooks, polls repositories when configured, imports declarative project manifests at a pinned commit, and opens reviewable pull requests for canvas-authored changes."
@@ -341,8 +341,8 @@ system:
           status: active
           plan_refs: ["CP-T-022"]
           code_refs:
-            - "src/control_plane/git/sync.py"
-            - "src/control_plane/git/provider.py"
+            - "src/control_plane/delivery/git/sync.py"
+            - "src/control_plane/delivery/git/provider.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
           name: "Deployment and Approval API"
           description: "Accepts plan, apply, approval and rollback requests, records durable deployment jobs and returns deterministic plans and status."
@@ -352,8 +352,8 @@ system:
           status: active
           plan_refs: ["CP-T-042", "CP-T-120"]
           code_refs:
-            - "src/control_plane/api/app.py"
-            - "src/control_plane/workflow/service.py"
+            - "src/control_plane/interfaces/api/app.py"
+            - "src/control_plane/governance/workflow/service.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
           name: "Deployment Target and Cross-Workspace Link API"
           description: "Registers logical and physical deployment targets with capabilities, region, credentials references, health, quotas and network policy; runs target smoke validation; pins workspaces to targets; and manages explicit cross-workspace link requests with classification checks and separation-of-duties approval."
@@ -363,8 +363,8 @@ system:
           status: active
           plan_refs: ["CP-T-070"]
           code_refs:
-            - "src/control_plane/deployer/targets.py"
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/delivery/deployer/targets.py"
+            - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
           name: "Project Repository and Proposal Client"
@@ -375,9 +375,9 @@ system:
           status: active
           plan_refs: ["DP-T-013"]
           code_refs:
-            - "src/control_plane/git/provider.py"
-            - "src/control_plane/git/proposals.py"
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/delivery/git/provider.py"
+            - "src/control_plane/delivery/git/proposals.py"
+            - "src/control_plane/interfaces/api/app.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION
           name: "UI-Managed Project Promotion Service"
           description: "Stores immutable desired-state project versions, computes promotion diffs, enforces separation-of-duties approval, and submits UI-managed promotions/rollbacks to the platform Deployment API using scoped service-principal credentials; records governance state only and never executes project deployment."
@@ -387,8 +387,8 @@ system:
           status: active
           plan_refs: ["DP-T-013"]
           code_refs:
-            - "src/control_plane/platform/deployment.py"
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/delivery/platform/deployment.py"
+            - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-OPS
           name: "Operational Readiness, SLO and Recovery Service"
@@ -402,7 +402,7 @@ system:
             - "src/control_plane/operations/readiness.py"
             - "src/control_plane/operations/slo.py"
             - "src/control_plane/operations/backup.py"
-            - "src/control_plane/api/app.py"
+            - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
           name: "Audit and Telemetry Emitter"
@@ -436,8 +436,8 @@ system:
       status: active
       plan_refs: ["CP-T-040", "CP-T-121", "CP-T-122", "CP-T-123", "CP-T-124", "CP-T-125", "CP-T-126", "CP-T-127"]
       code_refs:
-        - "src/control_plane/deployer/engine.py"
-        - "src/control_plane/deployer/worker.py"
+        - "src/control_plane/delivery/deployer/engine.py"
+        - "src/control_plane/delivery/deployer/worker.py"
       components:
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
           name: "Durable Deployment Job Worker"
@@ -448,8 +448,8 @@ system:
           status: active
           plan_refs: ["CP-T-040", "CP-T-120"]
           code_refs:
-            - "src/control_plane/deployer/worker.py"
-            - "src/control_plane/deployer/engine.py"
+            - "src/control_plane/delivery/deployer/worker.py"
+            - "src/control_plane/delivery/deployer/engine.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
           name: "Deterministic Plan Engine"
           description: "Diffs desired workspace and deployment-target state against observed platform state and emits a reviewable, ordered plan with policy checks."
@@ -459,7 +459,7 @@ system:
           status: active
           plan_refs: ["CP-T-040"]
           code_refs:
-            - "src/control_plane/deployer/planner.py"
+            - "src/control_plane/delivery/deployer/planner.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
           name: "Apply and Rollback Executor"
           description: "Executes approved plans idempotently in dependency order, records each adapter action and supports rollback to the prior revision."
@@ -469,7 +469,7 @@ system:
           status: active
           plan_refs: ["CP-T-040", "CP-T-120"]
           code_refs:
-            - "src/control_plane/deployer/engine.py"
+            - "src/control_plane/delivery/deployer/engine.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
           name: "Product Service Principal Broker"
           description: "Obtains product-aligned service-principal tokens through OAuth 2.0 client credentials and scopes runtime tasks to the product's project profile; supports multiple principals per product."
@@ -479,8 +479,8 @@ system:
           status: active
           plan_refs: ["CP-T-040"]
           code_refs:
-            - "src/control_plane/deployer/spbroker.py"
-            - "src/control_plane/secret_broker/broker.py"
+            - "src/control_plane/delivery/deployer/spbroker.py"
+            - "src/control_plane/secrets/broker.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER
           name: "Database Adapter (Unity Catalog / Iceberg)"
           description: "First asset adapter: plans and provisions governed schemas, tables and grants through Unity Catalog and Iceberg REST as the product service principal."
@@ -490,7 +490,7 @@ system:
           status: active
           plan_refs: ["CP-T-040"]
           code_refs:
-            - "src/control_plane/deployer/adapters/database.py"
+            - "src/control_plane/delivery/deployer/adapters/database.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
           name: "Stream Adapter (Kafka / Apicurio)"
           description: "Plans and provisions governed Kafka topics and Apicurio JSON schemas as the product service principal, enforcing retention, cleanup policy, partitions, schema compatibility, governance metadata and idempotent rollback."
@@ -500,7 +500,7 @@ system:
           status: active
           plan_refs: ["CP-T-121"]
           code_refs:
-            - "src/control_plane/deployer/adapters/stream.py"
+            - "src/control_plane/delivery/deployer/adapters/stream.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER
           name: "Logging Sink Adapter (OTel / Grafana)"
           description: "Plans and provisions governed logging sinks: ensures the telemetry Kafka topic and Grafana dashboard with retention, redaction policy, classification filter, alert route and observability table metadata, with idempotent updates and rollback."
@@ -510,7 +510,7 @@ system:
           status: active
           plan_refs: ["CP-T-122"]
           code_refs:
-            - "src/control_plane/deployer/adapters/logging.py"
+            - "src/control_plane/delivery/deployer/adapters/logging.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
           name: "Report Adapter (Grafana / Metabase)"
           description: "Plans and provisions governed reports: manages Grafana dashboards for dashboard/export reports and Metabase saved questions for question reports using the semantic model, refresh schedule, audience and governance metadata, with idempotent updates and rollback."
@@ -520,7 +520,7 @@ system:
           status: active
           plan_refs: ["CP-T-123"]
           code_refs:
-            - "src/control_plane/deployer/adapters/report.py"
+            - "src/control_plane/delivery/deployer/adapters/report.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
           name: "Web Interface Adapter (Supabase Storage)"
           description: "Plans and provisions governed static/Supabase-backed web interface assets as private/public storage buckets with governance manifests, route/auth-profile/framework metadata, idempotent updates and rollback."
@@ -530,7 +530,7 @@ system:
           status: active
           plan_refs: ["CP-T-124"]
           code_refs:
-            - "src/control_plane/deployer/adapters/web.py"
+            - "src/control_plane/delivery/deployer/adapters/web.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PIPELINEADAPTER
           name: "Pipeline Adapter (Supabase Storage / Dagster)"
           description: "Plans and provisions governed pipeline definitions as platform storage manifests and validates the target Dagster job exists, recording orchestrator, schedule, engine, inputs/outputs and governance metadata with rollback."
@@ -540,7 +540,7 @@ system:
           status: active
           plan_refs: ["CP-T-125"]
           code_refs:
-            - "src/control_plane/deployer/adapters/pipeline.py"
+            - "src/control_plane/delivery/deployer/adapters/pipeline.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-COMPONENTADAPTER
           name: "Component Adapter (Portainer / Docker)"
           description: "Plans and provisions governed component assets as Docker containers through the Portainer Docker API with selected image, command, replicas, governance labels, start/restart/delete convergence and rollback."
@@ -550,7 +550,7 @@ system:
           status: active
           plan_refs: ["CP-T-126"]
           code_refs:
-            - "src/control_plane/deployer/adapters/component.py"
+            - "src/control_plane/delivery/deployer/adapters/component.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER
           name: "Agent Tool Adapter (Supabase Storage)"
           description: "Plans and provisions read-only allow-listed agent tool contracts in platform storage with tool name, row/timeout limits, allowed tables and governance metadata, with rollback."
@@ -560,7 +560,7 @@ system:
           status: active
           plan_refs: ["CP-T-127"]
           code_refs:
-            - "src/control_plane/deployer/adapters/agent_tool.py"
+            - "src/control_plane/delivery/deployer/adapters/agent_tool.py"
 
     - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
       name: "Workflow Engine"
@@ -575,9 +575,9 @@ system:
       status: active
       plan_refs: ["CP-T-041", "CP-T-042", "CP-T-120"]
       code_refs:
-        - "src/control_plane/workflow/flowable.py"
-        - "src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml"
-        - "src/control_plane/workflow/definitions/asset_lifecycle.bpmn20.xml"
+        - "src/control_plane/governance/workflow/flowable.py"
+        - "src/control_plane/governance/workflow/definitions/deployment_approval.bpmn20.xml"
+        - "src/control_plane/governance/workflow/definitions/asset_lifecycle.bpmn20.xml"
       components:
         - id: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
           name: "Flowable BPMN Process Engine"
@@ -588,11 +588,11 @@ system:
           status: active
           plan_refs: ["CP-T-041", "CP-T-042", "CP-T-120"]
           code_refs:
-            - "src/control_plane/workflow/bpmn.py"
-            - "src/control_plane/workflow/flowable.py"
-            - "src/control_plane/workflow/service.py"
-            - "src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml"
-            - "src/control_plane/workflow/definitions/asset_lifecycle.bpmn20.xml"
+            - "src/control_plane/governance/workflow/bpmn.py"
+            - "src/control_plane/governance/workflow/flowable.py"
+            - "src/control_plane/governance/workflow/service.py"
+            - "src/control_plane/governance/workflow/definitions/deployment_approval.bpmn20.xml"
+            - "src/control_plane/governance/workflow/definitions/asset_lifecycle.bpmn20.xml"
 
     - id: SYS-CONTROL-PLANE.CNT-DB
       name: "Control-Plane Metadata Store"

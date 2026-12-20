@@ -52,7 +52,7 @@ def test_operations_config_rejects_missing_service_unknown_alert_and_missing_run
     with pytest.raises(OperationsConfigError, match="flowable|unknown"):
         validate_operations_config(invalid, base_dir=Path.cwd())
     missing_runbook = copy.deepcopy(config)
-    missing_runbook["alerts"][0]["runbook"] = "docs/operations/runbooks/missing.md"
+    missing_runbook["alerts"][0]["runbook"] = "docs/domains/delivery/control-plane/operations/runbooks/missing.md"
     with pytest.raises(OperationsConfigError, match="runbook"):
         validate_operations_config(missing_runbook, base_dir=Path.cwd())
     duplicate = copy.deepcopy(config)

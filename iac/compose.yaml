@@ -63,7 +63,7 @@ services:
     # ArchID = "SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA"
     build:
       context: ..
-    command: ["python3", "-m", "control_plane.bootstrap"]
+    command: ["python3", "-m", "control_plane.core.bootstrap"]
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-bootstrap"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"
@@ -151,7 +151,7 @@ services:
     # ArchID = "SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER"
     build:
       context: ..
-    command: ["python3", "-m", "control_plane.deployer.worker"]
+    command: ["python3", "-m", "control_plane.delivery.deployer.worker"]
     environment:
       CONTROL_PLANE_SERVICE_NAME: "control-plane-deployer"
       CONTROL_PLANE_ENVIRONMENT: "${CONTROL_PLANE_ENVIRONMENT:-reference}"

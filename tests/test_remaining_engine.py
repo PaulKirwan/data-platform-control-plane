@@ -5,10 +5,10 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from control_plane.deployer.adapters.agent_tool import AgentToolAdapter
-from control_plane.deployer.adapters.component import ComponentAdapter
-from control_plane.deployer.adapters.pipeline import PipelineAdapter
-from control_plane.deployer.adapters.web import WebInterfaceAdapter
+from control_plane.delivery.deployer.adapters.agent_tool import AgentToolAdapter
+from control_plane.delivery.deployer.adapters.component import ComponentAdapter
+from control_plane.delivery.deployer.adapters.pipeline import PipelineAdapter
+from control_plane.delivery.deployer.adapters.web import WebInterfaceAdapter
 from tests.dagster_fake import FakeDagster
 from tests.portainer_fake import FakePortainer
 from tests.supabase_fake import FakeSupabaseStorage

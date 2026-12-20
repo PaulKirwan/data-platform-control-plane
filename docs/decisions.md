@@ -203,8 +203,8 @@
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-GITSYNC`,
   `SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE`,
-  `docs/security/threat-model.md`,
-  `docs/operations/observability-audit-contract.md`,
+  `docs/domains/delivery/control-plane/security/threat-model.md`,
+  `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`,
   `docs/planning/control-plane-plan.md` Stage 2.
 
 ## DEC-CP-012 — Secrets through a provider-neutral platform keyvault broker (OpenBao first backend)
@@ -234,7 +234,7 @@
   `REL-CONTROL-PLANE-KEYVAULT-01`.
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
-  `docs/operations/observability-audit-contract.md`.
+  `docs/domains/delivery/control-plane/operations/observability-audit-contract.md`.
 
 ## DEC-CP-013 — React/TypeScript UI with OIDC PKCE, RBAC-aware rendering and API-only workflow access
 
@@ -714,3 +714,26 @@ the palette.
   `SYS-CONTROL-PLANE.CNT-API.CMP-PROMOTION`,
   `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW`,
   `REL-API-FORGE-01`, `REL-API-DATAPLATFORM-03`.
+
+## DEC-CP-027 — Domain-aligned control-plane package and documentation layout
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** The control-plane source packages were grouped mostly by technical
+  layer and hand-written docs sat in flat `operations/`, `security/` and
+  `standards/` folders. The platform documentation site now organizes content by
+  logical platform domain and publishes the control-plane architecture centrally.
+- **Decision:** Reorganize `src/control_plane/` into bounded-context packages:
+  `core`, `interfaces/api`, `identity`, `governance/{contracts,trust,workflow}`,
+  `delivery/{deployer,git,platform}`, `persistence`, `observability`, `operations`
+  and `secrets`. Keep `src/ui/` as the UI application. Move hand-written docs into
+  `docs/domains/delivery/control-plane/` (index, architecture, operations, security,
+  standards) while keeping D4 generated architecture paths deterministic and
+  planning/evidence/decisions at their governance-tooling paths. Publish a generated
+  snapshot of the architecture and selected docs into the data-platform site with
+  provenance and drift checking.
+- **Consequences:** Imports, package discovery/entrypoints, Docker/Compose commands,
+  scripts, tests, D4 annotations and documentation links change together with no
+  compatibility shim. The control plane is visibly one bounded context in the central
+  Delivery & Deployment domain; behavior and APIs remain unchanged.
+- **Traceability:** `CP-T-141`, `EWP-CONTROL-PLANE-23`, `SYS-CONTROL-PLANE`.

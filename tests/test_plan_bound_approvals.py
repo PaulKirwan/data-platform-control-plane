@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from control_plane.core.errors import ServiceUnavailableError
-from control_plane.deployer.engine import DeploymentEngine
+from control_plane.delivery.deployer.engine import DeploymentEngine
 from control_plane.identity.oidc import Principal
 from tests.test_deployment_engine import (
     create_deployment,

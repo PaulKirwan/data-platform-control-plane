@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from control_plane.bootstrap import ensure_bundled_workflows
+from control_plane.core.bootstrap import ensure_bundled_workflows
 from control_plane.core.errors import ServiceUnavailableError
 from control_plane.identity.oidc import Principal
 

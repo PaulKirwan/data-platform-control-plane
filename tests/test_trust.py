@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from control_plane.domain.trust import (
+from control_plane.governance.trust import (
     build_trust_card,
     compute_freshness,
     evaluate_deploy_gate,

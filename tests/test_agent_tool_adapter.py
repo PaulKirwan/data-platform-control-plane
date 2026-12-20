@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
-from control_plane.deployer.adapters.agent_tool import AgentToolAdapter
-from control_plane.deployer.planner import desired_agent_tool_state
+from control_plane.delivery.deployer.adapters.agent_tool import AgentToolAdapter
+from control_plane.delivery.deployer.planner import desired_agent_tool_state
 from tests.supabase_fake import FakeSupabaseStorage
 from tests.support import valid_agent_tool_asset
 

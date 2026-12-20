@@ -1,6 +1,6 @@
 # Tasks: PLAN-CONTROL-PLANE-01
 
-**Related:** [Plan](control-plane-plan.md) · [Progress log](progress-control-plane.md) · [D4 tickets](tickets.md) · [Architecture](../architecture/overview.md) · [Decisions](../decisions.md)
+**Related:** [Plan](control-plane-plan.md) · [Progress log](progress-control-plane.md) · [D4 tickets](tickets.md) · [Architecture](../domains/delivery/control-plane/architecture/overview.md) · [Decisions](../decisions.md)
 
 **Status:** in-progress
 **Last updated:** 2026-12-20
@@ -92,7 +92,7 @@
 - **Depends on:** CP-T-010, CP-T-013
 - **Acceptance:**
   - [x] Data-platform sidecar models `EXT-CONTROL-PLANE` and planned OIDC/OTLP/UC flows
-  - [x] Data-platform docs record Dex security-group claims, product service-principal support, OTLP and UC adapter requirements (`docs/spikes/control-plane-integration.md`, `DEC-DP-029`)
+  - [x] Data-platform docs record Dex security-group claims, product service-principal support, OTLP and UC adapter requirements (`docs/evidence/control-plane-integration.md`, `DEC-DP-029`)
   - [x] Both repositories' D4 artifacts/docs refreshed and checks green
 
 ## Stage 0 remaining (governance baseline)
@@ -103,8 +103,8 @@
 - **Traceability:** `SYS-CONTROL-PLANE` / plan Stage 0
 - **Depends on:** CP-T-014
 - **Acceptance:**
-  - [x] Threat model covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, deployment partial apply (`docs/security/threat-model.md`)
-  - [x] Observability/audit contract: event fields, metric names, SLOs, retention, redaction, fail-open/closed rules (`docs/operations/observability-audit-contract.md`)
+  - [x] Threat model covering token theft/replay, spoofed Git webhooks, confused deputy, trust-card staleness, deployment partial apply (`docs/domains/delivery/control-plane/security/threat-model.md`)
+  - [x] Observability/audit contract: event fields, metric names, SLOs, retention, redaction, fail-open/closed rules (`docs/domains/delivery/control-plane/operations/observability-audit-contract.md`)
   - [x] Linked from architecture overview, plan and docs index
 
 ### [CP-T-003] EWP/evidence/execution baseline and conformance gate
@@ -136,7 +136,7 @@
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `CMP-TRUST`, `CMP-CONTRACTS`, `CNT-DB` / `D4-T-E701C7C7`, `D4-T-405873A8`, `D4-T-6FE79C2A`
 - **Depends on:** CP-T-020
 - **Acceptance:**
-  - [x] Project/workspace/asset graph API with optimistic concurrency and server-side RBAC (`src/control_plane/api/app.py`)
+  - [x] Project/workspace/asset graph API with optimistic concurrency and server-side RBAC (`src/control_plane/interfaces/api/app.py`)
   - [x] Profile-scoped catalog search and product trust card with explicit fresh/stale/unknown and healthy/degraded/unhealthy/unknown statuses
   - [x] Trust snapshot ingestion with source timestamps and redaction; latest snapshot drives trust card and fail-closed publish/deploy gates
   - [x] Contract validation against asset/trust/manifest schemas with field-path errors and secret rejection
@@ -160,8 +160,8 @@
 - **Depends on:** CP-T-020, CP-T-041
 - **Acceptance:**
   - [x] Pinned Flowable OSS 8.0.0 container config (`iac/compose.yaml`) and PostgreSQL schema/migrations (`src/control_plane/persistence/sql/`)
-  - [x] Versioned BPMN definitions in Git for approval/lifecycle workflows (`src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml`, `asset_lifecycle.bpmn20.xml`) with approved-subset validation and process-definition versioning
-  - [x] Control-plane REST adapter: deploy definition, start process, query/complete human tasks, external worker fetch/lock/complete and fail (`src/control_plane/workflow/flowable.py`, `service.py`)
+  - [x] Versioned BPMN definitions in Git for approval/lifecycle workflows (`src/control_plane/governance/workflow/definitions/deployment_approval.bpmn20.xml`, `asset_lifecycle.bpmn20.xml`) with approved-subset validation and process-definition versioning
+  - [x] Control-plane REST adapter: deploy definition, start process, query/complete human tasks, external worker fetch/lock/complete and fail (`src/control_plane/governance/workflow/flowable.py`, `service.py`)
   - [x] Workflow-deployment-audit correlation, initiator/executed_as attribution, rationale enforcement and fail-closed engine outage with no auto-approval
   - [x] API endpoints for definition deployment, task inbox and task completion (`/api/v1/workflows/*`); no direct Flowable UI/IDM exposure
   - [x] Integration tests for start -> human task -> external task apply/reject flow using a stateful Flowable REST stub (`tests/test_flowable.py`, `tests/test_workflows.py`, `tests/test_api_stage2.py`); live Flowable OSS 8.0.0 compose smoke (definitions deployed via bootstrap, task approval, external-task apply/rollback) and React task inbox/timeline UI delivered under CP-T-050/CP-T-090
@@ -222,7 +222,7 @@
 - **Depends on:** CP-T-020, CP-T-030
 - **Acceptance:**
   - [x] Durable PostgreSQL deployment jobs with leases, expiry reclaim, attempts/max_attempts, retry/failure recording, awaiting-approval release and cancellation (`0002_deployment_engine.up.sql`, repository) — `tests/test_deployment_repository_postgres.py`
-  - [x] Deterministic dependency-ordered planner with create/update/noop steps, plan hash, summary and rollback steps (`src/control_plane/deployer/planner.py`) — `tests/test_planner_policy.py`
+  - [x] Deterministic dependency-ordered planner with create/update/noop steps, plan hash, summary and rollback steps (`src/control_plane/delivery/deployer/planner.py`) — `tests/test_planner_policy.py`
   - [x] Trust/policy gates (freshness/SLA/quality/compatibility/lifecycle and separation-of-duties approvals) fail closed without adapter writes (`deployer/policy.py`, `engine.py`) — `tests/test_planner_policy.py`, `tests/test_deployment_engine.py`
   - [x] Apply/rollback executor runs under product service-principal tokens from `CMP-SPBROKER` (`HttpServicePrincipalBroker` with provider-neutral keyvault broker client/OpenBao boundary), recording per-step actions, audit and OTLP metrics/traces — `tests/test_spbroker.py`, `tests/test_deployment_engine.py`
   - [x] Unity Catalog/Iceberg REST database adapter observes/converges schema/table metadata, classification/contract properties and grants, idempotent updates/deletes with fail-closed errors (`deployer/adapters/database.py`) — `tests/test_database_adapter.py`
@@ -471,12 +471,24 @@
   - [x] States: skeleton rows while loading, auto-dismissed success notice, inline errors with retry, read-only badges; reduced motion disables transitions and animations
   - [x] Accessibility: derived foregrounds reach 4.5:1 in all three themes (computed in a test), targets at least 32 px, navigation keeps accessible names when collapsed
 
+### [CP-T-141] Domain-aligned control-plane package and documentation layout
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE` / `DEC-CP-027` / `EWP-CONTROL-PLANE-23`
+- **Depends on:** CP-T-140
+- **Acceptance:**
+  - [x] D4-first decision/tasks/plan/EWP/execution updated and gates green before moves
+  - [x] Packages moved into core/interfaces/identity/governance/delivery/persistence/observability/operations/secrets; imports, pyproject, Docker/Compose, scripts, tests and D4 annotations updated with clean cutover
+  - [x] Hand-written docs moved under `docs/domains/delivery/control-plane/`; generated architecture outputs and references recompiled; selected docs snapshot publishable into data-platform site
+  - [x] All backend/UI tests, build, compose config, D4 gates and evidence updated
+- **Notes:** Central site snapshot is generated/checked by data-platform sync tooling; control plane remains the source of truth for its D4 sidecar.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 32 |
-| Done | 28 |
+| Total tracked tasks | 33 |
+| Done | 29 |
 | In progress | 1 |
 | Todo | 3 |
 | Blocked | 0 |

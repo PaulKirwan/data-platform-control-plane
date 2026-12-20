@@ -10,15 +10,15 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from control_plane.api.app import create_app
-from control_plane.contracts.validator import ContractValidator
+from control_plane.interfaces.api.app import create_app
+from control_plane.governance.contracts.validator import ContractValidator
 from control_plane.core.config import DEFAULT_PROFILES_PATH, Settings
-from control_plane.git.provider import HttpGitProviderClient
+from control_plane.delivery.git.provider import HttpGitProviderClient
 from control_plane.identity.oidc import OIDCVerifier, Principal
 from control_plane.observability.audit import MemoryAuditStore
 from control_plane.observability.telemetry import OTLPEmitter
-from control_plane.workflow.bpmn import bundled_workflow_definitions
-from control_plane.workflow.flowable import FlowableClient
+from control_plane.governance.workflow.bpmn import bundled_workflow_definitions
+from control_plane.governance.workflow.flowable import FlowableClient
 from tests.flowable_fake import FlowableFake
 from tests.git_fake import GitProviderFake
 from tests.support import valid_asset, valid_manifest, valid_trust

@@ -3,13 +3,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from control_plane.workflow.bpmn import (
+from control_plane.governance.workflow.bpmn import (
     BpmnValidationError,
     bundled_workflow_definitions,
     validate_bpmn_xml,
 )
 from control_plane.core.errors import DomainError, NotFoundError
-from control_plane.workflow.flowable import FlowableClient
+from control_plane.governance.workflow.flowable import FlowableClient
 from tests.flowable_fake import FlowableFake
 
 

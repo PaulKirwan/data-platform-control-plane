@@ -38,7 +38,7 @@ packages:
       - id: T-01
         title: "Write threat model and observability/audit contract"
         status: done
-        acceptance: "docs/security/threat-model.md and docs/operations/observability-audit-contract.md cover required threats, event fields, SLOs, retention and fail-open/closed rules and are linked from architecture/plan."
+        acceptance: "docs/domains/delivery/control-plane/security/threat-model.md and docs/domains/delivery/control-plane/operations/observability-audit-contract.md cover required threats, event fields, SLOs, retention and fail-open/closed rules and are linked from architecture/plan."
       - id: T-02
         title: "Implement OIDC verification, project profiles, RBAC, audit and OTLP baseline"
         status: done
@@ -108,8 +108,8 @@ packages:
     plan_refs:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
-      - "docs/security/threat-model.md"
-      - "docs/operations/observability-audit-contract.md"
+      - "docs/domains/delivery/control-plane/security/threat-model.md"
+      - "docs/domains/delivery/control-plane/operations/observability-audit-contract.md"
     transitions:
       - from: approved
         to: in-progress
@@ -480,7 +480,7 @@ packages:
       - id: T-02
         title: "Add durable bootstrap and reference compose wiring for UI/API/deployer/Flowable/PostgreSQL"
         status: done
-        acceptance: "control_plane.bootstrap applies migrations/profile sync bundled BPMN definitions; compose starts on the platform network with healthchecks and UI build; secrets stay placeholders."
+        acceptance: "control_plane.core.bootstrap applies migrations/profile sync bundled BPMN definitions; compose starts on the platform network with healthchecks and UI build; secrets stay placeholders."
       - id: T-03
         title: "Make Unity Catalog/Iceberg adapter and external-task approval path live-compatible and idempotent"
         status: done
@@ -554,7 +554,7 @@ packages:
     plan_refs:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
-      - "docs/architecture/overview.md"
+      - "docs/domains/delivery/control-plane/architecture/overview.md"
     transitions:
       - from: approved
         to: in-progress
@@ -2428,3 +2428,102 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T11:30:00Z"
+  - id: EWP-CONTROL-PLANE-23
+    title: "Domain-aligned control-plane package and documentation layout"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Organize the control-plane source into bounded-context packages and move
+      hand-written documentation under the shared Delivery & Deployment domain while
+      keeping D4 architecture paths stable and enabling central-site architecture
+      snapshot publication.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-DB
+    constraints:
+      - "No behavior/API regression; all existing backend and UI tests remain green."
+      - "No secrets/credentials in docs, snapshot, manifests or logs."
+      - "Clean cutover with no compatibility package shims; update imports, entrypoints, Docker/Compose, scripts, tests and docs together."
+      - "D4 generated architecture paths remain deterministic; planning/evidence/decisions remain at governance-tooling paths."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+    tasks:
+      - id: T-01
+        title: "Reorganize src/control_plane into bounded-context packages"
+        status: done
+        acceptance: "core, interfaces/api, identity, governance/{contracts,trust,workflow}, delivery/{deployer,git,platform}, persistence, observability, operations, secrets; imports/pyproject/Docker/Compose/scripts/tests updated."
+      - id: T-02
+        title: "Reorganize control-plane docs and publishable architecture snapshot"
+        status: done
+        acceptance: "Hand-written docs under docs/domains/delivery/control-plane; architecture outputs recompiled; selected docs/architecture ready for data-platform sync with provenance/drift check."
+      - id: T-03
+        title: "Verify and evidence"
+        status: done
+        acceptance: "Backend/UI tests, build, compose config, D4 gates, links and central snapshot publication check pass; evidence/progress updated."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Control-plane source packages and hand-written docs follow the agreed bounded-context/domain layout."
+        verification: test
+      - id: AC-02
+        text: "All backend/UI behavior tests remain green after package moves and path updates."
+        verification: test
+      - id: AC-03
+        text: "Control-plane D4 architecture and selected docs are publishable in the central site snapshot."
+        verification: lint
+      - id: AC-04
+        text: "D4 gates and compose/UI/backend verification pass with refreshed evidence."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend pytest and UI Vitest/build pass with PostgreSQL"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 compile/contracts/EWP/evidence/execution/linter and central snapshot checks pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T12:00:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T12:50:00Z"

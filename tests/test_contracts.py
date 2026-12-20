@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from control_plane.contracts.validator import ContractValidationError, ContractValidator
+from control_plane.governance.contracts.validator import ContractValidationError, ContractValidator
 from tests.support import valid_asset, valid_manifest
 
 

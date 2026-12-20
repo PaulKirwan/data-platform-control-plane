@@ -1,0 +1,40 @@
+%% d4-generated: model-sha256=597443acc288eb849102a23605f2700611899a348d1bd67d04224b43cc214cce sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-CANVAS target=mermaid generator=d4-compiler/2.11.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  subgraph SYS_CONTROL_PLANE_CNT_CANVAS["[SYS-CONTROL-PLANE.CNT-CANVAS] Control Plane Canvas UI"]
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-ACCESSVIEW]</code><br/><b>Project Profile and Group View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-APICLIENT]</code><br/><b>Typed Control-Plane API Client</b><br/><i>[Component: library; TypeScript, OpenAPI Generator]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS]</code><br/><b>Drag-and-Drop Workspace Canvas</b><br/><i>[Component: module; React, TypeScript, React Flow]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW]</code><br/><b>Product Catalog and Trust Card View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW]</code><br/><b>Deployment Lifecycle and Task Decision Views</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_PROMOTIONVIEW["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-PROMOTIONVIEW]</code><br/><b>Git Proposals and UI Promotion View</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL]</code><br/><b>Application Shell, Navigation and Command Palette</b><br/><i>[Component: module; React, TypeScript]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME["<code>[SYS-CONTROL-PLANE.CNT-CANVAS.CMP-THEME]</code><br/><b>Design System Theme Layer</b><br/><i>[Component: module; React, TypeScript, CSS custom properties]</i>"]:::component
+  end
+  EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
+  PER_APPROVER["<code>[PER-APPROVER]</code><br/><b>Platform Approver</b><br/><i>[Person: internal_person]</i>"]:::personInternal
+  PER_BUILDER["<code>[PER-BUILDER]</code><br/><b>Data Product Builder</b><br/><i>[Person: internal_person]</i>"]:::personInternal
+  SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
+  class SYS_CONTROL_PLANE_CNT_CANVAS sysBoundary
+  style SYS_CONTROL_PLANE_CNT_CANVAS fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
+  PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW
+  PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_ACCESSVIEW -->|"[REL-CANVAS-API-03]<br/>Read effective project profiles,<br/>group mappings and principal…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_APICLIENT -->|"[REL-CANVAS-API-04]<br/>Send typed authenticated requests<br/>and map API responses (HTTPS / JSON)"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-IDP-01]<br/>🔒 Authenticate users with OIDC<br/>Authorization Code + PKCE (OIDC /…"| EXT_IDP
+  linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS -->|"[REL-CANVAS-API-01]<br/>Edit projects, workspaces, assets<br/>and source/destination links (HTTPS…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CATALOGVIEW -->|"[REL-CANVAS-API-05]<br/>Browse products and trust cards with<br/>freshness, lineage, compatibility…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_DEPLOYVIEW -->|"[REL-CANVAS-API-02]<br/>Request plans, apply/rollback and<br/>inspect deployment audit history…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_PROMOTIONVIEW -->|"[REL-CANVAS-API-06]<br/>[REL-CANVAS-API-07]<br/>Create manifest proposals and…"| SYS_CONTROL_PLANE_CNT_API
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_SHELL -->|"[REL-CANVAS-SHELL-01]<br/>Host the canvas views with<br/>navigation, context header, action…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
+  SYS_CONTROL_PLANE_CNT_CANVAS_CMP_THEME -->|"[REL-CANVAS-THEME-01]<br/>Apply design-system tokens and the<br/>selected theme to the canvas views…"| SYS_CONTROL_PLANE_CNT_CANVAS_CMP_CANVAS
