@@ -121,7 +121,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | `workflow.task.completed` | `1` | `process.key`, `decision` | Human approval outcomes. |
 | `workflow.task.wait` | `s` | `process.key`, `status` | Task wait time. |
 | `workflow.approval.plan_bound` | `1` | `process.key`, `decision`, `plan_matches` | Approval bound to/validated against reviewed plan hash. |
-| `adapter.call.duration` | `ms` | `adapter`, `operation`, `status` | Unity Catalog/Iceberg adapter latency (Stage 4). |
+| `adapter.call.duration` | `ms` | `adapter`, `operation`, `status`, `asset_id` | Database (`unity_catalog`) and stream (`kafka_apicurio`) adapter latency. |
 | `secret.resolve.duration` | `ms` | `provider`, `status`, `namespace` | Keyvault broker resolution latency/errors (platform broker). |
 
 ## 4. Fail-open and fail-closed rules
@@ -138,6 +138,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | Flowable outage/error | Fail closed: 503/502; approval-required deployment marked `failed`, never auto-approved. | `workflow.process.failed`, deployment failed alert. |
 | Trust card read model | Last-known snapshot returned with explicit `stale`/`unknown` and `untrusted`/`draft`; no invented health. | Stale/unknown card ratio alert. |
 | Keyvault secret broker | Fail closed on broker/provider/authorization errors; resolved references audited without secret values; telemetry/audit never include tokens or values. | Platform broker `secret.resolved`/`keyvault.resolves` events; control-plane `secret_unavailable` errors and audit metadata reference paths. |
+| Kafka/Apicurio stream adapter | Fail closed on broker/registry errors or authorization; topic config/schema changes are plan-bound and audited; partition shrinkage rejected; rollback restores prior observed state. | `adapter.call.duration{adapter="kafka_apicurio"}`, `deployment.step.*` audit events, failed job alerts. |
 
 ## 5. SLOs and alerting
 

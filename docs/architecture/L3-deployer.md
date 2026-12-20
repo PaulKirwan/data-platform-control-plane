@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=6bb3637ea8ebd4be8d2918a57c207f17566af6f62c0ddbdb66fc8463fc893834 sidecar-sha256=edd94e7f5757888df25cbb8d9b08cdb92c5d11279bc4742f51b8b605358f3cbd theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=006804e2d99fa6f52f9fb45e0e125a5bdab1d9bbe50a2504be3a19c963e0541d sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.11.0 -->
 # Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -13,8 +13,8 @@ This component view focuses on **Deployment Engine**. It shows the container's c
 
 - **System:** Alembic Control Plane
 - **View:** L3 — Component View
-- **Nodes:** 9 — 2 containers, 5 components, 2 externals
-- **Relationships:** 8; **boundary crossings:** 3
+- **Nodes:** 10 — 2 containers, 6 components, 2 externals
+- **Relationships:** 10; **boundary crossings:** 4
 
 ## Diagram
 
@@ -36,6 +36,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]</code><br/><b>Durable Deployment Job Worker</b><br/><i>[Component: job; Python 3.12, PostgreSQL]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code><br/><b>Deterministic Plan Engine</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]</code><br/><b>Product Service Principal Broker</b><br/><i>[Component: module; Python 3.12, OAuth 2.0]</i>"]:::component
+    SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code><br/><b>Stream Adapter (Kafka / Apicurio)</b><br/><i>[Component: module; Python 3.12, Kafka Admin Protocol, Apicurio Registry REST]</i>"]:::component
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Alembic</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
@@ -46,13 +47,16 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-03]<br/>Invoke database adapter for approved<br/>database asset operations (In-proc…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-02]<br/>Consume approved deterministic plan<br/>and record rollback checkpoint (In-…"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -->|"[REL-DEPLOYER-DEPLOYER-04]<br/>Invoke stream adapter for approved<br/>stream asset operations (In-process)"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>🔒 Plan and apply database assets<br/>through Unity Catalog and Iceberg…"| EXT_DATA_PLATFORM
-  linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS -->|"[REL-DEPLOYER-DB-01]<br/>Claim deployment jobs and persist<br/>progress (PostgreSQL wire protocol…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS -->|"[REL-DEPLOYER-DEPLOYER-01]<br/>Dispatch queued deployment job to<br/>deterministic planner (In-process)"| SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER -->|"[REL-DEPLOYER-DB-02]<br/>Read desired and observed state and<br/>write deterministic plans (PostgreS…"| SYS_CONTROL_PLANE_CNT_DB
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER -->|"[REL-DEPLOYER-IDP-01]<br/>🔒 Obtain product service-principal<br/>tokens and validate scopes (OAuth…"| EXT_IDP
-  linkStyle 7 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 8 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-03]<br/>🔒 Plan and apply stream assets<br/>through Kafka and Apicurio Registry…"| EXT_DATA_PLATFORM
+  linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
 ```
 
 ## Legend
@@ -98,8 +102,8 @@ Dashed connectors are asynchronous (open arrowhead).
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></td>
       <td>Deployment Engine</td>
       <td>Container · service</td>
-      <td>Python 3.12, OIDC client, Unity Catalog REST client</td>
-      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST</td>
+      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client</td>
+      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></td>
@@ -136,6 +140,13 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Python 3.12, OAuth 2.0</td>
       <td class="d4-std"></td>
     </tr>
+    <tr>
+      <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code></td>
+      <td>Stream Adapter (Kafka / Apicurio)</td>
+      <td>Component · module</td>
+      <td>Python 3.12, Kafka Admin Protocol, Apicurio Registry REST</td>
+      <td class="d4-std"></td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -145,12 +156,13 @@ Dashed connectors are asynchronous (open arrowhead).
 - **Alembic** `[EXT-DATA-PLATFORM]` · owner: data-platform-team — Existing platform runtime and control surfaces: Unity Catalog and Iceberg REST for database assets, Kafka/Apicurio for streams, OTel/Grafana/Metabase for observability and reports, Supabase for web interfaces, Dagster/Spark/Flink for pipelines and component runtime.
 - **Platform OIDC Identity Provider** `[EXT-IDP]` · owner: data-platform-team — Platform identity provider for human OIDC login and product service-principal client credentials; supplies group, audience and scope claims for authorization.
 - **Control-Plane Metadata Store** `[SYS-CONTROL-PLANE.CNT-DB]` · owner: data-platform-team — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index.
-- **Deployment Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` · owner: data-platform-team — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments.
+- **Deployment Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` · owner: data-platform-team — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets.
 - **Apply and Rollback Executor** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]` · owner: data-platform-team — Executes approved plans idempotently in dependency order, records each adapter action and supports rollback to the prior revision.
 - **Database Adapter (Unity Catalog / Iceberg)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER]` · owner: data-platform-team — First asset adapter: plans and provisions governed schemas, tables and grants through Unity Catalog and Iceberg REST as the product service principal.
 - **Durable Deployment Job Worker** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]` · owner: data-platform-team — Claims scoped deployment jobs from the metadata store, enforces leases and retries and records progress with audit correlation IDs.
 - **Deterministic Plan Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]` · owner: data-platform-team — Diffs desired workspace and deployment-target state against observed platform state and emits a reviewable, ordered plan with policy checks.
 - **Product Service Principal Broker** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]` · owner: data-platform-team — Obtains product-aligned service-principal tokens through OAuth 2.0 client credentials and scopes runtime tasks to the product's project profile; supports multiple principals per product.
+- **Stream Adapter (Kafka / Apicurio)** `[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]` · owner: data-platform-team — Plans and provisions governed Kafka topics and Apicurio JSON schemas as the product service principal, enforcing retention, cleanup policy, partitions, schema compatibility, governance metadata and idempotent rollback.
 
 ## Relationships
 
@@ -181,6 +193,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
       <td>Deterministic Plan Engine<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]</code></span></td>
       <td>Consume approved deterministic plan and record rollback checkpoint</td>
+      <td>In-process</td>
+      <td>sync</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DEPLOYER-04]</code></td>
+      <td>Apply and Rollback Executor<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code></span></td>
+      <td>Stream Adapter (Kafka / Apicurio)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code></span></td>
+      <td>Invoke stream adapter for approved stream asset operations</td>
       <td>In-process</td>
       <td>sync</td>
     </tr>
@@ -224,6 +244,14 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>OAuth 2.0 client credentials / HTTPS</td>
       <td>sync</td>
     </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-DEPLOYER-DATAPLATFORM-03]</code></td>
+      <td>Stream Adapter (Kafka / Apicurio)<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]</code></span></td>
+      <td>Alembic<br><span class="d4-muted"><code>[EXT-DATA-PLATFORM]</code></span></td>
+      <td>Plan and apply stream assets through Kafka and Apicurio Registry</td>
+      <td>Kafka Admin Protocol / Apicurio Registry REST / HTTP</td>
+      <td>sync</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -235,3 +263,4 @@ These relationships cross the system boundary and require security review.
 - **`[REL-DEPLOYER-DATAPLATFORM-02]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY → EXT-DATA-PLATFORM — Emit OTLP logs, metrics, traces and audit events
 - **`[REL-DEPLOYER-DATAPLATFORM-01]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER → EXT-DATA-PLATFORM — Plan and apply database assets through Unity Catalog and Iceberg REST
 - **`[REL-DEPLOYER-IDP-01]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER → EXT-IDP — Obtain product service-principal tokens and validate scopes
+- **`[REL-DEPLOYER-DATAPLATFORM-03]`** SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER → EXT-DATA-PLATFORM — Plan and apply stream assets through Kafka and Apicurio Registry

@@ -1,5 +1,6 @@
 # @arch-rel: REL-DEPLOYER-DEPLOYER-02
 # @arch-rel: REL-DEPLOYER-DEPLOYER-03
+# @arch-rel: REL-DEPLOYER-DEPLOYER-04
 # @arch-rel: REL-DEPLOYER-DATAPLATFORM-02
 # @arch-rel: REL-API-API-03
 """Durable deployment engine: jobs, plans, trust gates, apply and rollback.
@@ -106,6 +107,7 @@ class DeploymentEngine:
         audit: AuditRecorder,
         telemetry: Any | None = None,
         workflow_service: Any | None = None,
+        adapters: Mapping[str, Any] | None = None,
         clock: Callable[[], datetime] | None = None,
         lease_seconds: int = 60,
         max_attempts: int = 3,
@@ -119,6 +121,7 @@ class DeploymentEngine:
         self.audit = audit
         self.telemetry = telemetry
         self.workflow_service = workflow_service
+        self.adapters = dict(adapters or {})
         self._clock = clock or _utc_now
         self.lease_seconds = lease_seconds
         self.max_attempts = max_attempts
@@ -422,6 +425,23 @@ class DeploymentEngine:
             policy_result.get("trustGates", {}),
         )
 
+    def _adapter_for(self, asset: Mapping[str, Any]) -> Any:
+        kind = str(asset.get("kind") or "")
+        adapter = self.adapters.get(kind)
+        if adapter is None and kind == "database":
+            adapter = self.adapter
+        if adapter is None:
+            raise ValidationError(
+                f"deployment adapter does not support asset kind {kind!r}",
+                details=[
+                    {
+                        "path": f"assets.{asset.get('id')}.kind",
+                        "message": "supported asset kinds are database and stream",
+                    }
+                ],
+            )
+        return adapter
+
     def _build_plan(
         self,
         *,
@@ -466,7 +486,7 @@ class DeploymentEngine:
             token = self._token_for_asset(
                 asset, project_id=project_id, tokens=tokens
             )
-            observations[str(asset["id"])] = self.adapter.observe(
+            observations[str(asset["id"])] = self._adapter_for(asset).observe(
                 asset,
                 token=token.token,
                 principal_aliases=self._principal_aliases(asset, token),
@@ -507,17 +527,7 @@ class DeploymentEngine:
         )
         assets = self.repository.list_assets(workspace_id)
         for asset in assets:
-            if asset.get("kind") != "database":
-                raise ValidationError(
-                    f"deployment adapter does not support asset kind "
-                    f"{asset.get('kind')!r}",
-                    details=[
-                        {
-                            "path": f"assets.{asset.get('id')}.kind",
-                            "message": "first deployment adapter only supports database assets",
-                        }
-                    ],
-                )
+            self._adapter_for(asset)
         now = self._clock()
         snapshots = {
             str(asset.get("id")): self.repository.latest_trust_snapshot(
@@ -841,7 +851,8 @@ class DeploymentEngine:
                 continue
             step_start = time.monotonic()
             try:
-                result_state = self.adapter.converge(
+                asset_adapter = self._adapter_for(asset)
+                result_state = asset_adapter.converge(
                     step.get("afterState"),
                     step.get("beforeState"),
                     token=token.token,
@@ -919,11 +930,16 @@ class DeploymentEngine:
                     "planHash": plan["planHash"],
                 },
             )
+            adapter_name = getattr(
+                self._adapter_for(asset),
+                "adapter_name",
+                "unity_catalog" if asset.get("kind") == "database" else str(asset.get("kind")),
+            )
             self._emit_metric(
                 "adapter.call.duration",
                 duration_ms,
                 attributes={
-                    "adapter": "unity_catalog",
+                    "adapter": adapter_name,
                     "operation": operation,
                     "status": action_status,
                     "asset_id": asset_id,

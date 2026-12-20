@@ -1610,3 +1610,119 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T08:58:35Z"
+  - id: EWP-CONTROL-PLANE-16
+    title: "Stage 6.1 stream asset adapter: Kafka topics and Apicurio schema registration"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments beyond databases with a stream adapter that
+      plans and provisions Kafka topics and Apicurio JSON schemas as the product
+      service principal, including deterministic desired state, idempotent
+      convergence, rollback, multi-adapter engine dispatch and live reference
+      evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-API
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-03
+        - REL-DEPLOYER-DEPLOYER-04
+    constraints:
+      - "Stream topics and schemas are part of the deterministic plan and trust gate; apply/rollback require plan-bound human approval and execute under product service principals."
+      - "Kafka/Apicurio failures and authorization errors fail closed without token leakage; partition shrinkage is rejected; rollback restores prior observed state or deletes resources created by apply."
+      - "Unsupported asset kinds remain fail-closed; mixed database and stream workspaces plan in dependency order."
+      - "Strict D4-first updates, red->green TDD, and live reference Kafka/Apicurio smoke evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-STREAM
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Planner and engine multi-adapter stream dispatch"
+        status: done
+        acceptance: "Desired stream state, retention parser, mixed workspace planning and per-kind adapter dispatch apply/rollback with adapter metrics and unsupported-kind fail-closed tests."
+      - id: T-02
+        title: "Kafka/Apicurio stream adapter with idempotency, compatibility and rollback"
+        status: done
+        acceptance: "Topic create/update/delete and schema create/update/rule/meta/delete via injected admin and mock transport; failures redacted/fail-closed; partition shrink rejected."
+      - id: T-03
+        title: "Worker/compose configuration and live reference stream drill"
+        status: done
+        acceptance: "Worker builds stream adapter when configured; compose passes endpoints; live e2e creates/updates/rolls back a Kafka topic and Apicurio schema and removes both."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "Stream contract schema optional payload schema, OpenAPI 0.6.0, DEC-CP-020/TM-16/docs/evidence/D4 checks green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A stream asset plans deterministically as a governed topic plus registered JSON schema and applies idempotently under the product service principal."
+        verification: test
+      - id: AC-02
+        text: "Rollback deletes newly created topics/schemas and restores prior state; failures fail closed without adapter writes or token leakage."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies and removes a Kafka topic and Apicurio artifact with governance metadata."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.6.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Stream planner/adapter/engine tests and full pytest/UI/compose suite pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Kafka/Apicurio stream deployment creates, verifies and rolls back topic and schema"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.6.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "requirements.txt"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:10:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:18:00Z"

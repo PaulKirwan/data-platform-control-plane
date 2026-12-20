@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=283a111a5eb291d8a082ec05c0580b466ba5a11f48cb26ed69b4c335e7c9a110 sidecar-sha256=edd94e7f5757888df25cbb8d9b08cdb92c5d11279bc4742f51b8b605358f3cbd theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=795a02d944f98d5c488649ece47a56fe8077df80088c64ff8b09bf9e89ad07d0 sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Container>
 
@@ -31,7 +31,7 @@ Person(PER_BUILDER, "[PER-BUILDER]\n**Data Product Builder**\n//Person: internal
 Rel(EXT_GIT, SYS_CONTROL_PLANE, "[REL-GIT-API-01]\n🔒 Deliver signed push and\npull-request webhook events (HTTPS…", "HTTPS / JSON / HMAC SHA-256", $tags="cross_boundary")
 Rel(PER_APPROVER, SYS_CONTROL_PLANE, "[REL-APPROVER-CANVAS-01]\nReview plans, approvals and audit\nhistory (HTTPS / OIDC session)", "HTTPS / OIDC session")
 Rel(PER_BUILDER, SYS_CONTROL_PLANE, "[REL-BUILDER-CANVAS-01]\nDesign workspace topologies and\nrequest deployments (HTTPS / OIDC…", "HTTPS / OIDC session")
-Rel(SYS_CONTROL_PLANE, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n[REL-DEPLOYER-DATAPLATFORM-01]\n🔒 Observe runtime freshness,…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n[REL-DEPLOYER-DATAPLATFORM-01]\n[REL-DEPLOYER-DATAPLATFORM-03]\n🔒 Observe runtime freshness,…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-01]\n[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces…", "OTLP/HTTP", $tags="async, cross_boundary")
 Rel(SYS_CONTROL_PLANE, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE, EXT_IDP, "[REL-API-IDP-01,REL-CANVAS-IDP-01]\n[REL-DEPLOYER-IDP-01]\n🔒 Validate bearer tokens and resolv…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")

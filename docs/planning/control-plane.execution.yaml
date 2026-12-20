@@ -435,3 +435,39 @@ requests:
     started_at: "2026-12-20T08:30:00Z"
     completed_at: "2026-12-20T08:58:35Z"
     notes: "Bounded Phase 5.3 workflow integrity increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-15
+    ewp: EWP-CONTROL-PLANE-16
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "requirements.txt"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented Kafka/Apicurio stream adapter, multi-adapter planner/engine dispatch, draft-07 stream schema contract support, OpenAPI 0.6.0, compose/worker configuration and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "161 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live stream and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-19
+      - EVD-CONTROL-PLANE-20
+      - EVD-CONTROL-PLANE-21
+    started_at: "2026-12-20T09:10:00Z"
+    completed_at: "2026-12-20T09:18:00Z"
+    notes: "Stage 6.1 stream adapter increment under AGENT-CONTROL-PLANE-BUILDER."

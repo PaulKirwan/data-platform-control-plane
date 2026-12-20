@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 6.1 stream asset adapter (CP-T-121)
+
+**Status after session:** on-track — database and stream assets plan/apply/rollback through the governed lifecycle
+
+### Completed
+
+- [x] `CP-T-121` (D4-first) — Recorded `DEC-CP-020`, added `TM-16`, extended the observability contract, stream contract schema optional payload `schema`, OpenAPI 0.6.0 and sidecar stream adapter component/relationships; opened `EWP-CONTROL-PLANE-16` / `RUN-CONTROL-PLANE-15` and recompiled before implementation.
+- [x] Planner: deterministic stream desired state (topic partitions, parsed `retention` such as `7 days`, cleanup policy, schema subject defaulting to `<topic>-value`, draft-07 governed envelope or validated custom draft-07 payload schema, compatibility and governance metadata labels) plus mixed database/stream dependency-ordered plans; unsupported kinds still fail closed.
+- [x] Adapter: `KafkaApicurioAdapter` with injected Kafka admin boundary (`KafkaPythonAdmin` over kafka-python) and Apicurio REST client; idempotent topic create/update/delete, partition-shrink rejection, schema create/update, metadata labels/name/description update, COMPATIBILITY rule create/update, rollback restore/delete and redacted fail-closed error mapping.
+- [x] Engine/worker: per-kind adapter dispatch (`adapters` map), stream and database steps under product service principals with `kafka_apicurio` adapter telemetry, worker wiring from `KAFKA_BOOTSTRAP_SERVERS`/`APICURIO_REGISTRY_URL`, compose/env/requirements updates.
+- [x] Verification: 161 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 gates green; rebuilt stack reports API version 0.6.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-stream-e2e.py` verified create/apply/verify/rollback-delete and update/apply/verify/rollback-restore against Kafka and Apicurio; existing database e2e and fail-closed smoke remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Follow-ups in the plan: remaining Stage 6 adapters (logging, report, web interface, pipeline, component, agent tool), Kafka SASL/OIDC and registry RBAC, Flowable/local metadata reconciliation, and Stage 7 physical targets.
+
+### Next Session
+
+1. Stage 6.2 logging sink adapter, or another remaining asset adapter.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-19`: stream planner/adapter/engine tests, full suites, UI build and compose config.
+- `EVD-CONTROL-PLANE-20`: rebuilt reference stack and live Kafka/Apicurio stream e2e plus database/fail-closed regression drills.
+- `EVD-CONTROL-PLANE-21`: OpenAPI 0.6.0, stream contract and D4 governance gates.
+
 ## 2026-12-20 — Phase 5.3 workflow integrity (CP-T-120)
 
 **Status after session:** on-track — plan-bound approvals, scoped task controls, history APIs and CI/healthcheck fixes are live on the reference stack

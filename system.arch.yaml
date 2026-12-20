@@ -357,16 +357,18 @@ system:
 
     - id: SYS-CONTROL-PLANE.CNT-DEPLOYER
       name: "Deployment Engine"
-      description: "Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments."
+      description: "Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets."
       type: "service"
-      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client"]
+      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client", "Kafka Admin client", "Apicurio Registry REST client"]
       owner: "data-platform-team"
       standards:
         - "OAuth 2.0 Client Credentials"
         - "OpenTelemetry 1.x"
         - "Unity Catalog REST / Iceberg REST"
+        - "Kafka Admin Protocol"
+        - "Apicurio Registry REST"
       status: active
-      plan_refs: ["CP-T-040"]
+      plan_refs: ["CP-T-040", "CP-T-121"]
       code_refs:
         - "src/control_plane/deployer/engine.py"
         - "src/control_plane/deployer/worker.py"
@@ -423,6 +425,16 @@ system:
           plan_refs: ["CP-T-040"]
           code_refs:
             - "src/control_plane/deployer/adapters/database.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
+          name: "Stream Adapter (Kafka / Apicurio)"
+          description: "Plans and provisions governed Kafka topics and Apicurio JSON schemas as the product service principal, enforcing retention, cleanup policy, partitions, schema compatibility, governance metadata and idempotent rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Kafka Admin Protocol", "Apicurio Registry REST"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-121"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/stream.py"
 
     - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
       name: "Workflow Engine"
@@ -861,3 +873,22 @@ system:
       data_classification: "internal: adapter commands"
       status: active
       plan_refs: ["CP-T-040"]
+    - id: REL-DEPLOYER-DATAPLATFORM-03
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply stream assets through Kafka and Apicurio Registry"
+      protocol: "Kafka Admin Protocol / Apicurio Registry REST / HTTP"
+      sync: true
+      data_classification: "confidential: topic configuration, schema payloads and registry metadata"
+      resilience: "Idempotent create/update/delete; fail closed on broker or registry error; product service-principal token only"
+      status: active
+      plan_refs: ["CP-T-121"]
+    - id: REL-DEPLOYER-DEPLOYER-04
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER
+      label: "Invoke stream adapter for approved stream asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-121"]

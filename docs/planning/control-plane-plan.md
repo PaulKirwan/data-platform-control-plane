@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stages 6–8 open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; remaining Stage 6 adapters and Stages 7–8 open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -485,6 +485,8 @@ and D4 assurance/conformance/linter gates.
 
 ### Stage 6 — Additional asset adapters
 
+**Status:** in progress — Stage 6.1 stream adapter (`CP-T-121`, `EWP-CONTROL-PLANE-16`) delivered: Kafka topic provisioning, Apicurio JSON schema registration with draft-07 compatibility rules and governance metadata, multi-adapter planning/apply/rollback and live reference drill; remaining adapters open.
+
 **Problem:** Expand product coverage after the deployment pattern is proven by
 the database adapter.
 
@@ -670,7 +672,8 @@ relationship, external and person; filter by stage when filing.
 - [x] Base working local reference: create project/workspace/assets/service principals, plan, approve/apply, verify UC tables/grants and rollback with namespace cleanup (`CP-T-090`; live `scripts/control-plane-e2e.py` drill).
 - [x] Browser login/API CORS allowlist and OIDC token backchannel (`CP-T-091`): explicit origin allowlist, public API token-exchange backchannel, UI tokenEndpoint support and live PKCE/CORS verification.
 - [x] Phase 5.3 workflow integrity (`CP-T-120`) acceptance and evidence: plan-bound approvals, task authorization/claim controls, workflow history APIs, migration 0003, OpenAPI 0.5.0, deployer/Flowable healthchecks and CI UI/compose gates.
-- [ ] Stage 6+ adapters and physical target isolation gates.
+- [x] Stage 6.1 stream adapter (`CP-T-121`): Kafka topic + Apicurio schema plan/apply/rollback, multi-adapter engine dispatch, OpenAPI 0.6.0 and live stream drill.
+- [ ] Stage 6+ remaining adapters and physical target isolation gates.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 
 ## 11. Risks and mitigations

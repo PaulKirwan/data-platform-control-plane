@@ -497,3 +497,35 @@ the palette.
 - **Traceability:** `CP-T-120`, `EWP-CONTROL-PLANE-15`,
   `CNT-API.CMP-DEPLOYAPI`, `CNT-WORKFLOW.CMP-ENGINE`,
   `CNT-DEPLOYER.CMP-APPLY`, `REL-API-WORKFLOW-01`.
+
+## DEC-CP-020 — Stream asset adapter over Kafka Admin Protocol and Apicurio Registry
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 6 expands governed deployments beyond database assets.
+  Stream assets already have a strict kind contract (`stream.schema.json`) and
+  the reference platform provides Kafka 3.9 and Apicurio Registry 2.6, but the
+  planner, engine and worker only dispatch the Unity Catalog database adapter.
+- **Decision:** Add a stream adapter that provisions Kafka topics (partitions,
+  `retention.ms`, `cleanup.policy`) and registers JSON schemas in Apicurio with
+  a compatibility rule and governance metadata labels derived from the asset
+  contract. Use a narrow Kafka admin boundary (`KafkaPythonAdmin` over
+  kafka-python) plus Apicurio REST with fail-closed error mapping. Extend the
+  planner with deterministic stream desired state (parsing retention strings
+  such as `7 days`, defaulting schema subject to `<topic>-value`, defaulting
+  payload schema to a governed draft-07 envelope when
+  `configuration.schema` is absent, and requiring draft-07 `$schema` on custom
+  schemas because Apicurio 2.6 compatibility checks use the draft-07 checker),
+  and dispatch observations/convergences per asset kind through an adapter map
+  in the deployment engine. Rollback restores prior topic/schema state or
+  deletes created resources; rollback actions carry the product service
+  principal identity and audit metadata. Local reference Kafka/Apicurio remain
+  loopback/no-auth; production credentials stay in the secret store/broker.
+- **Consequences:** Mixed database and stream workspaces plan and apply through
+  the same deterministic plan/approval flow; unsupported kinds still fail
+  closed. Kafka topic partition shrinkage is rejected explicitly rather than
+  silently ignored. Topic/schema ACL management and SASL/OIDC client wiring are
+  follow-ups.
+- **Traceability:** `CP-T-121`, `EWP-CONTROL-PLANE-16`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER`,
+  `REL-DEPLOYER-DATAPLATFORM-03`, `REL-DEPLOYER-DEPLOYER-04`.

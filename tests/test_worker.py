@@ -65,3 +65,22 @@ def test_worker_services_wire_workflow_service_into_engine():
     assert engine.workflow_service is workflow
     assert principal.subject == settings.deployment_worker_subject
     assert worker_id == settings.deployment_worker_id
+
+def test_worker_services_build_stream_adapter_when_configured():
+    from control_plane.core.config import Settings
+    from control_plane.deployer.adapters.stream import KafkaApicurioAdapter
+    from control_plane.deployer.worker import build_worker_services
+
+    settings = Settings(
+        database_url="postgresql://test:test@127.0.0.1:1/test",
+        otel_endpoint="",
+        flowable_process_api_url="",
+        flowable_external_api_url="",
+        unity_catalog_url="http://uc.test",
+        oidc_token_url="http://dex.test/token",
+        kafka_bootstrap_servers="kafka.test:9092",
+        apicurio_registry_url="http://registry.test",
+    )
+    engine, _workflow, _principal, _worker_id = build_worker_services(settings)
+    stream_adapter = engine.adapters.get("stream")
+    assert isinstance(stream_adapter, KafkaApicurioAdapter)

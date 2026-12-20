@@ -60,6 +60,10 @@
                 "FULL",
                 "NONE"
               ]
+            },
+            "schema": {
+              "type": "object",
+              "description": "Optional JSON Schema payload registered in Apicurio for the stream payload; defaults to a governed envelope schema derived from the asset contract."
             }
           }
         }

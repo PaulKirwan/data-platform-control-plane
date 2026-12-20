@@ -126,20 +126,46 @@ def test_planner_creates_update_noop_steps_with_deterministic_hash():
     assert changed_plan["planHash"] != plan_three["planHash"]
 
 
-def test_planner_rejects_non_database_asset_kind_for_first_adapter():
+def test_planner_rejects_unsupported_asset_kind_and_supports_mixed_stream_plan():
     planner = DeterministicPlanner()
+    pipeline = asset(
+        "orders-pipeline",
+        config={"orchestrator": "dagster", "job": "orders"},
+    )
+    pipeline["kind"] = "pipeline"
+    with pytest.raises(ValidationError):
+        planner.build_plan(
+            workspace_id="ws-prod",
+            assets=[pipeline],
+            observations={},
+            action="plan",
+        )
     stream = asset(
         "orders-stream",
         config={
             "topic": "orders-events",
             "retention": "7 days",
+            "partitions": 3,
         },
     )
     stream["kind"] = "stream"
-    with pytest.raises(ValidationError):
-        planner.build_plan(
-            workspace_id="ws-prod", assets=[stream], observations={}, action="plan"
-        )
+    stream["name"] = "Orders Stream"
+    stream["contract"] = "CONTRACT-ORDERS-STREAM"
+    mixed = planner.build_plan(
+        workspace_id="ws-prod",
+        assets=[stream, asset("orders-db")],
+        observations={},
+        action="plan",
+    )
+    assert {step["assetId"] for step in mixed["steps"]} == {
+        "orders-db",
+        "orders-stream",
+    }
+    stream_step = next(
+        step for step in mixed["steps"] if step["assetId"] == "orders-stream"
+    )
+    assert stream_step["afterState"]["topic"]["name"] == "orders-events"
+    assert stream_step["afterState"]["schema"]["subject"] == "orders-events-value"
 
 
 def test_rollback_steps_reverse_successful_actions():

@@ -98,3 +98,16 @@ def test_validate_manifest_profiles_rejects_unknown_profiles(validator):
     assert any(path.startswith("spec.projectProfile") for path in paths)
     assert any(path.startswith("spec.servicePrincipals") for path in paths)
     assert any(path.startswith("spec.workspaces") for path in paths)
+
+def test_stream_contract_accepts_optional_payload_schema_and_rejects_non_object(validator):
+    stream = json.loads((FIXTURES / "stream.valid.json").read_text())
+    stream["configuration"]["schema"] = {
+        "type": "object",
+        "required": ["order_id"],
+        "properties": {"order_id": {"type": "string"}},
+    }
+    validator.validate_asset(stream)
+    stream["configuration"]["schema"] = "not-an-object"
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(stream)
+    assert any(item["path"].startswith("configuration.schema") for item in exc.value.details)

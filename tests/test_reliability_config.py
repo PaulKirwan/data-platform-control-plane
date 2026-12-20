@@ -25,3 +25,9 @@ def test_ci_runs_ui_tests_build_and_compose_config():
     assert "npm test" in workflow
     assert "npm run build" in workflow
     assert "docker compose -f iac/compose.yaml config -q" in workflow
+
+def test_compose_wires_stream_adapter_endpoints_to_deployer():
+    compose = yaml.safe_load((ROOT / "iac/compose.yaml").read_text())
+    deployer_env = compose["services"]["deployer"]["environment"]
+    assert "KAFKA_BOOTSTRAP_SERVERS" in deployer_env
+    assert "APICURIO_REGISTRY_URL" in deployer_env

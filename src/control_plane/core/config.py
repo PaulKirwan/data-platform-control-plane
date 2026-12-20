@@ -57,6 +57,8 @@ class Settings:
     unity_catalog_url: str = "http://unitycatalog:8080/api/2.1/unity-catalog"
     unity_catalog_iceberg_url: str = ""
     unity_catalog_token_exchange_url: str = ""
+    kafka_bootstrap_servers: str = ""
+    apicurio_registry_url: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -177,6 +179,8 @@ class Settings:
             unity_catalog_token_exchange_url=env(
                 "UNITY_CATALOG_TOKEN_EXCHANGE_URL", ""
             ),
+            kafka_bootstrap_servers=env("KAFKA_BOOTSTRAP_SERVERS", ""),
+            apicurio_registry_url=env("APICURIO_REGISTRY_URL", ""),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(
                 "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"

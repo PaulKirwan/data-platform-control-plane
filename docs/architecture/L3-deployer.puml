@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=c2470c659c91e577456dc23b168b49659e00530aa08869451cd545d3c126d744 sidecar-sha256=edd94e7f5757888df25cbb8d9b08cdb92c5d11279bc4742f51b8b605358f3cbd theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=9530457331415489c42ecd00d365408f818e1623bc7fc0cf4e287a0edfece7dd sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -27,6 +27,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLO
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]\n**Durable Deployment Job Worker**\n//Component: job; Python 3.12, PostgreSQL//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]\n**Deterministic Plan Engine**\n//Component: module; Python 3.12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]\n**Product Service Principal Broker**\n//Component: module; Python 3.12, OAuth 2.0//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]\n**Stream Adapter (Kafka / Apicurio)**\n//Component: module; Python 3.12, Kafka Admin Protocol, Apicurio Registry REST//", "", $tags="d4_component")
 }
 System_Ext(EXT_DATA_PLATFORM, "[EXT-DATA-PLATFORM]\n**Alembic**\n//External System//\n🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka", "", $tags="d4_ext")
 System_Ext(EXT_IDP, "[EXT-IDP]\n**Platform OIDC Identity Provider**\n//External System//\n🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials", "", $tags="d4_ext")
@@ -35,9 +36,11 @@ Container(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB]\n**Control-Plane
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-02]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, "[REL-DEPLOYER-DEPLOYER-03]\nInvoke database adapter for approved\ndatabase asset operations (In-proc…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-02]\nConsume approved deterministic plan\nand record rollback checkpoint (In-…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[REL-DEPLOYER-DEPLOYER-04]\nInvoke stream adapter for approved\nstream asset operations (In-process)", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-01]\n🔒 Plan and apply database assets\nthrough Unity Catalog and Iceberg…", "HTTPS / JSON", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-01]\nClaim deployment jobs and persist\nprogress (PostgreSQL wire protocol…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-01]\nDispatch queued deployment job to\ndeterministic planner (In-process)", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-02]\nRead desired and observed state and\nwrite deterministic plans (PostgreS…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, EXT_IDP, "[REL-DEPLOYER-IDP-01]\n🔒 Obtain product service-principal\ntokens and validate scopes (OAuth…", "OAuth 2.0 client credentials / HTTPS", $tags="cross_boundary")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-03]\n🔒 Plan and apply stream assets\nthrough Kafka and Apicurio Registry…", "Kafka Admin Protocol / Apicurio Registry REST / HTTP", $tags="cross_boundary")
 @enduml

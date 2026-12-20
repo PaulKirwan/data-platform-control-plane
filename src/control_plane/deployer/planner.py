@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from typing import Any, Iterable, Mapping, Sequence
 
 from ..core.errors import ValidationError
@@ -80,6 +81,199 @@ def desired_database_state(asset: Mapping[str, Any]) -> dict[str, Any]:
         "location": config.get("location"),
         "properties": properties,
         "grants": {service_principal: ["SELECT"]},
+    }
+
+
+_RETENTION_RE = re.compile(
+    r"^\s*(\d+)\s*(ms|milliseconds?|s|seconds?|m|minutes?|h|hours?|d|days?)\s*$",
+    re.IGNORECASE,
+)
+_RETENTION_FACTORS_MS = {
+    "ms": 1,
+    "millisecond": 1,
+    "milliseconds": 1,
+    "s": 1000,
+    "second": 1000,
+    "seconds": 1000,
+    "m": 60_000,
+    "minute": 60_000,
+    "minutes": 60_000,
+    "h": 3_600_000,
+    "hour": 3_600_000,
+    "hours": 3_600_000,
+    "d": 86_400_000,
+    "day": 86_400_000,
+    "days": 86_400_000,
+}
+
+
+def parse_retention_ms(value: Any) -> int:
+    if not isinstance(value, str):
+        raise ValidationError("stream retention must be a duration string")
+    match = _RETENTION_RE.fullmatch(value)
+    if match is None:
+        raise ValidationError(
+            f"stream retention {value!r} must look like '7 days', '24 hours' or '15 minutes'"
+        )
+    amount = int(match.group(1))
+    unit = match.group(2).lower()
+    factor = _RETENTION_FACTORS_MS.get(unit)
+    if factor is None or amount <= 0:
+        raise ValidationError(f"stream retention {value!r} is invalid")
+    return amount * factor
+
+
+def stream_schema_subject(asset: Mapping[str, Any]) -> str:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} configuration must be an object"
+        )
+    subject = config.get("schemaSubject")
+    if isinstance(subject, str) and subject.strip():
+        return subject.strip()
+    topic = config.get("topic")
+    if not isinstance(topic, str) or not topic.strip():
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} is missing configuration.topic",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.topic",
+                    "message": "configuration.topic is required",
+                }
+            ],
+        )
+    return f"{topic.strip()}-value"
+
+
+def desired_stream_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} configuration must be an object"
+        )
+    topic = config.get("topic")
+    if not isinstance(topic, str) or not topic.strip():
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} is missing configuration.topic",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.topic",
+                    "message": "configuration.topic is required",
+                }
+            ],
+        )
+    topic = topic.strip()
+    retention_ms = parse_retention_ms(config.get("retention"))
+    partitions = config.get("partitions", 1)
+    if isinstance(partitions, bool) or not isinstance(partitions, int):
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} configuration.partitions must be an integer"
+        )
+    if partitions < 1 or partitions > 1000:
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} configuration.partitions must be between 1 and 1000"
+        )
+    cleanup_policy = str(config.get("cleanupPolicy", "delete"))
+    if cleanup_policy not in ("delete", "compact", "compact,delete"):
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} has unsupported cleanupPolicy {cleanup_policy!r}"
+        )
+    compatibility = str(config.get("schemaCompatibility", "BACKWARD"))
+    if compatibility not in ("BACKWARD", "FULL", "NONE"):
+        raise ValidationError(
+            f"stream asset {asset.get('id')!r} has unsupported schemaCompatibility {compatibility!r}"
+        )
+    subject = stream_schema_subject(asset)
+    schema_override = config.get("schema")
+    draft07 = "http://json-schema.org/draft-07/schema#"
+    if schema_override is not None:
+        if not isinstance(schema_override, Mapping):
+            raise ValidationError(
+                f"stream asset {asset.get('id')!r} configuration.schema must be an object"
+            )
+        schema_content = copy.deepcopy(dict(schema_override))
+        declared = schema_content.get("$schema")
+        if declared is None:
+            schema_content["$schema"] = draft07
+        elif declared not in (
+            "http://json-schema.org/draft-07/schema#",
+            "https://json-schema.org/draft-07/schema#",
+        ):
+            raise ValidationError(
+                f"stream asset {asset.get('id')!r} configuration.schema must "
+                "declare JSON Schema draft-07 for Apicurio compatibility checks",
+                details=[
+                    {
+                        "path": f"assets.{asset.get('id')}.configuration.schema.$schema",
+                        "message": (
+                            "Apicurio 2.6 compatibility checks require "
+                            "http://json-schema.org/draft-07/schema#"
+                        ),
+                    }
+                ],
+            )
+        schema_content["$schema"] = draft07
+        schema_content.setdefault(
+            "$id",
+            f"https://data-platform.local/schemas/{subject}.json",
+        )
+    else:
+        schema_content = {
+            "$schema": draft07,
+            "$id": f"https://data-platform.local/schemas/{subject}.json",
+            "title": asset.get("name") or subject,
+            "description": (
+                f"Governed event contract {asset.get('contract')} for "
+                f"{asset.get('id')}"
+            ),
+            "type": "object",
+            "additionalProperties": True,
+            "required": [
+                "eventId",
+                "assetId",
+                "schemaVersion",
+                "occurredAt",
+                "payload",
+            ],
+            "properties": {
+                "eventId": {"type": "string", "minLength": 1},
+                "assetId": {"const": asset.get("id")},
+                "schemaVersion": {"const": asset.get("schemaVersion")},
+                "occurredAt": {"type": "string", "format": "date-time"},
+                "payload": {"type": "object"},
+            },
+        }
+    labels = sorted(
+        [
+            "control-plane",
+            f"classification:{asset.get('classification')}",
+            f"contract:{asset.get('contract')}",
+            f"owner:{asset.get('owner')}",
+            f"project-profile:{asset.get('projectProfile')}",
+            f"service-principal:{asset.get('servicePrincipal')}",
+        ]
+    )
+    return {
+        "topic": {
+            "name": topic,
+            "partitions": partitions,
+            "retentionMs": retention_ms,
+            "cleanupPolicy": cleanup_policy,
+        },
+        "schema": {
+            "subject": subject,
+            "type": "JSON",
+            "compatibility": compatibility,
+            "content": schema_content,
+            "name": asset.get("name") or subject,
+            "description": (
+                f"Governed stream contract {asset.get('contract')} for "
+                f"{asset.get('id')} (owner {asset.get('owner')}, "
+                f"classification {asset.get('classification')})"
+            ),
+            "labels": labels,
+        },
     }
 
 
@@ -184,17 +378,22 @@ class DeterministicPlanner:
                 f"rollback plan for {workspace_id}: {len(steps)} step(s)"
             )
         else:
+            builders = {
+                "database": desired_database_state,
+                "stream": desired_stream_state,
+            }
             for asset in assets:
-                if asset.get("kind") != "database":
+                kind = str(asset.get("kind") or "")
+                if kind not in builders:
                     raise ValidationError(
                         f"deployment adapter does not support asset kind "
-                        f"{asset.get('kind')!r}",
+                        f"{kind!r}",
                         details=[
                             {
                                 "path": f"assets.{asset.get('id')}.kind",
                                 "message": (
-                                    "first deployment adapter only supports "
-                                    "database assets"
+                                    "supported asset kinds are database and "
+                                    "stream"
                                 ),
                             }
                         ],
@@ -203,7 +402,8 @@ class DeterministicPlanner:
             steps = []
             for index, asset in enumerate(ordered):
                 asset_id = str(asset.get("id"))
-                desired = canonical_state(desired_database_state(asset))
+                builder = builders[str(asset.get("kind"))]
+                desired = canonical_state(builder(asset))
                 observed = canonical_state(observations.get(asset_id))
                 if observed is None:
                     operation = "create"

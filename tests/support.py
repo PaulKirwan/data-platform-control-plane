@@ -144,3 +144,31 @@ def _merge(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
         else:
             result[key] = copy.deepcopy(value)
     return result
+
+def valid_stream_asset(
+    *,
+    asset_id: str = "orders-stream",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Stream",
+            "description": "Governed orders stream asset",
+            "kind": "stream",
+            "contract": "CONTRACT-ORDERS-STREAM",
+            "configuration": {
+                "topic": "orders-events",
+                "retention": "7 days",
+                "partitions": 6,
+                "cleanupPolicy": "delete",
+                "schemaSubject": "orders-events-value",
+                "schemaCompatibility": "BACKWARD",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset

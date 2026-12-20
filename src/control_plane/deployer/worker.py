@@ -30,6 +30,7 @@ from ..persistence.repository import PostgresRepository
 from ..workflow.flowable import FlowableClient
 from ..workflow.service import WorkflowService
 from .adapters.database import UnityCatalogAdapter
+from .adapters.stream import KafkaApicurioAdapter
 from .engine import DeploymentEngine
 from .planner import DeterministicPlanner
 from .policy import DeploymentPolicy
@@ -111,16 +112,25 @@ def build_worker_services(settings: Settings):
             base_url=settings.secret_broker_url,
             timeout=settings.deployment_adapter_timeout_seconds,
         )
+    database_adapter = UnityCatalogAdapter(
+        base_url=settings.unity_catalog_url,
+        iceberg_url=settings.unity_catalog_iceberg_url or None,
+        token_exchange_url=settings.unity_catalog_token_exchange_url,
+        timeout=settings.deployment_adapter_timeout_seconds,
+    )
+    adapters: dict[str, Any] = {"database": database_adapter}
+    if settings.kafka_bootstrap_servers and settings.apicurio_registry_url:
+        adapters["stream"] = KafkaApicurioAdapter(
+            kafka_bootstrap_servers=settings.kafka_bootstrap_servers,
+            registry_url=settings.apicurio_registry_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
     engine = DeploymentEngine(
         repository,
         planner=DeterministicPlanner(),
         policy=DeploymentPolicy(),
-        adapter=UnityCatalogAdapter(
-            base_url=settings.unity_catalog_url,
-            iceberg_url=settings.unity_catalog_iceberg_url or None,
-            token_exchange_url=settings.unity_catalog_token_exchange_url,
-            timeout=settings.deployment_adapter_timeout_seconds,
-        ),
+        adapter=database_adapter,
+        adapters=adapters,
         broker=HttpServicePrincipalBroker(
             token_url=settings.oidc_token_url,
             timeout=settings.deployment_adapter_timeout_seconds,

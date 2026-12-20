@@ -256,6 +256,18 @@
   - [x] Remove inherited API healthcheck from the shared image so the deployer worker is not unhealthy; CI runs UI tests/build and compose config validation alongside backend/D4 gates
   - [x] Tests red→green (backend plan binding, SoD, visibility, claim, history/RBAC, migration; UI task plan facts/approvals) and live Flowable/UI smoke evidence captured
 
+### [CP-T-121] Stream asset adapter (Kafka + Apicurio Registry)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER`, `REL-DEPLOYER-DATAPLATFORM-03`, `REL-DEPLOYER-DEPLOYER-04` / `EWP-CONTROL-PLANE-16` / `DEC-CP-020`
+- **Depends on:** CP-T-040, CP-T-120
+- **Acceptance:**
+  - [x] Planner produces deterministic stream desired state (topic, partitions, retention, cleanup policy, schema subject/compatibility/payload, governance metadata) and mixed database+stream dependency-ordered plans while unsupported kinds still fail closed
+  - [x] Kafka/Apicurio adapter observes and idempotently converges topics (create/update partitions and configs, delete; reject partition shrink) and JSON schemas (create/update content, compatibility rule, metadata labels, delete on rollback) as the product service principal with fail-closed redacted errors
+  - [x] Engine dispatches observation and convergence per asset kind, records adapter-specific metrics (`kafka_apicurio`) and audit metadata; worker wires stream adapter from `KAFKA_BOOTSTRAP_SERVERS`/`APICURIO_REGISTRY_URL`
+  - [x] Stream contract document-registered schema optional field and OpenAPI 0.6.0/d4.contracts updated; compose passes Kafka/Apicurio endpoints to the deployer
+  - [x] Tests red→green (planner stream state/retention parsing, adapter multi-adapter engine apply/rollback/failure, contract validation) and live Kafka/Apicurio drill evidence captured
+
 ### [CP-T-060] Remaining asset adapters
 
 - **Status:** todo

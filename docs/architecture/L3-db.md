@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=90448518ae259b83b42c0d289dd61b5c32fdedf8023bc01d0f1cbe8d00b4a414 sidecar-sha256=edd94e7f5757888df25cbb8d9b08cdb92c5d11279bc4742f51b8b605358f3cbd theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=3768905b7e494f81c9c9b04d06ceae8d984e128b7f0b1547a2352232ecd4c67b sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -34,7 +34,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
   end
   SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
-  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST"]:::container
+  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST"]:::container
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
@@ -83,8 +83,8 @@ flowchart TD
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></td>
       <td>Deployment Engine</td>
       <td>Container · service</td>
-      <td>Python 3.12, OIDC client, Unity Catalog REST client</td>
-      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST</td>
+      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client</td>
+      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code></td>
@@ -102,7 +102,7 @@ flowchart TD
 - **Control Plane API** `[SYS-CONTROL-PLANE.CNT-API]` · owner: data-platform-team — FastAPI service owning projects, workspaces, asset definitions, source/destination links, project profiles, approvals and deployment requests.
 - **Control-Plane Metadata Store** `[SYS-CONTROL-PLANE.CNT-DB]` · owner: data-platform-team — PostgreSQL system of record for projects, workspaces, assets, links, project profiles, security-group mappings, service-principal bindings, deployment plans, workflow definitions/runtime state and audit index.
 - **Versioned Control-Plane Schema** `[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]` · owner: data-platform-team — Versioned relational model with constraints, migrations, optimistic locking and immutable deployment/audit records.
-- **Deployment Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` · owner: data-platform-team — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments.
+- **Deployment Engine** `[SYS-CONTROL-PLANE.CNT-DEPLOYER]` · owner: data-platform-team — Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets.
 - **Workflow Engine** `[SYS-CONTROL-PLANE.CNT-WORKFLOW]` · owner: data-platform-team — Flowable Open Source BPMN 2.0 process engine for approval, asset lifecycle and policy workflows. Process definitions are versioned in Git; human tasks are exposed through the control-plane API/React inbox and external tasks are executed by the deployment engine. It is not a data pipeline scheduler—Dagster remains the data orchestrator.
 
 ## Relationships
