@@ -13,6 +13,7 @@ import type {
   ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
+  ReportValidation,
   ServicePrincipal,
   SourceConnection,
   TrustSnapshot,
@@ -345,6 +346,25 @@ export function createApiClient(config: ApiClientConfig = {}) {
       request<IngestionRun>(
         "POST",
         `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/assets/${encodeURIComponent(assetId)}/ingestion-runs`,
+        { body },
+      ),
+    validateReport: (
+      workspaceId: string,
+      body: {
+        id?: string;
+        name?: string;
+        configuration: Record<string, unknown>;
+        contract?: string;
+        owner?: string;
+        classification?: string;
+        schemaVersion?: string;
+        projectProfile?: string;
+        servicePrincipal?: string;
+      },
+    ) =>
+      request<ReportValidation>(
+        "POST",
+        `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/reports/validate`,
         { body },
       ),
     listTransformations: (workspaceId: string) =>

@@ -56,7 +56,7 @@ from ...core.errors import (
 from ...delivery.deployer.adapters.database import UnityCatalogAdapter
 from ...delivery.deployer.engine import DeploymentEngine
 from ...delivery.deployer.targets import TargetSmokeValidator
-from ...delivery.deployer.planner import DeterministicPlanner
+from ...delivery.deployer.planner import DeterministicPlanner, report_definition_preview
 from ...delivery.deployer.policy import DeploymentPolicy
 from ...delivery.deployer.spbroker import HttpServicePrincipalBroker
 from ...governance.trust import build_trust_card, filter_trust_cards, parse_timestamp
@@ -1101,6 +1101,35 @@ def _validate_transformation_payload(payload: Any) -> dict[str, Any]:
         )
     if errors:
         raise ValidationError("invalid transformation payload", details=errors)
+    return body
+
+
+def _validate_report_validation_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "id",
+            "name",
+            "configuration",
+            "contract",
+            "owner",
+            "classification",
+            "schemaVersion",
+            "projectProfile",
+            "servicePrincipal",
+        },
+        required={"configuration"},
+    )
+    if not isinstance(body.get("configuration"), Mapping):
+        raise ValidationError(
+            "invalid report validation payload",
+            details=[
+                {
+                    "path": "configuration",
+                    "message": "configuration must be an object",
+                }
+            ],
+        )
     return body
 
 
@@ -3363,6 +3392,76 @@ def create_app(
             },
         )
         return run
+
+    # ------------------------------------------------------------------
+    # Governed report definition validation and query preview
+    # ------------------------------------------------------------------
+    @app.post("/api/v1/workspaces/{workspaceId}/reports/validate")
+    def validate_report_definition(
+        workspaceId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        body = _validate_report_validation_payload(payload)
+        asset = {
+            "id": str(body.get("id") or "report-preview"),
+            "name": str(body.get("name") or "Report preview"),
+            "configuration": dict(body["configuration"]),
+            "contract": str(body.get("contract") or "CONTRACT-REPORT-PREVIEW"),
+            "owner": str(body.get("owner") or "preview"),
+            "classification": str(body.get("classification") or "internal"),
+            "schemaVersion": str(body.get("schemaVersion") or "1.0.0"),
+            "projectProfile": str(body.get("projectProfile") or "viewer"),
+            "servicePrincipal": str(
+                body.get("servicePrincipal") or "preview-runtime"
+            ),
+        }
+        correlation = _correlation_id(request)
+        try:
+            preview = report_definition_preview(asset)
+        except ValidationError as exc:
+            request.app.state.audit.record(
+                principal,
+                action="report.definition_invalid",
+                resource_type="report_definition",
+                resource_id=asset["id"],
+                outcome="failed",
+                profiles=decision.profiles,
+                rationale="report definition validation failed",
+                correlation_id=correlation,
+                metadata={
+                    "workspaceId": workspaceId,
+                    "details": exc.details,
+                },
+            )
+            raise
+        request.app.state.audit.record(
+            principal,
+            action="report.definition_validated",
+            resource_type="report_definition",
+            resource_id=asset["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale="report definition validated",
+            correlation_id=correlation,
+            metadata={
+                "workspaceId": workspaceId,
+                "format": preview["format"],
+                "dataset": preview["dataset"],
+                "panelCount": preview["panelCount"],
+            },
+        )
+        return preview
 
     # ------------------------------------------------------------------
     # Trust observations, catalog and trust cards

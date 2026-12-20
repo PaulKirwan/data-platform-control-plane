@@ -367,3 +367,19 @@ export interface TransformationRun {
   updatedAt?: string;
   version?: number;
 }
+
+export interface ReportValidation {
+  valid: boolean;
+  format: "dashboard" | "question" | "export";
+  resource: "grafana_dashboard" | "metabase_card";
+  semanticModel: string;
+  dataset: string;
+  refreshSchedule: string;
+  refreshInterval: string;
+  metrics: string[];
+  dimensions: string[];
+  filters: string[];
+  panelCount: number;
+  queryPreview: Array<{ title: string; query: string }>;
+  message: string;
+}

@@ -417,31 +417,206 @@ def desired_logging_state(asset: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
-    config = asset.get("configuration") or {}
-    if not isinstance(config, Mapping):
-        raise ValidationError(
-            f"report asset {asset.get('id')!r} configuration must be an object"
+_REPORT_VISUALS = {
+    "stat": "stat",
+    "table": "table",
+    "bar": "barchart",
+    "line": "timeseries",
+    "timeseries": "timeseries",
+    "pie": "piechart",
+    "gauge": "gauge",
+}
+_REPORT_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_REPORT_DATASET_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
+_REPORT_FILTER_VALUE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\s*=\s*[A-Za-z0-9 _./:-]+$")
+_REPORT_FILTER_LABEL_RE = re.compile(r"^[A-Za-z0-9 _.-]+$")
+_FORBIDDEN_LAYER_RE = re.compile(r"(^|[._-])(bronze|silver)([._-]|$)")
+_FORBIDDEN_SQL_RE = re.compile(r"(;|--|/\*|\*/|\r|\n)")
+
+
+def _report_error(asset_id: Any, field: str, message: str) -> ValidationError:
+    return ValidationError(
+        f"report asset {asset_id!r} {message}",
+        details=[
+            {
+                "path": f"assets.{asset_id}.configuration.{field}",
+                "message": message,
+            }
+        ],
+    )
+
+
+def _report_string_list(
+    config: Mapping[str, Any],
+    field: str,
+    asset_id: Any,
+    *,
+    identifier: bool = False,
+    max_items: int = 50,
+    max_length: int = 120,
+) -> list[str]:
+    raw = config.get(field)
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or any(not isinstance(item, str) for item in raw):
+        raise _report_error(
+            asset_id, field, f"configuration.{field} must be an array of strings"
         )
+    if len(raw) > max_items:
+        raise _report_error(
+            asset_id, field, f"configuration.{field} allows at most {max_items} entries"
+        )
+    values: list[str] = []
+    for item in raw:
+        value = item.strip()
+        if not value:
+            raise _report_error(
+                asset_id, field, f"configuration.{field} entries must be non-empty"
+            )
+        if len(value) > max_length:
+            raise _report_error(
+                asset_id, field, f"configuration.{field} entry is too long"
+            )
+        if identifier and _REPORT_IDENTIFIER_RE.fullmatch(value) is None:
+            raise _report_error(
+                asset_id,
+                field,
+                f"configuration.{field} entry {value!r} is not a safe identifier",
+            )
+        values.append(value)
+    return values
+
+
+def _report_filters(config: Mapping[str, Any], asset_id: Any) -> list[str]:
+    values = _report_string_list(
+        config, "filters", asset_id, max_items=50, max_length=120
+    )
+    for value in values:
+        if (
+            _FORBIDDEN_SQL_RE.search(value)
+            or (
+                _REPORT_FILTER_VALUE_RE.fullmatch(value) is None
+                and _REPORT_FILTER_LABEL_RE.fullmatch(value) is None
+            )
+        ):
+            raise _report_error(
+                asset_id,
+                "filters",
+                f"configuration.filters entry {value!r} is not a safe filter",
+            )
+    return values
+
+
+def _report_panels(config: Mapping[str, Any], asset_id: Any) -> list[dict[str, Any]]:
+    raw = config.get("panels")
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise _report_error(
+            asset_id, "panels", "configuration.panels must be an array of objects"
+        )
+    if len(raw) > 30:
+        raise _report_error(
+            asset_id, "panels", "configuration.panels allows at most 30 entries"
+        )
+    panels: list[dict[str, Any]] = []
+    for item in raw:
+        if not isinstance(item, Mapping):
+            raise _report_error(
+                asset_id, "panels", "configuration.panels entries must be objects"
+            )
+        title = item.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title) > 120:
+            raise _report_error(
+                asset_id, "panels", "configuration.panels entries require a title"
+            )
+        visual = str(item.get("visual", "table"))
+        if visual not in _REPORT_VISUALS:
+            raise _report_error(
+                asset_id,
+                "panels",
+                f"configuration.panels visual {visual!r} is not supported",
+            )
+        panel: dict[str, Any] = {"title": title.strip(), "visual": visual}
+        for field in ("metric", "dimension"):
+            value = item.get(field)
+            if value is not None:
+                if not isinstance(value, str) or _REPORT_IDENTIFIER_RE.fullmatch(value) is None:
+                    raise _report_error(
+                        asset_id,
+                        "panels",
+                        f"configuration.panels {field} {value!r} is not a safe identifier",
+                    )
+                panel[field] = value
+        panel_filters_raw = item.get("filters")
+        if panel_filters_raw is not None:
+            panel["filters"] = _report_filters(
+                {"filters": panel_filters_raw}, asset_id
+            )
+        query = item.get("query")
+        if query is not None:
+            if (
+                not isinstance(query, str)
+                or not query.strip()
+                or len(query) > 4000
+                or _FORBIDDEN_SQL_RE.search(query)
+            ):
+                raise _report_error(
+                    asset_id, "panels", "configuration.panels query is invalid"
+                )
+            panel["query"] = query.strip()
+        panels.append(panel)
+    return panels
+
+
+def _report_definition(
+    asset: Mapping[str, Any], config: Mapping[str, Any]
+) -> dict[str, Any]:
+    asset_id = asset.get("id")
     semantic_model = config.get("semanticModel")
     if not isinstance(semantic_model, str) or not semantic_model.strip():
         raise ValidationError(
-            f"report asset {asset.get('id')!r} is missing configuration.semanticModel",
+            f"report asset {asset_id!r} is missing configuration.semanticModel",
             details=[
                 {
-                    "path": f"assets.{asset.get('id')}.configuration.semanticModel",
+                    "path": f"assets.{asset_id}.configuration.semanticModel",
                     "message": "configuration.semanticModel is required",
                 }
             ],
         )
     semantic_model = semantic_model.strip()
+    if _REPORT_IDENTIFIER_RE.fullmatch(semantic_model) is None:
+        raise _report_error(
+            asset_id,
+            "semanticModel",
+            "configuration.semanticModel is not a safe identifier",
+        )
+    dataset_raw = config.get("dataset")
+    dataset: str | None = None
+    if dataset_raw is not None:
+        if (
+            not isinstance(dataset_raw, str)
+            or not dataset_raw.strip()
+            or len(dataset_raw) > 200
+            or _REPORT_DATASET_RE.fullmatch(dataset_raw.strip()) is None
+        ):
+            raise _report_error(
+                asset_id, "dataset", "configuration.dataset is invalid"
+            )
+        dataset = dataset_raw.strip()
+        if _FORBIDDEN_LAYER_RE.search(dataset.lower()):
+            raise _report_error(
+                asset_id,
+                "dataset",
+                "report dataset must consume Gold data; Bronze and Silver datasets are not allowed",
+            )
     refresh_schedule = config.get("refreshSchedule")
     if not isinstance(refresh_schedule, str) or not refresh_schedule.strip():
         raise ValidationError(
-            f"report asset {asset.get('id')!r} is missing configuration.refreshSchedule",
+            f"report asset {asset_id!r} is missing configuration.refreshSchedule",
             details=[
                 {
-                    "path": f"assets.{asset.get('id')}.configuration.refreshSchedule",
+                    "path": f"assets.{asset_id}.configuration.refreshSchedule",
                     "message": "configuration.refreshSchedule is required",
                 }
             ],
@@ -450,21 +625,147 @@ def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
     report_format = str(config.get("format", "dashboard"))
     if report_format not in ("dashboard", "question", "export"):
         raise ValidationError(
-            f"report asset {asset.get('id')!r} has unsupported format {report_format!r}"
+            f"report asset {asset_id!r} has unsupported format {report_format!r}"
         )
     raw_audience = config.get("audience", "platform")
     if not isinstance(raw_audience, str) or not raw_audience.strip():
         raise ValidationError(
-            f"report asset {asset.get('id')!r} configuration.audience must be a non-empty string"
+            f"report asset {asset_id!r} configuration.audience must be a non-empty string"
         )
     audience = raw_audience.strip()
     if len(audience) > 200:
         raise ValidationError(
-            f"report asset {asset.get('id')!r} configuration.audience is too long"
+            f"report asset {asset_id!r} configuration.audience is too long"
         )
+    metrics = _report_string_list(config, "metrics", asset_id, identifier=True)
+    dimensions = _report_string_list(config, "dimensions", asset_id, identifier=True)
+    filters = _report_filters(config, asset_id)
+    panels = _report_panels(config, asset_id)
+    query = config.get("query")
+    if query is not None:
+        if not isinstance(query, str):
+            raise _report_error(asset_id, "query", "configuration.query must be a string")
+        query = query.strip()
+        if len(query) > 4000 or _FORBIDDEN_SQL_RE.search(query):
+            raise _report_error(asset_id, "query", "configuration.query is invalid")
+    return {
+        "semantic_model": semantic_model,
+        "dataset": dataset,
+        "refresh_schedule": refresh_schedule,
+        "report_format": report_format,
+        "audience": audience,
+        "metrics": metrics,
+        "dimensions": dimensions,
+        "filters": filters,
+        "panels": panels,
+        "query": query,
+    }
+
+
+def _report_refresh_interval(schedule: str) -> str:
+    parts = schedule.split()
+    if len(parts) != 5:
+        return "1h"
+    minute, hour = parts[0], parts[1]
+    minute_match = re.fullmatch(r"\*/(\d+)", minute)
+    if minute_match and 1 <= int(minute_match.group(1)) <= 30:
+        return f"{minute_match.group(1)}m"
+    if minute in ("*", "0") and hour == "*":
+        return "1h"
+    hour_match = re.fullmatch(r"\*/(\d+)", hour)
+    if hour_match and 1 <= int(hour_match.group(1)) <= 12:
+        return f"{hour_match.group(1)}h"
+    if hour.isdigit() or hour == "*":
+        return "1d"
+    return "1h"
+
+
+def _report_filter_parts(filter_value: str) -> tuple[str, str, str]:
+    if "=" in filter_value:
+        key, value = (part.strip() for part in filter_value.split("=", 1))
+        if _REPORT_IDENTIFIER_RE.fullmatch(key) is None:
+            raise ValidationError(f"filter {filter_value!r} has an unsafe key")
+        return key, key, value
+    slug = re.sub(r"[^a-z0-9]+", "_", filter_value.lower()).strip("_")
+    if not slug or _REPORT_IDENTIFIER_RE.fullmatch(slug) is None:
+        raise ValidationError(f"filter {filter_value!r} is invalid")
+    return slug, filter_value, ""
+
+
+def _report_sql_filters(filters: Sequence[str]) -> str:
+    clauses: list[str] = []
+    for item in filters:
+        if "=" not in item:
+            continue
+        key, value = (part.strip() for part in item.split("=", 1))
+        escaped = value.replace("'", "''")
+        clauses.append(f"{key} = '{escaped}'")
+    if not clauses:
+        return ""
+    return " WHERE " + " AND ".join(clauses)
+
+
+def _report_cube_sql(
+    semantic_model: str,
+    metrics: Sequence[str],
+    dimensions: Sequence[str],
+    filters: Sequence[str],
+) -> str:
+    selects: list[str] = list(dimensions)
+    selects.extend(
+        f"MEASURE({semantic_model}.{metric}) AS {metric}" for metric in metrics
+    )
+    if not selects:
+        selects = ["1"]
+    sql = f"SELECT {', '.join(selects)} FROM {semantic_model}"
+    sql += _report_sql_filters(filters)
+    if dimensions:
+        sql += " GROUP BY " + ", ".join(str(index) for index in range(1, len(dimensions) + 1))
+    return sql
+
+
+def _report_panel_sql(
+    panel: Mapping[str, Any],
+    semantic_model: str,
+    metrics: Sequence[str],
+    filters: Sequence[str],
+) -> str:
+    if isinstance(panel.get("query"), str):
+        return str(panel["query"])
+    metric = panel.get("metric")
+    panel_metrics = [str(metric)] if metric else list(metrics[:1])
+    dimension = panel.get("dimension")
+    panel_dimensions = [str(dimension)] if dimension else []
+    panel_filters = panel.get("filters")
+    effective_filters = (
+        list(panel_filters) if isinstance(panel_filters, list) else list(filters)
+    )
+    return _report_cube_sql(
+        semantic_model, panel_metrics, panel_dimensions, effective_filters
+    )
+
+
+def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} configuration must be an object"
+        )
+    definition = _report_definition(asset, config)
+    semantic_model = definition["semantic_model"]
+    dataset = definition["dataset"]
+    refresh_schedule = definition["refresh_schedule"]
+    report_format = definition["report_format"]
+    audience = definition["audience"]
+    metrics = definition["metrics"]
+    dimensions = definition["dimensions"]
+    filters = definition["filters"]
+    panels = definition["panels"]
+    query = definition["query"]
     if report_format == "question":
-        query = config.get("query")
-        if not isinstance(query, str) or not query.strip():
+        if not query and (metrics or dimensions):
+            query = _report_cube_sql(semantic_model, metrics, dimensions, filters)
+        if not query:
             raise ValidationError(
                 f"report asset {asset.get('id')!r} format=question requires "
                 "configuration.query",
@@ -475,19 +776,23 @@ def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
                     }
                 ],
             )
-        query = query.strip()
-        if len(query) > 4000:
-            raise ValidationError(
-                f"report asset {asset.get('id')!r} configuration.query is too long"
-            )
         name = f"{asset.get('name')} - {semantic_model}"
+        extra = ""
+        if metrics:
+            extra += f"; metrics {', '.join(metrics)}"
+        if dimensions:
+            extra += f"; dimensions {', '.join(dimensions)}"
+        if filters:
+            extra += f"; filters {', '.join(filters)}"
+        if dataset:
+            extra += f"; dataset {dataset}"
         description = (
             f"Governed report question for {semantic_model} "
             f"({asset.get('contract')}); refresh {refresh_schedule}; "
             f"audience {audience}; owner {asset.get('owner')}; "
             f"classification {asset.get('classification')}; "
             f"service principal {asset.get('servicePrincipal')}; "
-            f"schema version {asset.get('schemaVersion')}"
+            f"schema version {asset.get('schemaVersion')}{extra}"
         )
         return {
             "format": "question",
@@ -508,36 +813,112 @@ def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
         f"Governed report for {semantic_model} ({asset.get('contract')}); "
         f"refresh {refresh_schedule}, format {report_format}, audience {audience}"
     )
-    tags = sorted(
-        [
-            "control-plane",
-            "report",
-            f"semantic-model:{semantic_model}",
-            f"format:{report_format}",
-            f"audience:{audience}",
-            f"owner:{asset.get('owner')}",
-            f"classification:{asset.get('classification')}",
-            f"contract:{asset.get('contract')}",
-            f"project-profile:{asset.get('projectProfile')}",
-            f"service-principal:{asset.get('servicePrincipal')}",
+    if dataset:
+        description += f", dataset {dataset}"
+    tag_values = [
+        "control-plane",
+        "report",
+        f"semantic-model:{semantic_model}",
+        f"format:{report_format}",
+        f"audience:{audience}",
+        f"owner:{asset.get('owner')}",
+        f"classification:{asset.get('classification')}",
+        f"contract:{asset.get('contract')}",
+        f"project-profile:{asset.get('projectProfile')}",
+        f"service-principal:{asset.get('servicePrincipal')}",
+    ]
+    if dataset:
+        tag_values.append(f"dataset:{dataset}")
+    tag_values.extend(f"metric:{metric}" for metric in metrics)
+    tag_values.extend(f"dimension:{dimension}" for dimension in dimensions)
+    for item in filters:
+        slug, _label, _value = _report_filter_parts(item)
+        tag_values.append(f"filter:{slug}")
+    tags = sorted(set(tag_values))
+    content_lines = [
+        "## Governed report",
+        "",
+        f"- Semantic model: `{semantic_model}`",
+        f"- Refresh schedule: `{refresh_schedule}`",
+        f"- Format: `{report_format}`",
+        f"- Audience: `{audience}`",
+        f"- Owner: `{asset.get('owner')}`",
+        f"- Classification: `{asset.get('classification')}`",
+        f"- Contract: `{asset.get('contract')}`",
+        f"- Schema version: `{asset.get('schemaVersion')}`",
+        f"- Project profile: `{asset.get('projectProfile')}`",
+        f"- Service principal: `{asset.get('servicePrincipal')}`",
+    ]
+    if dataset:
+        content_lines.append(f"- Dataset: `{dataset}`")
+    if metrics:
+        content_lines.append(f"- Metrics: `{', '.join(metrics)}`")
+    if dimensions:
+        content_lines.append(f"- Dimensions: `{', '.join(dimensions)}`")
+    if filters:
+        content_lines.append(f"- Filters: `{', '.join(filters)}`")
+    content = "\n".join(content_lines)
+    grafana_panels: list[dict[str, Any]] = [
+        {
+            "id": 1,
+            "type": "text",
+            "title": "Governed report",
+            "gridPos": {"h": 6, "w": 24, "x": 0, "y": 0},
+            "options": {"mode": "markdown", "content": content},
+        }
+    ]
+    effective_panels = panels
+    if not effective_panels:
+        effective_panels = [
+            {"title": metric, "visual": "stat", "metric": metric}
+            for metric in metrics
         ]
-    )
-    content = "\n".join(
-        [
-            "## Governed report",
-            "",
-            f"- Semantic model: `{semantic_model}`",
-            f"- Refresh schedule: `{refresh_schedule}`",
-            f"- Format: `{report_format}`",
-            f"- Audience: `{audience}`",
-            f"- Owner: `{asset.get('owner')}`",
-            f"- Classification: `{asset.get('classification')}`",
-            f"- Contract: `{asset.get('contract')}`",
-            f"- Schema version: `{asset.get('schemaVersion')}`",
-            f"- Project profile: `{asset.get('projectProfile')}`",
-            f"- Service principal: `{asset.get('servicePrincipal')}`",
-        ]
-    )
+        if not effective_panels and dimensions:
+            effective_panels = [
+                {"title": dimension, "visual": "table", "dimension": dimension}
+                for dimension in dimensions[:1]
+            ]
+    for index, panel in enumerate(effective_panels):
+        panel_sql = _report_panel_sql(panel, semantic_model, metrics, filters)
+        grafana_panels.append(
+            {
+                "id": index + 2,
+                "type": _REPORT_VISUALS[panel["visual"]],
+                "title": panel["title"],
+                "datasource": {"type": "postgres", "uid": "cube-sql"},
+                "targets": [
+                    {
+                        "refId": "A",
+                        "rawSql": panel_sql,
+                        "format": "table",
+                        "rawQuery": True,
+                    }
+                ],
+                "gridPos": {
+                    "h": 7,
+                    "w": 12,
+                    "x": (index % 2) * 12,
+                    "y": 6 + (index // 2) * 7,
+                },
+            }
+        )
+    templating: list[dict[str, Any]] = []
+    seen_variables: set[str] = set()
+    for item in filters:
+        slug, label, value = _report_filter_parts(item)
+        if slug in seen_variables:
+            continue
+        seen_variables.add(slug)
+        templating.append(
+            {
+                "name": slug,
+                "label": label,
+                "type": "textbox",
+                "query": value,
+                "options": [],
+                "current": {"selected": False, "text": value, "value": value},
+            }
+        )
     return {
         "format": report_format,
         "resource": "grafana_dashboard",
@@ -548,16 +929,47 @@ def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
             "tags": tags,
             "folderTitle": "Platform",
             "schemaVersion": 39,
-            "panels": [
-                {
-                    "id": 1,
-                    "type": "text",
-                    "title": "Governed report",
-                    "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
-                    "options": {"mode": "markdown", "content": content},
-                }
-            ],
+            "refresh": _report_refresh_interval(refresh_schedule),
+            "templating": {"list": templating},
+            "panels": grafana_panels,
         },
+    }
+
+
+def report_definition_preview(asset: Mapping[str, Any]) -> dict[str, Any]:
+    state = desired_report_state(asset)
+    config = asset.get("configuration") or {}
+    assert isinstance(config, Mapping)
+    definition = _report_definition(asset, config)
+    semantic_model = definition["semantic_model"]
+    report_format = definition["report_format"]
+    if state["resource"] == "metabase_card":
+        card = state["card"]
+        query_preview = [{"title": str(card["name"]), "query": str(card["query"])}]
+    else:
+        query_preview = [
+            {
+                "title": str(panel["title"]),
+                "query": str(panel["targets"][0]["rawSql"]),
+            }
+            for panel in state["dashboard"]["panels"]
+            if panel.get("targets")
+        ]
+    panel_count = len(definition["panels"]) or len(query_preview)
+    return {
+        "valid": True,
+        "format": report_format,
+        "resource": state["resource"],
+        "semanticModel": semantic_model,
+        "dataset": definition["dataset"] or semantic_model,
+        "refreshSchedule": definition["refresh_schedule"],
+        "refreshInterval": _report_refresh_interval(definition["refresh_schedule"]),
+        "metrics": definition["metrics"],
+        "dimensions": definition["dimensions"],
+        "filters": definition["filters"],
+        "panelCount": panel_count,
+        "queryPreview": query_preview,
+        "message": "Report definition is valid and ready for deployment.",
     }
 
 

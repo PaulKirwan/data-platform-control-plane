@@ -121,3 +121,39 @@ def test_report_contract_accepts_optional_query_string(validator):
     with pytest.raises(ContractValidationError) as exc:
         validator.validate_asset(report)
     assert any(item["path"].startswith("configuration.query") for item in exc.value.details)
+
+
+def test_report_contract_accepts_structured_dashboard_definition(validator):
+    report = json.loads((FIXTURES / "report.valid.json").read_text())
+    report["configuration"].update(
+        {
+            "dataset": "platform.zava_gold.fact_sales",
+            "audience": "executives",
+            "metrics": ["net_sales", "gross_profit"],
+            "dimensions": ["store_name"],
+            "filters": ["store=West", "category"],
+            "panels": [
+                {"title": "Net sales", "visual": "stat", "metric": "net_sales"},
+                {
+                    "title": "Sales by store",
+                    "visual": "bar",
+                    "metric": "net_sales",
+                    "dimension": "store_name",
+                    "filters": ["store=West"],
+                },
+            ],
+        }
+    )
+    validator.validate_asset(report)
+    report["configuration"]["panels"] = [{"visual": "stat", "metric": "net_sales"}]
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(report)
+    assert any(item["path"].startswith("configuration.panels") for item in exc.value.details)
+    report["configuration"]["panels"] = [{"title": "Bad", "visual": "unknown"}]
+    with pytest.raises(ContractValidationError):
+        validator.validate_asset(report)
+    report["configuration"]["panels"] = []
+    report["configuration"]["metrics"] = ["net_sales; DROP"]
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(report)
+    assert any(item["path"].startswith("configuration.metrics") for item in exc.value.details)

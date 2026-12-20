@@ -7,7 +7,7 @@ import pytest
 
 from control_plane.core.errors import DomainError, ValidationError
 from control_plane.delivery.deployer.adapters.report import ReportBiAdapter
-from control_plane.delivery.deployer.planner import desired_report_state
+from control_plane.delivery.deployer.planner import desired_report_state, report_definition_preview
 from tests.logging_fake import FakeGrafana
 from tests.report_fake import FakeMetabase
 from tests.support import valid_report_asset
@@ -321,3 +321,112 @@ def test_report_adapter_format_switch_and_fail_closed_without_leaking_credential
         adapter2.observe(question_asset, token="sp-token")
     assert metabase_down.value.status_code == 503
     assert metabase_down.value.code == "adapter_unavailable"
+
+
+def test_report_structured_dashboard_sql_panels_filters_preview_and_guards():
+    structured = valid_report_asset(
+        configuration={
+            "semanticModel": "zava_sales",
+            "dataset": "platform.zava_gold.fact_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "audience": "executives",
+            "metrics": ["net_sales", "gross_profit"],
+            "dimensions": ["store_name", "month"],
+            "filters": ["store=West", "category"],
+            "panels": [
+                {"title": "Net sales", "visual": "stat", "metric": "net_sales"},
+                {
+                    "title": "Sales trend",
+                    "visual": "line",
+                    "metric": "net_sales",
+                    "dimension": "month",
+                },
+            ],
+        }
+    )
+    state = desired_report_state(structured)
+    dashboard = state["dashboard"]
+    assert "dataset:platform.zava_gold.fact_sales" in dashboard["tags"]
+    assert "metric:net_sales" in dashboard["tags"]
+    assert "dimension:store_name" in dashboard["tags"]
+    assert "filter:store" in dashboard["tags"]
+    assert dashboard["refresh"] == "1d"
+    variables = {item["name"]: item for item in dashboard["templating"]["list"]}
+    assert variables["store"]["query"] == "West"
+    assert "category" in variables
+    data_panels = dashboard["panels"][1:]
+    assert [panel["title"] for panel in data_panels] == ["Net sales", "Sales trend"]
+    assert all(panel["datasource"]["uid"] == "cube-sql" for panel in data_panels)
+    assert data_panels[0]["targets"][0]["rawSql"] == (
+        "SELECT MEASURE(zava_sales.net_sales) AS net_sales FROM zava_sales "
+        "WHERE store = 'West'"
+    )
+    assert data_panels[1]["targets"][0]["rawSql"] == (
+        "SELECT month, MEASURE(zava_sales.net_sales) AS net_sales FROM zava_sales "
+        "WHERE store = 'West' GROUP BY 1"
+    )
+    preview = report_definition_preview(structured)
+    assert preview["valid"] is True
+    assert preview["dataset"] == "platform.zava_gold.fact_sales"
+    assert preview["panelCount"] == 2
+    assert preview["queryPreview"][0]["title"] == "Net sales"
+    assert "MEASURE(zava_sales.net_sales)" in preview["queryPreview"][0]["query"]
+
+    generated = valid_report_asset(
+        configuration={
+            "semanticModel": "zava_sales",
+            "dataset": "platform.zava_gold.fact_sales",
+            "refreshSchedule": "0 * * * *",
+            "format": "question",
+            "metrics": ["net_sales"],
+            "dimensions": ["store_name"],
+        }
+    )
+    q_state = desired_report_state(generated)
+    assert q_state["card"]["query"] == (
+        "SELECT store_name, MEASURE(zava_sales.net_sales) AS net_sales "
+        "FROM zava_sales GROUP BY 1"
+    )
+    assert report_definition_preview(generated)["queryPreview"][0]["query"] == q_state["card"]["query"]
+
+    for bad_config in (
+        {
+            "semanticModel": "zava_sales",
+            "dataset": "platform.zava_silver.orders",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+        },
+        {
+            "semanticModel": "zava_sales",
+            "dataset": "platform.zava_bronze.orders",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+        },
+        {
+            "semanticModel": "zava_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "metrics": ["net_sales; DROP TABLE x"],
+        },
+        {
+            "semanticModel": "zava_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "dimensions": ["store-name"],
+        },
+        {
+            "semanticModel": "zava_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "filters": ["store=West; DROP TABLE x"],
+        },
+        {
+            "semanticModel": "zava_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "panels": [{"visual": "stat", "metric": "net_sales"}],
+        },
+    ):
+        with pytest.raises(ValidationError):
+            desired_report_state(valid_report_asset(configuration=bad_config))

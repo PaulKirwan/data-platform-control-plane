@@ -212,6 +212,23 @@ const api = {
     return run;
   }),
   listTransformations: vi.fn(async () => currentTransformations),
+  validateReport: vi.fn(async (_workspaceId: string, payload: { configuration: Record<string, unknown> }) => ({
+    valid: true,
+    format: String(payload.configuration.format ?? "dashboard"),
+    resource: "grafana_dashboard",
+    semanticModel: String(payload.configuration.semanticModel ?? ""),
+    dataset: String(payload.configuration.dataset ?? ""),
+    refreshSchedule: String(payload.configuration.refreshSchedule ?? ""),
+    refreshInterval: "1d",
+    metrics: (payload.configuration.metrics as string[]) ?? [],
+    dimensions: (payload.configuration.dimensions as string[]) ?? [],
+    filters: (payload.configuration.filters as string[]) ?? [],
+    panelCount: ((payload.configuration.panels as unknown[]) ?? []).length,
+    queryPreview: [
+      { title: "Net sales", query: "SELECT MEASURE(zava_sales.net_sales) AS net_sales FROM zava_sales" },
+    ],
+    message: "Report definition valid.",
+  })),
   triggerTransformation: vi.fn(
     async (workspaceId: string, body: { target: "silver" | "gold"; rationale?: string }) => {
       const run: TransformationRun = {
@@ -821,5 +838,55 @@ describe("App shell", () => {
       }),
     );
     expect(await within(dialog).findByText("zava_gold_transformation")).toBeInTheDocument();
+  });
+
+  it("exposes report dataset, metrics, dimensions, panels, filters and query preview validation", async () => {
+    await renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /add asset/i }));
+    const dialog = await screen.findByRole("dialog", { name: /New database asset/i });
+    fireEvent.change(within(dialog).getByLabelText("Kind"), { target: { value: "report" } });
+    for (const label of [
+      "Report semantic model",
+      "Report refresh schedule",
+      "Report format",
+      "Report audience",
+      "Report dataset",
+      "Report dimensions",
+      "Report metrics or measures",
+      "Report panels or visuals",
+      "Report filters",
+      "Report query preview",
+    ]) {
+      expect(within(dialog).getByLabelText(label)).toBeInTheDocument();
+    }
+    fireEvent.change(within(dialog).getByLabelText("Report dataset"), {
+      target: { value: "platform.zava_gold.fact_sales" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Report metrics or measures"), {
+      target: { value: "net_sales, gross_profit" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Report dimensions"), {
+      target: { value: "store_name, month" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Report filters"), {
+      target: { value: "store=West, category" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Report panels or visuals"), {
+      target: { value: "Net sales | stat | net_sales\nSales by store | bar | net_sales | store_name" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: /validate.*preview/i }));
+    await waitFor(() => expect(api.validateReport).toHaveBeenCalledWith("w1", expect.objectContaining({
+      configuration: expect.objectContaining({
+        dataset: "platform.zava_gold.fact_sales",
+        metrics: ["net_sales", "gross_profit"],
+        dimensions: ["store_name", "month"],
+        filters: ["store=West", "category"],
+      }),
+    })));
+    await waitFor(() =>
+      expect(
+        (within(dialog).getByLabelText("Report query preview") as HTMLTextAreaElement).value,
+      ).toContain("MEASURE(zava_sales.net_sales)"),
+    );
   });
 });

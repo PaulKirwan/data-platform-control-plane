@@ -35,6 +35,10 @@ shared deployment engine and executes Deployment API requests.
 - **Silver/Gold transformations:** the Workspace Transformations dialog and
   `POST /api/v1/workspaces/{workspaceId}/transformations` trigger platform-owned
   Silver/Gold Dagster jobs with rationale, audit and durable history.
+- **Report definitions:** report assets bind Gold datasets and declare
+  metrics/measures, dimensions, panels/visuals and filters; the dialog previews
+  and validates the generated Cube SQL query before deployment to Grafana
+  dashboards/Metabase questions.
 - **Task inbox:** auto-refreshes on interval/focus while open; deployment reads
   are permission-gated so builder sessions do not request forbidden endpoints.
 

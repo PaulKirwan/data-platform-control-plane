@@ -629,3 +629,84 @@ def test_transformation_runs_trigger_rbac_failure_and_history(
     assert listed[0]["status"] == "failed"
     assert "topsecret" not in str(listed)
     assert all("topsecret" not in str(event) for event in store.list_recent())
+
+
+def test_report_definition_validation_endpoint_rbac_gold_guard_and_preview(
+    jwks, repo, token_factory
+):
+    tokens = _tokens(token_factory)
+    client, store = make_client(jwks, repo)
+    project = client.post(
+        "/api/v1/projects",
+        headers=auth(tokens["builder"]),
+        json={"name": "zava-reports", "owner": "zava", "projectProfile": "viewer"},
+    ).json()
+    workspace = client.post(
+        f"/api/v1/projects/{project['id']}/workspaces",
+        headers=auth(tokens["builder"]),
+        json={"name": "dev", "environment": "development", "logicalIsolation": True},
+    ).json()
+    url = f"/api/v1/workspaces/{workspace['id']}/reports/validate"
+    assert client.post(url, json={"configuration": {}}).status_code == 401
+    assert (
+        client.post(
+            url,
+            headers=auth(tokens["viewer"]),
+            json={"configuration": {}},
+        ).status_code
+        == 403
+    )
+    payload = {
+        "name": "Zava Executive Sales",
+        "configuration": {
+            "semanticModel": "zava_sales",
+            "dataset": "platform.zava_gold.fact_sales",
+            "refreshSchedule": "0 6 * * *",
+            "format": "dashboard",
+            "audience": "executives",
+            "metrics": ["net_sales", "gross_profit"],
+            "dimensions": ["store_name"],
+            "filters": ["store=West", "category"],
+            "panels": [
+                {"title": "Net sales", "visual": "stat", "metric": "net_sales"},
+                {
+                    "title": "Sales by store",
+                    "visual": "bar",
+                    "metric": "net_sales",
+                    "dimension": "store_name",
+                },
+            ],
+        },
+    }
+    validated = client.post(url, headers=auth(tokens["builder"]), json=payload)
+    assert validated.status_code == 200, validated.text
+    body = validated.json()
+    assert body["valid"] is True
+    assert body["format"] == "dashboard"
+    assert body["dataset"] == "platform.zava_gold.fact_sales"
+    assert body["panelCount"] == 2
+    assert len(body["queryPreview"]) == 2
+    assert "MEASURE(zava_sales.net_sales)" in body["queryPreview"][0]["query"]
+    assert "transformation" not in validated.text.lower()
+    actions = [event["action"] for event in store.list_recent()]
+    assert "report.definition_validated" in actions
+
+    bronze = {
+        **payload,
+        "configuration": {
+            **payload["configuration"],
+            "dataset": "platform.zava_bronze.orders",
+        },
+    }
+    rejected = client.post(url, headers=auth(tokens["builder"]), json=bronze)
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["code"] == "validation_error"
+    assert "gold" in rejected.text.lower()
+
+    missing = client.post(
+        url,
+        headers=auth(tokens["builder"]),
+        json={"configuration": {"refreshSchedule": "0 6 * * *"}},
+    )
+    assert missing.status_code == 422
+    assert "semanticModel" in missing.text

@@ -587,12 +587,25 @@
   - [x] Backend/UI tests red-green; OpenAPI v1.2.6; live trigger of platform jobs and Zava Test 09 verification
 - **Notes:** Platform-owned job code remains in data-platform (DP-T-019); control plane triggers registered jobs only.
 
+### [CP-T-152] Zava feedback 017: report definitions, visuals/filters and query preview
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS`, `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER`, `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` / `DEC-CP-033` / `EWP-CONTROL-PLANE-29`
+- **Depends on:** CP-T-151
+- **Acceptance:**
+  - [x] Report contract supports governed dataset, metrics, dimensions, filters and panels with Gold-only dataset validation and safe identifiers/filters
+  - [x] Planner produces real Grafana data panels/Cube SQL targets + filter variables/refresh or Metabase questions with generated/validated queries; legacy metadata-only reports remain compatible
+  - [x] API `POST /api/v1/workspaces/{workspaceId}/reports/validate` returns normalized definition and query preview with RBAC/audit
+  - [x] Report asset dialog exposes dataset, dimensions, metrics/measures, panels/visuals, filters and query preview/validation controls
+  - [x] Backend/UI tests red→green; OpenAPI v1.2.7; live report validation and Zava Test 12 verification
+- **Notes:** Data-platform registers the Zava Gold Cube semantic model and Grafana Cube SQL datasource (`DP-T-020`).
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 50 |
-| Done | 49 |
+| Total tracked tasks | 51 |
+| Done | 50 |
 | In progress | 0 |
 | Todo | 1 |
 | Blocked | 0 |

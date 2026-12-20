@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 1.2.6
+  version: 1.2.7
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -1255,6 +1255,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/workspaces/{workspaceId}/reports/validate:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: validateReportDefinition
+      summary: Validate a governed report definition and preview its queries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportValidationRequest'
+      responses:
+        '200':
+          description: Normalized report definition and query preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportValidation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/projects:
     get:
       tags:
@@ -3212,6 +3245,76 @@ components:
               type: string
             breakingChangeApproval:
               type: string
+    ReportValidationRequest:
+      type: object
+      additionalProperties: false
+      required: [configuration]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        configuration:
+          type: object
+          additionalProperties: true
+        contract:
+          type: string
+        owner:
+          type: string
+        classification:
+          type: string
+        schemaVersion:
+          type: string
+        projectProfile:
+          type: string
+        servicePrincipal:
+          type: string
+    ReportValidation:
+      type: object
+      additionalProperties: false
+      properties:
+        valid:
+          type: boolean
+        format:
+          type: string
+          enum: [dashboard, question, export]
+        resource:
+          type: string
+          enum: [grafana_dashboard, metabase_card]
+        semanticModel:
+          type: string
+        dataset:
+          type: string
+        refreshSchedule:
+          type: string
+        refreshInterval:
+          type: string
+        metrics:
+          type: array
+          items:
+            type: string
+        dimensions:
+          type: array
+          items:
+            type: string
+        filters:
+          type: array
+          items:
+            type: string
+        panelCount:
+          type: integer
+        queryPreview:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              title:
+                type: string
+              query:
+                type: string
+        message:
+          type: string
     TransformationRunCreate:
       type: object
       additionalProperties: false

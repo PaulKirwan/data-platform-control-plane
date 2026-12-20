@@ -8,6 +8,35 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Zava feedback 017 report definitions, visuals/filters and query preview (delivered, CP-T-152 / v1.2.7)
+
+**Status after session:** delivered — governed report definitions/validation and real BI panels
+
+### Completed
+
+- [x] Extended report contract/planner: Gold-only dataset binding, metrics/dimensions, panels/visuals, filters, refresh mapping, safe identifier/filter validation and query preview helper.
+- [x] Dashboard/export desired state emits Grafana data panels targeting Cube SQL (`cube-sql`) plus governance panel and filter variables; question format generates/validates Cube SQL and Metabase cards.
+- [x] Added `POST /api/v1/workspaces/{workspaceId}/reports/validate` with RBAC, audit and redacted errors.
+- [x] Added report asset dialog fields for dataset, dimensions, metrics/measures, panels/visuals, filters and query preview validation.
+- [x] Bumped version/OpenAPI/contract to **1.2.7**, tests/D4/planning/evidence updated and stack redeployed.
+- [x] Live verified report validation and Zava Test 12.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Continue Zava acceptance Tests 13/14 and reporting deployment drill.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-48`: report contract/planner/adapter/API/UI tests, gates, v1.2.7 deploy and Zava Test 12 live verification.
+
 ## 2026-12-20 — Zava feedback 015 Silver/Gold transformation trigger (delivered, CP-T-151 / v1.2.6)
 
 **Status after session:** delivered — Silver/Gold platform jobs triggerable from the UI with durable history

@@ -38,7 +38,17 @@ export const DEFAULT_CONFIGURATIONS: Record<AssetKind, Record<string, unknown>> 
   database: { catalog: "unity", schema: "draft", table: "draft", format: "iceberg" },
   stream: { topic: "draft-topic", retention: "7 days", partitions: 1, cleanupPolicy: "delete" },
   logging: { dataset: "platform.draft", retention: "30 days", redactionPolicy: "standard" },
-  report: { semanticModel: "draft", refreshSchedule: "0 6 * * *", format: "dashboard" },
+  report: {
+    semanticModel: "zava_sales",
+    dataset: "platform.zava_gold.fact_sales",
+    refreshSchedule: "0 6 * * *",
+    format: "dashboard",
+    audience: "executives",
+    metrics: ["net_sales"],
+    dimensions: ["store_name"],
+    filters: ["category"],
+    panels: [{ title: "Net sales", visual: "stat", metric: "net_sales" }],
+  },
   web_interface: { route: "/draft", authProfile: "oidc-pkce", framework: "react" },
   pipeline: {
     orchestrator: "dagster",

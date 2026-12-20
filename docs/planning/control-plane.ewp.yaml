@@ -2943,3 +2943,82 @@ packages:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
       - "docs/decisions.md"
+  - id: EWP-CONTROL-PLANE-29
+    title: "Zava feedback 017 report definitions and query preview v1.2.7"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed report definitions with Gold dataset binding, metrics,
+      dimensions, panels/visuals, filters and query preview validation rendered
+      as real Grafana data panels/Metabase questions.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    tasks:
+      - id: T-01
+        title: "Report contract, planner desired state and preview"
+        status: done
+        acceptance: "Gold-only dataset; safe metrics/dimensions/panels/filters; real panels and query preview."
+      - id: T-02
+        title: "Report validation API and UI fields/preview controls"
+        status: done
+        acceptance: "Workspace validation endpoint and report dialog controls with preview button."
+      - id: T-03
+        title: "Live v1.2.7 deploy and Zava Test 12 verification"
+        status: done
+        acceptance: "Tests/gates green; UI report controls and preview live."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Report datasets are Gold-only and definitions validate safely without arbitrary SQL execution."
+        verification: test
+      - id: AC-02
+        text: "Grafana dashboards include data panels, filter variables and refresh; Metabase questions validate generated SQL."
+        verification: test
+      - id: AC-03
+        text: "Report dialog exposes required brief controls and query preview; Zava Test 12 passes live."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest/UI/build/compose and Zava Test 12"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates green"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"

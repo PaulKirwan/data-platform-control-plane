@@ -172,7 +172,7 @@ system:
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148", "CP-T-151"]
+          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148", "CP-T-151", "CP-T-152"]
           code_refs:
             - "src/ui/src/components/WorkspaceCanvas.tsx"
             - "src/ui/src/components/AssetEditorFields.tsx"
@@ -314,12 +314,12 @@ system:
             - "src/control_plane/governance/trust.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
           name: "Asset and Product Trust Contract Validator"
-          description: "Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes."
+          description: "Validates asset definitions and product trust declarations: ownership, classification, freshness SLA, schema version, quality checks/gates, lineage/provenance, compatibility/deprecation policy, observability, support and required identities; detects breaking schema changes. Includes strict report definitions (Gold-only dataset, metrics, dimensions, panels/visuals, filters)."
           type: "module"
           tech_stack: ["Python 3.12", "JSON Schema 2020-12"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-021", "CP-T-030", "CP-T-146"]
+          plan_refs: ["CP-T-021", "CP-T-030", "CP-T-146", "CP-T-152"]
           code_refs:
             - "src/control_plane/governance/contracts/validator.py"
             - "contracts/asset.schema.json"
@@ -354,7 +354,7 @@ system:
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148", "CP-T-151"]
+          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148", "CP-T-151", "CP-T-152"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/delivery/platform/ingestion.py"
@@ -462,7 +462,7 @@ system:
           tech_stack: ["Python 3.12"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-040"]
+          plan_refs: ["CP-T-040", "CP-T-152"]
           code_refs:
             - "src/control_plane/delivery/deployer/planner.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
@@ -518,12 +518,12 @@ system:
             - "src/control_plane/delivery/deployer/adapters/logging.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
           name: "Report Adapter (Grafana / Metabase)"
-          description: "Plans and provisions governed reports: manages Grafana dashboards for dashboard/export reports and Metabase saved questions for question reports using the semantic model, refresh schedule, audience and governance metadata, with idempotent updates and rollback."
+          description: "Plans and provisions governed reports: manages Grafana dashboards with Cube SQL data panels/filter variables/refresh for dashboard/export reports and Metabase saved questions with generated/validated queries for question reports, using semantic model, Gold dataset, metrics, dimensions, filters, audience and governance metadata, with idempotent updates and rollback."
           type: "module"
           tech_stack: ["Python 3.12", "Grafana HTTP API", "Metabase HTTP API"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-123"]
+          plan_refs: ["CP-T-123", "CP-T-152"]
           code_refs:
             - "src/control_plane/delivery/deployer/adapters/report.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
@@ -1116,7 +1116,7 @@ system:
       data_classification: "confidential: report configuration, semantic queries and dashboard/question metadata"
       resilience: "Idempotent create/update/delete; fail closed on Grafana/Metabase errors or authorization; credentials from environment or secret broker only"
       status: active
-      plan_refs: ["CP-T-123"]
+      plan_refs: ["CP-T-123", "CP-T-152"]
     - id: REL-DEPLOYER-DEPLOYER-06
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
@@ -1125,7 +1125,7 @@ system:
       sync: true
       data_classification: "internal: adapter commands"
       status: active
-      plan_refs: ["CP-T-123"]
+      plan_refs: ["CP-T-123", "CP-T-152"]
     - id: REL-DEPLOYER-DATAPLATFORM-06
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-WEBADAPTER
       target: EXT-DATA-PLATFORM
