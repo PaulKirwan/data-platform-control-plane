@@ -564,12 +564,24 @@
   - [x] UI tests cover focus-triggered inbox refresh and builder no-deployment-fetch behaviour
 - **Notes:** Existing manual Refresh tasks remains available.
 
+### [CP-T-150] Zava feedback 012: authenticated KeyVault broker calls for source validation
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`, `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER` / `DEC-CP-031` / `EWP-CONTROL-PLANE-27`
+- **Depends on:** CP-T-147
+- **Acceptance:**
+  - [x] OIDC client-credentials token source caches/attaches bearer token to `HttpSecretBrokerClient`; tokens/secrets excluded from errors/repr
+  - [x] API and deployer broker clients wired with token source; deployer compose receives service-principal client credentials
+  - [x] Source validation distinguishes broker-auth failure in redacted `lastError`/error code; unit tests assert Authorization header and fail-closed missing-secret path
+  - [x] Live source connection `zava-postgres-source` validates and discovers `retail.*` tables against KeyVault broker
+- **Notes:** Release v1.2.5; redeployed control-plane stack and verified Test 05 live.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 48 |
-| Done | 47 |
+| Total tracked tasks | 49 |
+| Done | 48 |
 | In progress | 0 |
 | Todo | 1 |
 | Blocked | 0 |

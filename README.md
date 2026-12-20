@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 214 backend tests pass with PostgreSQL and 143 UI Vitest tests pass):
+and skip when unavailable; currently 216 backend tests pass with PostgreSQL and 143 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -273,6 +273,10 @@ bundled BPMN definitions) and the built UI. API/deployer join the external
 endpoints are configured through environment variables. Local env credential
 fallbacks are development-only; point `SECRET_BROKER_URL` at the platform
 KeyVault broker once `control-plane/service-principals/*` secrets are seeded.
+The API/deployer authenticate secret broker calls with an OIDC
+client-credentials bearer token for the configured service principal
+(`svc-control-plane` by default); tokens and values are never logged or
+returned in errors.
 
 ## Source connections and pipeline ingestion
 

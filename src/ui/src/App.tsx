@@ -855,7 +855,10 @@ export default function App() {
 
   async function handleValidateSourceConnection(connectionId: string) {
     await runAction(async () => {
-      await api.validateSourceConnection(connectionId);
+      const updated = await api.validateSourceConnection(connectionId);
+      setSourceConnections((current) =>
+        current.map((item) => (item.id === connectionId ? updated : item)),
+      );
       if (selectedWorkspaceId) {
         await refreshSourceConnections(selectedWorkspaceId);
       }
@@ -864,7 +867,10 @@ export default function App() {
 
   async function handleDiscoverSourceTables(connectionId: string) {
     await runAction(async () => {
-      await api.discoverSourceConnectionTables(connectionId);
+      const updated = await api.discoverSourceConnectionTables(connectionId);
+      setSourceConnections((current) =>
+        current.map((item) => (item.id === connectionId ? updated : item)),
+      );
       if (selectedWorkspaceId) {
         await refreshSourceConnections(selectedWorkspaceId);
       }

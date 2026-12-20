@@ -782,3 +782,11 @@ relationship, external and person; filter by stage when filing.
   ingestion triggers with history, task inbox auto-refresh and builder
   deployment fetch gating. Bump to v1.2.4, regenerate contracts/D4 artifacts,
   rebuild/redeploy the stack and re-run Zava acceptance tests live.
+
+
+## 12. Zava feedback 012: broker authentication fix (delivered, v1.2.5)
+
+- Execute `CP-T-150` / `DEC-CP-031`: authenticate `HttpSecretBrokerClient`
+  calls with OIDC client-credentials tokens, wire API/deployer clients,
+  distinguish redacted auth failures, rebuild/redeploy v1.2.5 and verify live
+  source validation/table discovery through the KeyVault broker.

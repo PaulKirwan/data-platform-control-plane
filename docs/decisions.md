@@ -823,3 +823,29 @@ the palette.
   `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
   `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`,
   `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`.
+
+
+## DEC-CP-031 — OIDC-authenticated KeyVault broker calls from the control plane
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Zava feedback `from-zava/012` found source-connection validation
+  always returning 503: `HttpSecretBrokerClient` was constructed without a
+  bearer token, so the platform KeyVault broker rejected calls with 401 even
+  when the `secret://` value was seeded and the source was reachable.
+- **Decision:** Add `OidcClientCredentialsTokenSource` to the provider-neutral
+  secret broker boundary: it obtains and caches an OIDC client-credentials
+  token from the configured Dex token URL (using `svc-control-plane`
+  credentials), passes `auth_token` to `HttpSecretBrokerClient`, and never
+  includes tokens/client secrets in errors or repr. Wire it for both the API
+  and deployer secret broker clients, expose the existing platform deployment
+  client credentials to the deployer compose service, and distinguish
+  broker-auth unavailability from missing-secret validation failures in the
+  redacted source-connection `lastError`/API code.
+- **Consequences:** Source validation/discovery authenticate through the
+  KeyVault broker allowlist (`svc-control-plane` / control-plane-deployers) and
+  fail closed without leaking secrets or tokens. Production deployments can
+  substitute a dedicated broker client/secret through existing settings.
+- **Traceability:** `CP-T-150`, `EWP-CONTROL-PLANE-27`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER`, `DEC-CP-030`.

@@ -132,11 +132,16 @@ class SourceConnectionService:
             )
         try:
             self.probe.validate(connection)
-        except ServiceUnavailableError:
+        except ServiceUnavailableError as exc:
+            safe_error = (
+                "source connection authentication unavailable"
+                if exc.code == "secret_broker_auth_unavailable"
+                else "source connection validation unavailable"
+            )
             self.repository.update_source_connection_validation(
                 connection_id,
                 status="failed",
-                last_error="source connection validation unavailable",
+                last_error=safe_error,
             )
             raise
         except Exception as exc:  # noqa: BLE001 - fail closed with redacted detail
