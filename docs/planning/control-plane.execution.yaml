@@ -748,3 +748,32 @@ requests:
     started_at: "2026-12-20T13:30:00Z"
     completed_at: "2026-12-20T13:45:00Z"
     notes: "D4 v2.14.0 adoption under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-24
+    ewp: EWP-CONTROL-PLANE-25
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        status: done
+        result: "Moved Git/promotion callbacks above early return, added callback regression test, bumped to v1.2.3 and updated planning/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q && bash scripts/control-plane-up.sh"
+        status: done
+        result: "207 backend tests, 136 UI tests, build and compose pass; live API/UI recreated at 1.2.3."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and assurance/conformance green; Zava Playwright Test 01 passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-44
+    started_at: "2026-12-20T14:50:00Z"
+    completed_at: "2026-12-20T15:00:00Z"
+    notes: "P0 login blank-page fix under AGENT-CONTROL-PLANE-BUILDER."

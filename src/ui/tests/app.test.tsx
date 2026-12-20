@@ -385,4 +385,18 @@ describe("App shell", () => {
     expect(screen.getByRole("button", { name: /sign in with oidc/i })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: /primary/i })).not.toBeInTheDocument();
   });
+
+  it("transitions from OIDC callback login to the authenticated shell without a hooks-order error", async () => {
+    token = null;
+    window.history.replaceState({}, "", "/callback?code=test-code&state=test-state");
+    try {
+      render(<App />);
+      expect(
+        await screen.findByRole("navigation", { name: /primary/i }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Alembic")).toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
 });

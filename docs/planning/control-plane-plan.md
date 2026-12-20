@@ -764,3 +764,10 @@ relationship, external and person; filter by stage when filing.
   `display_width`, monochrome tints) and v2.13/v2.14 shared label metrics,
   regenerate architecture artifacts/SVGs/tickets, and keep D4/assurance/
   conformance plus backend/UI/compose gates green.
+
+## 10. P0 authentication hook-order fix (delivered, v1.2.3)
+
+- Execute `CP-T-144` / `DEC-CP-029` from the Zava acceptance bug: keep all
+  hooks above the authenticated/logged-out early return, add a callback-login
+  regression test, redeploy v1.2.3, and confirm the live OIDC login flow with
+  Zava Playwright Test 01.

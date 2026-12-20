@@ -8,6 +8,34 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — P0 OIDC callback login hook-order fix (delivered, CP-T-144 / v1.2.3)
+
+**Status after session:** delivered — callback login transitions to the authenticated shell; live stack rebuilt at v1.2.3 and Zava Test 01 passes
+
+### Completed
+
+- [x] Read the `from-zava` channel report (`002-p0-login-blank-react-error-310.md`) and reproduced the hook-order failure with a red-first Vitest test mounting `/callback?code=...` from a logged-out state.
+- [x] Moved the seven Git/promotion `useCallback` hooks above the `if (!sessionToken)` early return in `src/ui/src/App.tsx`; removed the comment's hex-like text so the theme colour-literal test stays strict.
+- [x] Bumped control-plane version/OpenAPI/contract to **1.2.3**, updated README UI test count (136), planning/evidence and data-platform versions matrix.
+- [x] Rebuilt/redeployed the control-plane compose stack (`scripts/control-plane-up.sh`): API and UI recreated at 1.2.3; `/health` reports version 1.2.3.
+- [x] Verified live with Zava Playwright Test 01 (OIDC email/password login returns to authenticated shell, no page errors) and Zava unit tests (7/7).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Continue Zava acceptance tests against v1.2.3.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-44`: callback hook-order regression test, 136 UI tests, 207 backend tests, build, live v1.2.3 redeploy and Zava Test 01 pass.
+
 ## 2026-12-20 — D4 v2.14.0 tooling adoption (delivered, CP-T-143)
 
 **Status after session:** delivered — control plane vendors D4 v2.14.0

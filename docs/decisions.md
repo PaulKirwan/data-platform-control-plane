@@ -752,3 +752,26 @@ the palette.
 - **Consequences:** Branding is consistent across docs, portal and control
   plane; the brand mark is an image asset that needs no CSS gradient fallback.
 - **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`, `DP-T-016`.
+
+## DEC-CP-029 — Stable hook order across OIDC login/logout transitions
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** The Zava acceptance exercise found a P0 blank-page crash
+  (`React #310`: rendered more hooks than during the previous render) after
+  the OIDC callback completed login. `App` returned the `LoginScreen` before
+  seven Git/promotion `useCallback` hooks, so the logged-out → authenticated
+  render called more hooks than the first render. The logout transition had
+  the inverse problem. The running UI container was also stale relative to the
+  current build.
+- **Decision:** Keep all hooks above the authenticated/logged-out early return
+  (the Git/promotion callbacks now sit with the other hooks), add a red-first
+  Vitest regression test mounting the OIDC callback path and asserting the
+  authenticated shell renders without a hook-order error, rebuild/redeploy the
+  control-plane stack, and verify with Zava Playwright Test 01.
+- **Consequences:** Login and logout can transition in either direction
+  without changing the hook count; future hooks must remain above the early
+  return. Rebuild/redeploy is required when UI source changes so the running
+  container cannot serve stale bundles.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`, `CP-T-144`,
+  `EWP-CONTROL-PLANE-25`.

@@ -2599,3 +2599,82 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T13:45:00Z"
+  - id: EWP-CONTROL-PLANE-25
+    title: "P0 authentication callback hook-order fix and v1.2.3 redeploy"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Fix the Zava-reported P0 blank page after OIDC login (React hooks-order
+      error), add a regression test, rebuild/redeploy the control-plane stack
+      and verify the live login flow.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+    tasks:
+      - id: T-01
+        title: "Fix App hook order and add red-first callback test"
+        status: done
+        acceptance: "All Git/promotion callbacks above early return; Vitest callback transition passes."
+      - id: T-02
+        title: "Redeploy v1.2.3 and verify Zava Test 01"
+        status: done
+        acceptance: "API/UI rebuilt, health reports 1.2.3, Playwright authentication test passes."
+    acceptance_criteria:
+      - id: AC-01
+        text: "No React hooks-order error on logged-out to authenticated OIDC callback transition."
+        verification: test
+      - id: AC-02
+        text: "Live control-plane UI v1.2.3 completes OIDC login into authenticated shell."
+        verification: manual
+      - id: AC-03
+        text: "Backend/UI/D4/compose gates pass with evidence."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Vitest callback test, full UI suite and backend pytest"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live rebuild/redeploy plus Zava Playwright Test 01"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "pyproject.toml"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T14:50:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T15:00:00Z"
