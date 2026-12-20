@@ -473,7 +473,7 @@ records:
   - path: ../../contracts/control-plane.openapi.yaml
     sha256: 443c08c0a3960dc19779d304864d12fadca761497c6b2f31bb8fa0117430d69b
   - path: ../domains/delivery/control-plane/architecture/L1.md
-    sha256: 6cf2440ec652bbd3f66ca07f53fe066c9e148472c973be867756707dab337462
+    sha256: d0fb1348a992ffb3a8b3332fa57fb0104bf8306131d432602e1bcb3936c42cb7
   - path: control-plane-plan.md
     sha256: e597b0b7e9bf96f330ef1d35fb9c32374a5fbe5ffba7dd992e35a3fbcfbe5ea0
   - path: tasks-control-plane.md
@@ -2883,7 +2883,7 @@ records:
     sha256: 690117795c381ceabd48f05b1ab1caa387f0f3ec0372b8f2a5dd16e295c20491
     description: Architecture map README updated
   - path: ../domains/delivery/control-plane/architecture/L1.md
-    sha256: 6cf2440ec652bbd3f66ca07f53fe066c9e148472c973be867756707dab337462
+    sha256: d0fb1348a992ffb3a8b3332fa57fb0104bf8306131d432602e1bcb3936c42cb7
     description: Regenerated L1 markdown at domain path
   - path: ../domains/delivery/control-plane/architecture/L1.svg
     sha256: 24fc06ab7355165286a89f9d61eb272b2db2a6c0f883124d84801b9fa6f51c24
@@ -2969,7 +2969,7 @@ records:
     sha256: 0a29a624ff3a611a64c080b8657070a6f60c724230c5519602b7725ba9a5a70f
     description: Anatomy theme refreshed from v2.12+ candidate tokens
   - path: ../../docs/domains/delivery/control-plane/architecture/L1.md
-    sha256: 6cf2440ec652bbd3f66ca07f53fe066c9e148472c973be867756707dab337462
+    sha256: d0fb1348a992ffb3a8b3332fa57fb0104bf8306131d432602e1bcb3936c42cb7
     description: Regenerated L1 page with v2.14.0 generator
   - path: ../../docs/domains/delivery/control-plane/architecture/L1.svg
     sha256: 24fc06ab7355165286a89f9d61eb272b2db2a6c0f883124d84801b9fa6f51c24
@@ -3031,7 +3031,7 @@ records:
     sha256: 1c72c7de9547bff25ad7fbf3da4590064866b70747af7b3bfb5b3c418f14a07c
     description: Regenerated tickets
   - path: ../../docs/domains/delivery/control-plane/architecture/index.md
-    sha256: 286e9e8a4dbf1d5e1dbdf9fd7a29f7bd0056457d0bd8e2d3db86090eb1d02ab7
+    sha256: 68be3375ab33ff3912da9831ab3065bd5589cc6fbd3bb1f30b3b8f2c4077bf4c
     description: Regenerated architecture index
   notes: Control-plane architecture outputs and SVG renders remain under docs/domains/delivery/control-plane/architecture for central publication.
 - id: EVD-CONTROL-PLANE-44
