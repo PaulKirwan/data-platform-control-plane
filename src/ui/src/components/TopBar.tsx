@@ -38,7 +38,7 @@ export function TopBar({
   return (
     <div className="topbar-inner">
       <div className="app-brand">
-        <span className="app-brand-mark" aria-hidden="true" />
+        <img className="app-brand-mark" src="/alembic-logo.png" alt="Alembic logo" />
         <span>Alembic</span>
       </div>
       <nav className="app-crumbs" aria-label="Breadcrumb">

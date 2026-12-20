@@ -690,10 +690,10 @@ pre {
 }
 
 .app-brand-mark {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--dikw-insight), var(--dikw-action));
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
 }
 
 .app-crumbs {

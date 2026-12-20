@@ -91,6 +91,7 @@ first API call.
 | Path | Purpose |
 | :--- | :--- |
 | `system.arch.yaml` | D4 sidecar — source of truth for the control-plane model |
+| `docs/alembic-logo.png` | Canonical Alembic platform logo (mirrored to docs/portal/control-plane UI) |
 | `docs/domains/delivery/control-plane/architecture/` | Generated D4 views and hand-written architecture overview |
 | `docs/planning/` | Multi-stage plan, tasks, progress, EWP/evidence/execution and generated D4 tickets |
 | `docs/domains/delivery/control-plane/security/`, `docs/domains/delivery/control-plane/operations/` | Threat model and observability/audit contract |

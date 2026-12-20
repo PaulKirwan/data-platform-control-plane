@@ -737,3 +737,18 @@ the palette.
   compatibility shim. The control plane is visibly one bounded context in the central
   Delivery & Deployment domain; behavior and APIs remain unchanged.
 - **Traceability:** `CP-T-141`, `EWP-CONTROL-PLANE-23`, `SYS-CONTROL-PLANE`.
+
+## DEC-CP-028 — Alembic platform logo in the control-plane UI
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** The canonical `alembic-logo.png` was added under `docs/` and the
+  platform docs/portal now share it. The control-plane top bar still rendered a
+  CSS gradient brand mark instead of the platform asset.
+- **Decision:** Track `docs/alembic-logo.png` in the repository, mirror it to
+  `src/ui/public/alembic-logo.png` and use it for the control-plane top-bar
+  brand image and favicon. Keep the logo asset vendored (no runtime CDN) and
+  keep text brand labels accessible.
+- **Consequences:** Branding is consistent across docs, portal and control
+  plane; the brand mark is an image asset that needs no CSS gradient fallback.
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL`, `DP-T-016`.

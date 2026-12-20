@@ -62,6 +62,10 @@ describe("TopBar", () => {
   it("shows the brand, breadcrumb switchers, palette trigger, tasks and identity", () => {
     render(<TopBar {...props} />);
     expect(screen.getByText("Alembic")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /alembic logo/i })).toHaveAttribute(
+      "src",
+      "/alembic-logo.png",
+    );
     const breadcrumbs = screen.getByRole("navigation", { name: /breadcrumb/i });
     expect(within(breadcrumbs).getByLabelText("Project")).toHaveValue("p1");
     expect(within(breadcrumbs).getByLabelText("Workspace")).toHaveValue("w1");
