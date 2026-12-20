@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 0.10.0
+  version: 1.0.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -223,6 +223,147 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /ready:
+    get:
+      tags: [operations]
+      operationId: readiness
+      summary: Readiness probe for database, workflow engine and identity provider
+      responses:
+        '200':
+          description: All critical dependencies healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '503':
+          description: One or more critical dependencies unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+  /api/v1/operations/status:
+    get:
+      tags: [operations]
+      operationId: operationsStatus
+      summary: Readiness, SLO/alert definitions, worker heartbeats and recent operational actions
+      responses:
+        '200':
+          description: Operational status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationsStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/operations/break-glass:
+    post:
+      tags: [operations]
+      operationId: activateBreakGlass
+      summary: Record an audited, time-bounded break-glass activation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BreakGlassActivationRequest'
+      responses:
+        '201':
+          description: Break-glass activation record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/break-glass/{actionId}/close:
+    parameters:
+    - name: actionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [operations]
+      operationId: closeBreakGlass
+      summary: Close an active break-glass activation with rationale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RationaleRequest'
+      responses:
+        '200':
+          description: Closed break-glass record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/rotations:
+    post:
+      tags: [operations]
+      operationId: recordSecretRotation
+      summary: Record a secret or key rotation using secret-store references only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretRotationRequest'
+      responses:
+        '201':
+          description: Secret/key rotation record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/operations/drills:
+    post:
+      tags: [operations]
+      operationId: recordRecoveryDrill
+      summary: Record backup, restore or chaos drill evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryDrillRequest'
+      responses:
+        '201':
+          description: Recovery/chaos drill record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/deployment-targets:
     get:
       tags: [deployments]
@@ -1490,6 +1631,161 @@ components:
         updatedAt:
           type: string
           format: date-time
+    ReadinessDependency:
+      type: object
+      additionalProperties: false
+      required: [name, critical, status]
+      properties:
+        name:
+          type: string
+        critical:
+          type: boolean
+        status:
+          type: string
+          enum: [healthy, unhealthy, not_configured]
+        latencyMs:
+          type: number
+        detail:
+          type: string
+    ReadinessStatus:
+      type: object
+      additionalProperties: false
+      required: [ready, status, service, version, environment, checkedAt, dependencies]
+      properties:
+        ready:
+          type: boolean
+        status:
+          type: string
+          enum: [ok, degraded]
+        service:
+          type: string
+        version:
+          type: string
+        environment:
+          type: string
+        checkedAt:
+          type: string
+          format: date-time
+        dependencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReadinessDependency'
+    OperationalAction:
+      type: object
+      additionalProperties: false
+      required: [id, kind, status, actorSubject, rationale, metadata, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [break_glass, secret_rotation, backup, restore_drill, chaos_drill]
+        status:
+          type: string
+          enum: [active, completed, failed, closed]
+        actorSubject:
+          type: string
+        rationale:
+          type: string
+        metadata:
+          type: object
+        expiresAt:
+          type:
+          - string
+          - 'null'
+        closedBy:
+          type:
+          - string
+          - 'null'
+        closedAt:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BreakGlassActivationRequest:
+      type: object
+      additionalProperties: false
+      required: [rationale]
+      properties:
+        rationale:
+          type: string
+        scope:
+          type: string
+          enum: [read_only_diagnostics, platform_admin_emergency]
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+    RationaleRequest:
+      type: object
+      additionalProperties: false
+      required: [rationale]
+      properties:
+        rationale:
+          type: string
+    SecretRotationRequest:
+      type: object
+      additionalProperties: false
+      required: [secretRef, rotationType, rationale]
+      properties:
+        secretRef:
+          type: string
+          pattern: '^secret://'
+        rotationType:
+          type: string
+          enum: [secret, key]
+        rationale:
+          type: string
+        metadata:
+          type: object
+    RecoveryDrillRequest:
+      type: object
+      additionalProperties: false
+      required: [kind, status, rationale]
+      properties:
+        kind:
+          type: string
+          enum: [backup, restore_drill, chaos_drill]
+        status:
+          type: string
+          enum: [completed, failed]
+        rationale:
+          type: string
+        metadata:
+          type: object
+    OperationsStatus:
+      type: object
+      additionalProperties: false
+      required: [ready, owner, slos, alerts, workers, recentActions, checkedAt]
+      properties:
+        ready:
+          type: boolean
+        checkedAt:
+          type: string
+          format: date-time
+        owner:
+          type: object
+        slos:
+          type: array
+          items:
+            type: object
+        alerts:
+          type: array
+          items:
+            type: object
+        workers:
+          type: array
+          items:
+            type: object
+        recentActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationalAction'
     DeploymentTarget:
       type: object
       additionalProperties: false

@@ -9,6 +9,8 @@
 # @arch-rel: REL-API-API-06
 # @arch-rel: REL-GIT-API-01
 # @arch-rel: REL-API-DATAPLATFORM-02
+# @arch-rel: REL-API-DB-07
+# @arch-rel: REL-API-API-07
 
 Provides:
 - OIDC bearer authentication and security-group -> project-profile permissions;
@@ -23,7 +25,7 @@ Provides:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
@@ -69,6 +71,8 @@ from ..observability.audit import (
     redact_metadata,
 )
 from ..observability.telemetry import OTLPEmitter
+from ..operations.readiness import ReadinessProbe
+from ..operations.slo import load_operations_config
 from ..persistence.repository import ControlPlaneRepository, PostgresRepository, utc_now
 from ..secret_broker.broker import HttpSecretBrokerClient
 from ..workflow.bpmn import validate_bpmn_xml
@@ -622,6 +626,183 @@ def _validate_service_principal_payload(
     return body
 
 
+OPERATIONS_BREAK_GLASS_SCOPES = (
+    "read_only_diagnostics",
+    "platform_admin_emergency",
+)
+ROTATION_TYPES = ("secret", "key")
+DRILL_KINDS = ("backup", "restore_drill", "chaos_drill")
+DRILL_STATUSES = ("completed", "failed")
+
+
+def _validate_rationale(body: Mapping[str, Any], *, field: str = "rationale") -> str:
+    rationale = body.get(field)
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        raise ValidationError(
+            "rationale is required",
+            details=[{"path": field, "message": "rationale is required"}],
+        )
+    return rationale.strip()
+
+
+def _validate_break_glass_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"rationale", "scope", "durationMinutes"},
+        required={"rationale"},
+    )
+    scope = body.get("scope", "read_only_diagnostics")
+    errors: list[dict[str, str]] = []
+    if scope not in OPERATIONS_BREAK_GLASS_SCOPES:
+        errors.append(
+            {
+                "path": "scope",
+                "message": f"scope must be one of {', '.join(OPERATIONS_BREAK_GLASS_SCOPES)}",
+            }
+        )
+    duration = body.get("durationMinutes", 60)
+    if (
+        isinstance(duration, bool)
+        or not isinstance(duration, int)
+        or not 5 <= duration <= 240
+    ):
+        errors.append(
+            {
+                "path": "durationMinutes",
+                "message": "durationMinutes must be an integer between 5 and 240",
+            }
+        )
+    rationale = body.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        errors.append({"path": "rationale", "message": "rationale is required"})
+    if errors:
+        raise ValidationError("invalid break-glass payload", details=errors)
+    return {
+        "rationale": rationale.strip(),
+        "scope": scope,
+        "durationMinutes": duration,
+    }
+
+
+def _validate_rationale_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload, allowed={"rationale"}, required={"rationale"}
+    )
+    return {"rationale": _validate_rationale(body)}
+
+
+def _validate_rotation_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"secretRef", "rotationType", "rationale", "metadata"},
+        required={"secretRef", "rotationType", "rationale"},
+    )
+    errors: list[dict[str, str]] = []
+    secret_ref = body.get("secretRef")
+    if (
+        not isinstance(secret_ref, str)
+        or not secret_ref.startswith("secret://")
+        or len(secret_ref) > 500
+        or any(char.isspace() for char in secret_ref)
+    ):
+        errors.append(
+            {
+                "path": "secretRef",
+                "message": "secretRef must be a secret:// reference",
+            }
+        )
+    if body.get("rotationType") not in ROTATION_TYPES:
+        errors.append(
+            {
+                "path": "rotationType",
+                "message": "rotationType must be secret or key",
+            }
+        )
+    rationale = body.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        errors.append({"path": "rationale", "message": "rationale is required"})
+    metadata = body.get("metadata")
+    if metadata is not None:
+        if not isinstance(metadata, Mapping):
+            errors.append(
+                {"path": "metadata", "message": "metadata must be an object"}
+            )
+        elif _contains_secret_like(metadata):
+            errors.append(
+                {
+                    "path": "metadata",
+                    "message": "inline secrets are not allowed in operational metadata",
+                }
+            )
+    if errors:
+        raise ValidationError("invalid rotation payload", details=errors)
+    return {
+        "secretRef": secret_ref,
+        "rotationType": body["rotationType"],
+        "rationale": rationale.strip(),
+        "metadata": dict(metadata or {}),
+    }
+
+
+def _validate_drill_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={"kind", "status", "rationale", "metadata"},
+        required={"kind", "status", "rationale"},
+    )
+    errors: list[dict[str, str]] = []
+    if body.get("kind") not in DRILL_KINDS:
+        errors.append(
+            {
+                "path": "kind",
+                "message": f"kind must be one of {', '.join(DRILL_KINDS)}",
+            }
+        )
+    if body.get("status") not in DRILL_STATUSES:
+        errors.append(
+            {
+                "path": "status",
+                "message": f"status must be one of {', '.join(DRILL_STATUSES)}",
+            }
+        )
+    rationale = body.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        errors.append({"path": "rationale", "message": "rationale is required"})
+    metadata = body.get("metadata")
+    if metadata is not None:
+        if not isinstance(metadata, Mapping):
+            errors.append(
+                {"path": "metadata", "message": "metadata must be an object"}
+            )
+        elif _contains_secret_like(metadata):
+            errors.append(
+                {
+                    "path": "metadata",
+                    "message": "inline secrets are not allowed in operational metadata",
+                }
+            )
+    if errors:
+        raise ValidationError("invalid drill payload", details=errors)
+    return {
+        "kind": body["kind"],
+        "status": body["status"],
+        "rationale": rationale.strip(),
+        "metadata": dict(metadata or {}),
+    }
+
+
+def _parse_iso_datetime(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -637,6 +818,7 @@ def create_app(
     secret_broker: Any | None = None,
     oidc_token_transport: httpx.BaseTransport | None = None,
     target_validator: Any | None = None,
+    readiness_probe: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -741,6 +923,7 @@ def create_app(
             audit,
             authorizer=authorizer,
             webhook_secret=settings.git_webhook_secret,
+            webhook_secret_previous=settings.git_webhook_secret_previous,
             service=settings.service_name,
             environment=settings.environment,
         )
@@ -750,6 +933,15 @@ def create_app(
         portainer_username=settings.portainer_username,
         portainer_password=settings.portainer_password,
         timeout=settings.deployment_adapter_timeout_seconds,
+    )
+    operations_config = load_operations_config(settings.operations_config_dir)
+    readiness_probe = readiness_probe or ReadinessProbe(
+        repository=repository,
+        workflow_client=flowable_client,
+        verifier=verifier,
+        service=settings.service_name,
+        version=__version__,
+        environment=settings.environment,
     )
 
     app = FastAPI(
@@ -789,6 +981,8 @@ def create_app(
     app.state.git_provider_client = git_provider_client
     app.state.workflow_service = workflow_service
     app.state.target_validator = target_validator
+    app.state.operations_config = operations_config
+    app.state.readiness_probe = readiness_probe
     app.state.git_sync_service = git_sync_service
     app.state.deployment_engine = deployment_engine
     app.state.secret_broker = secret_broker
@@ -864,6 +1058,219 @@ def create_app(
             "version": __version__,
             "environment": current.environment,
         }
+
+    @app.get("/ready")
+    def readiness(request: Request) -> JSONResponse:
+        result = request.app.state.readiness_probe.check()
+        is_ready = bool(result.get("ready", result.get("status") == "ok"))
+        return JSONResponse(
+            status_code=200 if is_ready else 503,
+            content=result,
+        )
+
+    @app.get("/api/v1/operations/status")
+    def operations_status(
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "operations.read")
+        repo = _require_repository(request)
+        current: Settings = request.app.state.settings
+        readiness_result = request.app.state.readiness_probe.check()
+        ready = bool(
+            readiness_result.get(
+                "ready", readiness_result.get("status") == "ok"
+            )
+        )
+        now = datetime.now(timezone.utc)
+        workers: list[dict[str, Any]] = []
+        for heartbeat in repo.list_worker_heartbeats():
+            last_seen = _parse_iso_datetime(heartbeat.get("lastSeenAt"))
+            age_seconds = (
+                max(0.0, (now - last_seen).total_seconds())
+                if last_seen is not None
+                else None
+            )
+            stale = (
+                age_seconds is None
+                or age_seconds > current.worker_heartbeat_stale_seconds
+            )
+            workers.append(
+                {
+                    **heartbeat,
+                    "stale": stale,
+                    "ageSeconds": (
+                        round(age_seconds, 3) if age_seconds is not None else None
+                    ),
+                }
+            )
+        config = request.app.state.operations_config
+        return {
+            "ready": ready,
+            "checkedAt": readiness_result.get("checkedAt"),
+            "owner": config["owner"],
+            "slos": config["slos"],
+            "alerts": config["alerts"],
+            "workers": workers,
+            "recentActions": repo.list_operational_actions(limit=20),
+        }
+
+    @app.post("/api/v1/operations/break-glass", status_code=201)
+    def activate_break_glass(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "operations.manage")
+        body = _validate_break_glass_payload(payload)
+        repo = _require_repository(request)
+        expires_at = (
+            datetime.now(timezone.utc)
+            + timedelta(minutes=body["durationMinutes"])
+        ).isoformat().replace("+00:00", "Z")
+        action = repo.record_operational_action(
+            kind="break_glass",
+            status="active",
+            actor_subject=principal.subject,
+            rationale=body["rationale"],
+            metadata={
+                "scope": body["scope"],
+                "durationMinutes": body["durationMinutes"],
+            },
+            expires_at=expires_at,
+        )
+        request.app.state.audit.record(
+            principal,
+            action="operations.break_glass.activated",
+            resource_type="operational_action",
+            resource_id=action["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=body["rationale"],
+            correlation_id=_correlation_id(request),
+            metadata={
+                "actionId": action["id"],
+                "kind": "break_glass",
+                "scope": body["scope"],
+                "durationMinutes": body["durationMinutes"],
+                "expiresAt": expires_at,
+            },
+        )
+        return action
+
+    @app.post("/api/v1/operations/break-glass/{actionId}/close")
+    def close_break_glass(
+        actionId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "operations.manage")
+        body = _validate_rationale_payload(payload)
+        repo = _require_repository(request)
+        action = repo.get_operational_action(actionId)
+        if action is None or action.get("kind") != "break_glass":
+            raise NotFoundError(
+                f"break-glass activation {actionId!r} not found"
+            )
+        if action.get("status") != "active":
+            raise ConflictError("break-glass activation is not active")
+        closed = repo.close_operational_action(
+            actionId, closed_by=principal.subject
+        )
+        request.app.state.audit.record(
+            principal,
+            action="operations.break_glass.closed",
+            resource_type="operational_action",
+            resource_id=actionId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=body["rationale"],
+            correlation_id=_correlation_id(request),
+            metadata={
+                "actionId": actionId,
+                "kind": "break_glass",
+                "status": "closed",
+            },
+        )
+        return closed
+
+    @app.post("/api/v1/operations/rotations", status_code=201)
+    def record_secret_rotation(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "operations.manage")
+        body = _validate_rotation_payload(payload)
+        repo = _require_repository(request)
+        metadata = {
+            **body["metadata"],
+            "secretRef": body["secretRef"],
+            "rotationType": body["rotationType"],
+        }
+        action = repo.record_operational_action(
+            kind="secret_rotation",
+            status="completed",
+            actor_subject=principal.subject,
+            rationale=body["rationale"],
+            metadata=metadata,
+        )
+        request.app.state.audit.record(
+            principal,
+            action="operations.secret_rotation.recorded",
+            resource_type="operational_action",
+            resource_id=action["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=body["rationale"],
+            correlation_id=_correlation_id(request),
+            metadata={
+                "actionId": action["id"],
+                "kind": "secret_rotation",
+                "reference": body["secretRef"],
+                "rotationType": body["rotationType"],
+            },
+        )
+        return action
+
+    @app.post("/api/v1/operations/drills", status_code=201)
+    def record_recovery_drill(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "operations.manage")
+        body = _validate_drill_payload(payload)
+        repo = _require_repository(request)
+        action = repo.record_operational_action(
+            kind=body["kind"],
+            status=body["status"],
+            actor_subject=principal.subject,
+            rationale=body["rationale"],
+            metadata=body["metadata"],
+        )
+        request.app.state.audit.record(
+            principal,
+            action="operations.drill.recorded",
+            resource_type="operational_action",
+            resource_id=action["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=body["rationale"],
+            correlation_id=_correlation_id(request),
+            metadata={
+                "actionId": action["id"],
+                "kind": body["kind"],
+                "status": body["status"],
+            },
+        )
+        return action
 
     @app.post("/api/v1/auth/oidc/token")
     def exchange_oidc_authorization_code(

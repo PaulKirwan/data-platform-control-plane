@@ -158,3 +158,38 @@ def test_worker_services_build_remaining_adapters_when_configured():
     assert isinstance(engine.adapters.get("pipeline"), PipelineAdapter)
     assert isinstance(engine.adapters.get("component"), ComponentAdapter)
     assert isinstance(engine.adapters.get("agent_tool"), AgentToolAdapter)
+
+
+def test_record_worker_heartbeat_uses_safe_metadata_and_never_raises():
+    from control_plane import __version__
+    from control_plane.core.config import Settings
+    from control_plane.deployer.worker import record_worker_heartbeat
+
+    calls = []
+
+    class Repo:
+        def record_worker_heartbeat(self, worker_id, *, service, environment, metadata):
+            calls.append((worker_id, service, environment, metadata))
+
+    class Engine:
+        repository = Repo()
+
+    settings = Settings(service_name="control-plane-deployer", environment="test")
+    record_worker_heartbeat(Engine(), settings, "worker-1")
+    assert calls == [
+        (
+            "worker-1",
+            "control-plane-deployer",
+            "test",
+            {"version": __version__},
+        )
+    ]
+
+    class FailingRepo:
+        def record_worker_heartbeat(self, *args, **kwargs):
+            raise RuntimeError("database unavailable password=do-not-print")
+
+    class FailingEngine:
+        repository = FailingRepo()
+
+    record_worker_heartbeat(FailingEngine(), settings, "worker-1")

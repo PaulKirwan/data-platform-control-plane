@@ -13,6 +13,9 @@ from pathlib import Path
 DEFAULT_PROFILES_PATH = (
     Path(__file__).resolve().parents[3] / "config" / "project_profiles.yaml"
 )
+DEFAULT_OPERATIONS_CONFIG_DIR = (
+    Path(__file__).resolve().parents[3] / "config" / "operations"
+)
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,9 @@ class Settings:
     flowable_password: str = ""
     flowable_timeout_seconds: float = 5.0
     git_webhook_secret: str = ""
+    git_webhook_secret_previous: str = ""
+    operations_config_dir: str = str(DEFAULT_OPERATIONS_CONFIG_DIR)
+    worker_heartbeat_stale_seconds: int = 60
     git_provider_timeout_seconds: float = 10.0
     git_github_api_url: str = "https://api.github.com"
     git_gitlab_api_url: str = "https://gitlab.com/api/v4"
@@ -129,6 +135,12 @@ class Settings:
             )
         except ValueError:
             deployment_poll = 5.0
+        try:
+            heartbeat_stale = int(
+                env("WORKER_HEARTBEAT_STALE_SECONDS", "60")
+            )
+        except ValueError:
+            heartbeat_stale = 60
         worker_groups = tuple(
             item.strip()
             for item in env(
@@ -176,6 +188,11 @@ class Settings:
             flowable_password=env("FLOWABLE_PASSWORD", ""),
             flowable_timeout_seconds=flowable_timeout,
             git_webhook_secret=env("GIT_WEBHOOK_SECRET", ""),
+            git_webhook_secret_previous=env("GIT_WEBHOOK_SECRET_PREVIOUS", ""),
+            operations_config_dir=env(
+                "OPERATIONS_CONFIG_DIR", str(DEFAULT_OPERATIONS_CONFIG_DIR)
+            ),
+            worker_heartbeat_stale_seconds=max(5, heartbeat_stale),
             git_provider_timeout_seconds=git_timeout,
             git_github_api_url=env(
                 "GIT_GITHUB_API_URL", "https://api.github.com"

@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=a073f156aa0b08e114ec22e7ad6583259e9262a4451d92b63ea571cc9948aff7 sidecar-sha256=0b75867801fd79997fc83d0bbab39cdb426e36e2b291754429917ab40dd38f46 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=a073f156aa0b08e114ec22e7ad6583259e9262a4451d92b63ea571cc9948aff7 sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
 # [SYS-CONTROL-PLANE] Alembic Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)

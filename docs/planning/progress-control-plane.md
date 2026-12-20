@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 8 operational hardening and v1.0.0 release readiness (CP-T-080)
+
+**Status after session:** on-track — Stages 0–8 complete; v1.0.0 release ready
+
+### Completed
+
+- [x] `CP-T-080` (D4-first) — Recorded `DEC-CP-025`, added `TM-21`, extended the audit/observability contract and on-call/runbook/release-checklist docs, added sidecar `CMP-OPS` with `REL-API-DB-07`/`REL-API-API-07`, added `CONTRACT-CONTROL-PLANE-OPERATIONS` and `config/operations/operations.yaml`, bumped OpenAPI/package to 1.0.0, opened `EWP-CONTROL-PLANE-21` / `RUN-CONTROL-PLANE-20` and recompiled before implementation.
+- [x] Readiness/SLO/worker observability: public `/ready` checks PostgreSQL, Flowable `/management/engine` and OIDC/JWKS (503 fail-closed with sanitized dependency status); `GET /api/v1/operations/status` requires `operations.read`, validates/serves owner/on-call, SLOs/alerts, readiness, worker heartbeats/staleness and recent operational actions; migration 0005 adds `operational_actions` and `worker_heartbeats`; deployer loop upserts safe heartbeats each poll.
+- [x] Operations APIs and rotation: admin-only `operations.manage` break-glass activate/close, secret/key rotation record and backup/restore/chaos drill record endpoints reject inline secrets/secret-like metadata, audit `operations.*` events with references only and return RBAC/conflict validation; `GIT_WEBHOOK_SECRET_PREVIOUS` enables zero-downtime dual-secret Git webhook verification with old secret rejected once overlap is removed.
+- [x] Recovery tooling/docs: `control_plane.operations.backup` creates custom-format dumps with libpq env credentials, manifest digest/size/schema versions/metadata counts, verifies integrity before restore and compares restored counts; runbooks cover on-call map, API, deployer, PostgreSQL backup/restore, Flowable, IdP/JWKS, adapters, rotation, break-glass and release checklist; `scripts/control-plane-release-bundle.py` generates the release evidence bundle.
+- [x] Verification: 203 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; rebuilt stack reports API version 1.0.0 with `/health` and `/ready` healthy; live `scripts/control-plane-operations-e2e.py` verified readiness/SLO status/RBAC, audited break-glass and rotation, fresh deployer heartbeat, real pg_dump/pg_restore into a scratch DB with schema/count/audit-immutability verification, Flowable outage fail-closed 503 and recovery, audit trail/recent actions, and temporary artifact cleanup; baseline DB e2e, fail-closed smoke, Stage 7 target/cross-workspace and all Stage 6 adapter live drills remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Documented residual infrastructure risks: production backup encryption/WORM retention, Kubernetes namespace/network-policy execution, production secret-manager automation, in-flight Flowable major-upgrade playbook and browser CSP/rate-limiting.
+
+### Next Session
+
+1. No remaining control-plane roadmap stages; operate via `docs/operations/runbooks/` and alert route `platform-alerts`. Platform follow-ups remain in `data-platform` (deployment API/Git-CI testbed, collector alert provisioning, automated trust observation feed, production OpenBao/Dex hardening).
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-34`: operations schema/readiness/SLO/backup/API/webhook rotation/worker tests and full backend/UI suites.
+- `EVD-CONTROL-PLANE-35`: rebuilt v1.0.0 stack and live operations drill (backup/restore + Flowable chaos) plus all regression live drills.
+- `EVD-CONTROL-PLANE-36`: OpenAPI 1.0.0/contracts/sidecar/docs gates, runbooks, release bundle and refreshed evidence hashes.
+
 ## 2026-12-20 — Stage 7 deployment targets, isolation hooks and cross-workspace approvals (CP-T-070)
 
 **Status after session:** on-track — logical and physical deployment targets are enforced; Stage 7 complete

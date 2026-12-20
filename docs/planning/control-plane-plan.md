@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; Stage 6.2 logging sink adapter delivered in v0.7.0; Stage 6.1–6.7 all asset adapters delivered in v0.9.0; Stage 7 deployment targets delivered in v0.10.0; Stage 8 operational hardening in progress)
+**Status:** complete for the v1.0.0 release (Stages 0–8 delivered: OIDC/RBAC/audit/OTLP foundation, governed assets and trust gates, deployment engine with all eight asset-kind adapters, workflow hardening, deployment targets/cross-workspace approvals, and operational hardening with live drills/evidence)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -540,6 +540,8 @@ permission boundary tests, failover/drill evidence, operational runbooks.
 
 ### Stage 8 — Operational hardening and release readiness
 
+**Status:** delivered in v1.0.0 — `CP-T-080`, `EWP-CONTROL-PLANE-21`: readiness probes for PostgreSQL/Flowable/OIDC-JWKS, versioned SLO/alert configuration, worker heartbeats, audited break-glass/rotation/drill operations, dual-secret Git webhook rotation, PostgreSQL backup/restore verification, runbooks and live backup/restore + Flowable outage/recovery drills. Production backup encryption/WORM, Kubernetes namespace/network-policy execution and secret-manager automation remain documented infrastructure follow-ups.
+
 **Problem:** Enterprise readiness requires proof under failure and an
 operable, documented service.
 
@@ -679,8 +681,8 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 6.3 report adapter (`CP-T-123`): Grafana dashboard/Metabase question plan/apply/update/rollback, OpenAPI 0.8.0 and live report drill.
 - [x] Stage 6.4–6.7 web interface, pipeline, component and agent-tool adapters (`CP-T-124`–`127`): Supabase Storage manifests, Dagster validation, Portainer containers and live drill (OpenAPI 0.9.0).
 - [x] Stage 7 deployment targets, isolation hooks and cross-workspace approvals (`CP-T-070`): OpenAPI 0.10.0, migration 0004 and live target/cross-workspace drill.
-- [ ] Stage 8 operational hardening (`CP-T-080`).
-- [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
+- [x] Stage 8 operational hardening (`CP-T-080`) and final v1.0.0 release readiness: OpenAPI 1.0.0, migration 0005, live operations/backup/restore/chaos drill and release evidence bundle.
+- [x] Docs, diagrams, tickets and evidence regenerated and committed per stage; final release bundle generated for v1.0.0.
 
 ## 11. Risks and mitigations
 

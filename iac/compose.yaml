@@ -112,6 +112,7 @@ services:
       FLOWABLE_USERNAME: "${FLOWABLE_USERNAME:-control-plane}"
       FLOWABLE_PASSWORD: "${FLOWABLE_PASSWORD:-control-plane-local-placeholder}"
       GIT_WEBHOOK_SECRET: "${GIT_WEBHOOK_SECRET:-change-me-git-webhook-secret}"
+      GIT_WEBHOOK_SECRET_PREVIOUS: "${GIT_WEBHOOK_SECRET_PREVIOUS:-}"
       PORTAINER_URL: "${PORTAINER_URL:-http://portainer:9000}"
       PORTAINER_USERNAME: "${PORTAINER_USERNAME:-admin}"
       PORTAINER_PASSWORD: "${PORTAINER_PASSWORD:-Portainer-12}"

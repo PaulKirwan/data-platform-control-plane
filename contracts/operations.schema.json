@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PaulKirwan/data-platform-control-plane/contracts/operations.schema.json",
+  "title": "Control Plane Operations Configuration",
+  "description": "Versioned SLO and alert definitions for the control plane and its critical dependencies. Alert rules route to the platform alert path and link to owned runbooks; secrets and credentials are never stored here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "owner",
+    "slos",
+    "alerts"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "team",
+        "primaryOnCall",
+        "escalation"
+      ],
+      "properties": {
+        "team": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primaryOnCall": {
+          "type": "string",
+          "minLength": 1
+        },
+        "escalation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "slos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "service",
+          "indicator",
+          "target",
+          "window",
+          "measurement",
+          "alertRoute",
+          "runbook"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{2,62}$"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "control-plane-api",
+              "control-plane-deployer",
+              "postgresql",
+              "flowable",
+              "oidc-idp",
+              "deployment-adapters"
+            ]
+          },
+          "indicator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ]
+          },
+          "measurement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alertRoute": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runbook": {
+            "type": "string",
+            "pattern": "^docs/operations/runbooks/[a-z0-9-]+\\.md$"
+          }
+        }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sloId",
+          "severity",
+          "for",
+          "expression",
+          "summary",
+          "route",
+          "runbook"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{2,62}$"
+          },
+          "sloId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ]
+          },
+          "for": {
+            "type": "string",
+            "pattern": "^[0-9]+[smh]$"
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "platform-alerts"
+            ]
+          },
+          "runbook": {
+            "type": "string",
+            "pattern": "^docs/operations/runbooks/[a-z0-9-]+\\.md$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -652,3 +652,32 @@ the palette.
   follow-ups; the target contract and enforcement hooks are active.
 - **Traceability:** `CP-T-070`, `EWP-CONTROL-PLANE-20`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS`, `REL-API-DB-06`.
+
+## DEC-CP-025 — Operational hardening, readiness probes, recovery drills and break-glass audit
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 8 requires an operable service under failure: readiness
+  visibility for critical dependencies, SLOs and alert rules, backup/restore
+  verification, failure/chaos drills, zero-downtime secret rotation and an
+  audited break-glass procedure without weakening OIDC/RBAC or leaking secrets.
+- **Decision:** Add public `GET /ready` dependency checks for PostgreSQL,
+  Flowable and OIDC/JWKS (fail closed with 503 when any critical dependency is
+  unhealthy); versioned SLO/alert configuration (`config/operations/operations.yaml`)
+  validated against `CONTRACT-CONTROL-PLANE-OPERATIONS` and exposed with owner
+  metadata through `GET /api/v1/operations/status`; migration 0005
+  `operational_actions` and `worker_heartbeats`; deployer worker heartbeats;
+  audited `operations.*` APIs for break-glass activation/closure, secret/key
+  rotation records and backup/restore/chaos drill evidence with inline-secret
+  rejection; dual-secret Git webhook verification (`GIT_WEBHOOK_SECRET_PREVIOUS`)
+  for zero-downtime rotation; and backup/restore tooling plus a live drill
+  covering backup/restore verification and Flowable outage fail-closed/recovery.
+- **Consequences:** Break-glass is an audited, time-bounded operational record
+  and does not bypass identity, RBAC or approval controls; emergency identity
+  recovery still uses the IdP break-glass group. Backup dumps contain metadata
+  and must be encrypted and access-controlled in production; local drills use
+  temporary files and drop scratch databases. Kubernetes/network-policy
+  execution, WORM retention and production secret-manager rotation remain
+  infrastructure follow-ups documented in runbooks.
+- **Traceability:** `CP-T-080`, `EWP-CONTROL-PLANE-21`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-OPS`, `REL-API-DB-07`, `REL-API-API-07`.

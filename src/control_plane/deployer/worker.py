@@ -16,6 +16,7 @@ import sys
 import time
 from typing import Any, Sequence
 
+from .. import __version__
 from ..core.config import Settings
 from ..identity.oidc import Principal
 from ..identity.profiles import load_profile_registry
@@ -87,6 +88,25 @@ def run_once(
             if len(results) < 10:
                 break
     return {"jobs": jobs, "externalTasks": external_tasks}
+
+
+def record_worker_heartbeat(engine: Any, settings: Settings, worker_id: str) -> None:
+    repository = getattr(engine, "repository", None)
+    recorder = getattr(repository, "record_worker_heartbeat", None)
+    if not callable(recorder):
+        return
+    try:
+        recorder(
+            worker_id,
+            service=settings.service_name,
+            environment=settings.environment,
+            metadata={"version": __version__},
+        )
+    except Exception as exc:  # noqa: BLE001 - heartbeat failure must not kill worker
+        print(
+            f"deployer heartbeat error: {exc.__class__.__name__}",
+            file=sys.stderr,
+        )
 
 
 def build_worker_services(settings: Settings):
@@ -232,12 +252,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         else settings.deployment_poll_interval_seconds
     )
     if args.once:
-        print(
-            json.dumps(
-                run_once(engine, workflow_service, principal, worker_id),
-                sort_keys=True,
-            )
-        )
+        result = run_once(engine, workflow_service, principal, worker_id)
+        record_worker_heartbeat(engine, settings, worker_id)
+        print(json.dumps(result, sort_keys=True))
         return 0
     while True:
         try:
@@ -249,6 +266,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"deployer worker error: {exc.__class__.__name__}",
                 file=sys.stderr,
             )
+        record_worker_heartbeat(engine, settings, worker_id)
         time.sleep(max(0.1, interval))
 
 

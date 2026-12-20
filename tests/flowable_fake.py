@@ -149,6 +149,14 @@ class FlowableFake:
                 request, 503, {"message": "flowable engine unavailable"}
             )
 
+        # Management ----------------------------------------------------
+        if method == "GET" and path.endswith("/management/engine"):
+            return self._response(
+                request,
+                200,
+                {"id": "engine", "name": "flowable", "version": "8.0.0"},
+            )
+
         # Process API ---------------------------------------------------
         if method == "POST" and path.endswith("/repository/deployments"):
             return self._deploy(request)

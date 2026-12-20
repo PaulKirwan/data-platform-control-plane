@@ -1,0 +1,159 @@
+# Operational hardening configuration (Stage 8 / CP-T-080).
+# Owner/on-call map, SLOs and alert rules for the control plane and its
+# dependencies. Alert expressions are evaluated by the platform observability
+# stack from OTLP metrics and synthetic probes; values must never contain
+# credentials or customer data.
+version: "1.0"
+
+owner:
+  team: data-platform-team
+  primaryOnCall: platform-oncall
+  escalation: platform-leads
+
+slos:
+  - id: api-availability
+    service: control-plane-api
+    indicator: availability
+    target: 99.9
+    window: 30d
+    measurement: "Synthetic /health and /ready probes plus OTLP http.server.request.duration status ratio"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: api-latency
+    service: control-plane-api
+    indicator: non_deployment_latency_p95
+    target: 99.0
+    window: 30d
+    measurement: "OTLP http.server.request.duration p95 excluding deployment apply/plan endpoints"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: deployer-worker-health
+    service: control-plane-deployer
+    indicator: heartbeat_and_job_completion
+    target: 99.5
+    window: 30d
+    measurement: "worker_heartbeats freshness plus deployment job success/failed ratio and exhausted retries"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/deployer-worker.md
+  - id: postgresql-durability
+    service: postgresql
+    indicator: availability_and_backup_restore
+    target: 99.95
+    window: 30d
+    measurement: "PostgreSQL readiness, audit write success and scheduled pg_dump/pg_restore verification drills"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/postgresql-backup-restore.md
+  - id: flowable-workflow-availability
+    service: flowable
+    indicator: workflow_engine_availability
+    target: 99.9
+    window: 30d
+    measurement: "Flowable management/engine probe plus workflow process/task success ratio"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/flowable-workflow.md
+  - id: oidc-idp-availability
+    service: oidc-idp
+    indicator: jwks_and_token_exchange_availability
+    target: 99.9
+    window: 30d
+    measurement: "Readiness JWKS probe, token exchange success ratio and auth.error.count"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/identity-provider.md
+  - id: adapter-deployment-success
+    service: deployment-adapters
+    indicator: adapter_apply_success_rate
+    target: 99.0
+    window: 30d
+    measurement: "OTLP adapter.call.duration status ratio and deployment.step failure/rollback ratio across the eight adapters"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/deployment-adapters.md
+  - id: audit-integrity
+    service: control-plane-api
+    indicator: audit_completeness_and_immutability
+    target: 100.0
+    window: 30d
+    measurement: "Mutation audit record count reconciliation and append-only trigger verification"
+    alertRoute: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+
+alerts:
+  - id: api-availability-fast-burn
+    sloId: api-availability
+    severity: critical
+    for: 5m
+    expression: "sum(rate(http_server_request_duration_count{status=~\"5..\"}[5m])) / sum(rate(http_server_request_duration_count[5m])) > 0.05"
+    summary: "Control-plane API availability is burning budget fast"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: api-readiness-failed
+    sloId: api-availability
+    severity: critical
+    for: 2m
+    expression: "probe_success{job=\"control-plane-ready\"} == 0"
+    summary: "Control-plane /ready probe failing"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: api-latency-p95
+    sloId: api-latency
+    severity: warning
+    for: 10m
+    expression: "histogram_quantile(0.95, sum(rate(http_server_request_duration_bucket[5m])) by (le)) > 500"
+    summary: "Control-plane API non-deployment latency p95 above 500ms"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: deployer-heartbeat-stale
+    sloId: deployer-worker-health
+    severity: critical
+    for: 2m
+    expression: "time() - control_plane_worker_last_seen_timestamp_seconds > 120"
+    summary: "Control-plane deployer worker heartbeat is stale"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/deployer-worker.md
+  - id: deployment-failures-elevated
+    sloId: deployer-worker-health
+    severity: warning
+    for: 10m
+    expression: "sum(rate(deployment_request_duration_count{status=\"failed\"}[10m])) / clamp_min(sum(rate(deployment_request_duration_count[10m])), 1) > 0.1"
+    summary: "Deployment request failure rate elevated"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/deployer-worker.md
+  - id: postgresql-backup-failed
+    sloId: postgresql-durability
+    severity: critical
+    for: 0m
+    expression: "control_plane_backup_last_success_age_seconds > 86400 or control_plane_backup_last_status{status=\"failed\"} == 1"
+    summary: "PostgreSQL backup missing or restore verification failed"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/postgresql-backup-restore.md
+  - id: audit-write-failure
+    sloId: audit-integrity
+    severity: critical
+    for: 1m
+    expression: "increase(audit_events_write_failures_total[5m]) > 0"
+    summary: "Audit event persistence failure or immutability violation"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/api-availability.md
+  - id: flowable-unavailable
+    sloId: flowable-workflow-availability
+    severity: critical
+    for: 2m
+    expression: "probe_success{job=\"flowable-engine\"} == 0 or increase(workflow_process_failed_total[5m]) > 0"
+    summary: "Flowable workflow engine unavailable or process failures observed"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/flowable-workflow.md
+  - id: idp-auth-errors
+    sloId: oidc-idp-availability
+    severity: critical
+    for: 2m
+    expression: "increase(auth_error_count[5m]) > 5 or probe_success{job=\"oidc-jwks\"} == 0"
+    summary: "OIDC/JWKS unavailable or authentication errors elevated"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/identity-provider.md
+  - id: adapter-failures-elevated
+    sloId: adapter-deployment-success
+    severity: warning
+    for: 10m
+    expression: "sum(rate(adapter_call_duration_count{status=\"failed\"}[10m])) / clamp_min(sum(rate(adapter_call_duration_count[10m])), 1) > 0.1"
+    summary: "Deployment adapter failure rate elevated"
+    route: platform-alerts
+    runbook: docs/operations/runbooks/deployment-adapters.md

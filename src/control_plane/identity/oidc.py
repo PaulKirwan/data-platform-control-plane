@@ -120,6 +120,13 @@ class OIDCVerifier:
         self._keys.clear()
         return payload
 
+    def check_jwks(self) -> bool:
+        if self.jwks_url:
+            self._load_jwks(force=True)
+        else:
+            self._load_jwks()
+        return True
+
     def _key_for_kid(self, kid: str | None) -> Any:
         jwks = self._load_jwks()
         keys = [item for item in jwks.get("keys", []) if isinstance(item, dict)]

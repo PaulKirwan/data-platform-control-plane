@@ -611,3 +611,39 @@ requests:
     started_at: "2026-12-20T10:05:00Z"
     completed_at: "2026-12-20T10:08:00Z"
     notes: "Stage 7 deployment targets increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-20
+    ewp: EWP-CONTROL-PLANE-21
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented migration 0005 operational actions/heartbeats, readiness/SLO/operations status, audited break-glass/rotation/drill APIs, dual webhook rotation, backup/restore tooling, runbooks/release checklist, release bundle script and v1.0.0 docs/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "203 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/policy/EWP/evidence/execution/assurance/conformance/linter green; release bundle generated; live operations/backup/restore/chaos drill and all regression drills passed on v1.0.0."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-34
+      - EVD-CONTROL-PLANE-35
+      - EVD-CONTROL-PLANE-36
+    started_at: "2026-12-20T10:10:00Z"
+    completed_at: "2026-12-20T10:18:00Z"
+    notes: "Stage 8 operational hardening and v1.0.0 release readiness under AGENT-CONTROL-PLANE-BUILDER."

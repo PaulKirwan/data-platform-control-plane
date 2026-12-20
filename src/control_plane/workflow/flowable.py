@@ -150,6 +150,15 @@ class FlowableClient:
             )
         return str(definition_key), int(version)
 
+    def ping(self) -> bool:
+        try:
+            response = self._process.get(
+                "/management/engine", timeout=self.timeout
+            )
+        except httpx.HTTPError:
+            return False
+        return 200 <= response.status_code < 300
+
     # ------------------------------------------------------------------
     # Definitions and process instances
     # ------------------------------------------------------------------

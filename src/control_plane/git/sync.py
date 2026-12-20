@@ -205,6 +205,7 @@ class GitSyncService:
         *,
         authorizer: Authorizer,
         webhook_secret: str = "",
+        webhook_secret_previous: str = "",
         service: str = "control-plane-api",
         environment: str = "development",
         clock: Callable[[], str] | None = None,
@@ -216,6 +217,7 @@ class GitSyncService:
         self.audit = audit
         self.authorizer = authorizer
         self.webhook_secret = webhook_secret
+        self.webhook_secret_previous = webhook_secret_previous
         self.service = service
         self.environment = environment
         self._clock = clock or utc_now
@@ -449,11 +451,23 @@ class GitSyncService:
                 code="webhook_unconfigured",
             )
         normalized_headers = {key.lower(): value for key, value in headers.items()}
-        verify_webhook_signature(
-            self.webhook_secret,
-            body,
-            normalized_headers.get("x-hub-signature-256"),
-        )
+        signature_header = normalized_headers.get("x-hub-signature-256")
+        candidates = [self.webhook_secret]
+        if (
+            self.webhook_secret_previous
+            and self.webhook_secret_previous != self.webhook_secret
+        ):
+            candidates.append(self.webhook_secret_previous)
+        last_error: DomainError | None = None
+        for candidate in candidates:
+            try:
+                verify_webhook_signature(candidate, body, signature_header)
+                last_error = None
+                break
+            except DomainError as exc:
+                last_error = exc
+        if last_error is not None:
+            raise last_error
         delivery_id = (normalized_headers.get("x-github-delivery") or "").strip()
         if not delivery_id:
             raise DomainError(

@@ -351,9 +351,16 @@
 
 ### [CP-T-080] Operational hardening and release readiness
 
-- **Status:** todo
-- **Traceability:** Stage 8
-- **Acceptance:** SLOs/alerts, backup/restore, chaos drills, secret/key rotation, runbooks, final evidence bundle.
+- **Status:** done
+- **Traceability:** Stage 8 / `SYS-CONTROL-PLANE.CNT-API.CMP-OPS` / `EWP-CONTROL-PLANE-21` / `DEC-CP-025`
+- **Acceptance:**
+  - [x] Readiness probe `/ready` checks PostgreSQL, Flowable and OIDC/JWKS and fails closed 503; worker heartbeats are persisted and surfaced as stale/healthy in operations status
+  - [x] `config/operations/operations.yaml` validated against `CONTRACT-CONTROL-PLANE-OPERATIONS`; `/api/v1/operations/status` exposes owner/on-call, SLOs, alerts, readiness, worker heartbeats and recent actions with RBAC
+  - [x] Audited operations APIs for break-glass activate/close, secret/key rotation records and backup/restore/chaos drill evidence reject inline secrets and enforce `operations.manage`/`operations.read`
+  - [x] Dual-secret Git webhook rotation (`GIT_WEBHOOK_SECRET_PREVIOUS`) supports zero-downtime rotation with fail-closed signature checks
+  - [x] PostgreSQL backup/restore tooling verifies digest, schema versions, metadata row counts and audit immutability; live drill restores into scratch DB and cleans up
+  - [x] Live operations drill covers readiness, SLO/alert status, break-glass, rotation record, backup/restore, Flowable outage fail-closed/recovery and worker heartbeat
+  - [x] Runbooks, on-call map, rotation/break-glass procedures and release checklist complete; final evidence bundle, D4 gates, release v1.0.0 tagged/pushed
 
 ## Platform alignment (2026-12-19)
 

@@ -355,6 +355,20 @@ system:
             - "src/control_plane/deployer/targets.py"
             - "src/control_plane/api/app.py"
             - "src/control_plane/persistence/repository.py"
+        - id: SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+          name: "Operational Readiness, SLO and Recovery Service"
+          description: "Exposes public readiness dependency checks, validates and serves SLO/alert definitions, tracks deployer worker heartbeats and records audited break-glass, secret/key rotation, backup/restore and chaos drill operations."
+          type: "module"
+          tech_stack: ["Python 3.12", "PostgreSQL", "pg_dump/pg_restore", "JSON Schema 2020-12"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-080"]
+          code_refs:
+            - "src/control_plane/operations/readiness.py"
+            - "src/control_plane/operations/slo.py"
+            - "src/control_plane/operations/backup.py"
+            - "src/control_plane/api/app.py"
+            - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
           name: "Audit and Telemetry Emitter"
           description: "Writes immutable audit records with initiator and executed-as identities and emits OTLP logs, metrics and traces for every control-plane operation."
@@ -791,6 +805,24 @@ system:
       data_classification: "confidential: deployment target and cross-workspace approval metadata"
       status: active
       plan_refs: ["CP-T-070"]
+    - id: REL-API-DB-07
+      source: SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+      target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      label: "Persist operational action records, break-glass/rotation/drill evidence and deployer worker heartbeats"
+      protocol: "PostgreSQL wire protocol / TLS"
+      sync: true
+      data_classification: "confidential: operational records and worker heartbeats"
+      status: active
+      plan_refs: ["CP-T-080"]
+    - id: REL-API-API-07
+      source: SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+      target: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+      label: "Audit break-glass, secret/key rotation and recovery/chaos drill actions without secret values"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: operational audit events"
+      status: active
+      plan_refs: ["CP-T-080"]
     - id: REL-API-DATAPLATFORM-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
       target: EXT-DATA-PLATFORM

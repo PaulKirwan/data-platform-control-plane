@@ -35,7 +35,9 @@ def make_client(
     flowable_fake: FlowableFake | None = None,
     git_provider: GitProviderFake | None = None,
     webhook_secret: str = "test-webhook-secret",
+    webhook_secret_previous: str = "",
     target_validator=None,
+    readiness_probe=None,
 ):
     settings = Settings(
         service_name="control-plane-api",
@@ -44,6 +46,7 @@ def make_client(
         audit_log_path="",
         otel_endpoint="",
         git_webhook_secret=webhook_secret,
+        git_webhook_secret_previous=webhook_secret_previous,
     )
     verifier = OIDCVerifier(
         issuer="https://idp.control-plane.test",
@@ -78,6 +81,7 @@ def make_client(
         flowable_client=flowable_client,
         git_provider_client=git_provider or GitProviderFake(),
         target_validator=target_validator,
+        readiness_probe=readiness_probe,
     )
     return TestClient(app), store
 

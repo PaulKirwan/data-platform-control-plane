@@ -36,6 +36,8 @@ ALL_PERMISSIONS = frozenset({
     "audit.read",
     "profile.manage",
     "principal.manage",
+    "operations.read",
+    "operations.manage",
 })
 
 

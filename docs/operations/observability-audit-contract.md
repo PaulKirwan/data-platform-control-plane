@@ -1,7 +1,6 @@
 # Observability and Audit Contract
 
-**System:** `SYS-CONTROL-PLANE` · **Status:** Stage 0 baseline, implemented for
-Stage 1–2 surfaces
+**System:** `SYS-CONTROL-PLANE` · **Status:** implemented through Stage 8 operational hardening
 **Related:** [Threat model](../security/threat-model.md) ·
 [Architecture overview](../architecture/overview.md) ·
 [Implementation plan](../planning/control-plane-plan.md) ·
@@ -50,7 +49,7 @@ Implemented action vocabulary (non-exhaustive): `project.created`,
 `git.project.synced`, `git.project.sync_failed`,
 `git.project.sync_rejected`, `git.webhook.accepted`,
 `git.project.canvas_pr_opened`, `git.project.canvas_pr_failed`,
-`authorization.denied`, `deployment_target.created`, `deployment_target.updated`, `deployment_target.smoke_passed`, `deployment_target.smoke_failed`, `workspace.target.changed`, `cross_workspace_link.requested`, `cross_workspace_link.approved`, `cross_workspace_link.rejected`.
+`authorization.denied`, `deployment_target.created`, `deployment_target.updated`, `deployment_target.smoke_passed`, `deployment_target.smoke_failed`, `workspace.target.changed`, `cross_workspace_link.requested`, `cross_workspace_link.approved`, `cross_workspace_link.rejected`, `operations.break_glass.activated`, `operations.break_glass.closed`, `operations.secret_rotation.recorded`, `operations.drill.recorded`.
 
 ### Redaction rules
 
@@ -144,8 +143,16 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | Web/pipeline/agent-tool storage adapters | Fail closed on malformed config or Supabase/Dagster errors/authorization; bucket/object manifests and Dagster job validation are plan-bound and audited; rollback restores/removes storage resources. | `adapter.call.duration{adapter="supabase_web,supabase_dagster_pipeline,supabase_agent_tool"}`, `deployment.step.*` audit events. |
 | Component adapter | Fail closed on malformed component config or Portainer/Docker errors/authorization; container create/start/replace/delete is plan-bound and audited; credentials never logged. | `adapter.call.duration{adapter="portainer_component"}`, `deployment.step.*` audit events. |
 | Deployment targets and cross-workspace links | Fail closed on unhealthy physical target, capability mismatch, quota overrun or missing/insufficient cross-workspace approval; target/link changes audited with secret references only. | Audit `deployment_target.*`, `workspace.target.changed`, `cross_workspace_link.*`; target health status. |
+| Operational readiness / SLO / recovery | `/ready` fails closed (503) when PostgreSQL, Flowable or OIDC/JWKS is unhealthy; operations APIs require `operations.manage`/`operations.read`, reject inline secrets, audit break-glass/rotation/drill actions and never bypass identity/RBAC; worker heartbeat staleness is surfaced in operations status. | Public `/ready`, OTLP request metrics, `worker_heartbeats`, audit `operations.*`; `config/operations/operations.yaml` alert rules. |
 
 ## 5. SLOs and alerting
+
+Machine-readable SLOs, owner/on-call metadata and alert rules live in
+`config/operations/operations.yaml` (validated against
+`CONTRACT-CONTROL-PLANE-OPERATIONS`); `GET /api/v1/operations/status` exposes
+the validated definitions plus live readiness, worker heartbeats and recent
+operational actions to `operations.read` principals. Runbooks are under
+`docs/operations/runbooks/`.
 
 | SLO | Target (monthly) | Measurement |
 | :--- | :--- | :--- |
@@ -167,6 +174,20 @@ Alerts (routed to the platform alert path, `platform-alerts`):
 5. Deployment failure/rollback rate and stuck `applying`/`awaiting_approval`.
 6. Trust cards with `unknown`/`stale` observations beyond SLA for published products.
 7. OTLP collector ingest gap or dropped telemetry queue (fail-open budget breach).
+8. Deployer worker heartbeat stale or backup/restore verification failed.
+9. Break-glass activation/closure and secret/key rotation actions triage.
+
+## 5.1 Readiness probes and recovery drills
+
+- `GET /health` is a liveness response; `GET /ready` checks PostgreSQL,
+  Flowable `/management/engine` and OIDC/JWKS and returns `503` with per-dependency
+  status when any critical dependency is unhealthy (no secrets or DSNs included).
+- Deployer workers upsert `worker_heartbeats` every poll loop; operations status
+  marks heartbeats older than the configured threshold as stale.
+- Backup/restore verification uses `pg_dump` custom format plus `pg_restore`
+  into a scratch database, compares schema migrations and metadata table counts,
+  confirms restored audit immutability, and records the drill through the
+  audited operations API. Actual dump files are temporary and never committed.
 
 ## 6. Correlation and evidence
 

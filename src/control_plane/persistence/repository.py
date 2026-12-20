@@ -7,6 +7,7 @@
 # @arch-rel: REL-API-DB-03
 # @arch-rel: REL-API-DB-04
 # @arch-rel: REL-API-DB-05
+# @arch-rel: REL-API-DB-07
 
 All persistence is parameterized, transactional and versioned. Assets and
 workspaces carry optimistic version columns; manifest import and asset link
@@ -217,6 +218,37 @@ class ControlPlaneRepository(Protocol):
         provenance: Mapping[str, Any],
     ) -> dict[str, Any]: ...
     def sync_profile_registry(self, registry: Any) -> None: ...
+    def ping(self) -> bool: ...
+    def record_operational_action(
+        self,
+        *,
+        kind: str,
+        status: str,
+        actor_subject: str,
+        rationale: str,
+        metadata: Mapping[str, Any] | None = None,
+        expires_at: str | None = None,
+    ) -> dict[str, Any]: ...
+    def get_operational_action(self, action_id: str) -> dict[str, Any] | None: ...
+    def list_operational_actions(
+        self, *, kind: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]: ...
+    def close_operational_action(
+        self,
+        action_id: str,
+        *,
+        closed_by: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def record_worker_heartbeat(
+        self,
+        worker_id: str,
+        *,
+        service: str,
+        environment: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def list_worker_heartbeats(self) -> list[dict[str, Any]]: ...
 
 
 class PostgresRepository:
@@ -225,6 +257,11 @@ class PostgresRepository:
 
     def _connect(self) -> psycopg.Connection[Any]:
         return psycopg.connect(self.dsn, row_factory=dict_row)
+
+    def ping(self) -> bool:
+        with self._connect() as conn:
+            row = conn.execute("SELECT 1 AS ok").fetchone()
+        return bool(row and row["ok"] == 1)
 
     # ------------------------------------------------------------------
     # Projects and workspaces
@@ -678,6 +715,152 @@ class PostgresRepository:
                     f"cross-workspace link request {request_id!r} not found"
                 )
             return self._cross_workspace_link_record(row)
+
+    # ------------------------------------------------------------------
+    # Operational actions and worker heartbeats
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _operational_action_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "kind": row["kind"],
+            "status": row["status"],
+            "actorSubject": row["actor_subject"],
+            "rationale": row["rationale"],
+            "metadata": dict(row.get("metadata") or {}),
+            "expiresAt": _opt_iso(row.get("expires_at")),
+            "closedBy": row.get("closed_by"),
+            "closedAt": _opt_iso(row.get("closed_at")),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def record_operational_action(
+        self,
+        *,
+        kind: str,
+        status: str,
+        actor_subject: str,
+        rationale: str,
+        metadata: Mapping[str, Any] | None = None,
+        expires_at: str | None = None,
+    ) -> dict[str, Any]:
+        action_id = new_id("op")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO operational_actions (
+                    id, kind, status, actor_subject, rationale, metadata,
+                    expires_at, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
+                RETURNING *
+                """,
+                (
+                    action_id,
+                    kind,
+                    status,
+                    actor_subject,
+                    rationale,
+                    _json(dict(metadata or {})),
+                    expires_at,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._operational_action_record(row)
+
+    def get_operational_action(self, action_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM operational_actions WHERE id = %s", (action_id,)
+            ).fetchone()
+            return self._operational_action_record(row) if row is not None else None
+
+    def list_operational_actions(
+        self, *, kind: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        safe_limit = max(1, min(int(limit), 500))
+        with self._connect() as conn:
+            if kind is None:
+                rows = conn.execute(
+                    "SELECT * FROM operational_actions "
+                    "ORDER BY created_at DESC, id DESC LIMIT %s",
+                    (safe_limit,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM operational_actions WHERE kind = %s "
+                    "ORDER BY created_at DESC, id DESC LIMIT %s",
+                    (kind, safe_limit),
+                ).fetchall()
+            return [self._operational_action_record(row) for row in rows]
+
+    def close_operational_action(
+        self,
+        action_id: str,
+        *,
+        closed_by: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE operational_actions SET
+                    status = 'closed',
+                    closed_by = %s,
+                    closed_at = now(),
+                    metadata = metadata || %s,
+                    updated_at = now()
+                WHERE id = %s
+                RETURNING *
+                """,
+                (closed_by, _json(dict(metadata or {})), action_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"operational action {action_id!r} not found")
+            return self._operational_action_record(row)
+
+    @staticmethod
+    def _worker_heartbeat_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "workerId": row["worker_id"],
+            "service": row["service"],
+            "environment": row["environment"],
+            "lastSeenAt": _iso(row["last_seen_at"]),
+            "metadata": dict(row.get("metadata") or {}),
+        }
+
+    def record_worker_heartbeat(
+        self,
+        worker_id: str,
+        *,
+        service: str,
+        environment: str,
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO worker_heartbeats (
+                    worker_id, service, environment, last_seen_at, metadata
+                ) VALUES (%s, %s, %s, now(), %s)
+                ON CONFLICT (worker_id) DO UPDATE SET
+                    service = EXCLUDED.service,
+                    environment = EXCLUDED.environment,
+                    last_seen_at = now(),
+                    metadata = EXCLUDED.metadata
+                RETURNING *
+                """,
+                (worker_id, service, environment, _json(dict(metadata or {}))),
+            ).fetchone()
+            assert row is not None
+            return self._worker_heartbeat_record(row)
+
+    def list_worker_heartbeats(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM worker_heartbeats ORDER BY worker_id"
+            ).fetchall()
+            return [self._worker_heartbeat_record(row) for row in rows]
 
     # ------------------------------------------------------------------
     # Assets and links

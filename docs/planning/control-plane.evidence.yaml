@@ -26,29 +26,29 @@ records:
     sidecar_sha256: 12e4b592fd3f24c2dd21572dc30e109f3b101e13c122e9e84a543691232d92f0
   artifacts:
   - path: ../security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: Stage 0 threat model covering required threats and mitigations
   - path: ../operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Observability and audit contract with event fields, metrics, SLOs,
       retention and fail-closed rules
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: EWP packages and acceptance criteria baseline
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Agent execution request baseline
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with active Stage 0-2 entities
   - path: ../../config/project_profiles.yaml
-    sha256: ef0772957ca8c56876946bc45feff37fa2bb2e9b3e84a9ffc841d3172dac1f21
+    sha256: 81d117edc950b385ff45bc14de6472556e2c66b3741732f6691036d85b044724
     description: Versioned project profiles and security-group bindings
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.2.0 control-plane API contract
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract references
   - path: ../../d4.agents.yaml
     sha256: d896da304b7382da6d8238b89b158dfd0a730b1322e954bbbbe93c5c6344d2c4
@@ -89,22 +89,22 @@ records:
     sidecar_sha256: 12e4b592fd3f24c2dd21572dc30e109f3b101e13c122e9e84a543691232d92f0
   artifacts:
   - path: ../security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: Threat model for Stage 2 trust/Git/workflow boundaries
   - path: ../operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Observability and audit contract implemented by Stage 2 surfaces
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Stage 2 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Agent execution request for bounded control-plane delivery
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with active Stage 2 substrate entities and code refs
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.2.0 contract for asset/catalog/trust/Git/workflow routes
   - path: ../../contracts/asset.schema.json
     sha256: 610266af50118e8688f663310997b6002023351659b63ba5acbd2c06899324e3
@@ -116,17 +116,17 @@ records:
     sha256: 4b47ec06a9c0a9da3a164f69c8531bfc60a82bd90853a09b174bd5bc277c3fd7
     description: Project manifest contract schema
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose stack pinned to PostgreSQL 16.9 and Flowable OSS
       8.0.0
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract index including OpenAPI 0.2.0
   - path: ../../docs/planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Multi-stage plan with Stage 0-2 status updates
   - path: ../architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview with package structure and governance links
   notes: D4 compile/determinism/tickets/policy/contracts/agents/runtime/EWP/evidence/execution/assure/conformance/linter
     verified in final gate run; live Flowable container smoke and React task inbox
@@ -171,25 +171,25 @@ records:
     sidecar_sha256: 12e4b592fd3f24c2dd21572dc30e109f3b101e13c122e9e84a543691232d92f0
   artifacts:
   - path: ../security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: Threat model including keyvault broker boundary TM-13
   - path: ../operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Observability/audit contract including keyvault broker events/metrics
   - path: ../architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stages 0-4 and secret broker layout
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Stage 3-4 EWP package and acceptance criteria
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Execution requests for bounded builder runs
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with active Stage 3-4 deployer/policy entities and annotations
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.3.0 contract including deployment plan endpoint
   - path: ../../contracts/asset.schema.json
     sha256: 610266af50118e8688f663310997b6002023351659b63ba5acbd2c06899324e3
@@ -210,13 +210,13 @@ records:
     sha256: e01a26553d67eb51d00a299c7b868d27e44cbfee55f04f3dbfa9806fa12369d4
     description: Provider-neutral keyvault secret broker client boundary
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose stack with pinned postgres/flowable/deployer
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract index with asset v0.2.0, 8 kind contracts and API v0.3.0
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: Decision log including DEC-CP-012 keyvault broker boundary
   notes: D4-first sidecar/docs/contracts updated, compiled views/tickets/runtime and
     assurance/conformance/linter verified in final gate; live Flowable container smoke
@@ -268,18 +268,18 @@ records:
     sidecar_sha256: 12e4b592fd3f24c2dd21572dc30e109f3b101e13c122e9e84a543691232d92f0
   artifacts:
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: Base working control-plane quick start, reference identities, drill
       and teardown commands
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.4.0 contract for service principals, deployment history,
       project teardown and existing routes
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract index updated to API 0.4.0
   - path: ../../src/control_plane/api/app.py
-    sha256: 53f989a6972b71fd183810e7eb817657e74519703f1f28e501668f19a52801cf
+    sha256: cb325e0cc97576261becdf498ae5255cc6201f25f88ffc0b6cd351f10b16fcdb
     description: Service-principal/deployment-history/project-teardown API with RBAC
       and audit
   - path: ../../src/control_plane/bootstrap.py
@@ -297,7 +297,7 @@ records:
     description: Service-principal token broker with Dex-compatible scopes and JWT
       subject extraction
   - path: ../../src/control_plane/workflow/flowable.py
-    sha256: 5e5329f239b172cfbc7bb6a0ad1fbe487f94ba92299736093226b25831b14029
+    sha256: 185ed12ec811823497c4530187c9f13b7894fb0ce422da3b78dee6af32b02938
     description: Live Flowable 8.0.0 REST contract including candidate identitylinks
       group field
   - path: ../../src/control_plane/workflow/service.py
@@ -311,7 +311,7 @@ records:
     sha256: e8e26ac2c823f5519bff2b4424b956e161991634bec4386dc2e70ecf468a31c0
     description: Production UI container build
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose stack with bootstrap/UI and shared platform network
       wiring
   - path: ../../scripts/control-plane-e2e.py
@@ -319,16 +319,16 @@ records:
     description: Repeatable live create-plan-approve-apply-verify-rollback-teardown
       drill
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with active Stage 5/base-reference entities and relationships
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP package for base working local reference
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed bounded agent execution request
   - path: ../architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview updated for Stage 5 and base local reference
   notes: Local reference credentials are placeholders for loopback use only; production
     Dex federation/OpenBao hardening and automated platform trust/lineage feeds remain
@@ -369,16 +369,16 @@ records:
     sidecar_sha256: 12e4b592fd3f24c2dd21572dc30e109f3b101e13c122e9e84a543691232d92f0
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.4.1 adding public OIDC token backchannel and schemas
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract index updated to API 0.4.1
   - path: ../../src/control_plane/core/config.py
-    sha256: f111189ee0088ce80590de5b629f80d5ec5d56d97f0ebc8023acc9e984a66fce
+    sha256: db224d3377a173b20ff0a0d433d133e8f738f24be9d2c2fc2b749eb2cfe56c1d
     description: OIDC client id and CORS allowlist settings/env parsing
   - path: ../../src/control_plane/api/app.py
-    sha256: 53f989a6972b71fd183810e7eb817657e74519703f1f28e501668f19a52801cf
+    sha256: cb325e0cc97576261becdf498ae5255cc6201f25f88ffc0b6cd351f10b16fcdb
     description: CORS middleware and public fail-closed OIDC code exchange backchannel
   - path: ../../src/ui/src/auth/oidc.ts
     sha256: 6ff27d00a4298d2e834a10ccd267273e4a3c5b25be709871149d0924bc77efa0
@@ -393,35 +393,35 @@ records:
     sha256: 05fae2c3cb8552bddadf171c0d402d89941aaf63a85f71a35043e8bbb4f04737
     description: CORS allow/deny and OIDC backchannel security tests
   - path: ../../tests/test_openapi_contract.py
-    sha256: 03dcd2dcfba906171afa4ce1093082e52d4b6826b0c5b405401e98a8a97d771f
+    sha256: 13f3db8b0ee74d0a9cc3b114ea4381a465f23e9aa48b0723845ada1710026893
     description: OpenAPI 0.4.1 auth backchannel contract test
   - path: ../../src/ui/tests/auth_api.test.ts
     sha256: b587ed44503c5dc0655328516a29a0a87cfc13954de113b40360d0edaeeabdc4
     description: UI tokenEndpoint backchannel test
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Compose OIDC_CLIENT_ID/CORS_ALLOWED_ORIGINS env wiring
   - path: ../../iac/.env.example
     sha256: ae75f5eddf2e4235900029c699f2b0840a14eba7d46b969c9e18ac5a5725de39
     description: Local reference CORS/OIDC client env example
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.4.1 status and browser token backchannel/CORS quick-start
       note
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-014 CORS allowlist and OIDC public-client token backchannel
   - path: ../architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview updated for API token backchannel/CORS
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with CP-T-091 plan_refs on API client
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP package for browser login CORS/backchannel fix
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed execution request RUN-CONTROL-PLANE-04
   notes: Backchannel accepts only public PKCE code/verifier/redirectUri; no client
     secret/service credential or verifier/token is logged or audited. Production rate
@@ -465,25 +465,25 @@ records:
   - path: ../../d4.config.yaml
     sha256: 4f06f117c77570beac6f208a3195b6899675043d86a762dc815cdc70bf43c023
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../../tools/d4_compile.py
     sha256: 02d7a2d76cf0b39fb2ccb6ead25030cf57c7e4b1b98ee4ef820b7937b076df46
   - path: ../../d4_linter.py
     sha256: 9c21b3b24cea7adcef612dc7894b94e43dd5f4bdb2cdd5c9d3ed0cde849f82cc
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
   - path: ../architecture/L1.md
-    sha256: 6ebe8fb943a24f4ce0ff770537b91dcb833a9aa1daaf65484cb2a04207c585c7
+    sha256: 4864532e3a6bcce62f9b9e66af5f1fa1baa06d7c47ada13bef48f1b8306055e1
   - path: control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
   - path: tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
   - path: progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
   - path: control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
   - path: control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
   notes: D4 v2.11.0 upgrade, Alembic display-name rename and anatomy theme adoption
     (EWP-CONTROL-PLANE-06).
 - id: EVD-CONTROL-PLANE-07
@@ -540,9 +540,9 @@ records:
   - path: ../../src/ui/package.json
     sha256: afa95bb95b20ba1adb3551770d055781ff5e99115d03490989bb422502173465
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
   notes: Theme layer, token-only restyle and asset node (EWP-CONTROL-PLANE-07).
 - id: EVD-CONTROL-PLANE-08
   type: manual
@@ -682,7 +682,7 @@ records:
   - path: ../../src/ui/package.json
     sha256: afa95bb95b20ba1adb3551770d055781ff5e99115d03490989bb422502173465
   - path: ../decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
   - path: alembic-design-system-theme-specification.md
     sha256: 768f51a7b114a15bc1961380f158628c063e02da79913eca0c98647bbeb51fd6
   - path: ../evidence/ui-theme/p0-canvas-optical-prism.jpg
@@ -756,9 +756,9 @@ records:
   - path: ../../src/ui/tests/model.test.ts
     sha256: 550ebbf29e7ab37246b7179314b60e83f14fb1f71118f02e9bfb16c7f93ef4f6
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
   - path: ../evidence/ui-theme/p1-shell-optical-prism.jpg
     sha256: d2d8c36334ec93482c2476422b0fc591ac77409c6cba8bd8961d72a11bdbefae
   - path: ../evidence/ui-theme/p1-shell-mission-control.jpg
@@ -818,7 +818,7 @@ records:
   - path: ../../src/ui/tests/components.test.tsx
     sha256: 6ff9708f92c3f985d71a8182b3995a82e5851e20d5f0894e72711950b7440f3e
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../evidence/ui-theme/p2-workspace-optical-prism.jpg
     sha256: 10575e72078f4513e745bc16cc43dcc607367c6960af623a7472fd21788f4321
   - path: ../evidence/ui-theme/p2-workspace-mission-control.jpg
@@ -888,9 +888,9 @@ records:
   - path: ../../src/ui/tests/app.test.tsx
     sha256: dfe70ec8caa215cf691d7585fd48327d0b3496daf04f8f3ad5a00acaaddca320
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
   - path: alembic-ux-design.md
     sha256: 71fead0e8e6938b5799d41cffe42162e79851318f2cb8bb8fe100f7eec4ba51a
   - path: ../evidence/ui-theme/p3-deployments-approver-optical-prism.jpg
@@ -979,13 +979,13 @@ records:
   - path: ../../src/ui/tests/app.test.tsx
     sha256: dfe70ec8caa215cf691d7585fd48327d0b3496daf04f8f3ad5a00acaaddca320
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
   - path: ../decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
   - path: alembic-ux-design.md
     sha256: 71fead0e8e6938b5799d41cffe42162e79851318f2cb8bb8fe100f7eec4ba51a
   - path: control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
   - path: ../evidence/ui-theme/p4-workspace-1440.jpg
     sha256: 85c6368892ee569ad10b2f91471761774290d110a7d378382c631d36f95f08ba
   - path: ../evidence/ui-theme/p4-workspace-1024.jpg
@@ -1030,7 +1030,7 @@ records:
     up -d ui && browser smoke check at http://127.0.0.1:8101/
   artifacts:
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
   - path: ../../src/ui/Dockerfile
     sha256: e8e26ac2c823f5519bff2b4424b956e161991634bec4386dc2e70ecf468a31c0
   - path: ../evidence/ui-theme/deploy-8101-workspace.jpg
@@ -1092,7 +1092,7 @@ records:
     sha256: b876a4cc04d06bf4070c3b5523ee9980ada0ef7ea79fcab997a768d99c0ee530
     description: Flowable task unclaim PUT contract test
   - path: ../../tests/test_worker.py
-    sha256: c1c3f58b0caea41070a558bade79a8de549372086b46ce0e3efd4331f99d413e
+    sha256: 633a8616e47754c5111cafea857262a4e39a171c4f7a8e3e204704921b00cc4e
     description: Worker workflow-service wiring test
   - path: ../../src/control_plane/deployer/engine.py
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
@@ -1155,16 +1155,16 @@ records:
     sha256: 05bb25269fa963d4c3afe21385ffebbbf4fb23925f48504386a448accee83ff0
     description: Live self-approval 409 and stale-plan plan_changed smoke
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose with API/UI/Flowable explicit healthchecks and no worker healthcheck
   - path: ../../Dockerfile
-    sha256: ec6e22baf2c525db889d9465f4064372d9875913cec9cbdbfbd7e758bb295191
+    sha256: 7180ad8aad62e580d33d4bde6e65e7c21be5b2459f1edd13215c0d91974d561a
     description: Shared image without inherited API healthcheck
   - path: ../../src/control_plane/workflow/flowable.py
-    sha256: 5e5329f239b172cfbc7bb6a0ad1fbe487f94ba92299736093226b25831b14029
+    sha256: 185ed12ec811823497c4530187c9f13b7894fb0ce422da3b78dee6af32b02938
     description: Flowable 8.0.0 claim/unclaim client implementation
   - path: ../../src/control_plane/deployer/worker.py
-    sha256: ae6254d802afa7ad3a5dac6d5a1338a5dbb1f777c689d4946c3583db2f3eb90f
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
     description: Worker wiring of WorkflowService into DeploymentEngine
   notes: Local reference users and loopback placeholder credentials only; tokens
     and service-principal secrets were not printed or stored.
@@ -1207,37 +1207,37 @@ records:
     sidecar_sha256: 832e25b8f018f5233ed9022393b2733d1fb46dc8164b7517452efedc08fa72fd
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.5.0 with approvals/history/claim/unclaim endpoints and plan-bound fields
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contract index updated to OpenAPI 0.5.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: D4 sidecar with CP-T-120 plan_refs on API/workflow/deployer/canvas entities
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-019 plan-bound approvals, scoped task authorization and history APIs
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-15 stale/TOCTOU approval and self-approval threat mitigation
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Claim/unclaim audit events and plan-binding metric
   - path: ../../docs/planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 5.3 delivered status
   - path: ../../docs/planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-120 done with acceptance evidence
   - path: ../../docs/planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Phase 5.3 progress log entry
   - path: ../../docs/planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-15 package
   - path: ../../docs/planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-14 execution request
   notes: No generated views were hand-edited; documentation and contracts were
     updated before implementation and recompiled with the D4 toolchain.
@@ -1282,7 +1282,7 @@ records:
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
     description: Per-kind adapter dispatch and adapter-specific metrics
   - path: ../../src/control_plane/deployer/worker.py
-    sha256: ae6254d802afa7ad3a5dac6d5a1338a5dbb1f777c689d4946c3583db2f3eb90f
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
     description: Worker wiring of the stream adapter from Kafka/Apicurio settings
   - path: ../../tests/test_stream_adapter.py
     sha256: bb6e923bc363e0082c4ba72d32431a9147fe5948d789a40397c1d9db2aead725
@@ -1297,7 +1297,7 @@ records:
     sha256: fa0ff5ed0f1ff544964a6fb1947399f3eb0b8c4983999470e2e6cfe93b6df70a
     description: Mixed stream/database plan and unsupported-kind rejection tests
   - path: ../../tests/test_worker.py
-    sha256: c1c3f58b0caea41070a558bade79a8de549372086b46ce0e3efd4331f99d413e
+    sha256: 633a8616e47754c5111cafea857262a4e39a171c4f7a8e3e204704921b00cc4e
     description: Worker stream adapter wiring test
   - path: ../../contracts/kinds/stream.schema.json
     sha256: 3dd84cc1bb4a49c83e9e4f0dc4f0f86cfa99a1386a46f54a21c333ecc6bbc84e
@@ -1354,7 +1354,7 @@ records:
     sha256: 05bb25269fa963d4c3afe21385ffebbbf4fb23925f48504386a448accee83ff0
     description: Existing self-approval and stale-plan fail-closed live smoke
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Compose Kafka/Apicurio endpoint wiring and healthchecks
   - path: ../../src/control_plane/deployer/adapters/stream.py
     sha256: 638dde02782a2a4e0f34ed52cc6e2d1cca98df4043392dd4191eb0d5e10760fc
@@ -1398,43 +1398,43 @@ records:
     sidecar_sha256: fc7427bacd79f00e11941b14e5442f4afefe7cbb381a30917fbd59f6e295a67a
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.6.0
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contracts updated to OpenAPI 0.6.0 and stream contract 0.2.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: Sidecar stream adapter component and relationships
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-020 stream adapter decision
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-16 unauthorized/destructive stream changes threat
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Stream adapter metrics and fail-closed rules
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.6.0 status and stream adapter capability
   - path: ../../docs/architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stage 6.1 stream adapter
   - path: ../planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 6.1 delivered status
   - path: ../planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-121 done
   - path: ../planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Stage 6.1 progress log entry
   - path: ../planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-16
   - path: ../planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-15
   notes: D4-first sidecar/docs/contracts/planning artifacts updated before
     implementation and recompiled after; generated artifacts were not hand-edited.
@@ -1480,10 +1480,10 @@ records:
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
     description: Per-kind logging adapter dispatch and adapter metric naming
   - path: ../../src/control_plane/deployer/worker.py
-    sha256: ae6254d802afa7ad3a5dac6d5a1338a5dbb1f777c689d4946c3583db2f3eb90f
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
     description: Worker wiring of the logging adapter from Kafka/Grafana settings
   - path: ../../src/control_plane/core/config.py
-    sha256: f111189ee0088ce80590de5b629f80d5ec5d56d97f0ebc8023acc9e984a66fce
+    sha256: db224d3377a173b20ff0a0d433d133e8f738f24be9d2c2fc2b749eb2cfe56c1d
     description: Grafana URL/token/username/password environment settings
   - path: ../../tests/test_logging_adapter.py
     sha256: b27854cd768868d7a024869c35f258357974ce6834c2779ec8c34865641119b8
@@ -1495,13 +1495,13 @@ records:
     sha256: 529be3cdd43cd942bd7f39b4d88f81200d689f7e1c315229e5a096020b0d6760
     description: Stateful Grafana folders/dashboard fake
   - path: ../../tests/test_worker.py
-    sha256: c1c3f58b0caea41070a558bade79a8de549372086b46ce0e3efd4331f99d413e
+    sha256: 633a8616e47754c5111cafea857262a4e39a171c4f7a8e3e204704921b00cc4e
     description: Worker logging adapter wiring test
   - path: ../../tests/test_reliability_config.py
     sha256: 69f294a112598a06bc61e3e2f3573d8870f963a22b448a46b787467f2350330a
     description: Compose Grafana/Kafka wiring tests
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Deployer Grafana/Kafka environment wiring
   - path: ../../iac/.env.example
     sha256: ae75f5eddf2e4235900029c699f2b0840a14eba7d46b969c9e18ac5a5725de39
@@ -1560,7 +1560,7 @@ records:
     sha256: d7a0b0c1eab8872db1157d5c63a5ed417865b84fe856fa788d2a5734234a2c79
     description: Logging adapter exercised live against Kafka 3.9 and Grafana 11.3
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose Grafana/Kafka wiring and healthchecks
   notes: Reference Grafana credentials are local placeholders only and were
     not printed, persisted in audit or included in capture; Kafka telemetry topic
@@ -1602,43 +1602,43 @@ records:
     sidecar_sha256: 6d0ece59b7c2dde734c9325beb8c15b2f30669203fe47368d5baba993a48f086
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.7.0
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contracts updated to OpenAPI 0.7.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: Sidecar logging adapter component and relationships
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-021 logging sink adapter decision
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-17 logging sink misconfiguration/credential threat
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Logging adapter metrics and fail-closed rule
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.7.0 status and logging adapter capability
   - path: ../../docs/architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stage 6.2 logging adapter
   - path: ../planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 6.2 delivered status
   - path: ../planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-122 done
   - path: ../planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Stage 6.2 progress log entry
   - path: ../planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-17
   - path: ../planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-16
   notes: D4-first sidecar/docs/contracts/planning artifacts updated before
     implementation and recompiled after; generated artifacts were not hand-edited.
@@ -1685,10 +1685,10 @@ records:
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
     description: Per-kind report adapter dispatch and adapter metric naming
   - path: ../../src/control_plane/deployer/worker.py
-    sha256: ae6254d802afa7ad3a5dac6d5a1338a5dbb1f777c689d4946c3583db2f3eb90f
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
     description: Worker wiring of report adapter from Grafana/Metabase settings
   - path: ../../src/control_plane/core/config.py
-    sha256: f111189ee0088ce80590de5b629f80d5ec5d56d97f0ebc8023acc9e984a66fce
+    sha256: db224d3377a173b20ff0a0d433d133e8f738f24be9d2c2fc2b749eb2cfe56c1d
     description: Metabase URL/username/password environment settings
   - path: ../../contracts/kinds/report.schema.json
     sha256: 387154fbe507029604aefaabf3b6ea8f1a788d42dfbc3d9f1a1d1c60fa04a4ce
@@ -1703,7 +1703,7 @@ records:
     sha256: 3c7ac3a879b312e593a9517503486ebd2b9aa60ff44ed7482311876108d5c50e
     description: Stateful Metabase API fake with current MBQL query normalization
   - path: ../../tests/test_worker.py
-    sha256: c1c3f58b0caea41070a558bade79a8de549372086b46ce0e3efd4331f99d413e
+    sha256: 633a8616e47754c5111cafea857262a4e39a171c4f7a8e3e204704921b00cc4e
     description: Worker report adapter wiring test
   - path: ../../tests/test_reliability_config.py
     sha256: 69f294a112598a06bc61e3e2f3573d8870f963a22b448a46b787467f2350330a
@@ -1712,7 +1712,7 @@ records:
     sha256: 37475330aac05f2e8c8d79607e5c77fac0b5da07287ec87e3a586fcc8ae2c850
     description: Report contract query validation test
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Deployer Metabase/Grafana environment wiring
   - path: ../../iac/.env.example
     sha256: ae75f5eddf2e4235900029c699f2b0840a14eba7d46b969c9e18ac5a5725de39
@@ -1774,7 +1774,7 @@ records:
     sha256: 98cfbee45cb18ba1a4bc3fd7d7b6349e75f55f3af3bedf960690d0e0bbfb20db
     description: Report adapter exercised live against Grafana 11.3 and Metabase 0.65
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose Grafana/Metabase wiring
   notes: Reference Grafana/Metabase credentials are local placeholders only and
     were not printed, persisted in audit or included in capture; temporary BI
@@ -1816,43 +1816,43 @@ records:
     sidecar_sha256: 6db63abb3d208728f4df4d2f828a18f77fde5f907a6853f23a2d539dd41839e5
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.8.0
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contracts updated to OpenAPI 0.8.0 and report contract 0.2.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: Sidecar report adapter component and relationships
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-022 report adapter decision
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-18 report/BI credential threat
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Report adapter metrics and fail-closed rule
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.8.0 status and report adapter capability
   - path: ../../docs/architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stage 6.3 report adapter
   - path: ../planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 6.3 delivered status
   - path: ../planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-123 done
   - path: ../planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Stage 6.3 progress log entry
   - path: ../planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-18
   - path: ../planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-17
   notes: D4-first sidecar/docs/contracts/planning artifacts updated before
     implementation and recompiled after; generated artifacts were not hand-edited.
@@ -1914,10 +1914,10 @@ records:
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
     description: Per-kind dispatch for all eight asset kinds
   - path: ../../src/control_plane/deployer/worker.py
-    sha256: ae6254d802afa7ad3a5dac6d5a1338a5dbb1f777c689d4946c3583db2f3eb90f
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
     description: Worker wiring of remaining adapters
   - path: ../../src/control_plane/core/config.py
-    sha256: f111189ee0088ce80590de5b629f80d5ec5d56d97f0ebc8023acc9e984a66fce
+    sha256: db224d3377a173b20ff0a0d433d133e8f738f24be9d2c2fc2b749eb2cfe56c1d
     description: Supabase/Dagster/Portainer environment settings
   - path: ../../tests/test_web_adapter.py
     sha256: da2b790e694748d9443e706c0ff90b960d7e4e20caede45ee91dddbbdd264784
@@ -1944,7 +1944,7 @@ records:
     sha256: e3bebf0b07d0f52277db48444039b87bcf224d88c0c90951ea601887c1eca1a2
     description: Dagster GraphQL fake
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Deployer Supabase/Dagster/Portainer environment wiring
   - path: ../../iac/.env.example
     sha256: ae75f5eddf2e4235900029c699f2b0840a14eba7d46b969c9e18ac5a5725de39
@@ -2007,7 +2007,7 @@ records:
     sha256: 05bb25269fa963d4c3afe21385ffebbbf4fb23925f48504386a448accee83ff0
     description: Existing fail-closed regression smoke
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose remaining adapter wiring
   notes: Local Supabase service-role and Portainer credentials came from
     gitignored local env only and were not printed, persisted in audit or included
@@ -2049,43 +2049,43 @@ records:
     sidecar_sha256: 861082de5b3e5e0f548dfff81b7cbfaa0f06cee17a47b62acd076714ac382bcb
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.9.0
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contracts updated to OpenAPI 0.9.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: Sidecar remaining adapter components and relationships
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-023 remaining adapters decision
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-19 remaining adapter threat
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Remaining adapter metrics and fail-closed rules
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.9.0 status and all eight asset kinds
   - path: ../../docs/architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stage 6 complete
   - path: ../planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 6 delivered status
   - path: ../planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-124 to CP-T-127 done
   - path: ../planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Stage 6.4-6.7 progress log entry
   - path: ../planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-19
   - path: ../planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-18
   notes: D4-first sidecar/docs/contracts/planning artifacts updated before
     implementation and recompiled after; generated artifacts were not hand-edited.
@@ -2121,7 +2121,7 @@ records:
     sha256: 32ea0eb9b4f16b36dcc27b8870b34c5ee5d47613361e6598c157a794a154bdc1
     description: Migration 0004 deployment targets and cross-workspace link requests
   - path: ../../src/control_plane/persistence/repository.py
-    sha256: b077ecc508f7f0a2116d63cccf1f27dea843da41972d72e376f3901697f80a24
+    sha256: 49851f39b9e5dd8af854006704d406bfe10156c8d97f0f1c1617f7f8aee85249
     description: Target/cross-workspace repository and link classification validation
   - path: ../../src/control_plane/deployer/targets.py
     sha256: 2d7b7dbbe1e99ce3aa53c162b052796b4e4403c980e3986f4d138baa59a00312
@@ -2133,7 +2133,7 @@ records:
     sha256: bb11c3e991110d97446409fef735c69f35c383bc1fbcb2d52958768857dd80a0
     description: Target health/capability/quota enforcement and target audit metadata
   - path: ../../src/control_plane/api/app.py
-    sha256: 53f989a6972b71fd183810e7eb817657e74519703f1f28e501668f19a52801cf
+    sha256: cb325e0cc97576261becdf498ae5255cc6201f25f88ffc0b6cd351f10b16fcdb
     description: Target/link/workspace-target API endpoints and validation
   - path: ../../tests/test_target_schema.py
     sha256: af092e9a4581a58387da13f875f52eed48c01ed93758463634f309d8a0325d05
@@ -2148,7 +2148,7 @@ records:
     sha256: 2821229b5bfa40d2ed065e89607c6462b0ceb7d9aff74ca6fb6fff106e0ac5db
     description: Target API/workspace pinning/cross-workspace approval tests
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: API/deployer Portainer target smoke settings
   notes: Portainer/HTTP smoke transports are injected fakes in unit tests; live
     compose target smoke and pinned deployment are covered by EVD-CONTROL-PLANE-32.
@@ -2192,7 +2192,7 @@ records:
     sha256: 05bb25269fa963d4c3afe21385ffebbbf4fb23925f48504386a448accee83ff0
     description: Baseline fail-closed smoke
   - path: ../../iac/compose.yaml
-    sha256: 2a92de519379f6d04f95bc36e37fdbf7eb588f589f4a8c6aa4b1a23955ee56e1
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
     description: Reference compose target smoke wiring
   notes: Local target credentials reference is a secret:// placeholder;
     no secret values were stored in target records or output.
@@ -2229,42 +2229,337 @@ records:
     sidecar_sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
   artifacts:
   - path: ../../contracts/control-plane.openapi.yaml
-    sha256: b8cbab1c396b92d9eee0e8083303b20ceeb4116b0cd6ce99c2c0d1e3c6f752d8
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
     description: OpenAPI 0.10.0 with target and cross-workspace link APIs
   - path: ../../d4.contracts.yaml
-    sha256: 5684b54ac993f70b55c8908daca9bccf9196b1bb5c5c375de28d060df505fbe6
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
     description: D4 contracts updated to OpenAPI 0.10.0
   - path: ../../system.arch.yaml
-    sha256: e5c20dbafc0327d23b1b69b8fd2452ab231c9efc55d5a74ff8f755dbc2d3dcdc
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
     description: Sidecar target API component and relationship
   - path: ../../docs/decisions.md
-    sha256: 1664025cfc3133825ce211a645d512ae8c38ab5a7ed7fc798b8bd2bfb246138a
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
     description: DEC-CP-024 deployment targets decision
   - path: ../../docs/security/threat-model.md
-    sha256: a202e1b0d5a035115920c7401b0501f66e8cd1e3d77a3f61f29bd1eefcc7f02e
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
     description: TM-20 target/cross-workspace threat
   - path: ../../docs/operations/observability-audit-contract.md
-    sha256: 2edb0372e3322acf3586fbf1e4639bf9d2d801f3022c9a01d34c84be769ea1a5
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
     description: Target/link audit events and fail-closed rule
   - path: ../../README.md
-    sha256: e46d2f395f25228e2b1968893943562ee43bed7f6a5a1927f67578debc7f3667
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
     description: README v0.10.0 status
   - path: ../../docs/architecture/overview.md
-    sha256: e13f231fe77eb44a5bc0f5b3ec7c1066267c9337b40749174d84c1497c3616c9
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
     description: Architecture overview Stage 7
   - path: ../planning/control-plane-plan.md
-    sha256: e91b1a74624ff9df87943a9709425b404f51bac6882f169d147c69ec6ae2f7db
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
     description: Plan Stage 7 delivered status
   - path: ../planning/tasks-control-plane.md
-    sha256: e1862602e3e57ee2557be0fb5bf14d514f60aebcf2d3e1ce08fa7447e1e2e5b1
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
     description: CP-T-070 done
   - path: ../planning/progress-control-plane.md
-    sha256: e883a94efce3433fe49546dbeb9e41aa4aa802a94dad946c6c4d41310ff138ff
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
     description: Stage 7 progress log entry
   - path: ../planning/control-plane.ewp.yaml
-    sha256: c0ef81e2cfd0277975f84d59f4f9c5583ac259642d147a5c37059babef2b67b2
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
     description: Completed EWP-CONTROL-PLANE-20
   - path: ../planning/control-plane.execution.yaml
-    sha256: d1e2b842463a8d11d01da39805acfd962f02da1ff2060cd484dc970fc8f10f56
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
     description: Completed RUN-CONTROL-PLANE-19
   notes: D4-first updates and recompilation completed before live verification.
+- id: EVD-CONTROL-PLANE-34
+  type: test
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+    - SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+    - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+    - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+    - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+    ewp:
+    - EWP-CONTROL-PLANE-21
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+    - CONTRACT-CONTROL-PLANE-OPERATIONS
+  command: python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix
+    src/ui && docker compose -f iac/compose.yaml config -q
+  result: 203 control-plane pytest tests passed with PostgreSQL 16.9 including migration
+    0005, operational action/heartbeat persistence, readiness probes (healthy and
+    fail-closed), SLO/alert schema+semantic+runbook validation, backup manifest/digest/restore
+    count verification with redacted errors, operations API RBAC/audit/inline-secret
+    rejection for break-glass/rotation/drills and dual-secret Git webhook rotation;
+    133 UI Vitest tests passed and TypeScript/Vite build succeeded; compose configuration
+    validated.
+  provenance:
+    tool: pytest + vitest + vite + docker compose config
+    tool_version: pytest-9.2.0 / vitest-5.1.2 / vite-8.4.4
+    generated_at: '2026-12-20T10:18:00Z'
+    sidecar_sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
+  artifacts:
+  - path: ../../src/control_plane/persistence/sql/0005_operations.up.sql
+    sha256: c21b7270a727732ed459e4005c93b8094172f65433a5301c4e0a8425840c174e
+    description: Migration 0005 operational actions and worker heartbeats
+  - path: ../../src/control_plane/operations/__init__.py
+    sha256: f77fa1615fecbb06c6eefeddb23f42aa2a9808d3dc56fd585a97192b1f49490d
+    description: Operations package architecture annotations
+  - path: ../../src/control_plane/operations/slo.py
+    sha256: 9003a9676280f08d99cf1f0d5e36a3e9dfce9e4cd6207fdc877c5766f474d5ac
+    description: SLO/alert configuration validation and loading
+  - path: ../../src/control_plane/operations/readiness.py
+    sha256: 578a18bcfbac11497d88f189173079a1752d73ab68f89be478388151fac10579
+    description: PostgreSQL/Flowable/OIDC readiness probe
+  - path: ../../src/control_plane/operations/backup.py
+    sha256: 9213279b2ae3d28e42ca02e231b170037d606481b39857d5776e33585982c26b
+    description: PostgreSQL backup manifest/verify/restore verification
+  - path: ../../src/control_plane/persistence/repository.py
+    sha256: 49851f39b9e5dd8af854006704d406bfe10156c8d97f0f1c1617f7f8aee85249
+    description: Operational action and worker heartbeat persistence plus ping
+  - path: ../../src/control_plane/deployer/worker.py
+    sha256: f5d3da4841e8489d81f04c22f9a8650f906108e5a65c6077792dee615c47ee05
+    description: Deployer worker heartbeat recording
+  - path: ../../src/control_plane/git/sync.py
+    sha256: 22c2ee35ecf4173b1a5055cae52fa61a01dfe9e33343ab89fa03257abb35c4cb
+    description: Dual-secret Git webhook rotation verification
+  - path: ../../src/control_plane/identity/oidc.py
+    sha256: f0e1b750e5a6f06f9adf4b14ea1165cb8b372fd8a1214d254f5fe7c4b62926b6
+    description: OIDC JWKS readiness check
+  - path: ../../src/control_plane/workflow/flowable.py
+    sha256: 185ed12ec811823497c4530187c9f13b7894fb0ce422da3b78dee6af32b02938
+    description: Flowable management engine ping
+  - path: ../../src/control_plane/core/config.py
+    sha256: db224d3377a173b20ff0a0d433d133e8f738f24be9d2c2fc2b749eb2cfe56c1d
+    description: Operations config and heartbeat/webhook rotation settings
+  - path: ../../src/control_plane/identity/profiles.py
+    sha256: d90aed11467d3b64ef06f375ce08887b98e8b59730e2dc8c322ef0b25f4e0ab2
+    description: operations.read/manage permission catalog
+  - path: ../../src/control_plane/api/app.py
+    sha256: cb325e0cc97576261becdf498ae5255cc6201f25f88ffc0b6cd351f10b16fcdb
+    description: Readiness and audited operations APIs
+  - path: ../../config/project_profiles.yaml
+    sha256: 81d117edc950b385ff45bc14de6472556e2c66b3741732f6691036d85b044724
+    description: Approver/admin operations permissions
+  - path: ../../config/operations/operations.yaml
+    sha256: f4325da1ec9673d9e7322493eaa04dfda730022c9524e881dd7825c8814bee11
+    description: Owner/on-call, SLO and alert configuration
+  - path: ../../contracts/operations.schema.json
+    sha256: bae99aa385764e3bfc57ad42476271f48db6eaea8645004b4fe2c43ea215dfd6
+    description: Operations configuration JSON schema contract
+  - path: ../../tests/test_operations_schema.py
+    sha256: 832df320a435c84574f3b77554212e87fe431b3418e4ae24568df25275b2bdc5
+    description: Operational action/heartbeat schema and repository test
+  - path: ../../tests/test_operations_slo.py
+    sha256: fff7a7202da3dce47d6e51e13072ed8399bb240e5646f05505ae4f6c749b3b9d
+    description: SLO/alert config schema and semantic validation test
+  - path: ../../tests/test_operations_backup.py
+    sha256: f19c0ef98be54d081839ed934a997d822a1945ab11eb07662fc6010e99f219bf
+    description: Backup manifest/verify/restore test
+  - path: ../../tests/test_operations_api.py
+    sha256: 20fa5109b8e7a1372249c2503188d402a5c4a1ef3893f0ad17fb29d76d9b6f92
+    description: Readiness/operations API RBAC/audit/validation test
+  - path: ../../tests/test_webhook_rotation.py
+    sha256: b76e44311bed1c27c24c0e01ca372bc3e28966a5f412dd0c53b2529841c80d13
+    description: Dual webhook secret rotation test
+  - path: ../../tests/test_worker.py
+    sha256: 633a8616e47754c5111cafea857262a4e39a171c4f7a8e3e204704921b00cc4e
+    description: Worker heartbeat safe metadata test
+  - path: ../../tests/flowable_fake.py
+    sha256: b2ad819edd9df01ecb7ce350316361cfd3d8445fe6a1fe70f8aca0029317cdbb
+    description: Flowable management engine fake route
+  - path: ../../tests/test_api_stage2.py
+    sha256: 3ed95ede3301eb8005c50df3e90a7fd440a101624a8a8f68084895e044c27b7a
+    description: Test client readiness/webhook rotation injection
+  - path: ../../iac/compose.yaml
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
+    description: Compose API previous webhook secret environment
+  - path: ../../Dockerfile
+    sha256: 7180ad8aad62e580d33d4bde6e65e7c21be5b2459f1edd13215c0d91974d561a
+    description: Runtime image includes operations runbooks
+  notes: Backup runner uses a fake pg_dump/pg_restore in unit tests; real pg_dump/pg_restore
+    and Flowable outage/recovery are covered by EVD-CONTROL-PLANE-35. No secret values
+    are present in tests, metadata or audit expectations.
+- id: EVD-CONTROL-PLANE-35
+  type: manual
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+    - SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+    - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+    - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+    ewp:
+    - EWP-CONTROL-PLANE-21
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+  command: bash scripts/control-plane-up.sh && python3 scripts/control-plane-operations-e2e.py
+    && python3 scripts/control-plane-e2e.py --timeout 120 && python3 scripts/control-plane-fail-closed-smoke.py
+    && python3 scripts/control-plane-stage7-e2e.py && python3 scripts/control-plane-stream-e2e.py
+    && python3 scripts/control-plane-logging-e2e.py && python3 scripts/control-plane-report-e2e.py
+    && python3 scripts/control-plane-remaining-adapters-e2e.py
+  result: Rebuilt reference stack reported API version 1.0.0 with /health and /ready
+    healthy (database, workflow engine, identity provider). Live operations drill verified
+    SLO/alert operations status and RBAC denial, audited break-glass activation/closure,
+    audited secret rotation record using a secret:// reference with no secret metadata,
+    fresh deployer worker heartbeat, real pg_dump/pg_restore into a scratch database with
+    matching schema versions/metadata counts and restored audit immutability trigger,
+    Flowable stop causing fail-closed /ready 503 and workflow tasks 503 followed by start
+    and readiness/tasks recovery, audit trail/recent actions, and scratch DB/temp dump
+    cleanup. Baseline database e2e, fail-closed smoke, Stage 7 target/cross-workspace
+    drill and stream/logging/report/remaining-adapter drills all remained green.
+  provenance:
+    tool: docker compose + Python reference API/Dex/UC/Flowable live drills
+    tool_version: docker compose 5.8.1 / Python 3.14
+    generated_at: '2026-12-20T10:18:00Z'
+    sidecar_sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
+  artifacts:
+  - path: ../../scripts/control-plane-operations-e2e.py
+    sha256: 3be6495e65ec964d4331b7f831fadb7e2f0a46becc5a9f3b1a7ed53f634cbaf9
+    description: Live readiness/SLO/break-glass/rotation/backup-restore/chaos operations drill
+  - path: ../../scripts/control-plane-e2e.py
+    sha256: e0ea70962a34cda4af358f679e84fc96c729acaf6c9ef480fd860468c7770883
+    description: Baseline database lifecycle live e2e
+  - path: ../../scripts/control-plane-fail-closed-smoke.py
+    sha256: 05bb25269fa963d4c3afe21385ffebbbf4fb23925f48504386a448accee83ff0
+    description: Baseline fail-closed security live smoke
+  - path: ../../scripts/control-plane-stage7-e2e.py
+    sha256: aa784277e856f347149564db6584c474f48b92b4f8d7ecbcc629c53368ff5af2
+    description: Stage 7 target/cross-workspace live e2e regression
+  - path: ../../scripts/control-plane-stream-e2e.py
+    sha256: 8fa92ba23aa9206e5b1ae414dd12dff46c50312c745c4903f8ecfd801b5718cb
+    description: Stage 6.1 stream adapter live e2e regression
+  - path: ../../scripts/control-plane-logging-e2e.py
+    sha256: 0454c3973470246f65bf29d10d0f351a770f4c53c4959aed15fa1b08b0b01315
+    description: Stage 6.2 logging adapter live e2e regression
+  - path: ../../scripts/control-plane-report-e2e.py
+    sha256: 85f898c873d323c1de2092c1a48ceb35f9857b0412cc248240a09e923c9d508a
+    description: Stage 6.3 report adapter live e2e regression
+  - path: ../../scripts/control-plane-remaining-adapters-e2e.py
+    sha256: c49ce520af959ddd31e50d385e17e0152a243010c77020549ea0c23fc792c93a
+    description: Stage 6.4-6.7 remaining adapters live e2e regression
+  - path: ../../iac/compose.yaml
+    sha256: ad6311ea3b6d7485cc489b0181978e873efe3c0b1d8726c4b4c7514f4277ba2e
+    description: Reference stack compose configuration
+  - path: ../../Dockerfile
+    sha256: 7180ad8aad62e580d33d4bde6e65e7c21be5b2459f1edd13215c0d91974d561a
+    description: Runtime image including operations runbooks
+  notes: Temporary backup dumps were created under a temporary directory and removed;
+    the scratch restore database was dropped. Only local loopback placeholder credentials
+    were used and no credential values were printed, stored in audit or committed.
+- id: EVD-CONTROL-PLANE-36
+  type: ci
+  status: pass
+  subject:
+    architecture:
+    - SYS-CONTROL-PLANE
+    - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+    ewp:
+    - EWP-CONTROL-PLANE-21
+    contracts:
+    - CONTRACT-CONTROL-PLANE-API
+    - CONTRACT-CONTROL-PLANE-OPERATIONS
+  command: python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
+    && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml
+    --check && python3 tools/d4.py contracts validate --contracts d4.contracts.yaml
+    --arch system.arch.yaml --check-content && python3 tools/d4.py policy validate
+    --policy d4.policy.yaml && python3 tools/d4.py ewp validate --ewp docs/planning/control-plane.ewp.yaml
+    --arch system.arch.yaml --contracts d4.contracts.yaml --evidence docs/planning/control-plane.evidence.yaml
+    --strict && python3 tools/d4.py evidence validate --evidence docs/planning/control-plane.evidence.yaml
+    --arch system.arch.yaml --ewp docs/planning/control-plane.ewp.yaml --contracts
+    d4.contracts.yaml --strict && python3 tools/d4.py execute validate --execution
+    docs/planning/control-plane.execution.yaml --agents d4.agents.yaml --ewp docs/planning/control-plane.ewp.yaml
+    --evidence docs/planning/control-plane.evidence.yaml --strict && python3 d4_linter.py
+    --arch system.arch.yaml --config d4.config.yaml --strict-tickets && python3 scripts/control-plane-release-bundle.py
+  result: D4 doctor, compile drift/determinism, OpenAPI 1.0.0/operations contract validation,
+    policy, EWP/evidence/execution, assurance/conformance and strict linter passed with
+    refreshed evidence hashes; generated architecture views/tickets are fresh; release
+    evidence bundle generated under build/release with 36 validated records and documented
+    residual risks.
+  provenance:
+    tool: D4 CLI / d4_doctor / d4_linter / release bundle script
+    tool_version: D4 v2.11.0
+    generated_at: '2026-12-20T10:18:00Z'
+    sidecar_sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
+  artifacts:
+  - path: ../../contracts/control-plane.openapi.yaml
+    sha256: 61801867b228225db5e23cbb961de765967904100e8a5a1eb81dd253c932d5d5
+    description: OpenAPI 1.0.0 with readiness and operations endpoints
+  - path: ../../contracts/operations.schema.json
+    sha256: bae99aa385764e3bfc57ad42476271f48db6eaea8645004b4fe2c43ea215dfd6
+    description: Operations configuration contract
+  - path: ../../d4.contracts.yaml
+    sha256: abc57079abe4ce9cb77b2e873433c4ed4dec871f50f92f1a1daa51ea9a066272
+    description: D4 contracts including OpenAPI 1.0.0 and operations contract
+  - path: ../../config/operations/operations.yaml
+    sha256: f4325da1ec9673d9e7322493eaa04dfda730022c9524e881dd7825c8814bee11
+    description: Owner/on-call SLO and alert definitions
+  - path: ../../system.arch.yaml
+    sha256: e3d8278ee30c46615358778f483d4370112f074d88d8efb68ea6dc0443f88c7c
+    description: Sidecar operations component and relationships
+  - path: ../../docs/decisions.md
+    sha256: 03f1bb594d64d9fe2e8f8b414856d99275611332bfd03252e13f52cc4795c7cc
+    description: DEC-CP-025 operational hardening decision
+  - path: ../../docs/security/threat-model.md
+    sha256: d61837a49ae70263aec87bc1bb0f60bc9ce0a803fc4852abafd85325ccff16bf
+    description: TM-21 operational bypass/backup/rotation threat
+  - path: ../../docs/operations/observability-audit-contract.md
+    sha256: 0700d97c4c61ce986f2790aa9f32744550c8197ed16043828aacf0a80f61aa91
+    description: Readiness/SLO/recovery audit and fail-closed contract
+  - path: ../../docs/operations/release-checklist.md
+    sha256: 11b4022567a8557343f4061b219875c434f5efcb89e6afe31e93b41559fbdf06
+    description: v1.0.0 release readiness checklist
+  - path: ../../docs/operations/runbooks/README.md
+    sha256: 12c2136b68a05bba105ae98175a15cb7b68c0c67ec247bc7ca93a6d89b804979
+    description: On-call map and runbook index
+  - path: ../../docs/operations/runbooks/api-availability.md
+    sha256: 7a612eca05c1fd5b6844abbb732e1da03c465e7bba669c9e8cc6a9380b6131bf
+    description: API availability/latency runbook
+  - path: ../../docs/operations/runbooks/deployer-worker.md
+    sha256: 71a2a151f2b36bc1aed46457278390293b2ed65e95b4b06b05b49ae26f1adbf8
+    description: Deployer heartbeat/failure runbook
+  - path: ../../docs/operations/runbooks/postgresql-backup-restore.md
+    sha256: acdfe4a22e968695e2ef04f295360c274007c0b76034a11c6a88b4a9b5dbbbe1
+    description: PostgreSQL backup/restore runbook
+  - path: ../../docs/operations/runbooks/flowable-workflow.md
+    sha256: 04723f4217b0dd092ee7e61e972a1dbb01fdecef466bb1ca5033480518187e84
+    description: Flowable outage/upgrade runbook
+  - path: ../../docs/operations/runbooks/identity-provider.md
+    sha256: ece643b693a5f25c65a0a8cdc4aaaa8fc9ab2c58d3174fcddbb81f252075785f
+    description: IdP/JWKS rotation/outage runbook
+  - path: ../../docs/operations/runbooks/deployment-adapters.md
+    sha256: c844414bbed36d2cba575b14bcc180edce2ccd7421960caa039f82e72673249f
+    description: Deployment adapter failure runbook
+  - path: ../../docs/operations/runbooks/secret-key-rotation.md
+    sha256: 5533185878ef899b2dccd6c6d8fa15cf154c142f9ea565ff52e62a6ce1d3fbbe
+    description: Secret/key rotation runbook
+  - path: ../../docs/operations/runbooks/break-glass.md
+    sha256: 8e00992366239ce056ee8eb7962e295d35ca510bf8feb31f9807c73d23706ca8
+    description: Break-glass procedure runbook
+  - path: ../../docs/architecture/overview.md
+    sha256: f21d3a710398e30402edc7c2f8ecd28f6a61b365ba7897a0253340643b1fb570
+    description: Architecture overview v1.0.0 status
+  - path: ../../README.md
+    sha256: 2af4c0d03365666db7e924bff453e1bd25e6f30a7a69d44494520010c86ff3d5
+    description: README v1.0.0 status
+  - path: ../planning/control-plane-plan.md
+    sha256: 1d7fd3e9e26821d7acf2522a798df8c1acd3eeff1a25d77aeaa834288694f8f7
+    description: Plan Stages 0-8 complete status
+  - path: ../planning/tasks-control-plane.md
+    sha256: 2d83f2a35990cb640643a60f25104b4a40e01dc1d24363ddcaedbbb9f3a30038
+    description: CP-T-080 done
+  - path: ../planning/progress-control-plane.md
+    sha256: ab962e0ac49e861214075151e641974236d55181f0c4f94742d3d9ba9593ae74
+    description: Stage 8 progress log
+  - path: ../planning/control-plane.ewp.yaml
+    sha256: 8116cea7c6bd755e37d3ef431a88ae054df767c4d0dfc3bf347775fb4155829f
+    description: Completed EWP-CONTROL-PLANE-21
+  - path: ../planning/control-plane.execution.yaml
+    sha256: 2074a6e883543339bdf06ac2d98713ff6a56b7c25db66103807933bf0059e569
+    description: Completed RUN-CONTROL-PLANE-20
+  - path: ../../scripts/control-plane-release-bundle.py
+    sha256: 8a04c42a9109351d32dc1e45041264fb4366ed41844b85d2d8a35593828fed0d
+    description: Release evidence bundle generator
+  notes: Release bundle is generated under gitignored build/release; docs and
+    runbooks are committed and linked from the release checklist.

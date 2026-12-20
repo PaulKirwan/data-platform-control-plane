@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=a8c86f2555b88acbf7f2d4524aeb3c48c435faf5c931ea8bb2c93bfbf393fd2e sidecar-sha256=0b75867801fd79997fc83d0bbab39cdb426e36e2b291754429917ab40dd38f46 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=d5cf0000966236bb159b366ad0ee947b95add09d1caa32d1ae38cc0168d1b0d6 sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -38,7 +38,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
-  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05,REL-API-DB-06]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
+  SYS_CONTROL_PLANE_CNT_API -->|"[REL-API-DB-01,REL-API-DB-02]<br/>[REL-API-DB-03,REL-API-DB-04]<br/>[REL-API-DB-05,REL-API-DB-06]<br/>[REL-API-DB-07]<br/>Persist and query projects,…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DB-01]<br/>[REL-DEPLOYER-DB-02]<br/>Claim deployment jobs and persist…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
   SYS_CONTROL_PLANE_CNT_WORKFLOW -->|"[REL-WORKFLOW-DB-01]<br/>Persist process definitions, runtime<br/>executions, human tasks and histor…"| SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA
 ```
@@ -153,6 +153,13 @@ flowchart TD
       <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
       <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
       <td>Persist deployment targets, workspace pins and cross-workspace link approvals</td>
+      <td>PostgreSQL wire protocol / TLS</td>
+    </tr>
+    <tr>
+      <td class="d4-id"><code>[REL-API-DB-07]</code></td>
+      <td>Control Plane API<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-API]</code></span></td>
+      <td>Versioned Control-Plane Schema<br><span class="d4-muted"><code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code></span></td>
+      <td>Persist operational action records, break-glass/rotation/drill evidence and deployer worker heartbeats</td>
       <td>PostgreSQL wire protocol / TLS</td>
     </tr>
     <tr>

@@ -10,7 +10,7 @@ OPENAPI_PATH = Path(__file__).resolve().parents[1] / "contracts" / "control-plan
 def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     document = yaml.safe_load(OPENAPI_PATH.read_text(encoding="utf-8"))
     assert document["openapi"] == "3.1.0"
-    assert document["info"]["version"] == "0.10.0"
+    assert document["info"]["version"] == "1.0.0"
     paths = document["paths"]
     assert "/api/v1/trust/snapshots" in paths
     assert "post" in paths["/api/v1/trust/snapshots"]
@@ -35,6 +35,12 @@ def test_openapi_contract_covers_stage2_routes_and_webhook_security():
     assert "put" in paths["/api/v1/workspaces/{workspaceId}/target"]
     assert "post" in paths["/api/v1/cross-workspace-links"]
     assert "post" in paths["/api/v1/cross-workspace-links/{requestId}/approve"]
+    assert "get" in paths["/ready"]
+    assert "get" in paths["/api/v1/operations/status"]
+    assert "post" in paths["/api/v1/operations/break-glass"]
+    assert "post" in paths["/api/v1/operations/break-glass/{actionId}/close"]
+    assert "post" in paths["/api/v1/operations/rotations"]
+    assert "post" in paths["/api/v1/operations/drills"]
     schemas = document["components"]["schemas"]
     assert {"version", "createdAt", "updatedAt"} <= set(schemas["Project"]["properties"])
     assert {"version", "createdAt", "updatedAt"} <= set(schemas["Workspace"]["properties"])

@@ -2191,3 +2191,125 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T10:08:00Z"
+  - id: EWP-CONTROL-PLANE-21
+    title: "Stage 8 operational hardening, failure drills and release readiness"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Make the control plane operable under failure and ready for a v1.0.0
+      release: dependency readiness probes, SLO/alert definitions with owned
+      runbooks, worker heartbeats, audited break-glass/rotation/recovery-drill
+      operations, zero-downtime webhook secret rotation, verified PostgreSQL
+      backup/restore, failure/chaos drills and a final evidence bundle.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-OPS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-DB-07
+        - REL-API-API-07
+    constraints:
+      - "Readiness fails closed (503) when PostgreSQL, Flowable or OIDC/JWKS is unhealthy; no secrets, DSNs or tokens are returned."
+      - "Operations APIs require operations.manage/operations.read, reject inline secrets and audit break-glass, rotation and drill actions; break-glass records never bypass OIDC/RBAC/approval."
+      - "SLO/alert definitions cover API, deployer, PostgreSQL, Flowable, OIDC IdP and all deployment adapters, route to platform-alerts and reference existing runbooks."
+      - "Backup/restore verification uses temporary dumps and scratch databases, compares schema migrations/metadata counts and verifies audit immutability; dual webhook secret rotation is fail closed."
+      - "Strict D4-first updates, red->green TDD, live operations and regression drills, refreshed evidence hashes and final v1.0.0 release."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-OPERATIONS
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+    tasks:
+      - id: T-01
+        title: "Readiness probes, worker heartbeats and SLO/alert operations status"
+        status: done
+        acceptance: "Migration 0005 operational tables; /ready checks DB/Flowable/JWKS; worker heartbeats upserted; operations.yaml validated and exposed via RBAC-protected operations status."
+      - id: T-02
+        title: "Audited operations APIs and dual-secret webhook rotation"
+        status: done
+        acceptance: "Break-glass activate/close, secret/key rotation record and drill record APIs enforce permissions, reject inline secrets and audit; GIT_WEBHOOK_SECRET_PREVIOUS enables overlap rotation."
+      - id: T-03
+        title: "Backup/restore verification tooling, runbooks and release checklist"
+        status: done
+        acceptance: "Backup manifest/digest/restore verification with redacted failures; on-call map, runbooks, rotation/break-glass and release checklist docs."
+      - id: T-04
+        title: "Live operations drill, evidence and v1.0.0 release"
+        status: done
+        acceptance: "Rebuilt stack reports 1.0.0; live drill verifies readiness, SLO/alert status, break-glass/rotation audit, backup/restore into scratch DB, Flowable outage fail-closed/recovery, worker heartbeat, cleanup; regression drills and D4 gates green; evidence refreshed; v1.0.0 tagged/pushed."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Readiness probe and operations status expose dependency health, SLO/alert config, worker heartbeats and recent audited actions with fail-closed behavior and RBAC."
+        verification: test
+      - id: AC-02
+        text: "Break-glass/rotation/drill APIs reject inline secrets and audit actions; dual-secret webhook rotation supports overlap and rejects old secret after removal."
+        verification: test
+      - id: AC-03
+        text: "Backup/restore verification checks digest, schema versions, metadata counts and audit immutability."
+        verification: test
+      - id: AC-04
+        text: "Live operations drill covers backup/restore and Flowable outage fail-closed/recovery plus regression drills on v1.0.0."
+        verification: manual
+      - id: AC-05
+        text: "D4, contracts, EWP/evidence/execution, policy, conformance and linter gates pass with refreshed hashes and release v1.0.0 published."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Operations schema/readiness/SLO/backup/API/webhook rotation tests and full backend/UI suites"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live operations drill including backup/restore and Flowable outage/recovery plus regression drills"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4/contract/OpenAPI 1.0.0 gates and final release evidence bundle"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "config/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:20:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:18:00Z"

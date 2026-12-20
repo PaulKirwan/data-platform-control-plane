@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=bd44a4b90bd8e08fd596819911147daa429ce75df6b309df2a050675cbc73a6c sidecar-sha256=0b75867801fd79997fc83d0bbab39cdb426e36e2b291754429917ab40dd38f46 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=d83c41186812ca52e60fb2dd8cafddb195c7e187eb97a8477c7c7f188887db5a sidecar-sha256=d13da1e1a7f84616ad74948f44b2b523f347bb4e5ee6cadf4adc993f7604f728 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-API target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -27,6 +27,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API] Contr
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_CONTRACTS, "[SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS]\n**Asset and Product Trust Contract Validator**\n//Component: module; Python 3.12, JSON Schema 2020-12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, "[SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI]\n**Deployment and Approval API**\n//Component: module; Python 3.12, FastAPI//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, "[SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC]\n**Git Project Manifest Sync**\n//Component: module; Python 3.12, Git provider REST API, HMAC webhook verification//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, "[SYS-CONTROL-PLANE.CNT-API.CMP-OPS]\n**Operational Readiness, SLO and Recovery Service**\n//Component: module; Python 3.12, PostgreSQL, pg_dump/pg_restore, JSON Schema 2020-12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_POLICY, "[SYS-CONTROL-PLANE.CNT-API.CMP-POLICY]\n**Deployment Policy and Approval Engine**\n//Component: module; Python 3.12//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, "[SYS-CONTROL-PLANE.CNT-API.CMP-RBAC]\n**Security Group and Project Profile Engine**\n//Component: module; Python 3.12, OIDC / JWKS//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS, "[SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS]\n**Deployment Target and Cross-Workspace Link API**\n//Component: module; Python 3.12, PostgreSQL, HTTP health checks, Portainer Docker API//", "", $tags="d4_component")
@@ -52,6 +53,8 @@ Rel(SYS_CONTROL_PLANE_CNT_API_CMP_DEPLOYAPI, SYS_CONTROL_PLANE_CNT_WORKFLOW, "[R
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_API_CMP_CATALOG, "[REL-API-API-05]\nImport validated project manifests\ninto the catalog at a pinned commit…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_GITSYNC, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-04]\nStore Git connection metadata,\nwebhook delivery receipts and synce…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, SYS_CONTROL_PLANE_CNT_API_CMP_AUDIT, "[REL-API-API-07]\nAudit break-glass, secret/key\nrotation and recovery/chaos drill…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_API_CMP_OPS, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-07]\nPersist operational action records,\nbreak-glass/rotation/drill evidence…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_RBAC, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TARGETS, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-06]\nPersist deployment targets,\nworkspace pins and cross-workspace…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API_CMP_TRUST, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n🔒 Observe runtime freshness,\nquality, health and OpenLineage…", "HTTPS / JSON; OpenLineage / OTLP", $tags="cross_boundary")
