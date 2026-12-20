@@ -340,9 +340,14 @@
 
 ### [CP-T-070] Deployment targets, physical isolation and multi-runtime
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** Stage 7 deployment-target model
-- **Acceptance:** physical targets (multiple K8s or similar) with quotas/isolation, cross-workspace approvals and drills.
+- **Acceptance:**
+  - [x] Migration 0004 / repository / API register logical and physical targets (kind, region, capabilities, secret-ref credentials, health, quotas, network policy), run target smoke validation and pin/move workspaces
+  - [x] Deployment engine enforces target health, capabilities and maxAssets quotas, includes target identity in plan hash and audit metadata
+  - [x] Cross-workspace links require explicit separation-of-duties approval with classification checks; unapproved/insufficient links rejected
+  - [x] OpenAPI 0.10.0, docs, evidence and live Stage 7 target/cross-workspace drill
+  - [x] Stage 8 follows for backup/restore, chaos drills, SLO/runbooks and release bundle
 
 ### [CP-T-080] Operational hardening and release readiness
 

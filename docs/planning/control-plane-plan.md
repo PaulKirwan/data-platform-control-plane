@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; Stage 6.2 logging sink adapter delivered in v0.7.0; Stage 6.1–6.7 all asset adapters delivered in v0.9.0; Stages 7–8 open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stage 6.1 stream adapter delivered in v0.6.0; Stage 6.2 logging sink adapter delivered in v0.7.0; Stage 6.1–6.7 all asset adapters delivered in v0.9.0; Stage 7 deployment targets delivered in v0.10.0; Stage 8 operational hardening in progress)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -513,6 +513,8 @@ permission and audit/telemetry coverage.
 
 ### Stage 7 — Environment abstraction, physical isolation and multi-runtime
 
+**Status:** delivered in v0.10.0 — `CP-T-070`, `EWP-CONTROL-PLANE-20`: logical/physical target registry with capabilities/region/health/quotas/network hooks, smoke validation, workspace pinning, engine capability/health/quota enforcement and explicit cross-workspace link approvals with classification checks; actual K8s namespace/network-policy execution and backup/restore/chaos drills are handled in Stage 8 operational hardening.
+
 **Problem:** Projects eventually need isolation across multiple Kubernetes
 clusters or similar runtimes — not just logical database scoping.
 
@@ -676,7 +678,8 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 6.2 logging sink adapter (`CP-T-122`): `platform.<signal>` telemetry topic retention/cleanup + governed Grafana dashboard plan/apply/update/rollback, OpenAPI 0.7.0 and live logging drill.
 - [x] Stage 6.3 report adapter (`CP-T-123`): Grafana dashboard/Metabase question plan/apply/update/rollback, OpenAPI 0.8.0 and live report drill.
 - [x] Stage 6.4–6.7 web interface, pipeline, component and agent-tool adapters (`CP-T-124`–`127`): Supabase Storage manifests, Dagster validation, Portainer containers and live drill (OpenAPI 0.9.0).
-- [ ] Stage 7 physical target isolation gates and Stage 8 operational hardening.
+- [x] Stage 7 deployment targets, isolation hooks and cross-workspace approvals (`CP-T-070`): OpenAPI 0.10.0, migration 0004 and live target/cross-workspace drill.
+- [ ] Stage 8 operational hardening (`CP-T-080`).
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 
 ## 11. Risks and mitigations

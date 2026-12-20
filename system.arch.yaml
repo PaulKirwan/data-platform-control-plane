@@ -343,6 +343,18 @@ system:
           code_refs:
             - "src/control_plane/api/app.py"
             - "src/control_plane/workflow/service.py"
+        - id: SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
+          name: "Deployment Target and Cross-Workspace Link API"
+          description: "Registers logical and physical deployment targets with capabilities, region, credentials references, health, quotas and network policy; runs target smoke validation; pins workspaces to targets; and manages explicit cross-workspace link requests with classification checks and separation-of-duties approval."
+          type: "module"
+          tech_stack: ["Python 3.12", "PostgreSQL", "HTTP health checks", "Portainer Docker API"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-070"]
+          code_refs:
+            - "src/control_plane/deployer/targets.py"
+            - "src/control_plane/api/app.py"
+            - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
           name: "Audit and Telemetry Emitter"
           description: "Writes immutable audit records with initiator and executed-as identities and emits OTLP logs, metrics and traces for every control-plane operation."
@@ -770,6 +782,15 @@ system:
       data_classification: "internal: product trust and health snapshots"
       status: active
       plan_refs: ["CP-T-020", "CP-T-021"]
+    - id: REL-API-DB-06
+      source: SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
+      target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      label: "Persist deployment targets, workspace pins and cross-workspace link approvals"
+      protocol: "PostgreSQL wire protocol / TLS"
+      sync: true
+      data_classification: "confidential: deployment target and cross-workspace approval metadata"
+      status: active
+      plan_refs: ["CP-T-070"]
     - id: REL-API-DATAPLATFORM-01
       source: SYS-CONTROL-PLANE.CNT-API.CMP-AUDIT
       target: EXT-DATA-PLATFORM

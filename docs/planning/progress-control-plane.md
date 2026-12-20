@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 7 deployment targets, isolation hooks and cross-workspace approvals (CP-T-070)
+
+**Status after session:** on-track — logical and physical deployment targets are enforced; Stage 7 complete
+
+### Completed
+
+- [x] `CP-T-070` (D4-first) — Recorded `DEC-CP-024`, added `TM-20`, extended the audit/observability contract, added sidecar target API component `CMP-TARGETS`/`REL-API-DB-06`, bumped OpenAPI/package 0.10.0, opened `EWP-CONTROL-PLANE-20` / `RUN-CONTROL-PLANE-19` and recompiled before implementation.
+- [x] Migration 0004/repository/API: enriched `deployment_targets` (kind/region/capabilities/secret-ref credentials/health/quotas/network policy/version) and added `cross_workspace_link_requests`; admin target CRUD with validation/audit, target smoke validation (`logical`, Portainer `compose`, HTTP-health `kubernetes`/`managed`), workspace target pin/move with deployment permission and audit, and workspace creation target validation.
+- [x] Engine: resolves workspace target (default logical local), fails closed on unhealthy/non-healthy physical target, missing asset-kind capabilities or `maxAssets` quota overrun, binds `deploymentTargetId` into deterministic plan hashes/plans and audit metadata, and preserves default behavior for unpinned workspaces.
+- [x] Cross-workspace links: request/approve/reject APIs with project/asset access, separation-of-duties, rationale, classification rank checks and audit; repository rejects unapproved or under-classified cross-workspace links; planner treats approved external links as ordering dependencies only.
+- [x] Verification: 194 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 gates green; rebuilt stack reports API version 0.10.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-stage7-e2e.py` registered/smoke-tested a compose target, pinned a workspace, approved and applied a cross-workspace link, deployed and verified a Unity Catalog table through the pinned target, rolled it back and unpinned/removed target; baseline database e2e and fail-closed smoke remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Stage 8 operational hardening remains: SLO/alerts artifacts, backup/restore and chaos drills, secret/key rotation runbook checks, final release evidence bundle.
+
+### Next Session
+
+1. Stage 8 — operational hardening, drills and release readiness.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-31`: target schema/smoke/engine/API/cross-workspace tests, full suites, UI build and compose config.
+- `EVD-CONTROL-PLANE-32`: rebuilt reference stack and live Stage 7 target/cross-workspace/pinned apply drill plus baseline e2e and fail-closed smoke.
+- `EVD-CONTROL-PLANE-33`: OpenAPI 0.10.0 and D4 governance gates.
+
 ## 2026-12-20 — Stage 6.4–6.7 remaining adapters: web, pipeline, component, agent tool (CP-T-124–127)
 
 **Status after session:** on-track — all eight asset kinds deploy through the governed lifecycle; Stage 6 complete

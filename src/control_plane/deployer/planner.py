@@ -878,15 +878,9 @@ def order_assets(assets: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]
                 continue
             target = str(link.get("targetAssetId", ""))
             if target not in by_id:
-                raise ValidationError(
-                    f"asset {asset_id!r} links to unknown asset {target!r}",
-                    details=[
-                        {
-                            "path": f"assets.{asset_id}.links",
-                            "message": f"link target {target!r} not found",
-                        }
-                    ],
-                )
+                # Cross-workspace links are validated and approved by the
+                # metadata API; they are external dependencies for ordering.
+                continue
             if target == asset_id:
                 raise ValidationError(
                     f"asset {asset_id!r} cannot link to itself"
@@ -959,6 +953,7 @@ class DeterministicPlanner:
         action: str = "apply",
         rollback_steps: Sequence[Mapping[str, Any]] | None = None,
         gate_result: Mapping[str, Any] | None = None,
+        target_id: str | None = None,
     ) -> dict[str, Any]:
         if action == "rollback":
             steps = [copy.deepcopy(dict(step)) for step in (rollback_steps or [])]
@@ -1026,6 +1021,7 @@ class DeterministicPlanner:
         digest_source = json.dumps(
             {
                 "workspaceId": workspace_id,
+                "deploymentTargetId": target_id,
                 "action": action,
                 "steps": steps,
             },
@@ -1040,4 +1036,5 @@ class DeterministicPlanner:
             "planHash": plan_hash,
             "summary": summary,
             "gateResult": dict(gate_result or {}),
+            "deploymentTargetId": target_id,
         }

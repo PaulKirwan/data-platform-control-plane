@@ -289,6 +289,76 @@ class DeploymentEngine:
     # ------------------------------------------------------------------
     # Processing
     # ------------------------------------------------------------------
+    _DEFAULT_TARGET = {
+        "id": "logical-local",
+        "name": "Logical Local",
+        "kind": "logical",
+        "logical": True,
+        "region": "local",
+        "capabilities": [],
+        "healthStatus": "healthy",
+        "quotas": {},
+        "networkPolicy": {},
+    }
+
+    def _resolve_target(self, workspace: Mapping[str, Any]) -> dict[str, Any]:
+        target_id = workspace.get("deploymentTargetId")
+        if not target_id:
+            return dict(self._DEFAULT_TARGET)
+        getter = getattr(self.repository, "get_deployment_target", None)
+        target = getter(str(target_id)) if callable(getter) else None
+        if target is None:
+            raise DomainError(
+                422,
+                "deployment_target_not_found",
+                f"deployment target {target_id!r} not found",
+            )
+        return target
+
+    @staticmethod
+    def _target_metadata(target: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "deploymentTargetId": target.get("id"),
+            "deploymentTargetKind": target.get("kind"),
+            "deploymentTargetRegion": target.get("region"),
+        }
+
+    @staticmethod
+    def _target_reasons(
+        target: Mapping[str, Any], assets: list[Mapping[str, Any]]
+    ) -> list[str]:
+        reasons: list[str] = []
+        kind = str(target.get("kind") or "logical")
+        health = str(target.get("healthStatus") or "unknown")
+        if kind != "logical" and health != "healthy":
+            reasons.append(
+                f"deployment target {target.get('id')!r} is not healthy "
+                f"(status {health})"
+            )
+        capabilities = [str(item) for item in (target.get("capabilities") or [])]
+        if capabilities:
+            missing = sorted(
+                {
+                    str(asset.get("kind"))
+                    for asset in assets
+                    if str(asset.get("kind")) not in capabilities
+                }
+            )
+            if missing:
+                reasons.append(
+                    f"deployment target {target.get('id')!r} lacks capabilities "
+                    f"for asset kind(s): {', '.join(missing)}"
+                )
+        quotas = target.get("quotas") or {}
+        if isinstance(quotas, Mapping) and quotas.get("maxAssets") is not None:
+            max_assets = int(quotas["maxAssets"])
+            if len(assets) > max_assets:
+                reasons.append(
+                    f"deployment target {target.get('id')!r} quota maxAssets "
+                    f"({max_assets}) exceeded by {len(assets)} asset(s)"
+                )
+        return reasons
+
     def _binding_reasons(
         self, assets: list[Mapping[str, Any]], project_id: str
     ) -> list[str]:
@@ -379,6 +449,7 @@ class DeploymentEngine:
         now: datetime,
         require_approval: bool,
         plan_hash: str | None = None,
+        target: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         policy_result = self.policy.evaluate(
             deployment=deployment,
@@ -391,11 +462,15 @@ class DeploymentEngine:
             plan_hash=plan_hash,
         )
         binding_reasons = self._binding_reasons(assets, project_id)
-        if binding_reasons:
+        target_reasons = (
+            self._target_reasons(target, assets) if target is not None else []
+        )
+        extra_reasons = [*binding_reasons, *target_reasons]
+        if extra_reasons:
             policy_result = {
                 **policy_result,
                 "allowed": False,
-                "reasons": [*policy_result.get("reasons", []), *binding_reasons],
+                "reasons": [*policy_result.get("reasons", []), *extra_reasons],
             }
         return policy_result
 
@@ -408,6 +483,7 @@ class DeploymentEngine:
         workspace_id: str,
         action: str,
         policy_result: Mapping[str, Any],
+        target: Mapping[str, Any] | None = None,
     ) -> None:
         self._audit_event(
             deployment,
@@ -423,6 +499,7 @@ class DeploymentEngine:
                 "reasons": policy_result.get("reasons", []),
                 "warnings": policy_result.get("warnings", []),
                 "trustGates": policy_result.get("trustGates", {}),
+                **(self._target_metadata(target) if target else {}),
             },
         )
         raise DeploymentBlockedError(
@@ -457,6 +534,7 @@ class DeploymentEngine:
         assets: list[Mapping[str, Any]],
         action: str,
         tokens: dict[str, ServicePrincipalToken],
+        target: Mapping[str, Any] | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any] | None]:
         previous_deployment: dict[str, Any] | None = None
         if action == "rollback":
@@ -485,6 +563,7 @@ class DeploymentEngine:
                 action="rollback",
                 rollback_steps=rollback_steps,
                 gate_result={},
+                target_id=str(target["id"]) if target else None,
             )
             return plan, previous_deployment
         observations: dict[str, dict[str, Any] | None] = {}
@@ -503,6 +582,7 @@ class DeploymentEngine:
             observations=observations,
             action=action,
             gate_result={},
+            target_id=str(target["id"]) if target else None,
         )
         return plan, None
 
@@ -526,6 +606,7 @@ class DeploymentEngine:
         )
         if workspace is None or project is None:
             raise NotFoundError("workspace or project not found")
+        target = self._resolve_target(workspace)
         self.repository.update_deployment_job(job["id"], status="running")
         self.repository.update_deployment(
             deployment_id,
@@ -576,6 +657,7 @@ class DeploymentEngine:
                 action=action,
                 now=now,
                 require_approval=False,
+                target=target,
             )
             if not policy_result["allowed"]:
                 self._block(
@@ -585,6 +667,7 @@ class DeploymentEngine:
                     workspace_id=workspace_id,
                     action=action,
                     policy_result=policy_result,
+                    target=target,
                 )
             plan, _previous = self._build_plan(
                 deployment_id=deployment_id,
@@ -593,6 +676,7 @@ class DeploymentEngine:
                 assets=assets,
                 action=action,
                 tokens=tokens,
+                target=target,
             )
             plan["gateResult"] = {**policy_result, "approvalPending": True}
             self.repository.save_deployment_plan(deployment_id, workspace_id, plan)
@@ -655,6 +739,7 @@ class DeploymentEngine:
                     "gateAllowed": policy_result.get("allowed", False),
                     "warnings": policy_result.get("warnings", []),
                     "processInstanceId": started.get("processInstanceId"),
+                    **self._target_metadata(target),
                 },
             )
             self._emit_metric(
@@ -692,6 +777,7 @@ class DeploymentEngine:
             assets=assets,
             action=action,
             tokens=tokens,
+            target=target,
         )
         stored_plan = self.repository.get_deployment_plan(deployment_id)
         if (
@@ -735,6 +821,7 @@ class DeploymentEngine:
             now=now,
             require_approval=action in ("apply", "rollback"),
             plan_hash=plan["planHash"] if action in ("apply", "rollback") else None,
+            target=target,
         )
         if not policy_result["allowed"]:
             self._block(
@@ -744,6 +831,7 @@ class DeploymentEngine:
                 workspace_id=workspace_id,
                 action=action,
                 policy_result=policy_result,
+                target=target,
             )
         plan["gateResult"] = policy_result
         self.repository.save_deployment_plan(deployment_id, workspace_id, plan)
@@ -782,6 +870,7 @@ class DeploymentEngine:
                     "stepCount": len(plan["steps"]),
                     "gateAllowed": policy_result.get("allowed", False),
                     "warnings": policy_result.get("warnings", []),
+                    **self._target_metadata(target),
                 },
             )
             self._emit_metric(
@@ -1013,6 +1102,7 @@ class DeploymentEngine:
                 "summary": plan["summary"],
                 "stepCount": len(plan["steps"]),
                 "executedAs": product_subjects,
+                **self._target_metadata(target),
             },
         )
         self._emit_metric(

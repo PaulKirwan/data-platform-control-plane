@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=f85559f108967bdceab74c7d78f757cf77e43132e3146e398ab64cdd0e0b2dd9 sidecar-sha256=f2605b80f5a1533aa3adf55a962e1e5bf3e6ef84c43a39c7e1ad54370e226eb4 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=7d5d6fb026b17ffca846e53591bacbf844d728d396617c44d42fdd2c9e630b1a sidecar-sha256=0b75867801fd79997fc83d0bbab39cdb426e36e2b291754429917ab40dd38f46 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Container>
 
@@ -41,7 +41,7 @@ Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-02]\n�
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_DATA_PLATFORM, "[REL-API-DATAPLATFORM-01]\n🔒 Emit OTLP logs, metrics, traces\nand audit events (OTLP/HTTP)", "OTLP/HTTP", $tags="async, cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_GIT, "[REL-API-GIT-01]\n🔒 Fetch project manifests at a\npinned commit and open reviewable…", "Git provider REST API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_API, EXT_IDP, "[REL-API-IDP-01]\n🔒 Validate bearer tokens and resolve\ngroup and scope claims (OIDC / HTT…", "OIDC / HTTPS / JWKS", $tags="cross_boundary")
-Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05,REL-API-DB-06]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_WORKFLOW, "[REL-API-WORKFLOW-01]\nStart and advance BPMN\napproval/lifecycle workflows and…", "REST / HTTPS / JSON")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, EXT_IDP, "[REL-CANVAS-IDP-01]\n🔒 Authenticate users with OIDC\nAuthorization Code + PKCE (OIDC /…", "OIDC / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_CANVAS, SYS_CONTROL_PLANE_CNT_API, "[REL-CANVAS-API-01]\n[REL-CANVAS-API-02]\n[REL-CANVAS-API-03]\n[REL-CANVAS-API-04]\n[REL-CANVAS-API-05]\nEdit projects, workspaces, assets…", "HTTPS / JSON")

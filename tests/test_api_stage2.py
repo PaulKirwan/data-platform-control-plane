@@ -35,6 +35,7 @@ def make_client(
     flowable_fake: FlowableFake | None = None,
     git_provider: GitProviderFake | None = None,
     webhook_secret: str = "test-webhook-secret",
+    target_validator=None,
 ):
     settings = Settings(
         service_name="control-plane-api",
@@ -76,6 +77,7 @@ def make_client(
         repository=repo,
         flowable_client=flowable_client,
         git_provider_client=git_provider or GitProviderFake(),
+        target_validator=target_validator,
     )
     return TestClient(app), store
 

@@ -2075,3 +2075,119 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T09:55:00Z"
+  - id: EWP-CONTROL-PLANE-20
+    title: "Stage 7 deployment targets, isolation hooks and cross-workspace link approvals"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Formalize logical and physical deployment targets with capabilities,
+      region, health, quotas and network-policy hooks; validate targets;
+      pin/move workspaces; enforce target constraints in the deployment engine;
+      and require explicit classification-aware approval for cross-workspace
+      asset links.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+      relationships:
+        - REL-API-DB-06
+    constraints:
+      - "Target credentials are secret-store references only; physical targets must be smoke validated and healthy before pinned workspaces can deploy; capabilities and maxAssets quotas fail closed."
+      - "Target identity is included in the deterministic plan hash and audit metadata; workspace target changes require deployment permission and audit."
+      - "Cross-workspace links require explicit separation-of-duties approval with rationale and dataClassification >= both endpoint classifications."
+      - "Strict D4-first updates, red->green TDD and live target/cross-workspace drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Target schema, repository and API with smoke validation and workspace pinning"
+        status: done
+        acceptance: "Migration 0004 enriches deployment_targets and cross-workspace link requests; target CRUD/smoke, workspace target update, validations and RBAC/audit tested."
+      - id: T-02
+        title: "Engine target enforcement and plan binding"
+        status: done
+        acceptance: "Engine resolves workspace target, blocks unhealthy/incapable/quota-exceeding targets, includes target in plan hash/audit, and default logical behavior stays compatible."
+      - id: T-03
+        title: "Cross-workspace link request/approval flow and link validation"
+        status: done
+        acceptance: "Request/approve/reject APIs enforce requester!=approver, rationale, project access and classification rank; repository rejects unapproved/cross-workspace links; planner tolerates external links."
+      - id: T-04
+        title: "Live Stage 7 drill, docs and evidence"
+        status: done
+        acceptance: "Live target create/smoke/pin/workspace deploy and cross-workspace link approval drill pass; OpenAPI 0.10.0 and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Logical and physical targets register with capabilities/region/health/quotas/network hooks; physical targets require healthy smoke validation before deployment."
+        verification: test
+      - id: AC-02
+        text: "Engine blocks capability/quota/health violations and binds target identity into plan hashes/audit; workspace target changes are audited."
+        verification: test
+      - id: AC-03
+        text: "Cross-workspace asset links require explicit approved requests with classification checks and separation of duties."
+        verification: test
+      - id: AC-04
+        text: "Live Stage 7 drill and OpenAPI 0.10.0/D4 gates pass."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Target schema/repository/API/engine/cross-workspace tests and full suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live target smoke/workspace pin/deployment and cross-workspace link approval drill"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.10.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:05:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T10:08:00Z"

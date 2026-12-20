@@ -7,8 +7,8 @@ Compiled views live under `docs/architecture/`; start with the generated
 [`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
 [`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
 
-> Stage 0 governance and Stages 1–6 are implemented, with all eight asset-kind
-> adapters active: identity/RBAC/audit/OTLP, PostgreSQL metadata/
+> Stage 0 governance and Stages 1–7 are implemented, with all eight asset-kind
+> adapters and logical/physical deployment targets active: identity/RBAC/audit/OTLP, PostgreSQL metadata/
 > trust/Git/workflow substrate, kind-specific asset contracts, deterministic
 > deployment engine (durable jobs, leases/retries, trust/separation-of-duty
 > policy, Unity Catalog/Iceberg database adapter, Kafka/Apicurio stream adapter,

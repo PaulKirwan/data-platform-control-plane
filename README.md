@@ -7,7 +7,7 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stages 0–6 are implemented in v0.9.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> **Status:** Stages 0–7 are implemented in v0.10.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
 > API, durable deployment jobs with deterministic plan-first approvals bound to

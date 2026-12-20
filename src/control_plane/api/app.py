@@ -51,6 +51,7 @@ from ..core.errors import (
 )
 from ..deployer.adapters.database import UnityCatalogAdapter
 from ..deployer.engine import DeploymentEngine
+from ..deployer.targets import TargetSmokeValidator
 from ..deployer.planner import DeterministicPlanner
 from ..deployer.policy import DeploymentPolicy
 from ..deployer.spbroker import HttpServicePrincipalBroker
@@ -68,7 +69,7 @@ from ..observability.audit import (
     redact_metadata,
 )
 from ..observability.telemetry import OTLPEmitter
-from ..persistence.repository import ControlPlaneRepository, PostgresRepository
+from ..persistence.repository import ControlPlaneRepository, PostgresRepository, utc_now
 from ..secret_broker.broker import HttpSecretBrokerClient
 from ..workflow.bpmn import validate_bpmn_xml
 from ..workflow.flowable import FlowableClient
@@ -289,6 +290,193 @@ def _validate_workspace_payload(payload: Any) -> dict[str, Any]:
     return body
 
 
+TARGET_KINDS = ("logical", "compose", "kubernetes", "managed")
+TARGET_CAPABILITIES = (
+    "database",
+    "stream",
+    "logging",
+    "report",
+    "web_interface",
+    "pipeline",
+    "component",
+    "agent_tool",
+)
+CLASSIFICATION_RANK = {
+    "public": 0,
+    "internal": 1,
+    "confidential": 2,
+    "restricted": 3,
+}
+SECRET_KEY_RE = re.compile(
+    r"(password|secret|token|credential|api[_-]?key|private[_-]?key|authorization)",
+    re.IGNORECASE,
+)
+
+
+def _contains_secret_like(value: Any) -> bool:
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if SECRET_KEY_RE.search(str(key)):
+                return True
+            if _contains_secret_like(item):
+                return True
+    elif isinstance(value, list):
+        return any(_contains_secret_like(item) for item in value)
+    elif isinstance(value, str) and value.startswith("Bearer "):
+        return True
+    return False
+
+
+def _validate_target_payload(
+    payload: Any, *, partial: bool = False
+) -> dict[str, Any]:
+    allowed = {
+        "name",
+        "kind",
+        "region",
+        "capabilities",
+        "credentialsRef",
+        "configuration",
+        "quotas",
+        "networkPolicy",
+    }
+    required = set() if partial else {"name", "kind"}
+    body = _validate_payload(payload, allowed=allowed, required=required)
+    errors: list[dict[str, str]] = []
+    if "name" in body and (
+        not isinstance(body["name"], str) or not NAME_RE.fullmatch(body["name"])
+    ):
+        errors.append({"path": "name", "message": "invalid deployment target name"})
+    if "kind" in body and body["kind"] not in TARGET_KINDS:
+        errors.append(
+            {
+                "path": "kind",
+                "message": f"kind must be one of {', '.join(TARGET_KINDS)}",
+            }
+        )
+    if "region" in body and (
+        not isinstance(body["region"], str)
+        or not body["region"].strip()
+        or len(body["region"]) > 100
+    ):
+        errors.append({"path": "region", "message": "region is invalid"})
+    if "capabilities" in body:
+        capabilities = body["capabilities"]
+        if (
+            not isinstance(capabilities, list)
+            or not capabilities
+            or any(item not in TARGET_CAPABILITIES for item in capabilities)
+        ):
+            errors.append(
+                {
+                    "path": "capabilities",
+                    "message": "capabilities must be a non-empty list of known asset kinds",
+                }
+            )
+    if "credentialsRef" in body and body["credentialsRef"] is not None:
+        ref = body["credentialsRef"]
+        if not isinstance(ref, str) or not ref.startswith("secret://"):
+            errors.append(
+                {
+                    "path": "credentialsRef",
+                    "message": "credentialsRef must be a secret:// reference",
+                }
+            )
+    configuration = body.get("configuration")
+    if "configuration" in body and not isinstance(configuration, Mapping):
+        errors.append(
+            {"path": "configuration", "message": "configuration must be an object"}
+        )
+    elif isinstance(configuration, Mapping) and _contains_secret_like(configuration):
+        errors.append(
+            {
+                "path": "configuration",
+                "message": "inline secrets are not allowed in target configuration",
+            }
+        )
+    if "quotas" in body:
+        quotas = body["quotas"]
+        if not isinstance(quotas, Mapping):
+            errors.append({"path": "quotas", "message": "quotas must be an object"})
+        elif "maxAssets" in quotas and (
+            isinstance(quotas["maxAssets"], bool)
+            or not isinstance(quotas["maxAssets"], int)
+            or not 1 <= quotas["maxAssets"] <= 10000
+        ):
+            errors.append(
+                {"path": "quotas.maxAssets", "message": "maxAssets must be between 1 and 10000"}
+            )
+    if "networkPolicy" in body:
+        policy = body["networkPolicy"]
+        if not isinstance(policy, Mapping):
+            errors.append(
+                {"path": "networkPolicy", "message": "networkPolicy must be an object"}
+            )
+        else:
+            if "isolated" in policy and not isinstance(policy["isolated"], bool):
+                errors.append(
+                    {"path": "networkPolicy.isolated", "message": "isolated must be boolean"}
+                )
+            if "allowedEgress" in policy and (
+                not isinstance(policy["allowedEgress"], list)
+                or not all(isinstance(item, str) for item in policy["allowedEgress"])
+            ):
+                errors.append(
+                    {
+                        "path": "networkPolicy.allowedEgress",
+                        "message": "allowedEgress must be an array of strings",
+                    }
+                )
+    if errors:
+        raise ValidationError("invalid deployment target payload", details=errors)
+    if "kind" in body and "capabilities" not in body:
+        body["capabilities"] = list(TARGET_CAPABILITIES)
+    return body
+
+
+def _validate_cross_workspace_link_payload(payload: Any) -> dict[str, Any]:
+    body = _validate_payload(
+        payload,
+        allowed={
+            "assetId",
+            "targetAssetId",
+            "role",
+            "protocol",
+            "dataClassification",
+            "rationale",
+        },
+        required={
+            "assetId",
+            "targetAssetId",
+            "role",
+            "dataClassification",
+            "rationale",
+        },
+    )
+    errors: list[dict[str, str]] = []
+    for field in ("assetId", "targetAssetId"):
+        if not isinstance(body.get(field), str) or not body[field].strip():
+            errors.append({"path": field, "message": f"{field} is required"})
+    if body.get("role") not in ("source", "destination"):
+        errors.append({"path": "role", "message": "role must be source or destination"})
+    if body.get("dataClassification") not in CLASSIFICATION_RANK:
+        errors.append(
+            {"path": "dataClassification", "message": "invalid data classification"}
+        )
+    rationale = body.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000:
+        errors.append({"path": "rationale", "message": "rationale is required"})
+    protocol = body.get("protocol")
+    if protocol is not None and (
+        not isinstance(protocol, str) or not protocol.strip() or len(protocol) > 200
+    ):
+        errors.append({"path": "protocol", "message": "protocol is invalid"})
+    if errors:
+        raise ValidationError("invalid cross-workspace link payload", details=errors)
+    body["rationale"] = body["rationale"].strip()
+    return body
+
+
 def _validate_snapshot_payload(payload: Any) -> dict[str, Any]:
     body = _validate_payload(
         payload,
@@ -448,6 +636,7 @@ def create_app(
     deployment_engine: Any | None = None,
     secret_broker: Any | None = None,
     oidc_token_transport: httpx.BaseTransport | None = None,
+    target_validator: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     registry = profile_registry or load_profile_registry(
@@ -556,6 +745,13 @@ def create_app(
             environment=settings.environment,
         )
 
+    target_validator = target_validator or TargetSmokeValidator(
+        portainer_url=settings.portainer_url,
+        portainer_username=settings.portainer_username,
+        portainer_password=settings.portainer_password,
+        timeout=settings.deployment_adapter_timeout_seconds,
+    )
+
     app = FastAPI(
         title="Alembic Control Plane API",
         version=__version__,
@@ -592,6 +788,7 @@ def create_app(
     app.state.flowable_client = flowable_client
     app.state.git_provider_client = git_provider_client
     app.state.workflow_service = workflow_service
+    app.state.target_validator = target_validator
     app.state.git_sync_service = git_sync_service
     app.state.deployment_engine = deployment_engine
     app.state.secret_broker = secret_broker
@@ -837,6 +1034,406 @@ def create_app(
     # ------------------------------------------------------------------
     # Projects and workspaces
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # Deployment targets and cross-workspace links (Stage 7)
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/deployment-targets")
+    def list_deployment_targets(
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        return repo.list_deployment_targets()
+
+    @app.get("/api/v1/deployment-targets/{targetId}")
+    def get_deployment_target(
+        targetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "asset.read")
+        repo = _require_repository(request)
+        target = repo.get_deployment_target(targetId)
+        if target is None:
+            raise NotFoundError(f"deployment target {targetId!r} not found")
+        return target
+
+    @app.post("/api/v1/deployment-targets", status_code=201)
+    def create_deployment_target(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "profile.manage")
+        body = _validate_target_payload(payload)
+        repo = _require_repository(request)
+        target = repo.create_deployment_target(body)
+        request.app.state.audit.record(
+            principal,
+            action="deployment_target.created",
+            resource_type="deployment_target",
+            resource_id=target["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"register deployment target {target['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "name": target["name"],
+                "kind": target["kind"],
+                "region": target["region"],
+                "capabilities": target["capabilities"],
+                "healthStatus": target["healthStatus"],
+            },
+        )
+        return target
+
+    @app.put("/api/v1/deployment-targets/{targetId}")
+    def update_deployment_target(
+        targetId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "profile.manage")
+        repo = _require_repository(request)
+        if repo.get_deployment_target(targetId) is None:
+            raise NotFoundError(f"deployment target {targetId!r} not found")
+        body = _validate_target_payload(payload, partial=True)
+        target = repo.update_deployment_target(targetId, body)
+        request.app.state.audit.record(
+            principal,
+            action="deployment_target.updated",
+            resource_type="deployment_target",
+            resource_id=targetId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=f"update deployment target {target['name']}",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "name": target["name"],
+                "kind": target["kind"],
+                "region": target["region"],
+                "capabilities": target["capabilities"],
+                "healthStatus": target["healthStatus"],
+            },
+        )
+        return target
+
+    @app.delete("/api/v1/deployment-targets/{targetId}", status_code=204)
+    def delete_deployment_target(
+        targetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> Response:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "profile.manage")
+        repo = _require_repository(request)
+        repo.delete_deployment_target(targetId)
+        request.app.state.audit.record(
+            principal,
+            action="deployment_target.deleted",
+            resource_type="deployment_target",
+            resource_id=targetId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale="delete deployment target",
+            correlation_id=_correlation_id(request),
+            metadata={"targetId": targetId},
+        )
+        return Response(status_code=204)
+
+    @app.post("/api/v1/deployment-targets/{targetId}/smoke")
+    def smoke_deployment_target(
+        targetId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "deployment.apply")
+        repo = _require_repository(request)
+        target = repo.get_deployment_target(targetId)
+        if target is None:
+            raise NotFoundError(f"deployment target {targetId!r} not found")
+        validator = request.app.state.target_validator
+        result = validator.check(target)
+        health_status = "healthy" if result.get("healthy") else "unhealthy"
+        updated = repo.update_deployment_target(
+            targetId,
+            {
+                "healthStatus": health_status,
+                "healthCheckedAt": utc_now(),
+            },
+        )
+        request.app.state.audit.record(
+            principal,
+            action=(
+                "deployment_target.smoke_passed"
+                if result.get("healthy")
+                else "deployment_target.smoke_failed"
+            ),
+            resource_type="deployment_target",
+            resource_id=targetId,
+            outcome="success" if result.get("healthy") else "failed",
+            profiles=decision.profiles,
+            rationale="deployment target smoke validation",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "targetId": targetId,
+                "kind": target["kind"],
+                "healthStatus": health_status,
+                "details": result.get("details", {}),
+            },
+        )
+        return updated
+
+    @app.put("/api/v1/workspaces/{workspaceId}/target")
+    def update_workspace_target(
+        workspaceId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "deployment.apply")
+        repo = _require_repository(request)
+        workspace = repo.get_workspace(workspaceId)
+        if workspace is None:
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        project = repo.get_project(workspace["projectId"])
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"workspace {workspaceId!r} not found")
+        body = _validate_payload(
+            payload, allowed={"deploymentTargetId"}, required={"deploymentTargetId"}
+        )
+        target_id = body.get("deploymentTargetId")
+        if target_id is not None:
+            if not isinstance(target_id, str) or not target_id.strip():
+                raise ValidationError(
+                    "deploymentTargetId must be a string or null",
+                    details=[
+                        {
+                            "path": "deploymentTargetId",
+                            "message": "deploymentTargetId must be a string or null",
+                        }
+                    ],
+                )
+            if repo.get_deployment_target(target_id) is None:
+                raise ValidationError(
+                    "deployment target not found",
+                    details=[
+                        {
+                            "path": "deploymentTargetId",
+                            "message": f"deployment target {target_id!r} not found",
+                        }
+                    ],
+                )
+        previous = workspace.get("deploymentTargetId")
+        updated = repo.update_workspace_target(workspaceId, target_id)
+        request.app.state.audit.record(
+            principal,
+            action="workspace.target.changed",
+            resource_type="workspace",
+            resource_id=workspaceId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale="pin workspace deployment target",
+            correlation_id=_correlation_id(request),
+            metadata={
+                "workspaceId": workspaceId,
+                "previousTargetId": previous,
+                "deploymentTargetId": target_id,
+            },
+        )
+        return updated
+
+    def _link_asset_bundle(
+        repo: ControlPlaneRepository,
+        authz: Authorizer,
+        principal: Principal,
+        asset_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        asset = repo.get_asset(asset_id)
+        if asset is None or not _asset_visible(authz, principal, asset):
+            raise NotFoundError(f"asset {asset_id!r} not found")
+        workspace = repo.get_workspace(asset["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if (
+            workspace is None
+            or project is None
+            or not _project_accessible(authz, principal, project)
+        ):
+            raise NotFoundError(f"asset {asset_id!r} not found")
+        return asset, workspace, project
+
+    @app.post("/api/v1/cross-workspace-links", status_code=201)
+    def request_cross_workspace_link(
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "asset.write")
+        repo = _require_repository(request)
+        body = _validate_cross_workspace_link_payload(payload)
+        asset, workspace, _project = _link_asset_bundle(
+            repo, authz, principal, body["assetId"]
+        )
+        target, target_workspace, _target_project = _link_asset_bundle(
+            repo, authz, principal, body["targetAssetId"]
+        )
+        if workspace["id"] == target_workspace["id"]:
+            raise ValidationError(
+                "cross-workspace link request must reference assets in different workspaces",
+                details=[
+                    {
+                        "path": "targetAssetId",
+                        "message": "assets must be in different workspaces",
+                    }
+                ],
+            )
+        minimum_rank = max(
+            CLASSIFICATION_RANK.get(str(asset.get("classification")), 0),
+            CLASSIFICATION_RANK.get(str(target.get("classification")), 0),
+        )
+        if CLASSIFICATION_RANK[body["dataClassification"]] < minimum_rank:
+            raise ValidationError(
+                "cross-workspace link classification is insufficient",
+                details=[
+                    {
+                        "path": "dataClassification",
+                        "message": "dataClassification must cover both endpoint assets",
+                    }
+                ],
+            )
+        link_request = repo.create_cross_workspace_link_request(
+            {**body, "requestedBy": principal.subject}
+        )
+        request.app.state.audit.record(
+            principal,
+            action="cross_workspace_link.requested",
+            resource_type="cross_workspace_link",
+            resource_id=link_request["id"],
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=body["rationale"],
+            correlation_id=_correlation_id(request),
+            metadata={
+                "assetId": body["assetId"],
+                "targetAssetId": body["targetAssetId"],
+                "role": body["role"],
+                "dataClassification": body["dataClassification"],
+                "protocol": body.get("protocol"),
+            },
+        )
+        return link_request
+
+    @app.get("/api/v1/cross-workspace-links")
+    def list_cross_workspace_links(
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        visible: list[dict[str, Any]] = []
+        for item in repo.list_cross_workspace_link_requests():
+            try:
+                _link_asset_bundle(repo, authz, principal, item["assetId"])
+                _link_asset_bundle(repo, authz, principal, item["targetAssetId"])
+            except NotFoundError:
+                continue
+            visible.append(item)
+        return visible
+
+    def _decide_cross_workspace_link(
+        request: Request,
+        requestId: str,
+        payload: Any,
+        principal: Principal,
+        decision_value: str,
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        decision = authz.require(principal, "deployment.approve")
+        body = _validate_payload(
+            payload, allowed={"rationale"}, required={"rationale"}
+        )
+        rationale = body.get("rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            raise ValidationError(
+                "rationale is required",
+                details=[{"path": "rationale", "message": "rationale is required"}],
+            )
+        repo = _require_repository(request)
+        link_request = repo.get_cross_workspace_link_request(requestId)
+        if link_request is None:
+            raise NotFoundError(
+                f"cross-workspace link request {requestId!r} not found"
+            )
+        if link_request["status"] != "pending":
+            raise ConflictError("cross-workspace link request is already decided")
+        if link_request["requestedBy"] == principal.subject:
+            raise DomainError(
+                409,
+                "separation_of_duties_violation",
+                "approver must differ from the cross-workspace link requester",
+            )
+        _link_asset_bundle(repo, authz, principal, link_request["assetId"])
+        _link_asset_bundle(repo, authz, principal, link_request["targetAssetId"])
+        updated = repo.decide_cross_workspace_link_request(
+            requestId,
+            status=decision_value,
+            approved_by=principal.subject,
+        )
+        request.app.state.audit.record(
+            principal,
+            action=(
+                "cross_workspace_link.approved"
+                if decision_value == "approved"
+                else "cross_workspace_link.rejected"
+            ),
+            resource_type="cross_workspace_link",
+            resource_id=requestId,
+            outcome="success",
+            profiles=decision.profiles,
+            rationale=rationale.strip(),
+            correlation_id=_correlation_id(request),
+            metadata={
+                "assetId": link_request["assetId"],
+                "targetAssetId": link_request["targetAssetId"],
+                "role": link_request["role"],
+                "dataClassification": link_request["dataClassification"],
+                "status": decision_value,
+            },
+        )
+        return updated
+
+    @app.post("/api/v1/cross-workspace-links/{requestId}/approve")
+    def approve_cross_workspace_link(
+        requestId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        return _decide_cross_workspace_link(
+            request, requestId, payload, principal, "approved"
+        )
+
+    @app.post("/api/v1/cross-workspace-links/{requestId}/reject")
+    def reject_cross_workspace_link(
+        requestId: str,
+        request: Request,
+        payload: Any = Body(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        return _decide_cross_workspace_link(
+            request, requestId, payload, principal, "rejected"
+        )
+
     @app.get("/api/v1/projects")
     def list_projects(
         request: Request,
@@ -923,6 +1520,17 @@ def create_app(
         if project is None or not _project_accessible(authz, principal, project):
             raise NotFoundError(f"project {projectId!r} not found")
         body = _validate_workspace_payload(payload)
+        target_id = body.get("deploymentTargetId")
+        if target_id is not None and repo.get_deployment_target(str(target_id)) is None:
+            raise ValidationError(
+                "deployment target not found",
+                details=[
+                    {
+                        "path": "deploymentTargetId",
+                        "message": f"deployment target {target_id!r} not found",
+                    }
+                ],
+            )
         workspace = repo.create_workspace(projectId, body)
         request.app.state.audit.record(
             principal,
@@ -938,6 +1546,7 @@ def create_app(
                 "name": workspace["name"],
                 "environment": workspace["environment"],
                 "logicalIsolation": workspace["logicalIsolation"],
+                "deploymentTargetId": workspace.get("deploymentTargetId"),
             },
         )
         return workspace

@@ -50,7 +50,7 @@ Implemented action vocabulary (non-exhaustive): `project.created`,
 `git.project.synced`, `git.project.sync_failed`,
 `git.project.sync_rejected`, `git.webhook.accepted`,
 `git.project.canvas_pr_opened`, `git.project.canvas_pr_failed`,
-`authorization.denied`.
+`authorization.denied`, `deployment_target.created`, `deployment_target.updated`, `deployment_target.smoke_passed`, `deployment_target.smoke_failed`, `workspace.target.changed`, `cross_workspace_link.requested`, `cross_workspace_link.approved`, `cross_workspace_link.rejected`.
 
 ### Redaction rules
 
@@ -143,6 +143,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | Report adapter | Fail closed on malformed report config, missing question query, or Grafana/Metabase errors/authorization; dashboard/question changes are plan-bound and audited; rollback restores/removes resources without credential leakage. | `adapter.call.duration{adapter="grafana_metabase"}`, `deployment.step.*` audit events, failed job alerts. |
 | Web/pipeline/agent-tool storage adapters | Fail closed on malformed config or Supabase/Dagster errors/authorization; bucket/object manifests and Dagster job validation are plan-bound and audited; rollback restores/removes storage resources. | `adapter.call.duration{adapter="supabase_web,supabase_dagster_pipeline,supabase_agent_tool"}`, `deployment.step.*` audit events. |
 | Component adapter | Fail closed on malformed component config or Portainer/Docker errors/authorization; container create/start/replace/delete is plan-bound and audited; credentials never logged. | `adapter.call.duration{adapter="portainer_component"}`, `deployment.step.*` audit events. |
+| Deployment targets and cross-workspace links | Fail closed on unhealthy physical target, capability mismatch, quota overrun or missing/insufficient cross-workspace approval; target/link changes audited with secret references only. | Audit `deployment_target.*`, `workspace.target.changed`, `cross_workspace_link.*`; target health status. |
 
 ## 5. SLOs and alerting
 

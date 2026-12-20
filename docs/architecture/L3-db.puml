@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=b0cb8db5e7207abdae8aa367d02b92e0cb8ff657c89b16449b82205e0a758609 sidecar-sha256=f2605b80f5a1533aa3adf55a962e1e5bf3e6ef84c43a39c7e1ad54370e226eb4 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=b0ccf4bd6c60ce7738bba44fd825cd4b49ff6ac7555723889bc4ff3896298cb4 sidecar-sha256=0b75867801fd79997fc83d0bbab39cdb426e36e2b291754429917ab40dd38f46 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -28,7 +28,7 @@ Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Pla
 Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client, Metabase HTTP API client, Supabase Storage API client, Portainer Docker API client, Dagster GraphQL client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API, Metabase HTTP API, Supabase Storage API, Portainer / Docker Engine API, Dagster GraphQL API", "", $tags="d4_container")
 Container(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW]\n**Workflow Engine**\n//Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16//\n🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x", "", $tags="d4_container")
 
-Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05,REL-API-DB-06]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-DEPLOYER-DB-01]\n[REL-DEPLOYER-DB-02]\nClaim deployment jobs and persist…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_WORKFLOW, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-WORKFLOW-DB-01]\nPersist process definitions, runtime\nexecutions, human tasks and histor…", "PostgreSQL wire protocol / TLS")
 @enduml

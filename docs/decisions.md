@@ -623,3 +623,32 @@ the palette.
   `CNT-DEPLOYER.CMP-WEBADAPTER`, `CMP-PIPELINEADAPTER`,
   `CMP-COMPONENTADAPTER`, `CMP-AGENTTOOLADAPTER`,
   `REL-DEPLOYER-DATAPLATFORM-06` to `-09`.
+
+## DEC-CP-024 — Deployment targets, physical isolation hooks and cross-workspace link approvals
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 7 requires formal deployment targets beyond logical
+  workspaces, capability/region/health metadata, quotas/network policy hooks,
+  explicit cross-workspace link approval with classification checks, and
+  multi-runtime target validation.
+- **Decision:** Extend `deployment_targets` (migration 0004) with kind
+  (`logical|compose|kubernetes|managed`), region, capabilities, credentials
+  reference (secret store references only), health status/checked timestamp,
+  quotas (`maxAssets`), network policy hooks, optimistic version and updated
+  timestamp. Expose admin-managed target CRUD, target smoke validation
+  (`logical` healthy; `compose` through Portainer; `kubernetes|managed` via a
+  declared HTTP `healthUrl`), and workspace target pin/move APIs. The deployment
+  engine resolves the workspace target, fails closed when a physical target is
+  not healthy or lacks the asset-kind capability, enforces `maxAssets` quotas,
+  and includes target identity in the deterministic plan hash and audit
+  metadata. Cross-workspace links require an approved request (requester !=
+  approver, rationale required) and a declared data classification at least as
+  strict as both endpoint assets; same-workspace links keep existing behavior.
+- **Consequences:** Logical workspaces remain the default; physical targets can
+  be registered and smoke-validated before pinning. Cross-workspace data flows
+  are explicit and auditable. Actual Kubernetes namespace/network-policy
+  provisioning and backup/restore/chaos drills remain Stage 8/operational
+  follow-ups; the target contract and enforcement hooks are active.
+- **Traceability:** `CP-T-070`, `EWP-CONTROL-PLANE-20`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS`, `REL-API-DB-06`.

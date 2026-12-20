@@ -439,6 +439,246 @@ class PostgresRepository:
             ).fetchall()
             return [self._workspace_record(row) for row in rows]
 
+    def update_workspace_target(
+        self, workspace_id: str, deployment_target_id: str | None
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE workspaces SET
+                    deployment_target_id = %s,
+                    version = version + 1, updated_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (deployment_target_id, workspace_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"workspace {workspace_id!r} not found")
+            return self._workspace_record(row)
+
+    # ------------------------------------------------------------------
+    # Deployment targets and cross-workspace links
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _deployment_target_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "kind": row["kind"],
+            "logical": bool(row["logical"]),
+            "region": row.get("region", "local"),
+            "capabilities": list(row.get("capabilities") or []),
+            "credentialsRef": row.get("credentials_ref"),
+            "configuration": dict(row.get("configuration") or {}),
+            "quotas": dict(row.get("quotas") or {}),
+            "networkPolicy": dict(row.get("network_policy") or {}),
+            "healthStatus": row.get("health_status", "unknown"),
+            "healthCheckedAt": (
+                _iso(row["health_checked_at"])
+                if row.get("health_checked_at") is not None
+                else None
+            ),
+            "version": row.get("version", 1),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_deployment_target(self, data: Mapping[str, Any]) -> dict[str, Any]:
+        target_id = new_id("dt")
+        now = utc_now()
+        kind = str(data.get("kind", "logical"))
+        logical = kind == "logical"
+        health_status = str(
+            data.get("healthStatus") or ("healthy" if logical else "unknown")
+        )
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO deployment_targets (
+                    id, name, kind, logical, region, capabilities,
+                    credentials_ref, configuration, quotas, network_policy,
+                    health_status, health_checked_at, version, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, 1, %s, %s
+                ) RETURNING *
+                """,
+                (
+                    target_id,
+                    data["name"],
+                    kind,
+                    logical,
+                    str(data.get("region") or "local"),
+                    Jsonb(list(data.get("capabilities") or [])),
+                    data.get("credentialsRef"),
+                    Jsonb(dict(data.get("configuration") or {})),
+                    Jsonb(dict(data.get("quotas") or {})),
+                    Jsonb(dict(data.get("networkPolicy") or {})),
+                    health_status,
+                    data.get("healthCheckedAt"),
+                    now,
+                    now,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._deployment_target_record(row)
+
+    def get_deployment_target(self, target_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM deployment_targets WHERE id = %s", (target_id,)
+            ).fetchone()
+            return self._deployment_target_record(row) if row is not None else None
+
+    def list_deployment_targets(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM deployment_targets ORDER BY created_at, id"
+            ).fetchall()
+            return [self._deployment_target_record(row) for row in rows]
+
+    def update_deployment_target(
+        self, target_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        column_map = {
+            "name": ("name", False),
+            "kind": ("kind", False),
+            "region": ("region", False),
+            "capabilities": ("capabilities", True),
+            "credentialsRef": ("credentials_ref", False),
+            "configuration": ("configuration", True),
+            "quotas": ("quotas", True),
+            "networkPolicy": ("network_policy", True),
+            "healthStatus": ("health_status", False),
+            "healthCheckedAt": ("health_checked_at", False),
+        }
+        assignments: list[str] = []
+        params: list[Any] = []
+        for key, value in data.items():
+            if key not in column_map:
+                continue
+            column, is_json = column_map[key]
+            assignments.append(f"{column} = %s")
+            params.append(Jsonb(value) if is_json else value)
+        if "kind" in data:
+            assignments.append("logical = %s")
+            params.append(str(data["kind"]) == "logical")
+        assignments.extend(["version = version + 1", "updated_at = now()"])
+        params.append(target_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE deployment_targets SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"deployment target {target_id!r} not found")
+            return self._deployment_target_record(row)
+
+    def delete_deployment_target(self, target_id: str) -> None:
+        with self._connect() as conn:
+            pinned = conn.execute(
+                "SELECT 1 FROM workspaces WHERE deployment_target_id = %s LIMIT 1",
+                (target_id,),
+            ).fetchone()
+            if pinned is not None:
+                raise ConflictError(
+                    "deployment target is still pinned to a workspace"
+                )
+            row = conn.execute(
+                "DELETE FROM deployment_targets WHERE id = %s RETURNING id",
+                (target_id,),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"deployment target {target_id!r} not found")
+
+    @staticmethod
+    def _cross_workspace_link_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "assetId": row["asset_id"],
+            "targetAssetId": row["target_asset_id"],
+            "role": row["role"],
+            "protocol": row.get("protocol"),
+            "dataClassification": row["data_classification"],
+            "rationale": row["rationale"],
+            "status": row["status"],
+            "requestedBy": row["requested_by"],
+            "approvedBy": row.get("approved_by"),
+            "createdAt": _iso(row["created_at"]),
+            "decidedAt": (
+                _iso(row["decided_at"]) if row.get("decided_at") is not None else None
+            ),
+        }
+
+    def create_cross_workspace_link_request(
+        self, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        request_id = new_id("cwl")
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO cross_workspace_link_requests (
+                    id, asset_id, target_asset_id, role, protocol,
+                    data_classification, rationale, status, requested_by, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, 'pending', %s, now())
+                RETURNING *
+                """,
+                (
+                    request_id,
+                    data["assetId"],
+                    data["targetAssetId"],
+                    data["role"],
+                    data.get("protocol"),
+                    data["dataClassification"],
+                    data["rationale"],
+                    data["requestedBy"],
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._cross_workspace_link_record(row)
+
+    def get_cross_workspace_link_request(
+        self, request_id: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM cross_workspace_link_requests WHERE id = %s",
+                (request_id,),
+            ).fetchone()
+            return self._cross_workspace_link_record(row) if row is not None else None
+
+    def list_cross_workspace_link_requests(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM cross_workspace_link_requests "
+                "ORDER BY created_at, id"
+            ).fetchall()
+            return [self._cross_workspace_link_record(row) for row in rows]
+
+    def decide_cross_workspace_link_request(
+        self,
+        request_id: str,
+        *,
+        status: str,
+        approved_by: str,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE cross_workspace_link_requests SET
+                    status = %s, approved_by = %s, decided_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (status, approved_by, request_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(
+                    f"cross-workspace link request {request_id!r} not found"
+                )
+            return self._cross_workspace_link_record(row)
+
     # ------------------------------------------------------------------
     # Assets and links
     # ------------------------------------------------------------------
@@ -518,12 +758,20 @@ class PostgresRepository:
             "updatedAt": _iso(row["updated_at"]),
         }
 
+    _CLASSIFICATION_RANK = {
+        "public": 0,
+        "internal": 1,
+        "confidential": 2,
+        "restricted": 3,
+    }
+
     def _validate_asset_links(
         self,
         conn: psycopg.Connection[Any],
         workspace_id: str,
         asset_id: str,
         links: Any,
+        asset_classification: str | None = None,
     ) -> None:
         for index, link in enumerate(links or []):
             if not isinstance(link, Mapping):
@@ -540,7 +788,8 @@ class PostgresRepository:
                     ],
                 )
             row = conn.execute(
-                "SELECT workspace_id FROM assets WHERE id = %s", (target,)
+                "SELECT workspace_id, classification FROM assets WHERE id = %s",
+                (target,),
             ).fetchone()
             if row is None:
                 raise ValidationError(
@@ -553,15 +802,71 @@ class PostgresRepository:
                     ],
                 )
             if row["workspace_id"] != workspace_id:
-                raise ValidationError(
-                    f"link target {target!r} is in another workspace",
-                    details=[
-                        {
-                            "path": f"links[{index}].targetAssetId",
-                            "message": f"link target {target!r} is not in workspace",
-                        }
-                    ],
+                current_row = conn.execute(
+                    "SELECT classification FROM assets WHERE id = %s", (asset_id,)
+                ).fetchone()
+                current_classification = (
+                    asset_classification
+                    or (current_row["classification"] if current_row else "public")
                 )
+                target_classification = row["classification"]
+                declared = link.get("dataClassification")
+                role = link.get("role")
+                if declared not in self._CLASSIFICATION_RANK:
+                    raise ValidationError(
+                        "cross-workspace link requires a valid dataClassification",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification is required for cross-workspace links",
+                            }
+                        ],
+                    )
+                minimum_rank = max(
+                    self._CLASSIFICATION_RANK.get(current_classification, 0),
+                    self._CLASSIFICATION_RANK.get(target_classification, 0),
+                )
+                if self._CLASSIFICATION_RANK[declared] < minimum_rank:
+                    raise ValidationError(
+                        "cross-workspace link classification is insufficient",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification must cover both assets",
+                            }
+                        ],
+                    )
+                approval = conn.execute(
+                    """
+                    SELECT data_classification FROM cross_workspace_link_requests
+                    WHERE asset_id = %s AND target_asset_id = %s AND role = %s
+                      AND status = 'approved'
+                    ORDER BY decided_at DESC LIMIT 1
+                    """,
+                    (asset_id, target, role),
+                ).fetchone()
+                if approval is None:
+                    raise ValidationError(
+                        f"cross-workspace link to {target!r} requires an approved request",
+                        details=[
+                            {
+                                "path": f"links[{index}].targetAssetId",
+                                "message": "cross-workspace link requires an approved request",
+                            }
+                        ],
+                    )
+                if self._CLASSIFICATION_RANK[declared] < self._CLASSIFICATION_RANK.get(
+                    approval["data_classification"], 0
+                ):
+                    raise ValidationError(
+                        "cross-workspace link classification is below the approved request",
+                        details=[
+                            {
+                                "path": f"links[{index}].dataClassification",
+                                "message": "dataClassification must cover the approved request",
+                            }
+                        ],
+                    )
 
     @staticmethod
     def _replace_links(
@@ -619,7 +924,11 @@ class PostgresRepository:
             ).fetchone() is None:
                 raise NotFoundError(f"workspace {workspace_id!r} not found")
             self._validate_asset_links(
-                conn, workspace_id, str(asset["id"]), asset.get("links")
+                conn,
+                workspace_id,
+                str(asset["id"]),
+                asset.get("links"),
+                asset_classification=asset.get("classification"),
             )
             try:
                 conn.execute(
@@ -725,7 +1034,11 @@ class PostgresRepository:
             if asset.get("workspaceId") != current["workspace_id"]:
                 raise ValidationError("asset workspaceId cannot be changed")
             self._validate_asset_links(
-                conn, current["workspace_id"], asset_id, asset.get("links")
+                conn,
+                current["workspace_id"],
+                asset_id,
+                asset.get("links"),
+                asset_classification=asset.get("classification"),
             )
             conn.execute(
                 """
@@ -1595,6 +1908,7 @@ class PostgresRepository:
             "steps": list(row.get("steps") or []),
             "gateResult": row.get("gate_result") or {},
             "summary": row.get("summary"),
+            "deploymentTargetId": row.get("deployment_target_id"),
             "createdAt": _iso(row["created_at"]),
             "updatedAt": _iso(row["updated_at"]),
         }
@@ -1610,14 +1924,15 @@ class PostgresRepository:
                 """
                 INSERT INTO deployment_plans (
                     deployment_id, workspace_id, plan_hash, steps,
-                    gate_result, summary, created_at, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, now(), now())
+                    gate_result, summary, deployment_target_id, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
                 ON CONFLICT (deployment_id) DO UPDATE SET
                     workspace_id = EXCLUDED.workspace_id,
                     plan_hash = EXCLUDED.plan_hash,
                     steps = EXCLUDED.steps,
                     gate_result = EXCLUDED.gate_result,
                     summary = EXCLUDED.summary,
+                    deployment_target_id = EXCLUDED.deployment_target_id,
                     updated_at = now()
                 RETURNING *
                 """,
@@ -1628,6 +1943,7 @@ class PostgresRepository:
                     Jsonb(list(plan.get("steps") or [])),
                     _json(dict(plan.get("gateResult") or {})),
                     plan.get("summary"),
+                    plan.get("deploymentTargetId"),
                 ),
             ).fetchone()
             assert row is not None

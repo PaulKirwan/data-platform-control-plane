@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 0.9.0
+  version: 0.10.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -215,6 +215,296 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/deployment-targets:
+    get:
+      tags: [deployments]
+      operationId: listDeploymentTargets
+      summary: List logical and physical deployment targets
+      responses:
+        '200':
+          description: Deployment targets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [deployments]
+      operationId: createDeploymentTarget
+      summary: Register a logical or physical deployment target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentTargetCreate'
+      responses:
+        '201':
+          description: Deployment target created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/deployment-targets/{targetId}:
+    parameters:
+    - name: targetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [deployments]
+      operationId: getDeploymentTarget
+      summary: Get one deployment target
+      responses:
+        '200':
+          description: Deployment target
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [deployments]
+      operationId: updateDeploymentTarget
+      summary: Update deployment target capabilities, health or isolation policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentTargetCreate'
+      responses:
+        '200':
+          description: Deployment target updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/deployment-targets/{targetId}/smoke:
+    parameters:
+    - name: targetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: smokeDeploymentTarget
+      summary: Run target smoke validation and update health status
+      responses:
+        '200':
+          description: Deployment target after smoke validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentTarget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workspaces/{workspaceId}/target:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    put:
+      tags: [deployments]
+      operationId: pinWorkspaceTarget
+      summary: Pin or unpin the deployment target for a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [deploymentTargetId]
+              properties:
+                deploymentTargetId:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '200':
+          description: Workspace with updated target pin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/cross-workspace-links:
+    get:
+      tags: [deployments]
+      operationId: listCrossWorkspaceLinks
+      summary: List cross-workspace link approval requests visible to the caller
+      responses:
+        '200':
+          description: Cross-workspace link requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [deployments]
+      operationId: requestCrossWorkspaceLink
+      summary: Request approval for a classified cross-workspace asset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [assetId, targetAssetId, role, dataClassification, rationale]
+              properties:
+                assetId:
+                  type: string
+                targetAssetId:
+                  type: string
+                role:
+                  type: string
+                  enum: [source, destination]
+                protocol:
+                  type: string
+                dataClassification:
+                  type: string
+                  enum: [public, internal, confidential, restricted]
+                rationale:
+                  type: string
+      responses:
+        '201':
+          description: Pending link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/cross-workspace-links/{requestId}/approve:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: approveCrossWorkspaceLink
+      summary: Approve a pending cross-workspace link request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rationale]
+              properties:
+                rationale:
+                  type: string
+      responses:
+        '200':
+          description: Approved link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/cross-workspace-links/{requestId}/reject:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [deployments]
+      operationId: rejectCrossWorkspaceLink
+      summary: Reject a pending cross-workspace link request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rationale]
+              properties:
+                rationale:
+                  type: string
+      responses:
+        '200':
+          description: Rejected link request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossWorkspaceLinkRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1200,6 +1490,124 @@ components:
         updatedAt:
           type: string
           format: date-time
+    DeploymentTarget:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - kind
+      - logical
+      - region
+      - capabilities
+      - healthStatus
+      - version
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [logical, compose, kubernetes, managed]
+        logical:
+          type: boolean
+        region:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        credentialsRef:
+          type:
+          - string
+          - 'null'
+        configuration:
+          type: object
+        quotas:
+          type: object
+        networkPolicy:
+          type: object
+        healthStatus:
+          type: string
+          enum: [healthy, degraded, unhealthy, unknown]
+        healthCheckedAt:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+    DeploymentTargetCreate:
+      type: object
+      additionalProperties: false
+      required: [name, kind]
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [logical, compose, kubernetes, managed]
+        region:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        credentialsRef:
+          type: string
+          pattern: '^secret://'
+        configuration:
+          type: object
+        quotas:
+          type: object
+        networkPolicy:
+          type: object
+    CrossWorkspaceLinkRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - assetId
+      - targetAssetId
+      - role
+      - dataClassification
+      - rationale
+      - status
+      - requestedBy
+      properties:
+        id:
+          type: string
+        assetId:
+          type: string
+        targetAssetId:
+          type: string
+        role:
+          type: string
+          enum: [source, destination]
+        protocol:
+          type:
+          - string
+          - 'null'
+        dataClassification:
+          type: string
+        rationale:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        requestedBy:
+          type: string
+        approvedBy:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
     ServicePrincipal:
       type: object
       additionalProperties: false
@@ -1272,7 +1680,9 @@ components:
         logicalIsolation:
           type: boolean
         deploymentTargetId:
-          type: string
+          type:
+          - string
+          - 'null'
         version:
           type: integer
           minimum: 1
