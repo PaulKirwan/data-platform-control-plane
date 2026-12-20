@@ -59,6 +59,10 @@ class Settings:
     unity_catalog_token_exchange_url: str = ""
     kafka_bootstrap_servers: str = ""
     apicurio_registry_url: str = ""
+    grafana_url: str = ""
+    grafana_token: str = ""
+    grafana_username: str = ""
+    grafana_password: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -181,6 +185,10 @@ class Settings:
             ),
             kafka_bootstrap_servers=env("KAFKA_BOOTSTRAP_SERVERS", ""),
             apicurio_registry_url=env("APICURIO_REGISTRY_URL", ""),
+            grafana_url=env("GRAFANA_URL", ""),
+            grafana_token=env("GRAFANA_TOKEN", ""),
+            grafana_username=env("GRAFANA_USERNAME", ""),
+            grafana_password=env("GRAFANA_PASSWORD", ""),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(
                 "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"

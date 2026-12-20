@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=939d418c988635cf1b22111e7001db440210f0597568f743653b86e430b9cade sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.11.0
+%% d4-generated: model-sha256=b80d8d3297bbdc3c13ba0bfbdf483d1ba0fa3d63f9e416d922ec2fb9ccdd8fd8 sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.11.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -14,7 +14,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
     SYS_CONTROL_PLANE_CNT_CANVAS["<code>[SYS-CONTROL-PLANE.CNT-CANVAS]</code><br/><b>Control Plane Canvas UI</b><br/><i>[Container: ui; React, TypeScript, Vite, React Flow]</i><br/>🏷️ Standards: OIDC Authorization Code + PKCE, WCAG 2.2 AA"]:::container
     SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
-    SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST"]:::container
+    SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API"]:::container
     SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   end
   EXT_DATA_PLATFORM["<code>[EXT-DATA-PLATFORM]</code><br/><b>Alembic</b><br/><i>[External System]</i><br/>🏷️ Standards: OpenAPI 3.1, OpenTelemetry 1.x, Unity Catalog REST, Apache Kafka"]:::external
@@ -41,7 +41,7 @@ flowchart TD
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-IDP-01]<br/>🔒 Authenticate users with OIDC<br/>Authorization Code + PKCE (OIDC /…"| EXT_IDP
   linkStyle 9 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_CANVAS -->|"[REL-CANVAS-API-01]<br/>[REL-CANVAS-API-02]<br/>[REL-CANVAS-API-03]<br/>[REL-CANVAS-API-04]<br/>[REL-CANVAS-API-05]<br/>Edit projects, workspaces, assets…"| SYS_CONTROL_PLANE_CNT_API
-  SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>🔒 Plan and apply database assets…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE_CNT_DEPLOYER -->|"[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>🔒 Plan and apply database assets…"| EXT_DATA_PLATFORM
   linkStyle 11 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
   linkStyle 12 stroke:#DC2626,stroke-width:2px,color:#DC2626

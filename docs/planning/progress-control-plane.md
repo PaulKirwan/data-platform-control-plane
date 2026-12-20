@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 6.2 logging sink adapter (CP-T-122)
+
+**Status after session:** on-track — database, stream and logging assets deploy through the governed lifecycle
+
+### Completed
+
+- [x] `CP-T-122` (D4-first) — Recorded `DEC-CP-021`, added `TM-17`, extended the observability contract, added sidecar logging adapter component/relationships, bumped OpenAPI/package 0.7.0, opened `EWP-CONTROL-PLANE-17` / `RUN-CONTROL-PLANE-16` and recompiled before implementation.
+- [x] Planner: deterministic logging desired state mapping `platform.<signal>` datasets to `telemetry.live.<signal>` Kafka topics and `obs.<signal>` observability tables; retention parsing, classification filters validated and defaulted to the asset classification, redaction policy/alert-route defaults, deterministic Grafana dashboard UID/tags/description/text panel.
+- [x] Adapter: `LoggingGrafanaAdapter` with injected Kafka admin boundary and Grafana HTTP API client; idempotent telemetry topic retention/cleanup ensure, Grafana folder lookup and dashboard create/update/delete/restore, Basic/Bearer auth from env settings only, fail-closed redacted errors.
+- [x] Engine/worker: per-kind logging dispatch with `grafana_logging` adapter telemetry; worker wires Kafka + Grafana settings; compose/env example include Grafana URL/credentials/token placeholders.
+- [x] Verification: 168 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 gates green; rebuilt stack reports API version 0.7.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-logging-e2e.py` verified create/apply/verify/rollback-delete and update/apply/verify/rollback-restore against Kafka and Grafana; stream, database and fail-closed live drills remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Follow-ups: collector config-file reload/alert-rule provisioning/platform table DDL for logging sinks, remaining Stage 6 adapters (report, web interface, pipeline, component, agent tool), Flowable/local metadata reconciliation and Stage 7 physical targets.
+
+### Next Session
+
+1. Stage 6.3 report adapter (Grafana dashboard / Metabase question), or another remaining asset adapter.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-22`: logging planner/adapter/engine tests, full suites, UI build and compose config.
+- `EVD-CONTROL-PLANE-23`: rebuilt reference stack and live Kafka/Grafana logging e2e plus stream/database/fail-closed regression drills.
+- `EVD-CONTROL-PLANE-24`: OpenAPI 0.7.0 and D4 governance gates.
+
 ## 2026-12-20 — Stage 6.1 stream asset adapter (CP-T-121)
 
 **Status after session:** on-track — database and stream assets plan/apply/rollback through the governed lifecycle

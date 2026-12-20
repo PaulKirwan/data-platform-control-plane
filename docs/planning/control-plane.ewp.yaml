@@ -1726,3 +1726,116 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T09:18:00Z"
+  - id: EWP-CONTROL-PLANE-17
+    title: "Stage 6.2 logging sink adapter: telemetry Kafka topic and governed Grafana dashboard"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments to logging assets: deterministic logging sink
+      desired state, telemetry topic retention/cleanup convergence, governed
+      Grafana dashboard provisioning/update/rollback, multi-adapter engine
+      dispatch, live reference verification and D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-04
+        - REL-DEPLOYER-DEPLOYER-05
+    constraints:
+      - "Logging dataset must map to platform.<signal>; classification filters are validated and default to asset classification; retention/redaction/alert route and dashboard metadata are part of the deterministic plan hash."
+      - "Telemetry topic and Grafana dashboard changes execute only after plan-bound human approval under the product service principal; Grafana credentials are never logged/audited; failures fail closed."
+      - "Rollback restores prior telemetry topic settings and deletes/restores created dashboards; unsupported or malformed logging config fails closed without writes."
+      - "Strict D4-first updates, red->green TDD and live Kafka/Grafana drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-LOGGING
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Logging planner and engine adapter dispatch"
+        status: done
+        acceptance: "Deterministic logging desired state with dataset->topic/table mapping, retention/filter validation/defaults, dashboard model, mixed workspace planning and per-kind engine apply/rollback."
+      - id: T-02
+        title: "Telemetry topic and Grafana dashboard adapter"
+        status: done
+        acceptance: "Idempotent Kafka topic retention/cleanup ensure and Grafana dashboard observe/create/update/delete/restore via mocked transport/admin; fail-closed redacted errors; credentials header checks."
+      - id: T-03
+        title: "Worker/compose wiring and live logging drill"
+        status: done
+        acceptance: "Worker builds logging adapter from KAFKA_BOOTSTRAP_SERVERS/GRAFANA_URL settings; compose/env example wires Grafana; live drill creates/updates/verifies and rolls back topic and dashboard."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "OpenAPI 0.7.0, DEC-CP-021/TM-17/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A logging asset plans and applies deterministically as a governed telemetry topic and Grafana dashboard with retention/redaction/classification/alert-route metadata."
+        verification: test
+      - id: AC-02
+        text: "Rollback restores prior topic configuration and deletes/restores dashboards; failures fail closed without leaking Grafana credentials."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies, updates and rolls back a logging sink topic and Grafana dashboard."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.7.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Logging planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Kafka/Grafana logging drill provisions, verifies, updates and rolls back sink resources"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.7.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:25:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:30:00Z"

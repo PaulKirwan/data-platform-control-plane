@@ -7,8 +7,8 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stages 0–5 and Stage 6.1 (stream adapter) are implemented
-> in v0.6.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> **Status:** Stages 0–5 and Stage 6.1–6.2 (stream and logging adapters) are
+> implemented in v0.7.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
 > API, durable deployment jobs with deterministic plan-first approvals bound to
@@ -16,14 +16,14 @@ first API call.
 > history APIs, apply/rollback,
 > Unity Catalog/Iceberg REST adapter with UC token exchange and rollback,
 > Kafka/Apicurio stream adapter (topic provisioning, JSON schema registration,
-> compatibility rules and rollback),
+> compatibility rules and rollback), logging sink adapter (telemetry topic
+> retention/cleanup and governed Grafana dashboards),
 > product service-principal registration/broker, provider-neutral keyvault
 > broker client, a React/TypeScript UI (OIDC PKCE login, canvas, catalog/trust
 > cards, deployment/approval preview and task inbox, access/audit view) and a
 > repeatable create → plan → approve → apply → verify → rollback drill against
-> the platform. Remaining asset adapters (logging, report, web interface,
-> pipeline, component, agent tool) and physical targets (Stage 7) remain
-> `planned`. Projects remain deployable from GitHub or a
+> the platform. Remaining asset adapters (report, web interface, pipeline,
+> component, agent tool) and physical targets (Stage 7) remain `planned`. Projects remain deployable from GitHub or a
 > similar Git provider as declarative manifests.
 
 ## Read next

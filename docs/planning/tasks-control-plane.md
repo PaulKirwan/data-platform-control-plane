@@ -256,6 +256,18 @@
   - [x] Remove inherited API healthcheck from the shared image so the deployer worker is not unhealthy; CI runs UI tests/build and compose config validation alongside backend/D4 gates
   - [x] Tests red→green (backend plan binding, SoD, visibility, claim, history/RBAC, migration; UI task plan facts/approvals) and live Flowable/UI smoke evidence captured
 
+### [CP-T-122] Logging sink adapter (OTel telemetry topic + Grafana dashboard)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER`, `REL-DEPLOYER-DATAPLATFORM-04`, `REL-DEPLOYER-DEPLOYER-05` / `EWP-CONTROL-PLANE-17` / `DEC-CP-021`
+- **Depends on:** CP-T-040, CP-T-121
+- **Acceptance:**
+  - [x] Planner produces deterministic logging desired state mapping `platform.<signal>` datasets to telemetry Kafka topics and `obs.<signal>` tables, parsing retention, validating classification filters (defaulting to asset classification), redaction policy/alert route and governed Grafana dashboard metadata/panels
+  - [x] Kafka/Grafana logging adapter observes and idempotently converges telemetry topic retention/cleanup and Grafana dashboard (folder lookup, tags, description, text panel, update/delete/restore) as the product service principal with fail-closed redacted errors and credential-free audit/logs
+  - [x] Engine dispatches logging assets per kind with `grafana_logging` adapter metric/audit; worker wires logging adapter from `KAFKA_BOOTSTRAP_SERVERS`/`GRAFANA_URL`/credential env settings
+  - [x] OpenAPI 0.7.0/d4.contracts updated; compose/env example pass Grafana and Kafka endpoints; contract/docs updated
+  - [x] Tests red→green (planner logging state/filter/defaults, adapter create/update/delete/outage, mixed engine apply/rollback, worker/compose) and live Kafka/Grafana logging drill evidence captured
+
 ### [CP-T-121] Stream asset adapter (Kafka + Apicurio Registry)
 
 - **Status:** done

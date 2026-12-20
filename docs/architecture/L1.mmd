@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=55ce66ae5865e1c38fe259f4e9f75486ead1b21c5d4f76c3fe498974cc761081 sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=mermaid generator=d4-compiler/2.11.0
+%% d4-generated: model-sha256=f36f6fc993e7979cdb4ede47bc00880cf9799b79972f1789b0733c76e1891d81 sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=mermaid generator=d4-compiler/2.11.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -20,7 +20,7 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE
-  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
   linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE -.->|"[REL-API-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces…"| EXT_DATA_PLATFORM
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626

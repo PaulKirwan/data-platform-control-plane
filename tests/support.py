@@ -172,3 +172,28 @@ def valid_stream_asset(
     if "configuration" in overrides:
         asset["configuration"] = copy.deepcopy(overrides["configuration"])
     return asset
+
+def valid_logging_asset(
+    *,
+    asset_id: str = "orders-logging",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Logging",
+            "description": "Governed orders logging asset",
+            "kind": "logging",
+            "contract": "CONTRACT-ORDERS-LOGGING",
+            "configuration": {
+                "dataset": "platform.audit",
+                "retention": "30 days",
+                "redactionPolicy": "standard",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset

@@ -30,6 +30,7 @@ from ..persistence.repository import PostgresRepository
 from ..workflow.flowable import FlowableClient
 from ..workflow.service import WorkflowService
 from .adapters.database import UnityCatalogAdapter
+from .adapters.logging import LoggingGrafanaAdapter
 from .adapters.stream import KafkaApicurioAdapter
 from .engine import DeploymentEngine
 from .planner import DeterministicPlanner
@@ -123,6 +124,15 @@ def build_worker_services(settings: Settings):
         adapters["stream"] = KafkaApicurioAdapter(
             kafka_bootstrap_servers=settings.kafka_bootstrap_servers,
             registry_url=settings.apicurio_registry_url,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    if settings.kafka_bootstrap_servers and settings.grafana_url:
+        adapters["logging"] = LoggingGrafanaAdapter(
+            kafka_bootstrap_servers=settings.kafka_bootstrap_servers,
+            grafana_url=settings.grafana_url,
+            grafana_token=settings.grafana_token,
+            username=settings.grafana_username,
+            password=settings.grafana_password,
             timeout=settings.deployment_adapter_timeout_seconds,
         )
     engine = DeploymentEngine(

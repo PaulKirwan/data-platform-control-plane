@@ -50,7 +50,15 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None, stream_adapter=None):
+def make_engine(
+    repo,
+    *,
+    fake_uc=None,
+    broker=None,
+    audit_store=None,
+    stream_adapter=None,
+    logging_adapter=None,
+):
     fake_uc = fake_uc or FakeUnityCatalog()
     broker = broker or FakeBroker()
     store = audit_store or MemoryAuditStore()
@@ -71,6 +79,11 @@ def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None, stream_ada
         transport=httpx.MockTransport(fake_uc),
         timeout=1.0,
     )
+    extra_adapters = {}
+    if stream_adapter is not None:
+        extra_adapters["stream"] = stream_adapter
+    if logging_adapter is not None:
+        extra_adapters["logging"] = logging_adapter
     engine = DeploymentEngine(
         repo,
         planner=DeterministicPlanner(),
@@ -81,7 +94,7 @@ def make_engine(repo, *, fake_uc=None, broker=None, audit_store=None, stream_ada
         telemetry=telemetry,
         lease_seconds=60,
         max_attempts=3,
-        adapters={"stream": stream_adapter} if stream_adapter is not None else None,
+        adapters=extra_adapters or None,
     )
     return engine, fake_uc, broker, store, captured
 

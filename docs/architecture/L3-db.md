@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=3768905b7e494f81c9c9b04d06ceae8d984e128b7f0b1547a2352232ecd4c67b sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=045d98ffcfa7f4c475589df36adb345c44dc9e287855ed74f1ac9aea6f8fb2ea sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=markdown generator=d4-compiler/2.11.0 -->
 # Control-Plane Metadata Store — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DB` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DB`
@@ -34,7 +34,7 @@ flowchart TD
     SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA["<code>[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]</code><br/><b>Versioned Control-Plane Schema</b><br/><i>[Component: module; PostgreSQL 16]</i>"]:::component
   end
   SYS_CONTROL_PLANE_CNT_API["<code>[SYS-CONTROL-PLANE.CNT-API]</code><br/><b>Control Plane API</b><br/><i>[Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client]</i><br/>🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x"]:::container
-  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST"]:::container
+  SYS_CONTROL_PLANE_CNT_DEPLOYER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code><br/><b>Deployment Engine</b><br/><i>[Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client]</i><br/>🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API"]:::container
   SYS_CONTROL_PLANE_CNT_WORKFLOW["<code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code><br/><b>Workflow Engine</b><br/><i>[Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16]</i><br/>🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x"]:::container
   class SYS_CONTROL_PLANE_CNT_DB sysBoundary
   style SYS_CONTROL_PLANE_CNT_DB fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
@@ -83,8 +83,8 @@ flowchart TD
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-DEPLOYER]</code></td>
       <td>Deployment Engine</td>
       <td>Container · service</td>
-      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client</td>
-      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST</td>
+      <td>Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client</td>
+      <td class="d4-std">OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-CONTROL-PLANE.CNT-WORKFLOW]</code></td>

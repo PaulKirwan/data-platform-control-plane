@@ -471,3 +471,38 @@ requests:
     started_at: "2026-12-20T09:10:00Z"
     completed_at: "2026-12-20T09:18:00Z"
     notes: "Stage 6.1 stream adapter increment under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-16
+    ewp: EWP-CONTROL-PLANE-17
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        status: done
+        result: "Implemented logging sink planner/adapter, telemetry topic + Grafana dashboard convergence, multi-adapter worker wiring, compose configuration, OpenAPI 0.7.0 and documentation/evidence."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "168 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green; live logging and regression drills passed."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-22
+      - EVD-CONTROL-PLANE-23
+      - EVD-CONTROL-PLANE-24
+    started_at: "2026-12-20T09:25:00Z"
+    completed_at: "2026-12-20T09:30:00Z"
+    notes: "Stage 6.2 logging sink adapter increment under AGENT-CONTROL-PLANE-BUILDER."

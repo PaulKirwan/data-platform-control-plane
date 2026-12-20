@@ -529,3 +529,35 @@ the palette.
 - **Traceability:** `CP-T-121`, `EWP-CONTROL-PLANE-16`,
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER`,
   `REL-DEPLOYER-DATAPLATFORM-03`, `REL-DEPLOYER-DEPLOYER-04`.
+
+## DEC-CP-021 — Logging sink adapter over telemetry Kafka topics and Grafana dashboards
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 6.2 extends governed deployments to logging assets. The
+  logging contract declares a dataset, retention, optional redaction policy,
+  classification filter and alert route. The reference platform routes OTLP
+  logs/audit to `telemetry.live.*` Kafka topics, lands `obs.*` observability
+  tables and exposes Grafana dashboards through its HTTP API. The control
+  plane cannot safely rewrite read-only collector config files at runtime.
+- **Decision:** Add a logging sink adapter that maps `dataset` values of the
+  form `platform.<signal>` to the platform telemetry topic
+  `telemetry.live.<signal>` and observability table `obs.<signal>`, ensures the
+  topic exists with the declared retention and `cleanup: delete` policy, and
+  manages a deterministic Grafana dashboard (stable UID derived from dataset,
+  governance tags, text panel describing dataset/topic/table/retention/
+  redaction/classification filter/alert route/owner/contract/service principal)
+  in the configured Grafana folder (`Platform` by default). Grafana credentials
+  come from environment/secret-broker references only and are never logged.
+  Planner emits deterministic desired state; adapter observes/creates/updates
+  topics and dashboards idempotently, rejects malformed datasets/filters, and
+  rollback restores prior topic configuration or deletes created resources and
+  restores/deletes the dashboard. Collector config-file reload, Grafana alert
+  rule provisioning and platform table DDL remain platform-managed follow-ups.
+- **Consequences:** Logging assets become plan/approval/apply/rollback governed
+  with observable Grafana metadata and telemetry-topic retention. Existing
+  telemetry topics can be updated only through the normal plan-bound approval
+  flow and rollback restores their prior settings.
+- **Traceability:** `CP-T-122`, `EWP-CONTROL-PLANE-17`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER`,
+  `REL-DEPLOYER-DATAPLATFORM-04`, `REL-DEPLOYER-DEPLOYER-05`.

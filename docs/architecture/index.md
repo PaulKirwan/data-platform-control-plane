@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=9bb709ef154b82e26bc026a09f475df278ffd7b8e50ce45b66ed4503dc9f9481 sidecar-sha256=c8ed47d6a72d6fb536f4d7e73bcfe643882af760c4b2e80b6713f1066fc4443e theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=9a88a2500ae42241c29747d39703f61970c2a9a4282a773be4b510d949d8f4d1 sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.11.0 -->
 # [SYS-CONTROL-PLANE] Alembic Control Plane — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../../system.arch.yaml)
@@ -29,7 +29,7 @@ flowchart TD
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   PER_APPROVER -->|"[REL-APPROVER-CANVAS-01]<br/>Review plans, approvals and audit<br/>history (HTTPS / OIDC session)"| SYS_CONTROL_PLANE
   PER_BUILDER -->|"[REL-BUILDER-CANVAS-01]<br/>Design workspace topologies and<br/>request deployments (HTTPS / OIDC…"| SYS_CONTROL_PLANE
-  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
+  SYS_CONTROL_PLANE -->|"[REL-API-DATAPLATFORM-02]<br/>[REL-DEPLOYER-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-03]<br/>[REL-DEPLOYER-DATAPLATFORM-04]<br/>🔒 Observe runtime freshness,…"| EXT_DATA_PLATFORM
   linkStyle 3 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE -.->|"[REL-API-DATAPLATFORM-01]<br/>[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces…"| EXT_DATA_PLATFORM
   linkStyle 4 stroke:#DC2626,stroke-width:2px,color:#DC2626

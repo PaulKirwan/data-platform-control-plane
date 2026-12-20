@@ -113,13 +113,13 @@ def parse_retention_ms(value: Any) -> int:
     match = _RETENTION_RE.fullmatch(value)
     if match is None:
         raise ValidationError(
-            f"stream retention {value!r} must look like '7 days', '24 hours' or '15 minutes'"
+            f"retention {value!r} must look like '7 days', '24 hours' or '15 minutes'"
         )
     amount = int(match.group(1))
     unit = match.group(2).lower()
     factor = _RETENTION_FACTORS_MS.get(unit)
     if factor is None or amount <= 0:
-        raise ValidationError(f"stream retention {value!r} is invalid")
+        raise ValidationError(f"retention {value!r} is invalid")
     return amount * factor
 
 
@@ -277,6 +277,145 @@ def desired_stream_state(asset: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+_CLASSIFICATION_VALUES = ("public", "internal", "confidential", "restricted")
+
+
+def desired_logging_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration must be an object"
+        )
+    dataset = config.get("dataset")
+    if not isinstance(dataset, str) or not dataset.startswith("platform."):
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.dataset must "
+            "map to platform.<signal>",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.dataset",
+                    "message": "dataset must start with platform.",
+                }
+            ],
+        )
+    signal = dataset[len("platform.") :]
+    if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,100}", signal) is None:
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.dataset "
+            "signal must use lower-case letters, digits, '_' or '-'",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.dataset",
+                    "message": "invalid platform.<signal> dataset",
+                }
+            ],
+        )
+    retention = config.get("retention")
+    retention_ms = parse_retention_ms(retention)
+    redaction_policy = str(config.get("redactionPolicy", "standard")).strip()
+    if not redaction_policy or len(redaction_policy) > 200:
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.redactionPolicy is invalid"
+        )
+    raw_filter = config.get("classificationFilter")
+    if raw_filter is None:
+        raw_filter = [str(asset.get("classification") or "internal")]
+    if not isinstance(raw_filter, list) or not raw_filter:
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.classificationFilter "
+            "must be a non-empty array"
+        )
+    classification_filter = sorted({str(item) for item in raw_filter})
+    if any(item not in _CLASSIFICATION_VALUES for item in classification_filter):
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.classificationFilter "
+            "contains an unknown classification"
+        )
+    trust = asset.get("trust") if isinstance(asset.get("trust"), Mapping) else {}
+    observability = (
+        trust.get("observability")
+        if isinstance(trust.get("observability"), Mapping)
+        else {}
+    )
+    alert_route = str(
+        config.get("alertRoute")
+        or observability.get("alertRoute")
+        or "platform-alerts"
+    ).strip()
+    if not alert_route or len(alert_route) > 200:
+        raise ValidationError(
+            f"logging asset {asset.get('id')!r} configuration.alertRoute is invalid"
+        )
+    topic = f"telemetry.live.{signal}"
+    table = f"obs.{signal}"
+    uid = "cp-log-" + hashlib.sha256(dataset.encode("utf-8")).hexdigest()[:16]
+    title = f"{asset.get('name')} - {dataset}"
+    filters_text = ", ".join(classification_filter)
+    description = (
+        f"Governed logging sink for {dataset} ({asset.get('contract')}); "
+        f"retention {retention}, redaction {redaction_policy}, alert route {alert_route}"
+    )
+    tags = sorted(
+        [
+            "control-plane",
+            "logging",
+            f"dataset:{dataset}",
+            f"table:{table}",
+            f"owner:{asset.get('owner')}",
+            f"classification:{asset.get('classification')}",
+            f"contract:{asset.get('contract')}",
+            f"project-profile:{asset.get('projectProfile')}",
+            f"service-principal:{asset.get('servicePrincipal')}",
+            f"alert-route:{alert_route}",
+        ]
+    )
+    content = "\n".join(
+        [
+            "## Governed logging sink",
+            "",
+            f"- Dataset: `{dataset}`",
+            f"- OTel telemetry topic: `{topic}`",
+            f"- Observability table: `{table}`",
+            f"- Retention: `{retention}` (`{retention_ms}` ms)",
+            f"- Redaction policy: `{redaction_policy}`",
+            f"- Classification filter: `{filters_text}`",
+            f"- Alert route: `{alert_route}`",
+            f"- Owner: `{asset.get('owner')}`",
+            f"- Classification: `{asset.get('classification')}`",
+            f"- Contract: `{asset.get('contract')}`",
+            f"- Schema version: `{asset.get('schemaVersion')}`",
+            f"- Project profile: `{asset.get('projectProfile')}`",
+            f"- Service principal: `{asset.get('servicePrincipal')}`",
+        ]
+    )
+    dashboard = {
+        "uid": uid,
+        "title": title,
+        "description": description,
+        "tags": tags,
+        "folderTitle": "Platform",
+        "schemaVersion": 39,
+        "panels": [
+            {
+                "id": 1,
+                "type": "text",
+                "title": "Governed logging sink",
+                "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
+                "options": {"mode": "markdown", "content": content},
+            }
+        ],
+    }
+    return {
+        "topic": {
+            "name": topic,
+            "retentionMs": retention_ms,
+            "cleanupPolicy": "delete",
+        },
+        "observabilityTable": table,
+        "dashboard": dashboard,
+    }
+
+
 def order_assets(assets: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     by_id = {str(item.get("id")): item for item in assets}
     if not by_id:
@@ -381,6 +520,7 @@ class DeterministicPlanner:
             builders = {
                 "database": desired_database_state,
                 "stream": desired_stream_state,
+                "logging": desired_logging_state,
             }
             for asset in assets:
                 kind = str(asset.get("kind") or "")
@@ -392,8 +532,8 @@ class DeterministicPlanner:
                             {
                                 "path": f"assets.{asset.get('id')}.kind",
                                 "message": (
-                                    "supported asset kinds are database and "
-                                    "stream"
+                                    "supported asset kinds are database, "
+                                    "stream and logging"
                                 ),
                             }
                         ],

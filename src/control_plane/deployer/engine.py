@@ -1,6 +1,7 @@
 # @arch-rel: REL-DEPLOYER-DEPLOYER-02
 # @arch-rel: REL-DEPLOYER-DEPLOYER-03
 # @arch-rel: REL-DEPLOYER-DEPLOYER-04
+# @arch-rel: REL-DEPLOYER-DEPLOYER-05
 # @arch-rel: REL-DEPLOYER-DATAPLATFORM-02
 # @arch-rel: REL-API-API-03
 """Durable deployment engine: jobs, plans, trust gates, apply and rollback.
@@ -436,7 +437,7 @@ class DeploymentEngine:
                 details=[
                     {
                         "path": f"assets.{asset.get('id')}.kind",
-                        "message": "supported asset kinds are database and stream",
+                        "message": "supported asset kinds are database, stream and logging",
                     }
                 ],
             )
