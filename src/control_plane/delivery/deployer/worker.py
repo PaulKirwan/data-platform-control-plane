@@ -132,11 +132,21 @@ def build_worker_services(settings: Settings):
     authorizer = Authorizer(registry)
     secret_broker = None
     if settings.secret_broker_url:
-        from ...secrets.broker import HttpSecretBrokerClient
+        from ...secrets.broker import (
+            HttpSecretBrokerClient,
+            OidcClientCredentialsTokenSource,
+        )
 
+        token_source = OidcClientCredentialsTokenSource(
+            token_url=settings.oidc_token_url,
+            client_id=settings.platform_deployment_client_id,
+            client_secret=settings.platform_deployment_client_secret,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
         secret_broker = HttpSecretBrokerClient(
             base_url=settings.secret_broker_url,
             timeout=settings.deployment_adapter_timeout_seconds,
+            auth_token=token_source.token,
         )
     database_adapter = UnityCatalogAdapter(
         base_url=settings.unity_catalog_url,

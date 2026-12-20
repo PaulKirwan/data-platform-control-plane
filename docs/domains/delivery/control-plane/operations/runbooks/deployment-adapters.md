@@ -27,8 +27,12 @@
 1. `source_connection.validation_failed` / `source_connection.discovery_failed`
    in audit: verify the `secret://` reference exists in the KeyVault broker and
    the network from the control-plane API to the source and broker is allowed.
-   Responses and persisted `lastError` are intentionally generic/redacted.
-   `status=failed` persists until the next successful validation.
+   Responses and persisted `lastError` are intentionally generic/redacted
+   (`source connection authentication unavailable` indicates broker-auth
+   failure; `validation unavailable` indicates broker/connectivity failure).
+   Verify the API/deployer has `svc-control-plane` client credentials and that
+   the broker allowlist accepts its OIDC token. `status=failed` persists until
+   the next successful validation.
 2. `ingestion.run_failed` in audit: verify `DAGSTER_GRAPHQL_URL` is reachable
    from the API container, the pipeline asset's configured job is registered in
    Dagster, and the API service account is allowed to launch runs. The trigger

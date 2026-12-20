@@ -808,3 +808,35 @@ requests:
     started_at: "2026-12-20T15:15:00Z"
     completed_at: "2026-12-20T16:00:00Z"
     notes: "Zava acceptance feedback fixes under AGENT-CONTROL-PLANE-BUILDER."
+  - id: RUN-CONTROL-PLANE-26
+    ewp: EWP-CONTROL-PLANE-27
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "iac/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        status: done
+        result: "Added OIDC client-credentials token source for broker calls, wired API/deployer, distinguished redacted auth errors, bumped to v1.2.5."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q && bash scripts/control-plane-up.sh && (cd ~/repos/zava-data && npm run test:e2e:05)"
+        status: done
+        result: "Full pytest/UI/build/compose green; stack redeployed v1.2.5; Zava Test 05 passed live."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 scripts/compile-all.py --arch system.arch.yaml --config d4.config.yaml --check && python3 scripts/check-determinism.py --arch system.arch.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter and assurance/conformance green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-46
+    started_at: "2026-12-20T16:25:00Z"
+    completed_at: "2026-12-20T16:45:00Z"
+    notes: "Zava feedback 012 broker auth fix under AGENT-CONTROL-PLANE-BUILDER."

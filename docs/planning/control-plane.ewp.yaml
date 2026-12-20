@@ -2784,3 +2784,88 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T16:00:00Z"
+  - id: EWP-CONTROL-PLANE-27
+    title: "Zava feedback 012 broker auth fix v1.2.5"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Authenticate KeyVault broker calls from the control plane with OIDC
+      client-credentials tokens, wire API/deployer clients, distinguish redacted
+      auth failures and verify live source validation/discovery.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
+    tasks:
+      - id: T-01
+        title: "OIDC client-credentials token source and broker wiring"
+        status: done
+        acceptance: "API and deployer broker clients send Authorization bearer; tokens/secrets never logged or returned."
+      - id: T-02
+        title: "Redacted auth failure distinction and tests"
+        status: done
+        acceptance: "Source lastError/error code distinguishes broker auth unavailable; unit tests pass."
+      - id: T-03
+        title: "Redeploy v1.2.5 and verify Test 05 live"
+        status: done
+        acceptance: "Source connection validates and discovers retail.* tables through broker."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Broker calls include an OIDC bearer token and fail closed without secret leakage."
+        verification: test
+      - id: AC-02
+        text: "API/OpenAPI/contracts/D4 planning/evidence updated at v1.2.5."
+        verification: ci
+      - id: AC-03
+        text: "Live source connection validation and discovery pass against seeded KeyVault secret."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest/UI/build/compose and Zava Test 05/07"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates green"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "iac/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T16:25:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T16:45:00Z"

@@ -284,7 +284,7 @@ system:
           tech_stack: ["Python 3.12", "Pydantic"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-020", "CP-T-021", "CP-T-145", "CP-T-147"]
+          plan_refs: ["CP-T-020", "CP-T-021", "CP-T-145", "CP-T-147", "CP-T-150"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
             - "src/control_plane/delivery/platform/source_connections.py"
@@ -482,7 +482,7 @@ system:
           tech_stack: ["Python 3.12", "OAuth 2.0"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-040"]
+          plan_refs: ["CP-T-040", "CP-T-150"]
           code_refs:
             - "src/control_plane/delivery/deployer/spbroker.py"
             - "src/control_plane/secrets/broker.py"

@@ -8,6 +8,34 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Zava feedback 012 broker authentication fix (delivered, CP-T-150 / v1.2.5)
+
+**Status after session:** delivered — KeyVault broker calls authenticate with OIDC bearer token; source validation/discovery live
+
+### Completed
+
+- [x] Reproduced broker 401/503 root cause: `HttpSecretBrokerClient` constructed without `auth_token`.
+- [x] Added `OidcClientCredentialsTokenSource` (cached token, no token/secret in errors/repr) and wired API + deployer broker clients; added deployer service-principal env to compose.
+- [x] Source validation now distinguishes redacted broker-auth failure from missing secret; added unit tests for Authorization header, token caching, fail-closed missing credentials.
+- [x] Bumped version/OpenAPI/contract to **1.2.5**, updated decisions/tasks/plan/EWP/execution/evidence and redeployed control-plane stack.
+- [x] Verified live Zava Test 05 validation/discovery and Test 07 ingestion trigger (companion platform job fix in data-platform).
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Resume Zava acceptance Tests 09–14.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-46`: broker auth unit tests, full pytest/UI/build/compose, D4 gates, live v1.2.5 deploy + Zava Test 05/07 verification.
+
 ## 2026-12-20 — Zava acceptance feedback fixes (delivered, CP-T-145–149 / v1.2.4)
 
 **Status after session:** delivered — Zava feedback 004–011 fixed, v1.2.4 redeployed and live acceptance re-tested

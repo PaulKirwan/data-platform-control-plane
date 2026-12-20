@@ -104,3 +104,71 @@ def test_service_principal_and_git_providers_resolve_credentials_via_broker():
     assert git_client.resolve_ref("github", "org/orders", "main") == "a" * 40
     assert "secret://control-plane/git/github/token" in broker.references
     assert "git-token-from-broker" not in repr(broker.references)
+
+def test_secret_broker_client_can_use_oidc_client_credentials_token():
+    from control_plane.secrets.broker import OidcClientCredentialsTokenSource
+
+    calls: list[httpx.Request] = []
+
+    def token_handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        body = request.content.decode()
+        assert request.url.path == "/token"
+        assert "grant_type=client_credentials" in body
+        assert "client_id=svc-control-plane" in body
+        assert "client_secret=super-secret-value" in body
+        return httpx.Response(
+            200,
+            json={
+                "access_token": "broker-sp-token",
+                "token_type": "Bearer",
+                "expires_in": 300,
+            },
+            request=request,
+        )
+
+    provider = OidcClientCredentialsTokenSource(
+        token_url="http://idp.test/token",
+        client_id="svc-control-plane",
+        client_secret="super-secret-value",
+        transport=httpx.MockTransport(token_handler),
+        timeout=1.0,
+    )
+
+    def broker_handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        assert request.headers["authorization"] == "Bearer broker-sp-token"
+        assert request.url.path == "/v1/secrets/resolve"
+        return httpx.Response(
+            200,
+            json={"value": "source-password-from-broker"},
+            request=request,
+        )
+
+    client = HttpSecretBrokerClient(
+        base_url="http://broker.test",
+        transport=httpx.MockTransport(broker_handler),
+        timeout=1.0,
+        auth_token=provider.token,
+    )
+    assert client.resolve("secret://control-plane/zava/postgres") == "source-password-from-broker"
+    # Token is cached across resolves.
+    assert client.resolve("secret://control-plane/zava/postgres") == "source-password-from-broker"
+    token_calls = [call for call in calls if call.url.path == "/token"]
+    assert len(token_calls) == 1
+    assert "broker-sp-token" not in repr(provider)
+    assert "super-secret-value" not in repr(provider)
+
+
+def test_oidc_client_credentials_token_source_fails_closed_without_secret():
+    from control_plane.secrets.broker import OidcClientCredentialsTokenSource
+
+    provider = OidcClientCredentialsTokenSource(
+        token_url="http://idp.test/token",
+        client_id="svc-control-plane",
+        client_secret="",
+    )
+    with pytest.raises(ServiceUnavailableError) as exc:
+        provider.token()
+    assert exc.value.code == "secret_broker_auth_unavailable"
+    assert "secret" not in exc.value.detail.lower() or "authentication" in exc.value.detail.lower()

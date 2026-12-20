@@ -90,7 +90,11 @@ from ...observability.telemetry import OTLPEmitter
 from ...operations.readiness import ReadinessProbe
 from ...operations.slo import load_operations_config
 from ...persistence.repository import ControlPlaneRepository, PostgresRepository, utc_now
-from ...secrets.broker import HttpSecretBrokerClient, validate_secret_reference
+from ...secrets.broker import (
+    HttpSecretBrokerClient,
+    OidcClientCredentialsTokenSource,
+    validate_secret_reference,
+)
 from ...governance.workflow.bpmn import validate_bpmn_xml
 from ...governance.workflow.flowable import FlowableClient
 from ...governance.workflow.service import WorkflowService
@@ -1150,9 +1154,17 @@ def create_app(
                 timeout=settings.flowable_timeout_seconds,
             )
     if secret_broker is None and settings.secret_broker_url:
+        broker_token_source = OidcClientCredentialsTokenSource(
+            token_url=settings.oidc_token_url,
+            client_id=settings.platform_deployment_client_id,
+            client_secret=settings.platform_deployment_client_secret,
+            transport=oidc_token_transport,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
         secret_broker = HttpSecretBrokerClient(
             base_url=settings.secret_broker_url,
             timeout=settings.deployment_adapter_timeout_seconds,
+            auth_token=broker_token_source.token,
         )
     if source_probe is None and secret_broker is not None:
         source_probe = PostgresSourceProbe(secret_broker)
