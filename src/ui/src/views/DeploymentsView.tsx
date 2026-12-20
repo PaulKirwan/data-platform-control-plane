@@ -6,7 +6,13 @@ import { SkeletonRows } from "../components/Skeleton";
 import { deploymentStages } from "../model/dikw";
 import { hasPermission, PERMISSIONS } from "../model/permissions";
 import { statusTone } from "../model/status";
-import type { AuditEvent, DeploymentPlan, DeploymentRecord, WorkflowTask } from "../types";
+import type {
+  AuditEvent,
+  DeploymentApproval,
+  DeploymentPlan,
+  DeploymentRecord,
+  WorkflowTask,
+} from "../types";
 
 export interface DeploymentsViewProps {
   workspaceName: string;
@@ -16,8 +22,10 @@ export interface DeploymentsViewProps {
   plan: DeploymentPlan | null;
   /** Open workflow tasks; the API returns them to approver profiles only. */
   tasks: readonly WorkflowTask[];
-  /** Audit events; decision history is filtered to the selected deployment. */
+  /** Audit events; decision history fallback when approvals are not loaded. */
   auditEvents: readonly AuditEvent[];
+  /** Persisted approvals API rows for the selected deployment. */
+  approvals?: readonly DeploymentApproval[];
   permissions: readonly string[] | null;
   loading?: boolean;
   error?: string | null;
@@ -55,6 +63,7 @@ export function DeploymentsView({
   plan,
   tasks,
   auditEvents,
+  approvals,
   permissions,
   loading = false,
   error = null,
@@ -67,13 +76,21 @@ export function DeploymentsView({
   const canAudit = hasPermission(permissions, PERMISSIONS.readAudit);
 
   const waiting = selected ? tasks.filter((task) => task.deploymentId === selected.id) : [];
-  const decided = selected
+  const auditDecided = selected
     ? auditEvents.filter(
         (event) =>
           event.action === TASK_DECISION &&
           (event.metadata?.deploymentId as string | undefined) === selected.id,
       )
     : [];
+  const persistedApprovals = (approvals ?? []).filter(
+    (approval) => !selected || approval.deploymentId === selected.id,
+  );
+  const decided = persistedApprovals.length > 0
+    ? persistedApprovals.map((approval) => ({
+        outcome: approval.decision === "approved" ? "success" : "rejected",
+      }))
+    : auditDecided.map((event) => ({ outcome: event.outcome }));
 
   const gate = plan?.gateResult;
   const gateAllowed = gate?.allowed;
@@ -290,10 +307,25 @@ export function DeploymentsView({
         ) : !canApprove ? (
           <p className="cp-muted">Waiting approvals are visible to approver profiles.</p>
         ) : null}
-        {canAudit ? (
-          decided.length > 0 ? (
+        {persistedApprovals.length > 0 ? (
+          <ul className="cp-list" aria-label="Decided approvals">
+            {persistedApprovals.map((approval) => (
+              <li key={approval.id}>
+                {`${approval.approverSubject} ${approval.decision} — ${
+                  approval.rationale ?? "no rationale recorded"
+                }`}
+                <span className="cp-muted">
+                  {" "}
+                  plan {approval.planHash ? `${approval.planHash.slice(0, 12)}…` : "unbound"} ·{" "}
+                  {approval.createdAt}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : canAudit ? (
+          auditDecided.length > 0 ? (
             <ul className="cp-list" aria-label="Decided approvals">
-              {decided.map((event) => (
+              {auditDecided.map((event) => (
                 <li key={event.event_id}>
                   {`${event.initiator.subject} ${
                     event.outcome === "success" ? "approved" : "rejected"

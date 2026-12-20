@@ -56,7 +56,7 @@ def make_service(repo):
 @pytest.fixture()
 def deployment_context(repo):
     project = repo.create_project(
-        {"name": "orders", "owner": "orders-team", "projectProfile": "builder"}
+        {"name": "orders", "owner": "orders-team", "projectProfile": "viewer"}
     )
     workspace = repo.create_workspace(
         project["id"],

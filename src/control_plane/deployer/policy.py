@@ -29,6 +29,8 @@ class DeploymentPolicy:
         approvals: Sequence[Mapping[str, Any]],
         action: str,
         now: datetime,
+        require_approval: bool = True,
+        plan_hash: str | None = None,
     ) -> dict[str, Any]:
         reasons: list[str] = []
         warnings: list[str] = []
@@ -45,14 +47,32 @@ class DeploymentPolicy:
                         reasons.append(f"{asset_id}: {reason}")
                 for warning in gate.get("warnings", []):
                     warnings.append(f"{asset_id}: {warning}")
-        if action in ("apply", "rollback"):
+        if action in ("apply", "rollback") and require_approval:
             approved = [
                 item
                 for item in approvals
                 if item.get("decision") == "approved"
             ]
+            if plan_hash:
+                mismatched = [
+                    item
+                    for item in approved
+                    if item.get("planHash")
+                    and item.get("planHash") != plan_hash
+                ]
+                if mismatched:
+                    reasons.append(
+                        "approval is not bound to the current planHash"
+                    )
+                    approved = [
+                        item
+                        for item in approved
+                        if not item.get("planHash")
+                        or item.get("planHash") == plan_hash
+                    ]
             if not approved:
-                reasons.append("approval is required before apply/rollback")
+                if not reasons:
+                    reasons.append("approval is required before apply/rollback")
             elif not any(
                 item.get("approverSubject") != deployment.get("initiator")
                 for item in approved

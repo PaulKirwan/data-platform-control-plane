@@ -536,6 +536,13 @@ def create_app(
             service=settings.service_name,
             environment=settings.environment,
         )
+        if deployment_engine is not None and getattr(
+            deployment_engine, "workflow_service", None
+        ) is None:
+            try:
+                deployment_engine.workflow_service = workflow_service
+            except Exception:  # noqa: BLE001 - injected test engines may be immutable
+                pass
     git_sync_service: GitSyncService | None = None
     if repository is not None and git_provider_client is not None:
         git_sync_service = GitSyncService(
@@ -1383,18 +1390,15 @@ def create_app(
             raise NotFoundError(f"workspace {workspaceId!r} not found")
         correlation = _correlation_id(request)
         rationale = body.get("rationale")
-        workflow = (
-            _require_workflow(request)
-            if body["action"] in ("apply", "rollback")
-            else None
-        )
         deployment = repo.create_deployment(
             workspaceId,
             {
                 "action": body["action"],
                 "status": "queued",
                 "initiator": principal.subject,
+                "initiatorKind": principal.kind,
                 "executedAs": principal.subject,
+                "executedAsKind": principal.kind,
                 "targetRevision": body.get("targetRevision"),
                 "rationale": rationale,
             },
@@ -1403,21 +1407,10 @@ def create_app(
             deployment["id"],
             workspaceId,
             body["action"],
-            status="queued" if body["action"] == "plan" else "awaiting_approval",
+            status="queued",
             max_attempts=request.app.state.settings.deployment_max_attempts,
         )
         process_instance_id: str | None = None
-        if workflow is not None:
-            started = workflow.start_approval_workflow(
-                principal,
-                deployment_id=deployment["id"],
-                workspace_id=workspaceId,
-                requested_action=body["action"],
-                rationale=rationale,
-                correlation_id=correlation,
-            )
-            deployment = started["deployment"]
-            process_instance_id = started["processInstanceId"]
         request.app.state.audit.record(
             principal,
             action="deployment.requested",
@@ -1492,6 +1485,108 @@ def create_app(
         if plan is None:
             raise NotFoundError(f"deployment plan for {deploymentId!r} not found")
         return plan
+
+    @app.get("/api/v1/deployments/{deploymentId}/approvals")
+    def list_deployment_approvals(
+        deploymentId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        deployment = repo.get_deployment(deploymentId)
+        if deployment is None:
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        workspace = repo.get_workspace(deployment["workspaceId"])
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(f"deployment {deploymentId!r} not found")
+        return repo.get_deployment_approvals(deploymentId)
+
+    @app.get("/api/v1/workflows/instances")
+    def list_workflow_instances(
+        request: Request,
+        deploymentId: str | None = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=500),
+        principal: Principal = Depends(current_principal),
+    ) -> list[dict[str, Any]]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        if deploymentId is not None:
+            deployment = repo.get_deployment(deploymentId)
+            if deployment is None:
+                raise NotFoundError(f"deployment {deploymentId!r} not found")
+            workspace = repo.get_workspace(deployment["workspaceId"])
+            project = repo.get_project(workspace["projectId"]) if workspace else None
+            if project is None or not _project_accessible(
+                authz, principal, project
+            ):
+                raise NotFoundError(f"deployment {deploymentId!r} not found")
+            return repo.list_workflow_instances(deploymentId, limit=limit)
+        accessible: list[dict[str, Any]] = []
+        for instance in repo.list_workflow_instances(None, limit=500):
+            workspace_id = instance.get("workspaceId")
+            workspace = repo.get_workspace(str(workspace_id)) if workspace_id else None
+            project = repo.get_project(workspace["projectId"]) if workspace else None
+            if project is None or not _project_accessible(
+                authz, principal, project
+            ):
+                continue
+            accessible.append(instance)
+            if len(accessible) >= limit:
+                break
+        return accessible
+
+    @app.get("/api/v1/workflows/instances/{processInstanceId}")
+    def get_workflow_instance(
+        processInstanceId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.read")
+        repo = _require_repository(request)
+        instance = repo.get_workflow_instance(processInstanceId)
+        if instance is None:
+            raise NotFoundError(
+                f"workflow instance {processInstanceId!r} not found"
+            )
+        workspace_id = instance.get("workspaceId")
+        workspace = repo.get_workspace(str(workspace_id)) if workspace_id else None
+        project = repo.get_project(workspace["projectId"]) if workspace else None
+        if project is None or not _project_accessible(authz, principal, project):
+            raise NotFoundError(
+                f"workflow instance {processInstanceId!r} not found"
+            )
+        return instance
+
+    @app.post("/api/v1/workflows/tasks/{taskId}/claim")
+    def claim_workflow_task(
+        taskId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        workflow = _require_workflow(request)
+        return workflow.claim_task(
+            principal, taskId, correlation_id=_correlation_id(request)
+        )
+
+    @app.post("/api/v1/workflows/tasks/{taskId}/unclaim")
+    def unclaim_workflow_task(
+        taskId: str,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        authz: Authorizer = request.app.state.authorizer
+        authz.require(principal, "deployment.approve")
+        workflow = _require_workflow(request)
+        return workflow.unclaim_task(
+            principal, taskId, correlation_id=_correlation_id(request)
+        )
 
     @app.post("/api/v1/workflows/definitions", status_code=201)
     def deploy_workflow_definition(

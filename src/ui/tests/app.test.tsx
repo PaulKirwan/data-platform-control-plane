@@ -134,6 +134,11 @@ const api = {
   recordTrustSnapshot: vi.fn(async () => undefined),
   requestDeployment: vi.fn(async () => ({ ...deployments[0], id: "dep-1" })),
   completeWorkflowTask: vi.fn(async () => undefined),
+  listDeploymentApprovals: vi.fn(async () => []),
+  listWorkflowInstances: vi.fn(async () => []),
+  getWorkflowInstance: vi.fn(async () => null),
+  claimWorkflowTask: vi.fn(async (taskId: string) => ({ ...approvalTask, taskId })),
+  unclaimWorkflowTask: vi.fn(async (taskId: string) => ({ ...approvalTask, taskId })),
 };
 
 vi.mock("../src/api/client", () => ({
@@ -359,6 +364,20 @@ describe("App shell", () => {
     await waitFor(() => expect(api.deleteProject).toHaveBeenCalledWith("p1"));
   });
 
+
+  it("claims a workflow task from the inbox", async () => {
+    currentTasks = [{ ...approvalTask, planHash: "p".repeat(64), planSummary: "apply plan" }];
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /tasks/i }));
+    const taskButton = await screen.findByRole("button", { name: /approve deployment/i });
+    fireEvent.click(taskButton);
+    const claim = await screen.findByRole("button", { name: /claim task/i });
+    fireEvent.click(claim);
+    await waitFor(() =>
+      expect(api.claimWorkflowTask).toHaveBeenCalledWith("task-1"),
+    );
+  });
   it("shows the login screen without a session", async () => {
     token = null;
     render(<App />);

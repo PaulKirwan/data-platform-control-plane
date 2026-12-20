@@ -117,7 +117,9 @@ export interface DeploymentRecord {
   action: "plan" | "apply" | "rollback";
   status: string;
   initiator: string;
+  initiatorKind?: string;
   executedAs?: string;
+  executedAsKind?: string;
   createdAt: string;
   updatedAt?: string;
   targetRevision?: string | null;
@@ -171,6 +173,38 @@ export interface WorkflowTask {
   workspaceId?: string;
   createdAt: string;
   rationaleRequired?: boolean;
+  planHash?: string;
+  planSummary?: string;
+  gateAllowed?: boolean;
+  gateReasons?: string[];
+  gateWarnings?: string[];
+}
+
+export interface DeploymentApproval {
+  id: string;
+  deploymentId: string;
+  taskId: string;
+  approverSubject: string;
+  decision: "approved" | "rejected";
+  rationale?: string | null;
+  planHash?: string | null;
+  processInstanceId?: string | null;
+  processDefinitionKey?: string | null;
+  processDefinitionVersion?: number | null;
+  createdAt: string;
+}
+
+export interface WorkflowInstance {
+  processInstanceId: string;
+  processDefinitionKey: string;
+  processDefinitionVersion: number;
+  deploymentId?: string | null;
+  workspaceId?: string | null;
+  businessKey: string;
+  status: string;
+  metadata: Record<string, unknown>;
+  startedAt: string;
+  updatedAt: string;
 }
 
 export interface AuditEvent {

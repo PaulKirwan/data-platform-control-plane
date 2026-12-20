@@ -3,7 +3,7 @@
 **Related:** [Plan](control-plane-plan.md) · [Progress log](progress-control-plane.md) · [D4 tickets](tickets.md) · [Architecture](../architecture/overview.md) · [Decisions](../decisions.md)
 
 **Status:** in-progress
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 
 > Tasks are ordered bottom-up by stage. Each task maps to D4 sidecar IDs and/or
 > generated ticket IDs; implementation code lives under `src/`.
@@ -242,6 +242,20 @@
   - [x] Read-only access/profile/service-principal view; RBAC-aware UX projection and accessible/loading/error states
   - [x] Vitest/Testing Library tests (20 passed) + TypeScript/Vite production build; D4 active annotations/evidence and docs updated before build
 
+### [CP-T-120] Plan-bound approvals, task authorization and workflow history
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`, `CNT-WORKFLOW.CMP-ENGINE`, `CNT-DEPLOYER.CMP-APPLY`, `CNT-CANVAS.CMP-DEPLOYVIEW` / `EWP-CONTROL-PLANE-15` / `DEC-CP-019`
+- **Depends on:** CP-T-040, CP-T-042, CP-T-109, CP-T-110
+- **Acceptance:**
+  - [x] Apply/rollback requests generate and persist the deterministic plan + gate before starting the Flowable approval task; task/instance metadata and API expose `planHash`, summary and gate result
+  - [x] Approval completion records `planHash`; apply executes only when the approved `planHash` matches a freshly re-planned unchanged state; changed desired/observed state or mismatched approval fails closed without adapter writes
+  - [x] Task completion enforces separation of duties (approver != deployment initiator) and project/workspace + candidate-profile visibility; rationale required for approve/reject; claim/unclaim endpoints with audit; workflow instance status updated on decisions/external tasks
+  - [x] Workflow history/approvals APIs (`GET /api/v1/deployments/{id}/approvals`, `GET /api/v1/workflows/instances`, `GET /api/v1/workflows/instances/{id}`) with deployment RBAC; UI task detail shows plan-binding facts and deployment approvals use the API
+  - [x] Migration 0003 adds deployment initiator/executed-as kinds and approval plan hash; OpenAPI 0.5.0 / d4.contracts updated
+  - [x] Remove inherited API healthcheck from the shared image so the deployer worker is not unhealthy; CI runs UI tests/build and compose config validation alongside backend/D4 gates
+  - [x] Tests red→green (backend plan binding, SoD, visibility, claim, history/RBAC, migration; UI task plan facts/approvals) and live Flowable/UI smoke evidence captured
+
 ### [CP-T-060] Remaining asset adapters
 
 - **Status:** todo
@@ -360,10 +374,10 @@
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 31 |
+| Total tracked tasks | 32 |
 | Done | 28 |
-| In progress | 0 |
-| Todo | 0 |
+| In progress | 1 |
+| Todo | 3 |
 | Blocked | 0 |
 
 ## Done definition

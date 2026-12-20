@@ -105,6 +105,7 @@ class DeploymentEngine:
         broker: ServicePrincipalBroker,
         audit: AuditRecorder,
         telemetry: Any | None = None,
+        workflow_service: Any | None = None,
         clock: Callable[[], datetime] | None = None,
         lease_seconds: int = 60,
         max_attempts: int = 3,
@@ -117,6 +118,7 @@ class DeploymentEngine:
         self.broker = broker
         self.audit = audit
         self.telemetry = telemetry
+        self.workflow_service = workflow_service
         self._clock = clock or _utc_now
         self.lease_seconds = lease_seconds
         self.max_attempts = max_attempts
@@ -338,51 +340,37 @@ class DeploymentEngine:
         tokens[principal_name] = token
         return token
 
-    def _process_job(
+    @staticmethod
+    def _deployment_principal(
+        deployment: Mapping[str, Any],
+        subject_field: str,
+        kind_field: str,
+    ) -> Principal:
+        subject = str(deployment.get(subject_field) or "")
+        kind = str(deployment.get(kind_field) or "user")
+        if kind not in ("user", "service_principal"):
+            kind = "user"
+        return Principal(
+            subject=subject,
+            kind=kind,
+            display_name=subject,
+            groups=frozenset(),
+            audiences=frozenset({"control-plane"}),
+        )
+
+    def _evaluate_policy(
         self,
-        job: Mapping[str, Any],
-        worker_principal: Principal,
-        worker_id: str,
+        *,
+        deployment: Mapping[str, Any],
+        project_id: str,
+        assets: list[Mapping[str, Any]],
+        snapshots: Mapping[str, Mapping[str, Any] | None],
+        approvals: Sequence[Mapping[str, Any]],
+        action: str,
+        now: datetime,
+        require_approval: bool,
+        plan_hash: str | None = None,
     ) -> dict[str, Any]:
-        deployment_id = str(job["deploymentId"])
-        workspace_id = str(job["workspaceId"])
-        action = str(job["action"])
-        deployment = self.repository.get_deployment(deployment_id)
-        if deployment is None:
-            raise NotFoundError(f"deployment {deployment_id!r} not found")
-        workspace = self.repository.get_workspace(workspace_id)
-        project = (
-            self.repository.get_project(workspace["projectId"])
-            if workspace is not None
-            else None
-        )
-        if workspace is None or project is None:
-            raise NotFoundError("workspace or project not found")
-        self.repository.update_deployment_job(job["id"], status="running")
-        self.repository.update_deployment(
-            deployment_id, status="planning" if action == "plan" else "applying"
-        )
-        assets = self.repository.list_assets(workspace_id)
-        for asset in assets:
-            if asset.get("kind") != "database":
-                raise ValidationError(
-                    f"deployment adapter does not support asset kind "
-                    f"{asset.get('kind')!r}",
-                    details=[
-                        {
-                            "path": f"assets.{asset.get('id')}.kind",
-                            "message": "first deployment adapter only supports database assets",
-                        }
-                    ],
-                )
-        now = self._clock()
-        snapshots = {
-            str(asset.get("id")): self.repository.latest_trust_snapshot(
-                str(asset.get("id"))
-            )
-            for asset in assets
-        }
-        approvals = self.repository.get_deployment_approvals(deployment_id)
         policy_result = self.policy.evaluate(
             deployment=deployment,
             assets=assets,
@@ -390,40 +378,61 @@ class DeploymentEngine:
             approvals=approvals,
             action=action,
             now=now,
+            require_approval=require_approval,
+            plan_hash=plan_hash,
         )
-        binding_reasons = self._binding_reasons(assets, project["id"])
+        binding_reasons = self._binding_reasons(assets, project_id)
         if binding_reasons:
             policy_result = {
                 **policy_result,
                 "allowed": False,
                 "reasons": [*policy_result.get("reasons", []), *binding_reasons],
             }
-        if not policy_result["allowed"]:
-            self._audit_event(
-                deployment,
-                worker_principal,
-                "deployment.gate.blocked",
-                resource_type="deployment",
-                resource_id=deployment_id,
-                outcome="denied",
-                executed_as=worker_principal,
-                metadata={
-                    "workspaceId": workspace_id,
-                    "action": action,
-                    "reasons": policy_result.get("reasons", []),
-                    "warnings": policy_result.get("warnings", []),
-                    "trustGates": policy_result.get("trustGates", {}),
-                },
-            )
-            raise DeploymentBlockedError(
-                policy_result.get("reasons", []),
-                policy_result.get("warnings", []),
-                policy_result.get("trustGates", {}),
-            )
+        return policy_result
 
-        tokens: dict[str, ServicePrincipalToken] = {}
+    def _block(
+        self,
+        *,
+        deployment: Mapping[str, Any],
+        worker_principal: Principal,
+        deployment_id: str,
+        workspace_id: str,
+        action: str,
+        policy_result: Mapping[str, Any],
+    ) -> None:
+        self._audit_event(
+            deployment,
+            worker_principal,
+            "deployment.gate.blocked",
+            resource_type="deployment",
+            resource_id=deployment_id,
+            outcome="denied",
+            executed_as=worker_principal,
+            metadata={
+                "workspaceId": workspace_id,
+                "action": action,
+                "reasons": policy_result.get("reasons", []),
+                "warnings": policy_result.get("warnings", []),
+                "trustGates": policy_result.get("trustGates", {}),
+            },
+        )
+        raise DeploymentBlockedError(
+            list(policy_result.get("reasons", [])),
+            list(policy_result.get("warnings", [])),
+            policy_result.get("trustGates", {}),
+        )
+
+    def _build_plan(
+        self,
+        *,
+        deployment_id: str,
+        workspace_id: str,
+        project_id: str,
+        assets: list[Mapping[str, Any]],
+        action: str,
+        tokens: dict[str, ServicePrincipalToken],
+    ) -> tuple[dict[str, Any], dict[str, Any] | None]:
         previous_deployment: dict[str, Any] | None = None
-        start = time.monotonic()
         if action == "rollback":
             latest = self.repository.latest_applied_deployment(
                 workspace_id, exclude_deployment_id=deployment_id
@@ -449,26 +458,278 @@ class DeploymentEngine:
                 observations={},
                 action="rollback",
                 rollback_steps=rollback_steps,
-                gate_result=policy_result,
+                gate_result={},
             )
-        else:
-            observations: dict[str, dict[str, Any] | None] = {}
-            for asset in sorted(assets, key=lambda item: str(item.get("id"))):
-                token = self._token_for_asset(
-                    asset, project_id=project["id"], tokens=tokens
+            return plan, previous_deployment
+        observations: dict[str, dict[str, Any] | None] = {}
+        for asset in sorted(assets, key=lambda item: str(item.get("id"))):
+            token = self._token_for_asset(
+                asset, project_id=project_id, tokens=tokens
+            )
+            observations[str(asset["id"])] = self.adapter.observe(
+                asset,
+                token=token.token,
+                principal_aliases=self._principal_aliases(asset, token),
+            )
+        plan = self.planner.build_plan(
+            workspace_id=workspace_id,
+            assets=assets,
+            observations=observations,
+            action=action,
+            gate_result={},
+        )
+        return plan, None
+
+    def _process_job(
+        self,
+        job: Mapping[str, Any],
+        worker_principal: Principal,
+        worker_id: str,
+    ) -> dict[str, Any]:
+        deployment_id = str(job["deploymentId"])
+        workspace_id = str(job["workspaceId"])
+        action = str(job["action"])
+        deployment = self.repository.get_deployment(deployment_id)
+        if deployment is None:
+            raise NotFoundError(f"deployment {deployment_id!r} not found")
+        workspace = self.repository.get_workspace(workspace_id)
+        project = (
+            self.repository.get_project(workspace["projectId"])
+            if workspace is not None
+            else None
+        )
+        if workspace is None or project is None:
+            raise NotFoundError("workspace or project not found")
+        self.repository.update_deployment_job(job["id"], status="running")
+        self.repository.update_deployment(
+            deployment_id,
+            status="planning",
+        )
+        assets = self.repository.list_assets(workspace_id)
+        for asset in assets:
+            if asset.get("kind") != "database":
+                raise ValidationError(
+                    f"deployment adapter does not support asset kind "
+                    f"{asset.get('kind')!r}",
+                    details=[
+                        {
+                            "path": f"assets.{asset.get('id')}.kind",
+                            "message": "first deployment adapter only supports database assets",
+                        }
+                    ],
                 )
-                observations[str(asset["id"])] = self.adapter.observe(
-                    asset,
-                    token=token.token,
-                    principal_aliases=self._principal_aliases(asset, token),
+        now = self._clock()
+        snapshots = {
+            str(asset.get("id")): self.repository.latest_trust_snapshot(
+                str(asset.get("id"))
+            )
+            for asset in assets
+        }
+        approvals = self.repository.get_deployment_approvals(deployment_id)
+        tokens: dict[str, ServicePrincipalToken] = {}
+        start = time.monotonic()
+
+        # Phase 1 for apply/rollback: produce the deterministic plan and gate
+        # result first, then start the human approval task bound to planHash.
+        if action in ("apply", "rollback") and not approvals:
+            if deployment.get("planHash") and deployment.get("processInstanceId"):
+                existing_job = self.repository.update_deployment_job(
+                    job["id"],
+                    status="awaiting_approval",
+                    leaseOwner=None,
+                    leaseExpiresAt=None,
+                    result={
+                        "planHash": deployment["planHash"],
+                        "summary": deployment.get("summary"),
+                    },
                 )
-            plan = self.planner.build_plan(
-                workspace_id=workspace_id,
+                return {
+                    "jobId": existing_job["id"],
+                    "deploymentId": deployment_id,
+                    "status": "awaiting_approval",
+                    "planHash": deployment["planHash"],
+                    "summary": deployment.get("summary"),
+                    "processInstanceId": deployment["processInstanceId"],
+                }
+            policy_result = self._evaluate_policy(
+                deployment=deployment,
+                project_id=project["id"],
                 assets=assets,
-                observations=observations,
+                snapshots=snapshots,
+                approvals=approvals,
                 action=action,
-                gate_result=policy_result,
+                now=now,
+                require_approval=False,
             )
+            if not policy_result["allowed"]:
+                self._block(
+                    deployment=deployment,
+                    worker_principal=worker_principal,
+                    deployment_id=deployment_id,
+                    workspace_id=workspace_id,
+                    action=action,
+                    policy_result=policy_result,
+                )
+            plan, _previous = self._build_plan(
+                deployment_id=deployment_id,
+                workspace_id=workspace_id,
+                project_id=project["id"],
+                assets=assets,
+                action=action,
+                tokens=tokens,
+            )
+            plan["gateResult"] = {**policy_result, "approvalPending": True}
+            self.repository.save_deployment_plan(deployment_id, workspace_id, plan)
+            self.repository.update_deployment(
+                deployment_id,
+                planHash=plan["planHash"],
+                summary=plan["summary"],
+                status="planning",
+            )
+            if self.workflow_service is None:
+                raise ServiceUnavailableError(
+                    "workflow service is not configured",
+                    code="workflow_unavailable",
+                )
+            initiator = self._deployment_principal(
+                deployment, "initiator", "initiatorKind"
+            )
+            executed = self._deployment_principal(
+                deployment, "executedAs", "executedAsKind"
+            )
+            started = self.workflow_service.start_approval_workflow(
+                initiator,
+                deployment_id=deployment_id,
+                workspace_id=workspace_id,
+                requested_action=action,
+                rationale=deployment.get("rationale"),
+                executed_as=executed,
+                correlation_id=f"deployment-{deployment_id}",
+                plan_hash=plan["planHash"],
+                plan_summary=plan["summary"],
+                gate_result=plan["gateResult"],
+            )
+            updated_job = self.repository.update_deployment_job(
+                job["id"],
+                status="awaiting_approval",
+                leaseOwner=None,
+                leaseExpiresAt=None,
+                result={
+                    "planHash": plan["planHash"],
+                    "summary": plan["summary"],
+                    "stepCount": len(plan["steps"]),
+                    "processInstanceId": started.get("processInstanceId"),
+                },
+            )
+            duration_ms = (time.monotonic() - start) * 1000
+            self._audit_event(
+                deployment,
+                worker_principal,
+                "deployment.plan.awaiting_approval",
+                resource_type="deployment",
+                resource_id=deployment_id,
+                outcome="success",
+                executed_as=worker_principal,
+                metadata={
+                    "workspaceId": workspace_id,
+                    "action": action,
+                    "planHash": plan["planHash"],
+                    "summary": plan["summary"],
+                    "stepCount": len(plan["steps"]),
+                    "gateAllowed": policy_result.get("allowed", False),
+                    "warnings": policy_result.get("warnings", []),
+                    "processInstanceId": started.get("processInstanceId"),
+                },
+            )
+            self._emit_metric(
+                "deployment.plan.duration",
+                duration_ms,
+                attributes={
+                    "action": action,
+                    "workspace_id": workspace_id,
+                    "status": "awaiting_approval",
+                },
+            )
+            self._emit_trace(
+                "deployment.plan.awaiting_approval",
+                attributes={
+                    "deployment.id": deployment_id,
+                    "workspace.id": workspace_id,
+                    "plan.hash": plan["planHash"],
+                },
+            )
+            return {
+                "jobId": updated_job["id"],
+                "deploymentId": deployment_id,
+                "status": "awaiting_approval",
+                "planHash": plan["planHash"],
+                "summary": plan["summary"],
+                "stepCount": len(plan["steps"]),
+                "processInstanceId": started.get("processInstanceId"),
+            }
+
+        # Plan/execution phase (including post-approval apply and rollback).
+        plan, previous_deployment = self._build_plan(
+            deployment_id=deployment_id,
+            workspace_id=workspace_id,
+            project_id=project["id"],
+            assets=assets,
+            action=action,
+            tokens=tokens,
+        )
+        stored_plan = self.repository.get_deployment_plan(deployment_id)
+        if (
+            action in ("apply", "rollback")
+            and stored_plan is not None
+            and stored_plan.get("planHash")
+            and stored_plan["planHash"] != plan["planHash"]
+        ):
+            self._audit_event(
+                deployment,
+                worker_principal,
+                "deployment.plan.changed",
+                resource_type="deployment",
+                resource_id=deployment_id,
+                outcome="denied",
+                executed_as=worker_principal,
+                metadata={
+                    "workspaceId": workspace_id,
+                    "action": action,
+                    "approvedPlanHash": stored_plan["planHash"],
+                    "currentPlanHash": plan["planHash"],
+                    "summary": plan["summary"],
+                },
+            )
+            raise DomainError(
+                409,
+                "plan_changed",
+                "approved plan no longer matches current desired/observed state; request a new approval",
+                details={
+                    "approvedPlanHash": stored_plan["planHash"],
+                    "currentPlanHash": plan["planHash"],
+                },
+            )
+        policy_result = self._evaluate_policy(
+            deployment=deployment,
+            project_id=project["id"],
+            assets=assets,
+            snapshots=snapshots,
+            approvals=approvals,
+            action=action,
+            now=now,
+            require_approval=action in ("apply", "rollback"),
+            plan_hash=plan["planHash"] if action in ("apply", "rollback") else None,
+        )
+        if not policy_result["allowed"]:
+            self._block(
+                deployment=deployment,
+                worker_principal=worker_principal,
+                deployment_id=deployment_id,
+                workspace_id=workspace_id,
+                action=action,
+                policy_result=policy_result,
+            )
+        plan["gateResult"] = policy_result
         self.repository.save_deployment_plan(deployment_id, workspace_id, plan)
         self.repository.update_deployment(
             deployment_id,
@@ -687,6 +948,11 @@ class DeploymentEngine:
             deployment_id,
             status=deployment_status,
             executedAs=executed_as_value or deployment.get("executedAs", ""),
+            executedAsKind=(
+                "service_principal"
+                if product_subjects
+                else deployment.get("executedAsKind", "user")
+            ),
         )
         if action == "rollback" and previous_deployment is not None:
             self.repository.update_deployment(

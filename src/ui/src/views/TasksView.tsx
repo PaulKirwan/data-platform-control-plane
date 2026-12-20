@@ -21,6 +21,9 @@ export interface TasksViewProps {
     decision: "approve" | "reject",
     rationale: string,
   ) => void | Promise<void>;
+  onClaim?: (taskId: string) => void | Promise<void>;
+  onUnclaim?: (taskId: string) => void | Promise<void>;
+  currentSubject?: string;
 }
 
 const TASK_DECISION = "workflow.task.completed";
@@ -108,6 +111,9 @@ export function TasksView({
   loading = false,
   error = null,
   onDecision,
+  onClaim,
+  onUnclaim,
+  currentSubject,
 }: TasksViewProps) {
   const selected = tasks.find((task) => task.taskId === selectedTaskId) ?? tasks[0] ?? null;
   const decisions = auditEvents.filter((event) => event.action === TASK_DECISION);
@@ -229,8 +235,67 @@ export function TasksView({
                     <th scope="row">Rationale</th>
                     <td>{selected.rationaleRequired ?? true ? "required" : "optional"}</td>
                   </tr>
+                  {selected.planHash ? (
+                    <tr>
+                      <th scope="row">Plan hash</th>
+                      <td>
+                        <code>{selected.planHash}</code>
+                      </td>
+                    </tr>
+                  ) : null}
+                  {selected.planSummary ? (
+                    <tr>
+                      <th scope="row">Plan summary</th>
+                      <td>{selected.planSummary}</td>
+                    </tr>
+                  ) : null}
+                  {selected.gateAllowed !== undefined ? (
+                    <tr>
+                      <th scope="row">Gate</th>
+                      <td>{selected.gateAllowed ? "allowed" : "blocked"}</td>
+                    </tr>
+                  ) : null}
                 </tbody>
               </table>
+              {selected.gateReasons && selected.gateReasons.length > 0 ? (
+                <ul className="cp-list" aria-label="Gate reasons">
+                  {selected.gateReasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {selected.gateWarnings && selected.gateWarnings.length > 0 ? (
+                <ul className="cp-list" aria-label="Gate warnings">
+                  {selected.gateWarnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {canDecide && selected.status === "open" && onClaim ? (
+                <div className="cp-actions">
+                  <button
+                    type="button"
+                    className="cp-button"
+                    onClick={() => void onClaim(selected.taskId)}
+                  >
+                    Claim task
+                  </button>
+                </div>
+              ) : null}
+              {canDecide &&
+              selected.status === "claimed" &&
+              onUnclaim &&
+              (!selected.assignee || selected.assignee === currentSubject) ? (
+                <div className="cp-actions">
+                  <button
+                    type="button"
+                    className="cp-button"
+                    onClick={() => void onUnclaim(selected.taskId)}
+                  >
+                    Release claim
+                  </button>
+                </div>
+              ) : null}
               {canDecide && selected.status !== "completed" ? (
                 <TaskDecision key={selected.taskId} task={selected} onDecision={onDecision} />
               ) : null}

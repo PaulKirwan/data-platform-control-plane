@@ -66,3 +66,42 @@ describe("lifecycle API client methods", () => {
     });
   });
 });
+
+describe("workflow approval and history API client methods", () => {
+  it("reads approvals/workflow instances and claims/unclaims tasks", async () => {
+    const calls: { url: string; method: string }[] = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url: String(url), method: String(init?.method) });
+      if (String(url).includes("/workflows/tasks/")) {
+        return new Response(JSON.stringify({ taskId: "task-1", status: "claimed" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    const client = createApiClient({
+      baseUrl: "http://api.test",
+      getAccessToken: () => "token-123",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    await client.listDeploymentApprovals("dep-1");
+    await client.listWorkflowInstances("dep-1");
+    await client.getWorkflowInstance("proc-1");
+    await client.claimWorkflowTask("task-1");
+    await client.unclaimWorkflowTask("task-1");
+    expect(calls).toEqual([
+      { url: "http://api.test/api/v1/deployments/dep-1/approvals", method: "GET" },
+      {
+        url: "http://api.test/api/v1/workflows/instances?deploymentId=dep-1",
+        method: "GET",
+      },
+      { url: "http://api.test/api/v1/workflows/instances/proc-1", method: "GET" },
+      { url: "http://api.test/api/v1/workflows/tasks/task-1/claim", method: "POST" },
+      { url: "http://api.test/api/v1/workflows/tasks/task-1/unclaim", method: "POST" },
+    ]);
+  });
+});

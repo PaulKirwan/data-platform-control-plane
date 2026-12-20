@@ -417,6 +417,17 @@ class FlowableClient:
         )
         return {"taskId": task_id, "status": "claimed", "assignee": assignee}
 
+    def unclaim_task(self, task_id: str) -> dict[str, Any]:
+        # Flowable 8.0.0 has no "unclaim" task action; clearing the assignee
+        # through the task update endpoint releases the claim.
+        self._request(
+            self._process,
+            "PUT",
+            f"/runtime/tasks/{task_id}",
+            json={"assignee": None},
+        )
+        return {"taskId": task_id, "status": "open"}
+
     # ------------------------------------------------------------------
     # External worker jobs
     # ------------------------------------------------------------------

@@ -3,7 +3,7 @@
 **Related:** [Architecture overview](../architecture/overview.md) · [Architecture index](../architecture/index.md) · [Decisions](../decisions.md) · [Generated tickets](tickets.md) · [`system.arch.yaml`](../../system.arch.yaml)
 
 **Plan ID:** PLAN-CONTROL-PLANE-01
-**Status:** in-progress (Stages 0–5 and base working local reference delivered; browser login CORS/token backchannel fixed in v0.4.1; Stages 6–8 open)
+**Status:** in-progress (Stages 0–5 and base working local reference delivered; Phase 5.3 workflow integrity delivered in v0.5.0; Stages 6–8 open)
 **Author:** data-platform-team
 **Date:** 2026-12-19
 **Traceability:** `SYS-CONTROL-PLANE` / `SYS-CONTROL-PLANE.CNT-*` / `SYS-CONTROL-PLANE.CNT-*.CMP-*`
@@ -451,6 +451,38 @@ layers and a command palette.
 - **Open:** the design guide's layout and component sections beyond §5 are
   still unwritten; the layout follows `docs/planning/alembic-ux-design.md`.
 
+
+### Stage 5.3 — Workflow integrity and observability (delivered — CP-T-120)
+
+**Problem:** Deployment approvals currently precede plan generation, so an
+approver cannot review the plan hash/gate they authorize; self-approval is only
+blocked later at apply; tasks lack project/workspace scoping, claim controls and
+completed-history APIs; the shared Docker image healthcheck marks the deployer
+worker unhealthy; UI tests are not run in CI.
+
+**Changes:**
+
+- Generate/persist the deterministic plan and gate result before creating the
+  Flowable approval task; include plan hash, summary and gate result in task
+  variables, workflow-instance metadata and task API; store the approved plan
+  hash; re-plan and verify unchanged state before apply, failing closed on
+  `plan_changed` or mismatched approval.
+- Enforce separation of duties and project/workspace/candidate-profile visibility
+  at task completion; require rationale for approve/reject; add claim/unclaim
+  APIs and audit; update workflow-instance status on decisions and external
+  tasks; expose deployment approvals and workflow-instance history APIs with
+  deployment RBAC.
+- Add migration 0003 for deployment initiator/executed-as kinds and approval
+  plan hash; update OpenAPI 0.5.0 and UI task/deployment views to consume plan
+  binding facts and approvals API.
+- Remove the inherited API healthcheck from the shared image (API/UI keep
+  explicit healthchecks), add Flowable healthcheck where available, and run UI
+  tests/build plus compose config validation in CI.
+
+**Verification / gate:** focused red→green backend/UI tests, PostgreSQL
+migration tests, live Flowable approval/apply/rollback smoke, compose health,
+and D4 assurance/conformance/linter gates.
+
 ### Stage 6 — Additional asset adapters
 
 **Problem:** Expand product coverage after the deployment pattern is proven by
@@ -637,6 +669,7 @@ relationship, external and person; filter by stage when filing.
 - [x] Stage 5 canvas UI acceptance, accessibility and RBAC tests (Vitest 20 passed, tsc/vite production build; OIDC PKCE live login verified).
 - [x] Base working local reference: create project/workspace/assets/service principals, plan, approve/apply, verify UC tables/grants and rollback with namespace cleanup (`CP-T-090`; live `scripts/control-plane-e2e.py` drill).
 - [x] Browser login/API CORS allowlist and OIDC token backchannel (`CP-T-091`): explicit origin allowlist, public API token-exchange backchannel, UI tokenEndpoint support and live PKCE/CORS verification.
+- [x] Phase 5.3 workflow integrity (`CP-T-120`) acceptance and evidence: plan-bound approvals, task authorization/claim controls, workflow history APIs, migration 0003, OpenAPI 0.5.0, deployer/Flowable healthchecks and CI UI/compose gates.
 - [ ] Stage 6+ adapters and physical target isolation gates.
 - [ ] Docs, diagrams, tickets and evidence regenerated and committed per stage.
 

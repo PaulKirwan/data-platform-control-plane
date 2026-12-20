@@ -22,6 +22,11 @@ agents:
         - iac/**
         - scripts/**
         - tests/**
+        - tools/**
+        - schema/**
+        - themes/**
+        - .github/**
+        - d4_linter.py
         - system.arch.yaml
         - pyproject.toml
         - requirements.txt

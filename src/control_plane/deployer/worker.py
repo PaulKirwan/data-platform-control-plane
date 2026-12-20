@@ -148,6 +148,7 @@ def build_worker_services(settings: Settings):
             service=settings.service_name,
             environment=settings.environment,
         )
+        engine.workflow_service = workflow_service
     return engine, workflow_service, worker_principal(settings), settings.deployment_worker_id
 
 

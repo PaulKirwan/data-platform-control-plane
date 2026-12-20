@@ -117,6 +117,12 @@ class ControlPlaneRepository(Protocol):
     def get_workflow_instance(
         self, process_instance_id: str
     ) -> dict[str, Any] | None: ...
+    def list_workflow_instances(
+        self, deployment_id: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]: ...
+    def update_workflow_instance(
+        self, process_instance_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
 
     def create_git_connection(self, data: Mapping[str, Any]) -> dict[str, Any]: ...
     def get_git_connection(
@@ -857,7 +863,9 @@ class PostgresRepository:
             "action": row["action"],
             "status": row["status"],
             "initiator": row["initiator"],
+            "initiatorKind": row.get("initiator_kind", "user"),
             "executedAs": row["executed_as"],
+            "executedAsKind": row.get("executed_as_kind", "user"),
             "targetRevision": row.get("target_revision"),
             "rationale": row.get("rationale"),
             "planHash": row.get("plan_hash"),
@@ -884,10 +892,11 @@ class PostgresRepository:
             row = conn.execute(
                 """
                 INSERT INTO deployments (
-                    id, workspace_id, action, status, initiator, executed_as,
-                    target_revision, rationale, source_commit, source_repository,
-                    source_manifest_path, created_at, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    id, workspace_id, action, status, initiator, initiator_kind,
+                    executed_as, executed_as_kind, target_revision, rationale,
+                    source_commit, source_repository, source_manifest_path,
+                    created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
                 """,
                 (
@@ -896,7 +905,12 @@ class PostgresRepository:
                     data["action"],
                     data.get("status", "queued"),
                     data.get("initiator", ""),
+                    data.get("initiatorKind", "user"),
                     data.get("executedAs", data.get("initiator", "")),
+                    data.get(
+                        "executedAsKind",
+                        data.get("initiatorKind", "user"),
+                    ),
                     data.get("targetRevision"),
                     data.get("rationale"),
                     data.get("sourceCommit"),
@@ -939,6 +953,8 @@ class PostgresRepository:
             "rationale": "rationale",
             "targetRevision": "target_revision",
             "executedAs": "executed_as",
+            "executedAsKind": "executed_as_kind",
+            "initiatorKind": "initiator_kind",
         }
         unknown = set(fields) - set(column_map)
         if unknown:
@@ -1077,6 +1093,56 @@ class PostgresRepository:
                 if row is not None
                 else None
             )
+
+    def list_workflow_instances(
+        self, deployment_id: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        bounded = max(1, min(int(limit), 500))
+        with self._connect() as conn:
+            if deployment_id is None:
+                rows = conn.execute(
+                    "SELECT * FROM workflow_instances "
+                    "ORDER BY started_at DESC, process_instance_id DESC LIMIT %s",
+                    (bounded,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM workflow_instances WHERE deployment_id = %s "
+                    "ORDER BY started_at DESC, process_instance_id DESC LIMIT %s",
+                    (deployment_id, bounded),
+                ).fetchall()
+            return [self._workflow_instance_record(row) for row in rows]
+
+    def update_workflow_instance(
+        self, process_instance_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        column_map = {
+            "status": "status",
+            "metadata": "metadata",
+        }
+        unknown = set(fields) - set(column_map)
+        if unknown:
+            raise ValueError(
+                "unknown workflow instance field(s): "
+                + ", ".join(sorted(unknown))
+            )
+        assignments = ["updated_at = now()"]
+        params: list[Any] = []
+        for key, value in fields.items():
+            assignments.append(f"{column_map[key]} = %s")
+            params.append(_json(value) if key == "metadata" else value)
+        params.append(process_instance_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE workflow_instances SET {', '.join(assignments)} "
+                "WHERE process_instance_id = %s RETURNING *",
+                params,
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(
+                    f"workflow instance {process_instance_id!r} not found"
+                )
+            return self._workflow_instance_record(row)
 
     # ------------------------------------------------------------------
     # Git connections, syncs and webhook deliveries
@@ -1674,6 +1740,7 @@ class PostgresRepository:
             "processInstanceId": row.get("process_instance_id"),
             "processDefinitionKey": row.get("process_definition_key"),
             "processDefinitionVersion": row.get("process_definition_version"),
+            "planHash": row.get("plan_hash"),
             "createdAt": _iso(row["created_at"]),
         }
 
@@ -1687,8 +1754,8 @@ class PostgresRepository:
                 INSERT INTO deployment_approvals (
                     id, deployment_id, task_id, approver_subject, decision,
                     rationale, process_instance_id, process_definition_key,
-                    process_definition_version, created_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, now())
+                    process_definition_version, plan_hash, created_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now())
                 RETURNING *
                 """,
                 (
@@ -1701,6 +1768,7 @@ class PostgresRepository:
                     record.get("processInstanceId"),
                     record.get("processDefinitionKey"),
                     record.get("processDefinitionVersion"),
+                    record.get("planHash"),
                 ),
             ).fetchone()
             assert row is not None

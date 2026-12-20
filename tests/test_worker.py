@@ -46,3 +46,22 @@ def test_worker_run_once_drains_jobs_and_external_tasks():
     result = run_once(engine, workflow, principal, "worker-1")
     assert result == {"jobs": 1, "externalTasks": 1}
     assert engine.handler_called is True
+
+
+def test_worker_services_wire_workflow_service_into_engine():
+    from control_plane.core.config import Settings
+    from control_plane.deployer.worker import build_worker_services
+
+    settings = Settings(
+        database_url="postgresql://test:test@127.0.0.1:1/test",
+        otel_endpoint="",
+        flowable_process_api_url="http://flowable.test/process-api",
+        flowable_external_api_url="http://flowable.test/external-api",
+        unity_catalog_url="http://uc.test",
+        oidc_token_url="http://dex.test/token",
+    )
+    engine, workflow, principal, worker_id = build_worker_services(settings)
+    assert workflow is not None
+    assert engine.workflow_service is workflow
+    assert principal.subject == settings.deployment_worker_subject
+    assert worker_id == settings.deployment_worker_id

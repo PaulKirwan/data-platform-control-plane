@@ -464,3 +464,36 @@ primary button 3.6:1, insight on its background 3.6:1) and that muted text is
 the active navigation item and the primary button. No token in
 `themes.css` changes, so the design-system specification remains the source for
 the palette.
+
+## DEC-CP-019 — Plan-bound approvals, scoped task authorization and workflow history APIs
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Apply/rollback approval tasks were created before the
+  deterministic plan and gate result existed, so approvers could not review the
+  plan hash they authorized; apply re-planned after approval without binding the
+  approval to the reviewed state. Self-approval was only caught in the deployer
+  policy, task visibility was global by profile, and completed-task history lived
+  only in the bounded audit window. The shared Docker image healthcheck also
+  marked the deployer worker unhealthy and CI omitted UI/build/compose checks.
+- **Decision:** For apply/rollback requests the deployer plans first, persists
+  the plan and starts the Flowable human task with `planHash`, summary and gate
+  result in variables and workflow-instance metadata. Task completion records
+  the plan hash on the approval, requires rationales, enforces separation of
+  duties and project/workspace/candidate-profile access, and supports
+  claim/unclaim. Apply re-plans and fails closed if the plan hash changed or the
+  approval does not bind to it. Approvals and workflow instances are exposed via
+  RBAC-protected history APIs; local workflow-instance status is updated through
+  decisions and external tasks. Migration 0003 adds deployment initiator/
+  executed-as kinds and approval plan hash. The shared image healthcheck is
+  removed (API/UI keep explicit healthchecks) and CI runs UI tests/build and
+  compose config validation.
+- **Consequences:** Approvers authorize a concrete, reproducible plan and stale
+  approvals cannot deploy drifted state. Task actions become project-scoped and
+  auditable; completed approvals remain queryable. Apply requests now return
+  queued/planning while the worker prepares the plan and approval task; clients
+  wait for `awaiting_approval` or use the workflow/approvals APIs. Flowable and
+  local metadata still require reconciliation hardening in a follow-up.
+- **Traceability:** `CP-T-120`, `EWP-CONTROL-PLANE-15`,
+  `CNT-API.CMP-DEPLOYAPI`, `CNT-WORKFLOW.CMP-ENGINE`,
+  `CNT-DEPLOYER.CMP-APPLY`, `REL-API-WORKFLOW-01`.

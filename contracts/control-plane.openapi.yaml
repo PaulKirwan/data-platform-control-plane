@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 0.4.1
+  version: 0.5.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -78,6 +78,151 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/deployments/{deploymentId}/approvals:
+    parameters:
+    - name: deploymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags:
+      - deployments
+      operationId: listDeploymentApprovals
+      summary: List persisted task approval decisions bound to a deployment
+      responses:
+        '200':
+          description: Approval decisions newest last
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentApproval'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/instances:
+    get:
+      tags:
+      - workflows
+      operationId: listWorkflowInstances
+      summary: List workflow instances visible to the caller (optionally by deployment)
+      parameters:
+      - name: deploymentId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      responses:
+        '200':
+          description: Workflow instances newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkflowInstance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/instances/{processInstanceId}:
+    parameters:
+    - name: processInstanceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags:
+      - workflows
+      operationId: getWorkflowInstance
+      summary: Get one workflow instance and its metadata/status
+      responses:
+        '200':
+          description: Workflow instance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowInstance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workflows/tasks/{taskId}/claim:
+    parameters:
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags:
+      - workflows
+      operationId: claimWorkflowTask
+      summary: Claim a human approval task as the authenticated user
+      responses:
+        '200':
+          description: Task claimed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/workflows/tasks/{taskId}/unclaim:
+    parameters:
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags:
+      - workflows
+      operationId: unclaimWorkflowTask
+      summary: Release a claimed human approval task
+      responses:
+        '200':
+          description: Task unclaimed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/projects:
     get:
       tags:
@@ -979,6 +1124,82 @@ components:
           minimum: 1
         scope:
           type: string
+    DeploymentApproval:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - deploymentId
+      - taskId
+      - approverSubject
+      - decision
+      - createdAt
+      properties:
+        id:
+          type: string
+        deploymentId:
+          type: string
+        taskId:
+          type: string
+        approverSubject:
+          type: string
+        decision:
+          type: string
+          enum:
+          - approved
+          - rejected
+        rationale:
+          type: string
+        planHash:
+          type: string
+        processInstanceId:
+          type: string
+        processDefinitionKey:
+          type: string
+        processDefinitionVersion:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    WorkflowInstance:
+      type: object
+      additionalProperties: false
+      required:
+      - processInstanceId
+      - processDefinitionKey
+      - processDefinitionVersion
+      - businessKey
+      - status
+      - metadata
+      - startedAt
+      - updatedAt
+      properties:
+        processInstanceId:
+          type: string
+        processDefinitionKey:
+          type: string
+        processDefinitionVersion:
+          type: integer
+        deploymentId:
+          type:
+          - string
+          - 'null'
+        workspaceId:
+          type:
+          - string
+          - 'null'
+        businessKey:
+          type: string
+        status:
+          type: string
+        metadata:
+          type: object
+        startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ServicePrincipal:
       type: object
       additionalProperties: false

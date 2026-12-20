@@ -18,7 +18,7 @@ from typing import Any, Callable, Mapping, Protocol
 
 from ..observability.audit import AuditRecorder
 from .bpmn import bundled_workflow_definitions, validate_bpmn_xml
-from ..core.errors import NotFoundError, ValidationError
+from ..core.errors import ConflictError, DomainError, NotFoundError, ValidationError
 from .flowable import FlowableClient
 from ..identity.oidc import Principal
 from ..identity.rbac import Authorizer
@@ -65,12 +65,39 @@ class WorkflowService:
         profiles = self._profile_names(principal)
         if "platform-admin" in profiles:
             return True
-        if task.get("assignee") == principal.subject:
-            return True
+        assignee = task.get("assignee")
         candidates = set(task.get("candidateProfiles") or [])
-        if not candidates:
-            return True
-        return bool(candidates & profiles)
+        if assignee != principal.subject:
+            if not candidates:
+                return False
+            if not candidates & profiles:
+                return False
+        workspace_id = task.get("workspaceId")
+        if workspace_id:
+            get_workspace = getattr(self.repository, "get_workspace", None)
+            get_project = getattr(self.repository, "get_project", None)
+            if callable(get_workspace) and callable(get_project):
+                workspace = get_workspace(str(workspace_id))
+                project = (
+                    get_project(workspace["projectId"])
+                    if isinstance(workspace, Mapping)
+                    else None
+                )
+                required = (
+                    project.get("projectProfile")
+                    if isinstance(project, Mapping)
+                    else None
+                )
+                required_profile = self.authorizer.registry.profiles.get(
+                    str(required)
+                )
+                if required_profile is None:
+                    return False
+                if not required_profile.permissions <= self.authorizer.permissions_for(
+                    principal
+                ):
+                    return False
+        return True
 
     def _enrich_task(self, task: Mapping[str, Any]) -> dict[str, Any]:
         enriched = dict(task)
@@ -82,6 +109,17 @@ class WorkflowService:
                 enriched["deploymentId"] = instance["deploymentId"]
             if instance.get("workspaceId"):
                 enriched["workspaceId"] = instance["workspaceId"]
+            metadata = instance.get("metadata") or {}
+            if metadata.get("planHash"):
+                enriched["planHash"] = metadata["planHash"]
+            if metadata.get("planSummary"):
+                enriched["planSummary"] = metadata["planSummary"]
+            if "gateAllowed" in metadata:
+                enriched["gateAllowed"] = metadata["gateAllowed"]
+            if metadata.get("gateReasons") is not None:
+                enriched["gateReasons"] = list(metadata.get("gateReasons") or [])
+            if metadata.get("gateWarnings") is not None:
+                enriched["gateWarnings"] = list(metadata.get("gateWarnings") or [])
         return enriched
 
     # ------------------------------------------------------------------
@@ -174,9 +212,13 @@ class WorkflowService:
         rationale: str | None,
         executed_as: Principal | None = None,
         correlation_id: str | None = None,
+        plan_hash: str | None = None,
+        plan_summary: str | None = None,
+        gate_result: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         executor = executed_as or principal
         profiles = self._profiles(principal)
+        gate = dict(gate_result or {})
         variables = {
             "deploymentId": deployment_id,
             "workspaceId": workspace_id,
@@ -186,7 +228,11 @@ class WorkflowService:
             "initiatorKind": principal.kind,
             "executedAsSubject": executor.subject,
             "executedAsKind": executor.kind,
+            "planHash": plan_hash or "",
+            "planSummary": plan_summary or "",
         }
+        if "allowed" in gate:
+            variables["gateAllowed"] = bool(gate.get("allowed"))
         try:
             process = self.client.start_process(
                 "deployment-approval",
@@ -238,6 +284,15 @@ class WorkflowService:
                     "requestedAction": requested_action,
                     "initiator": principal.subject,
                     "executedAs": executor.subject,
+                    "planHash": plan_hash,
+                    "planSummary": plan_summary,
+                    "gateAllowed": (
+                        bool(gate.get("allowed"))
+                        if "allowed" in gate
+                        else None
+                    ),
+                    "gateReasons": list(gate.get("reasons") or []),
+                    "gateWarnings": list(gate.get("warnings") or []),
                 },
             }
         )
@@ -283,12 +338,11 @@ class WorkflowService:
         status: str | None = None,
         correlation_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        tasks = self.client.list_tasks(status=status)
-        return [
+        tasks = [
             self._enrich_task(task)
-            for task in tasks
-            if self._task_visible(task, principal)
+            for task in self.client.list_tasks(status=status)
         ]
+        return [task for task in tasks if self._task_visible(task, principal)]
 
     def complete_task(
         self,
@@ -302,14 +356,54 @@ class WorkflowService:
     ) -> dict[str, Any]:
         if decision not in ("approve", "reject"):
             raise ValidationError("decision must be 'approve' or 'reject'")
-        if decision == "reject" and not (rationale and rationale.strip()):
-            raise ValidationError("rationale is required when rejecting a task")
+        if not (rationale and rationale.strip()):
+            raise ValidationError(
+                "rationale is required for workflow task decisions"
+            )
         profiles = self._profiles(principal)
         raw_tasks = self.client.list_tasks()
         task = next((item for item in raw_tasks if item["taskId"] == task_id), None)
-        if task is None or not self._task_visible(task, principal):
+        if task is None:
             raise NotFoundError(f"workflow task {task_id!r} not found")
         enriched = self._enrich_task(task)
+        if not self._task_visible(enriched, principal):
+            raise NotFoundError(f"workflow task {task_id!r} not found")
+        deployment_id = enriched.get("deploymentId")
+        deployment = None
+        if deployment_id:
+            get_deployment = getattr(self.repository, "get_deployment", None)
+            if callable(get_deployment):
+                deployment = get_deployment(str(deployment_id))
+            if deployment is not None:
+                if deployment.get("status") != "awaiting_approval":
+                    raise ConflictError(
+                        "deployment is not awaiting approval"
+                    )
+                if (
+                    decision == "approve"
+                    and deployment.get("initiator") == principal.subject
+                ):
+                    self.audit.record(
+                        principal,
+                        action="workflow.task.failed",
+                        resource_type="workflow_task",
+                        resource_id=task_id,
+                        outcome="denied",
+                        profiles=profiles,
+                        rationale=rationale,
+                        correlation_id=correlation_id,
+                        metadata={
+                            "taskId": task_id,
+                            "deploymentId": deployment_id,
+                            "decision": decision,
+                            "error": "separation of duties: approver must differ from deployment initiator",
+                        },
+                    )
+                    raise DomainError(
+                        409,
+                        "separation_of_duties_violation",
+                        "approver must differ from the deployment initiator",
+                    )
         variables_out = dict(variables or {})
         variables_out.update(
             {
@@ -342,7 +436,6 @@ class WorkflowService:
                 },
             )
             raise
-        deployment_id = enriched.get("deploymentId")
         if deployment_id:
             save_approval = getattr(
                 self.repository, "save_deployment_approval", None
@@ -362,6 +455,7 @@ class WorkflowService:
                         "processDefinitionVersion": task.get(
                             "processDefinitionVersion"
                         ),
+                        "planHash": enriched.get("planHash"),
                     }
                 )
             if decision == "approve":
@@ -381,6 +475,18 @@ class WorkflowService:
                 )
                 if callable(fail_jobs):
                     fail_jobs(deployment_id, "approval rejected")
+            update_instance = getattr(
+                self.repository, "update_workflow_instance", None
+            )
+            if callable(update_instance):
+                instance_status = "approved" if decision == "approve" else "rejected"
+                try:
+                    update_instance(
+                        str(task.get("processInstanceId", "")),
+                        status=instance_status,
+                    )
+                except NotFoundError:
+                    pass
         enriched["status"] = "completed"
         self.audit.record(
             principal,
@@ -399,7 +505,98 @@ class WorkflowService:
                 "taskDefinitionKey": task.get("taskDefinitionKey"),
                 "deploymentId": enriched.get("deploymentId"),
                 "workspaceId": enriched.get("workspaceId"),
+                "planHash": enriched.get("planHash"),
                 "decision": decision,
+            },
+        )
+        return enriched
+
+    # ------------------------------------------------------------------
+    # Task claim controls
+    # ------------------------------------------------------------------
+    def claim_task(
+        self,
+        principal: Principal,
+        task_id: str,
+        *,
+        correlation_id: str | None = None,
+    ) -> dict[str, Any]:
+        profiles = self._profiles(principal)
+        raw = next(
+            (item for item in self.client.list_tasks() if item["taskId"] == task_id),
+            None,
+        )
+        if raw is None:
+            raise NotFoundError(f"workflow task {task_id!r} not found")
+        enriched = self._enrich_task(raw)
+        if not self._task_visible(enriched, principal):
+            raise NotFoundError(f"workflow task {task_id!r} not found")
+        if enriched.get("status") == "completed":
+            raise ConflictError("completed task cannot be claimed")
+        assignee = enriched.get("assignee")
+        if assignee and assignee != principal.subject:
+            raise ConflictError("task is already claimed by another principal")
+        self.client.claim_task(task_id, principal.subject)
+        enriched["status"] = "claimed"
+        enriched["assignee"] = principal.subject
+        self.audit.record(
+            principal,
+            action="workflow.task.claimed",
+            resource_type="workflow_task",
+            resource_id=task_id,
+            outcome="success",
+            profiles=profiles,
+            rationale="claim workflow task",
+            correlation_id=correlation_id,
+            metadata={
+                "taskId": task_id,
+                "processInstanceId": enriched.get("processInstanceId"),
+                "deploymentId": enriched.get("deploymentId"),
+                "assignee": principal.subject,
+            },
+        )
+        return enriched
+
+    def unclaim_task(
+        self,
+        principal: Principal,
+        task_id: str,
+        *,
+        correlation_id: str | None = None,
+    ) -> dict[str, Any]:
+        profiles = self._profiles(principal)
+        raw = next(
+            (item for item in self.client.list_tasks() if item["taskId"] == task_id),
+            None,
+        )
+        if raw is None:
+            raise NotFoundError(f"workflow task {task_id!r} not found")
+        enriched = self._enrich_task(raw)
+        if not self._task_visible(enriched, principal):
+            raise NotFoundError(f"workflow task {task_id!r} not found")
+        assignee = enriched.get("assignee")
+        if assignee and assignee != principal.subject and "platform-admin" not in self._profile_names(principal):
+            raise DomainError(
+                403,
+                "task_claim_forbidden",
+                "only the assignee or a platform admin can unclaim a task",
+            )
+        self.client.unclaim_task(task_id)
+        enriched["status"] = "open"
+        enriched.pop("assignee", None)
+        self.audit.record(
+            principal,
+            action="workflow.task.unclaimed",
+            resource_type="workflow_task",
+            resource_id=task_id,
+            outcome="success",
+            profiles=profiles,
+            rationale="release workflow task claim",
+            correlation_id=correlation_id,
+            metadata={
+                "taskId": task_id,
+                "processInstanceId": enriched.get("processInstanceId"),
+                "deploymentId": enriched.get("deploymentId"),
             },
         )
         return enriched
@@ -526,6 +723,17 @@ class WorkflowService:
                     "deploymentStatus": deployment_status,
                 },
             )
+            update_instance = getattr(
+                self.repository, "update_workflow_instance", None
+            )
+            if callable(update_instance):
+                try:
+                    update_instance(
+                        str(job.get("processInstanceId", "")),
+                        status="completed",
+                    )
+                except NotFoundError:
+                    pass
             results.append(
                 {
                     "externalTaskId": job["externalTaskId"],

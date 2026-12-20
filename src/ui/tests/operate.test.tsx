@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type {
   AuditEvent,
+  DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
   PermissionSummary,
@@ -341,6 +342,102 @@ describe("TasksView", () => {
     const inbox = screen.getByRole("list", { name: /task inbox/i });
     fireEvent.click(within(inbox).getByRole("button", { name: /approve rollback/i }));
     expect(onSelectTask).toHaveBeenCalledWith("task-2");
+  });
+});
+
+describe("TasksView plan binding and claim controls", () => {
+  it("shows plan hash, summary and gate facts on the task", () => {
+    const boundTask: WorkflowTask = {
+      ...task,
+      planHash: "p".repeat(64),
+      planSummary: "apply plan for ws: 1 create",
+      gateAllowed: true,
+      gateReasons: [],
+      gateWarnings: ["health degraded"],
+    };
+    render(
+      <TasksView
+        tasks={[boundTask]}
+        selectedTaskId={boundTask.taskId}
+        onSelectTask={vi.fn()}
+        auditEvents={[]}
+        canDecide={true}
+        onDecision={vi.fn()}
+      />,
+    );
+    const facts = screen.getByRole("table", { name: /task facts/i });
+    expect(within(facts).getByRole("row", { name: /plan hash/i })).toHaveTextContent("p".repeat(64));
+    expect(within(facts).getByRole("row", { name: /plan summary/i })).toHaveTextContent(
+      "apply plan for ws: 1 create",
+    );
+    expect(within(facts).getByRole("row", { name: /gate/i })).toHaveTextContent("allowed");
+    expect(screen.getByText(/health degraded/i)).toBeInTheDocument();
+  });
+
+  it("claims and releases a task through the provided handlers", () => {
+    const onClaim = vi.fn();
+    const onUnclaim = vi.fn();
+    const base = {
+      tasks: [task],
+      selectedTaskId: task.taskId,
+      onSelectTask: vi.fn(),
+      auditEvents: [],
+      canDecide: true,
+      onDecision: vi.fn(),
+      onClaim,
+      onUnclaim,
+      currentSubject: "approver-user",
+    };
+    const { rerender } = render(<TasksView {...base} />);
+    fireEvent.click(screen.getByRole("button", { name: /claim task/i }));
+    expect(onClaim).toHaveBeenCalledWith(task.taskId);
+    rerender(
+      <TasksView
+        {...base}
+        tasks={[{ ...task, status: "claimed", assignee: "approver-user" }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /release claim/i }));
+    expect(onUnclaim).toHaveBeenCalledWith(task.taskId);
+  });
+});
+
+describe("DeploymentsView persisted approvals", () => {
+  it("prefers the approvals API over audit events when provided", () => {
+    const approvals: DeploymentApproval[] = [
+      {
+        id: "apr-1",
+        deploymentId: "dep-1",
+        taskId: "task-1",
+        approverSubject: "approver-user",
+        decision: "approved",
+        rationale: "reviewed plan",
+        planHash: "p".repeat(64),
+        processDefinitionKey: "deployment-approval",
+        processDefinitionVersion: 1,
+        createdAt: "2026-12-19T12:05:00Z",
+      },
+    ];
+    render(
+      <DeploymentsView
+        {...{
+          workspaceName: "production",
+          deployments: [deployment, secondDeployment],
+          selectedDeploymentId: "dep-1",
+          onSelectDeployment: vi.fn(),
+          plan,
+          tasks: [],
+          auditEvents: [],
+          permissions: ALL_PERMISSIONS,
+          onRefresh: vi.fn(),
+        }}
+        approvals={approvals}
+      />,
+    );
+    const region = screen.getByRole("region", { name: "Approvals" });
+    expect(within(region).getByText(/approver-user/)).toBeInTheDocument();
+    expect(within(region).getByText(/reviewed plan/)).toBeInTheDocument();
+    expect(within(region).getByText(/plan p{12}/i)).toBeInTheDocument();
   });
 });
 

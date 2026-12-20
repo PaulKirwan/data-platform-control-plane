@@ -8,6 +8,38 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Phase 5.3 workflow integrity (CP-T-120)
+
+**Status after session:** on-track — plan-bound approvals, scoped task controls, history APIs and CI/healthcheck fixes are live on the reference stack
+
+### Completed
+
+- [x] `CP-T-120` (D4-first) — Recorded `DEC-CP-019`, added `TM-15`, extended the observability contract and sidecar `plan_refs`, opened `EWP-CONTROL-PLANE-15` / `RUN-CONTROL-PLANE-14`, updated OpenAPI to 0.5.0 and recompiled before implementation.
+- [x] Plan-first apply/rollback: the deployer builds and persists the deterministic plan/gate before starting Flowable with `planHash`, summary and gate facts in variables/metadata; approval completion records `planHash`; apply re-plans and fails closed on `plan_changed` or mismatched approval with no adapter writes.
+- [x] Task controls: project/workspace + candidate-profile visibility, separation of duties at approval completion, rationale required for approve and reject, claim/unclaim endpoints (Flowable 8.0.0 assignee clearing via `PUT`), audit and local workflow-instance status updates.
+- [x] History APIs: deployment approvals and workflow instance list/detail endpoints with deployment RBAC; UI TasksView shows plan hash/summary/gate facts and claim/release controls; DeploymentsView prefers persisted approvals from the API.
+- [x] Migration 0003 adds deployment initiator/executed-as kinds, approval `plan_hash` and `workflow_instances_deployment_idx`; worker/API wire the workflow service into the deployment engine.
+- [x] Reliability: shared image no longer has the API healthcheck (deployer container is healthy and not false-unhealthy), Flowable compose healthcheck added, and CI runs `npm ci`/`npm test`/`npm run build` plus compose config validation.
+- [x] Verification: 151 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; D4 doctor/compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates passed; rebuilt stack reports version 0.5.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-e2e.py` drill passed including plan facts, claim/unclaim, approvals/history, apply and rollback; `scripts/control-plane-fail-closed-smoke.py` verified live self-approval 409 and stale-plan `plan_changed` with no table creation.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Follow-ups in the plan: Flowable/local metadata reconciliation, Stage 6 adapters and Stage 7 physical targets.
+
+### Next Session
+
+1. Stage 6 adapters, or reconciliation hardening for workflow instances and audit/OTel retention.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-16`: backend/UI suites, build and compose checks.
+- `EVD-CONTROL-PLANE-17`: live reference rebuild, flowable/deployer health, e2e drill and fail-closed smoke.
+- `EVD-CONTROL-PLANE-18`: OpenAPI 0.5.0 and D4 governance gates.
+
 ## 2026-12-19 — Deploy the redesigned control-plane UI to the reference stack
 
 **Status after session:** on-track — the redesign is live on the reference stack

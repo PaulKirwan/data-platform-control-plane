@@ -8,10 +8,12 @@ contracts, audit and observability are enforced by the control plane from the
 first API call.
 
 > **Status:** Stages 0–5 and the base working local reference are implemented
-> in v0.4.1: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> in v0.5.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
-> API, durable deployment jobs with deterministic plans/approvals/apply/rollback,
+> API, durable deployment jobs with deterministic plan-first approvals bound to
+> the reviewed plan hash, task claim/separation-of-duties controls, workflow
+> history APIs, apply/rollback,
 > Unity Catalog/Iceberg REST adapter with UC token exchange and rollback,
 > product service-principal registration/broker, provider-neutral keyvault
 > broker client, a React/TypeScript UI (OIDC PKCE login, canvas, catalog/trust

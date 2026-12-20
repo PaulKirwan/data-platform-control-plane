@@ -1197,6 +1197,7 @@ packages:
           - "src/**"
           - "tests/**"
           - "docs/**"
+          - "system.arch.yaml"
         deny:
           - "**/secrets/**"
           - "**/.env"
@@ -1290,6 +1291,7 @@ packages:
           - "src/**"
           - "tests/**"
           - "docs/**"
+          - "system.arch.yaml"
         deny:
           - "**/secrets/**"
           - "**/.env"
@@ -1383,6 +1385,7 @@ packages:
           - "src/**"
           - "tests/**"
           - "docs/**"
+          - "system.arch.yaml"
         deny:
           - "**/secrets/**"
           - "**/.env"
@@ -1487,3 +1490,123 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-19T23:47:55Z"
+  - id: EWP-CONTROL-PLANE-15
+    title: "Phase 5.3 plan-bound approvals, task authorization, workflow history and CI reliability"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Close the Phase 5.3 workflow integrity gap: plan before approval and bind
+      approval to the exact plan hash; enforce separation of duties and
+      project/workspace task visibility at completion; expose approvals and
+      workflow instance history APIs plus claim controls; integrate plan facts
+      into UI task/deployment views; fix deployer healthcheck and gate UI tests
+      and compose config in CI.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
+      relationships:
+        - REL-API-WORKFLOW-01
+        - REL-DEPLOYER-DEPLOYER-01
+        - REL-DEPLOYER-DEPLOYER-02
+    constraints:
+      - "Apply/rollback executes only after a human approval bound to the exact deterministic plan hash; changed desired/observed state or mismatched approval fails closed with no adapter writes."
+      - "Task visibility and completion enforce candidate profile plus project/workspace access; approver must differ from deployment initiator; rationale is required for approve and reject."
+      - "Approval/task/history APIs require server-side deployment RBAC and never expose service-principal credentials or tokens; workflow engine outage never auto-approves."
+      - "Strict red->green TDD, D4-first sidecar/docs/contracts/planning updates, and CI runs backend, UI and compose validation."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-API
+      - CONTRACT-CONTROL-PLANE-PRODUCT-TRUST
+    tasks:
+      - id: T-01
+        title: "Plan before approval, bind planHash and verify unchanged state before apply"
+        status: done
+        acceptance: "Apply/rollback plan job persists plan and starts Flowable with planHash/summary/gate; task enrichment exposes plan facts; approval records planHash; apply re-plans and refuses changed state or mismatched approval without adapter writes."
+      - id: T-02
+        title: "Task authorization, claim controls, workflow instance history and approvals APIs"
+        status: done
+        acceptance: "SoD and project/workspace/candidate visibility enforced at completion/list; rationale required for decisions; claim/unclaim and approvals/instances endpoints with RBAC/audit; workflow instance status updated; migration 0003 adds kinds/plan_hash."
+      - id: T-03
+        title: "UI plan-binding/task controls, deployer healthcheck and CI UI/compose gates"
+        status: done
+        acceptance: "TasksView shows plan hash/summary/gate and claim/unclaim; DeploymentsView/API approvals preferred over audit window; shared image no longer marks deployer unhealthy; CI runs npm ci/test/build and compose config beside backend/D4 gates."
+      - id: T-04
+        title: "OpenAPI 0.5.0, live Flowable e2e smoke and evidence"
+        status: done
+        acceptance: "OpenAPI/contracts/docs/evidence updated; live approval shows plan binding, apply succeeds, changed plan/self-approval fails closed; D4 and full suites green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Approvers review and authorize the exact deterministic plan hash; apply re-validates plan/state and fails closed on drift."
+        verification: test
+      - id: AC-02
+        text: "Task completion/visibility enforce separation of duties and project/workspace/candidate authorization; claim/unclaim and history APIs work under RBAC."
+        verification: test
+      - id: AC-03
+        text: "UI task/deployment views show plan-binding facts and API approvals; deployer is not reported unhealthy and CI gates UI/build/compose."
+        verification: test
+      - id: AC-04
+        text: "OpenAPI 0.5.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Control-plane pytest (PostgreSQL + workflow/engine/API) and UI Vitest/typecheck/build pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Flowable approval shows plan facts; apply succeeds; self-approval or stale plan fails closed"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 gates and contracts/OpenAPI 0.5.0 validate"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - ".github/**"
+          - "Dockerfile"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T08:30:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T08:58:35Z"

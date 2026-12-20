@@ -3,6 +3,7 @@
 import type {
   AssetDefinition,
   AuditEvent,
+  DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
   PermissionSummary,
@@ -12,6 +13,7 @@ import type {
   TrustSnapshot,
   WorkspaceSummary,
   TrustSnapshotCreate,
+  WorkflowInstance,
   WorkflowTask,
 } from "../types";
 
@@ -176,12 +178,36 @@ export function createApiClient(config: ApiClientConfig = {}) {
       request<DeploymentRecord>("GET", `/api/v1/deployments/${encodeURIComponent(deploymentId)}`),
     getDeploymentPlan: (deploymentId: string) =>
       request<DeploymentPlan>("GET", `/api/v1/deployments/${encodeURIComponent(deploymentId)}/plan`),
+    listDeploymentApprovals: (deploymentId: string) =>
+      request<DeploymentApproval[]>(
+        "GET",
+        `/api/v1/deployments/${encodeURIComponent(deploymentId)}/approvals`,
+      ),
+    listWorkflowInstances: (deploymentId?: string, limit?: number) =>
+      request<WorkflowInstance[]>("GET", "/api/v1/workflows/instances", {
+        query: { deploymentId, limit },
+      }),
+    getWorkflowInstance: (processInstanceId: string) =>
+      request<WorkflowInstance>(
+        "GET",
+        `/api/v1/workflows/instances/${encodeURIComponent(processInstanceId)}`,
+      ),
     listWorkflowTasks: (status?: "open" | "claimed" | "completed") =>
       request<WorkflowTask[]>("GET", "/api/v1/workflows/tasks", { query: { status } }),
     completeWorkflowTask: (
       taskId: string,
       body: { decision: "approve" | "reject"; rationale?: string; variables?: Record<string, unknown> },
     ) => request<WorkflowTask>("POST", `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/complete`, { body }),
+    claimWorkflowTask: (taskId: string) =>
+      request<WorkflowTask>(
+        "POST",
+        `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/claim`,
+      ),
+    unclaimWorkflowTask: (taskId: string) =>
+      request<WorkflowTask>(
+        "POST",
+        `/api/v1/workflows/tasks/${encodeURIComponent(taskId)}/unclaim`,
+      ),
     recordTrustSnapshot: (body: TrustSnapshotCreate) =>
       request<TrustSnapshot>("POST", "/api/v1/trust/snapshots", { body }),
     listAuditEvents: (limit = 50) =>

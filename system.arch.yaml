@@ -184,7 +184,7 @@ system:
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-109"]
+          plan_refs: ["CP-T-050", "CP-T-109", "CP-T-120"]
           code_refs:
             - "src/ui/src/views/DeploymentsView.tsx"
             - "src/ui/src/views/TasksView.tsx"
@@ -339,7 +339,7 @@ system:
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-042"]
+          plan_refs: ["CP-T-042", "CP-T-120"]
           code_refs:
             - "src/control_plane/api/app.py"
             - "src/control_plane/workflow/service.py"
@@ -378,7 +378,7 @@ system:
           tech_stack: ["Python 3.12", "PostgreSQL"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-040"]
+          plan_refs: ["CP-T-040", "CP-T-120"]
           code_refs:
             - "src/control_plane/deployer/worker.py"
             - "src/control_plane/deployer/engine.py"
@@ -399,7 +399,7 @@ system:
           tech_stack: ["Python 3.12"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-040"]
+          plan_refs: ["CP-T-040", "CP-T-120"]
           code_refs:
             - "src/control_plane/deployer/engine.py"
         - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER
@@ -435,7 +435,7 @@ system:
         - "OAuth 2.0"
         - "OpenTelemetry 1.x"
       status: active
-      plan_refs: ["CP-T-041", "CP-T-042"]
+      plan_refs: ["CP-T-041", "CP-T-042", "CP-T-120"]
       code_refs:
         - "src/control_plane/workflow/flowable.py"
         - "src/control_plane/workflow/definitions/deployment_approval.bpmn20.xml"
@@ -448,7 +448,7 @@ system:
           tech_stack: ["Flowable Open Source 8.0.0", "BPMN 2.0", "JDK 17"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-041", "CP-T-042"]
+          plan_refs: ["CP-T-041", "CP-T-042", "CP-T-120"]
           code_refs:
             - "src/control_plane/workflow/bpmn.py"
             - "src/control_plane/workflow/flowable.py"
@@ -776,7 +776,7 @@ system:
       data_classification: "confidential: approvals, task variables and workflow state"
       resilience: "Idempotent correlation via deployment/request ID; retry with backoff; fail closed when an approval workflow is unavailable"
       status: active
-      plan_refs: ["CP-T-042"]
+      plan_refs: ["CP-T-042", "CP-T-120"]
     - id: REL-WORKFLOW-DB-01
       source: SYS-CONTROL-PLANE.CNT-WORKFLOW.CMP-ENGINE
       target: SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
@@ -842,7 +842,7 @@ system:
       sync: true
       data_classification: "internal: job inputs"
       status: active
-      plan_refs: ["CP-T-040"]
+      plan_refs: ["CP-T-040", "CP-T-120"]
     - id: REL-DEPLOYER-DEPLOYER-02
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
@@ -851,7 +851,7 @@ system:
       sync: true
       data_classification: "internal: deployment plan"
       status: active
-      plan_refs: ["CP-T-040"]
+      plan_refs: ["CP-T-040", "CP-T-120"]
     - id: REL-DEPLOYER-DEPLOYER-03
       source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
       target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-DBADAPTER

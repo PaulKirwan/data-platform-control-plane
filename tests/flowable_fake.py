@@ -214,6 +214,15 @@ class FlowableFake:
         match = re.search(r"/runtime/tasks/([^/]+)$", path)
         if method == "POST" and match:
             return self._task_action(request, match.group(1), body_any or {})
+        if method == "PUT" and match:
+            task = self.tasks.get(match.group(1))
+            if task is None:
+                return self._response(request, 404, {"message": "not found"})
+            payload = body_any or {}
+            if "assignee" in payload:
+                task["assignee"] = payload.get("assignee")
+                task["status"] = "claimed" if task["assignee"] else "open"
+            return self._response(request, 200, self._task_json(task))
 
         # External worker API ------------------------------------------
         if method == "POST" and path.endswith("/acquire/jobs"):
@@ -314,6 +323,10 @@ class FlowableFake:
         if action == "claim":
             task["assignee"] = body.get("assignee")
             task["status"] = "claimed"
+            return self._response(request, 200, self._task_json(task))
+        if action == "unclaim":
+            task["assignee"] = None
+            task["status"] = "open"
             return self._response(request, 200, self._task_json(task))
         if action == "complete":
             if task["status"] == "completed":

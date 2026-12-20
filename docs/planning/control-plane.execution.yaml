@@ -399,3 +399,39 @@ requests:
     started_at: "2026-12-19T23:46:34Z"
     completed_at: "2026-12-19T23:47:55Z"
     notes: "UI-only redeploy of the reference compose stack; no other service is recreated."
+
+  - id: RUN-CONTROL-PLANE-14
+    ewp: EWP-CONTROL-PLANE-15
+    agent: AGENT-CONTROL-PLANE-BUILDER
+    status: completed
+    actions:
+      - type: write
+        paths:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - ".github/**"
+          - "Dockerfile"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        status: done
+        result: "Implemented plan-first plan-bound approvals, SoD/project-scoped task controls, claim/unclaim, approvals/workflow history APIs, migration 0003, UI task/approval integration, healthcheck/CI fixes and OpenAPI 0.5.0."
+      - type: run-tests
+        command: "python3 -m pytest -q && npm test --prefix src/ui && npm run build --prefix src/ui && docker compose -f iac/compose.yaml config -q"
+        status: done
+        result: "151 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests, TypeScript/Vite build and compose config validation passed."
+      - type: run-lint
+        command: "python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml && python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml --strict-tickets"
+        status: done
+        result: "D4 doctor/compile drift/determinism/tickets/contracts/agents/runtime/EWP/evidence/execution/assurance/conformance/linter green."
+    approvals: []
+    evidence:
+      - EVD-CONTROL-PLANE-16
+      - EVD-CONTROL-PLANE-17
+      - EVD-CONTROL-PLANE-18
+    started_at: "2026-12-20T08:30:00Z"
+    completed_at: "2026-12-20T08:58:35Z"
+    notes: "Bounded Phase 5.3 workflow integrity increment under AGENT-CONTROL-PLANE-BUILDER."

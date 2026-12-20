@@ -45,7 +45,7 @@ Implemented action vocabulary (non-exhaustive): `project.created`,
 `trust.snapshot.recorded`, `deployment.requested`,
 `workflow.definition.deployed`, `workflow.definition.deploy_failed`,
 `workflow.process.started`, `workflow.process.failed`,
-`workflow.task.completed`, `workflow.task.failed`,
+`workflow.task.completed`, `workflow.task.failed`, `workflow.task.claimed`, `workflow.task.unclaimed`,
 `workflow.external_task.completed`, `workflow.external_task.failed`,
 `git.project.synced`, `git.project.sync_failed`,
 `git.project.sync_rejected`, `git.webhook.accepted`,
@@ -120,6 +120,7 @@ Planned metric names (to be emitted as deployment/trust/adapter workers land):
 | `deployment.apply.duration` | `ms` | `adapter`, `status` | Apply/rollback duration (Stage 4). |
 | `workflow.task.completed` | `1` | `process.key`, `decision` | Human approval outcomes. |
 | `workflow.task.wait` | `s` | `process.key`, `status` | Task wait time. |
+| `workflow.approval.plan_bound` | `1` | `process.key`, `decision`, `plan_matches` | Approval bound to/validated against reviewed plan hash. |
 | `adapter.call.duration` | `ms` | `adapter`, `operation`, `status` | Unity Catalog/Iceberg adapter latency (Stage 4). |
 | `secret.resolve.duration` | `ms` | `provider`, `status`, `namespace` | Keyvault broker resolution latency/errors (platform broker). |
 

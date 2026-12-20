@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_shared_dockerfile_has_no_api_healthcheck_for_worker_image():
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    assert "HEALTHCHECK" not in dockerfile
+    compose = yaml.safe_load((ROOT / "iac/compose.yaml").read_text())
+    services = compose["services"]
+    assert "healthcheck" in services["api"]
+    assert "healthcheck" in services["ui"]
+    assert "healthcheck" in services["flowable"]
+    assert "healthcheck" not in services["deployer"]
+
+
+def test_ci_runs_ui_tests_build_and_compose_config():
+    workflow = (ROOT / ".github/workflows/d4.yml").read_text()
+    assert "actions/setup-node" in workflow
+    assert "npm ci" in workflow
+    assert "npm test" in workflow
+    assert "npm run build" in workflow
+    assert "docker compose -f iac/compose.yaml config -q" in workflow

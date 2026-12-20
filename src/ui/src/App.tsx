@@ -37,6 +37,7 @@ import type {
   AssetKind,
   AssetLink,
   AuditEvent,
+  DeploymentApproval,
   DeploymentPlan,
   DeploymentRecord,
   PermissionSummary,
@@ -121,6 +122,7 @@ export default function App() {
   const [deployments, setDeployments] = useState<DeploymentRecord[]>([]);
   const [selectedDeploymentId, setSelectedDeploymentId] = useState("");
   const [plan, setPlan] = useState<DeploymentPlan | null>(null);
+  const [approvals, setApprovals] = useState<DeploymentApproval[]>([]);
   const [tasks, setTasks] = useState<WorkflowTask[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [loading, setLoading] = useState(false);
@@ -292,6 +294,21 @@ export default function App() {
     }
   }, [api, canApprove]);
 
+  const refreshApprovals = useCallback(
+    async (deploymentId: string) => {
+      if (!deploymentId) {
+        setApprovals([]);
+        return;
+      }
+      try {
+        setApprovals(await api.listDeploymentApprovals(deploymentId));
+      } catch {
+        setApprovals([]);
+      }
+    },
+    [api],
+  );
+
   const loadAudit = useCallback(async () => {
     if (!canViewAudit) {
       setAuditEvents([]);
@@ -306,7 +323,7 @@ export default function App() {
   }, [api, canViewAudit]);
 
   useEffect(() => {
-    if (!sessionToken) {
+  if (!sessionToken) {
       return;
     }
     let active = true;
@@ -379,13 +396,15 @@ export default function App() {
         }
       }
       void loadPlan();
+      void refreshApprovals(selectedDeploymentId);
       return () => {
         active = false;
       };
     }
     setPlan(null);
+    setApprovals([]);
     return undefined;
-  }, [api, selectedDeploymentId, selectedDeployment?.status]);
+  }, [api, refreshApprovals, selectedDeploymentId, selectedDeployment?.status]);
 
   useEffect(() => {
     if (sessionToken && canApprove) {
@@ -671,6 +690,24 @@ export default function App() {
     await loadAudit();
     if (selectedWorkspaceId) {
       await refreshDeployments(selectedWorkspaceId, selectedDeploymentId, true);
+    }
+    if (selectedDeploymentId) {
+      await refreshApprovals(selectedDeploymentId);
+    }
+  }
+
+  async function handleTaskClaim(taskId: string, claim: boolean) {
+    setTaskError(null);
+    try {
+      if (claim) {
+        await api.claimWorkflowTask(taskId);
+      } else {
+        await api.unclaimWorkflowTask(taskId);
+      }
+      await refreshTasks();
+      await loadAudit();
+    } catch (cause) {
+      setTaskError(errorMessage(cause));
     }
   }
 
@@ -1071,6 +1108,7 @@ export default function App() {
               plan={plan}
               tasks={tasks}
               auditEvents={auditEvents}
+              approvals={approvals}
               permissions={permissions}
               loading={loading}
               error={deploymentError}
@@ -1099,6 +1137,9 @@ export default function App() {
               onDecision={(taskId, decision, decisionRationale) =>
                 handleTaskDecision(taskId, decision, decisionRationale)
               }
+              onClaim={(taskId) => handleTaskClaim(taskId, true)}
+              onUnclaim={(taskId) => handleTaskClaim(taskId, false)}
+              currentSubject={summary?.principal.subject}
             />
           </>
         ) : null}

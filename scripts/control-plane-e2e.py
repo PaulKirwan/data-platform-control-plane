@@ -195,6 +195,7 @@ def find_and_complete_task(
     decision: str,
     rationale: str,
     timeout: float,
+    expected_plan_hash: str | None = None,
 ) -> dict[str, Any]:
     deadline = time.monotonic() + timeout
     task: dict[str, Any] | None = None
@@ -213,10 +214,32 @@ def find_and_complete_task(
         time.sleep(1.0)
     if task is None:
         raise StepError(f"approval task for deployment {deployment_id} did not appear")
+    if expected_plan_hash:
+        if task.get("planHash") != expected_plan_hash:
+            raise StepError(
+                "approval task is not bound to the planned planHash: "
+                f"task={task.get('planHash')!r} deployment={expected_plan_hash!r}"
+            )
+        if not task.get("planSummary") or task.get("gateAllowed") is not True:
+            raise StepError("approval task is missing plan summary/gate facts")
+    task_id = str(task["taskId"])
+    claimed = api(
+        api_url, "POST", f"/api/v1/workflows/tasks/{task_id}/claim", approver_token
+    )
+    if claimed.get("status") != "claimed":
+        raise StepError("workflow task claim did not return claimed status")
+    unclaimed = api(
+        api_url,
+        "POST",
+        f"/api/v1/workflows/tasks/{task_id}/unclaim",
+        approver_token,
+    )
+    if unclaimed.get("status") != "open":
+        raise StepError("workflow task unclaim did not return open status")
     completed = api(
         api_url,
         "POST",
-        f"/api/v1/workflows/tasks/{task['taskId']}/complete",
+        f"/api/v1/workflows/tasks/{task_id}/complete",
         approver_token,
         {"decision": decision, "rationale": rationale},
         expected={200},
@@ -511,8 +534,27 @@ def main(argv: list[str] | None = None) -> int:
             decision="approve",
             rationale="plan reviewed; approve apply",
             timeout=args.timeout,
+            expected_plan_hash=awaiting.get("planHash"),
         )
         assert task["status"] == "completed"
+        approvals = api(
+            args.api_url,
+            "GET",
+            f"/api/v1/deployments/{apply_deployment_id}/approvals",
+            deployer,
+        )
+        assert any(
+            item.get("planHash") == awaiting.get("planHash")
+            and item.get("approverSubject")
+            for item in approvals
+        ), approvals
+        instances = api(
+            args.api_url,
+            "GET",
+            f"/api/v1/workflows/instances?deploymentId={apply_deployment_id}",
+            deployer,
+        )
+        assert instances and instances[0]["metadata"]["planHash"] == awaiting.get("planHash")
         applied = poll_deployment(
             args.api_url,
             apply_deployment_id,
@@ -608,7 +650,7 @@ def main(argv: list[str] | None = None) -> int:
             expected={202},
         )
         rollback_deployment_id = str(rollback_request["id"])
-        poll_deployment(
+        rollback_awaiting = poll_deployment(
             args.api_url,
             rollback_deployment_id,
             deployer,
@@ -623,6 +665,7 @@ def main(argv: list[str] | None = None) -> int:
             decision="approve",
             rationale="approve rollback and teardown",
             timeout=args.timeout,
+            expected_plan_hash=rollback_awaiting.get("planHash"),
         )
         rolled_back = poll_deployment(
             args.api_url,

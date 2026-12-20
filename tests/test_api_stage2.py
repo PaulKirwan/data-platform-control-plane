@@ -559,7 +559,8 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
         json={"bpmnXml": "<scriptTask/>"},
     ).status_code == 422
 
-    # Requesting apply without deployment.apply is forbidden; deployer starts approval.
+    # Requesting apply without deployment.apply is forbidden; apply queues a
+    # plan-first durable job and does not start approval until the plan exists.
     denied_plan = client.post(
         f"/api/v1/workspaces/{workspace['id']}/deployments",
         headers=auth(builder),
@@ -573,14 +574,50 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
     )
     assert requested.status_code == 202
     deployment = requested.json()
-    assert deployment["status"] == "awaiting_approval"
-    assert deployment["processInstanceId"].startswith("proc-")
+    assert deployment["status"] == "queued"
+    assert deployment.get("processInstanceId") is None
+    assert deployment["initiatorKind"] == "user"
     assert deployment["executedAs"] == "deployer-user"
+    assert repo.list_deployment_jobs(deployment["id"])[0]["status"] == "queued"
     assert any(
-        e["action"] == "workflow.process.started"
+        e["action"] == "deployment.requested"
         and e["correlation_id"] == "corr-dep-req"
         for e in store.list_recent()
     )
+    plan_hash = "p" * 64
+    repo.save_deployment_plan(
+        deployment["id"],
+        workspace["id"],
+        {
+            "planHash": plan_hash,
+            "steps": [{"stepId": "step-00", "assetId": "orders-db", "operation": "create"}],
+            "gateResult": {"allowed": True, "reasons": [], "warnings": []},
+            "summary": "apply plan for ws",
+        },
+    )
+    repo.update_deployment(
+        deployment["id"], planHash=plan_hash, summary="apply plan for ws"
+    )
+    deployer_principal = Principal(
+        subject="deployer-user",
+        kind="user",
+        display_name="deployer-user",
+        groups=frozenset({"product-deployers"}),
+        audiences=frozenset({"control-plane"}),
+    )
+    workflow = client.app.state.workflow_service
+    started = workflow.start_approval_workflow(
+        deployer_principal,
+        deployment_id=deployment["id"],
+        workspace_id=workspace["id"],
+        requested_action="apply",
+        rationale="initial rollout",
+        plan_hash=plan_hash,
+        plan_summary="apply plan for ws",
+        gate_result={"allowed": True, "reasons": [], "warnings": []},
+    )
+    assert started["processInstanceId"].startswith("proc-")
+
     assert client.get(
         f"/api/v1/deployments/{deployment['id']}", headers=auth(viewer)
     ).status_code == 403
@@ -588,7 +625,7 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
         f"/api/v1/deployments/{deployment['id']}", headers=auth(approver)
     ).json()["id"] == deployment["id"]
 
-    # Human task inbox is approver-only and exposes deployment correlation.
+    # Human task inbox is approver-only and exposes deployment and plan correlation.
     assert client.get("/api/v1/workflows/tasks", headers=auth(deployer)).status_code == 403
     tasks = client.get("/api/v1/workflows/tasks", headers=auth(approver))
     assert tasks.status_code == 200
@@ -598,6 +635,9 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
     assert task["workspaceId"] == workspace["id"]
     assert task["candidateProfiles"] == ["approver"]
     assert task["processDefinitionVersion"] == 1
+    assert task["planHash"] == plan_hash
+    assert task["planSummary"] == "apply plan for ws"
+    assert task["gateAllowed"] is True
     reject_without_rationale = client.post(
         f"/api/v1/workflows/tasks/{task['taskId']}/complete",
         headers=auth(approver),
@@ -619,6 +659,13 @@ def test_deployment_and_workflow_http_api_end_to_end(jwks, repo, token_factory):
     ][-1]
     assert task_event["rationale"] == "plan reviewed"
     assert task_event["metadata"]["decision"] == "approve"
+    assert task_event["metadata"]["planHash"] == plan_hash
+    approvals = client.get(
+        f"/api/v1/deployments/{deployment['id']}/approvals",
+        headers=auth(deployer),
+    )
+    assert approvals.status_code == 200
+    assert approvals.json()[0]["planHash"] == plan_hash
 
     # Deployer worker executes the external apply task under the product principal.
     results = client.app.state.workflow_service.process_external_tasks(
