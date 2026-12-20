@@ -7,8 +7,8 @@ interfaces, pipelines, components and agent tools — while identity, policy,
 contracts, audit and observability are enforced by the control plane from the
 first API call.
 
-> **Status:** Stages 0–5 and Stage 6.1–6.2 (stream and logging adapters) are
-> implemented in v0.7.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
+> **Status:** Stages 0–5 and Stage 6.1–6.3 (stream, logging and report adapters) are
+> implemented in v0.8.0: OIDC/RBAC/audit/OTLP, PostgreSQL schema/migrations, governed asset
 > graph, kind-specific contracts and catalog/trust cards, Git manifest sync
 > with signed webhooks/canvas PR export, Flowable BPMN workflow adapter/task
 > API, durable deployment jobs with deterministic plan-first approvals bound to
@@ -17,7 +17,8 @@ first API call.
 > Unity Catalog/Iceberg REST adapter with UC token exchange and rollback,
 > Kafka/Apicurio stream adapter (topic provisioning, JSON schema registration,
 > compatibility rules and rollback), logging sink adapter (telemetry topic
-> retention/cleanup and governed Grafana dashboards),
+> retention/cleanup and governed Grafana dashboards), report adapter (governed
+> Grafana dashboards and Metabase saved questions),
 > product service-principal registration/broker, provider-neutral keyvault
 > broker client, a React/TypeScript UI (OIDC PKCE login, canvas, catalog/trust
 > cards, deployment/approval preview and task inbox, access/audit view) and a

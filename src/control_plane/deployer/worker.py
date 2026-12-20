@@ -31,6 +31,7 @@ from ..workflow.flowable import FlowableClient
 from ..workflow.service import WorkflowService
 from .adapters.database import UnityCatalogAdapter
 from .adapters.logging import LoggingGrafanaAdapter
+from .adapters.report import ReportBiAdapter
 from .adapters.stream import KafkaApicurioAdapter
 from .engine import DeploymentEngine
 from .planner import DeterministicPlanner
@@ -133,6 +134,17 @@ def build_worker_services(settings: Settings):
             grafana_token=settings.grafana_token,
             username=settings.grafana_username,
             password=settings.grafana_password,
+            timeout=settings.deployment_adapter_timeout_seconds,
+        )
+    if settings.grafana_url and settings.metabase_url:
+        adapters["report"] = ReportBiAdapter(
+            grafana_url=settings.grafana_url,
+            metabase_url=settings.metabase_url,
+            grafana_token=settings.grafana_token,
+            grafana_username=settings.grafana_username,
+            grafana_password=settings.grafana_password,
+            metabase_username=settings.metabase_username,
+            metabase_password=settings.metabase_password,
             timeout=settings.deployment_adapter_timeout_seconds,
         )
     engine = DeploymentEngine(

@@ -256,6 +256,18 @@
   - [x] Remove inherited API healthcheck from the shared image so the deployer worker is not unhealthy; CI runs UI tests/build and compose config validation alongside backend/D4 gates
   - [x] Tests red→green (backend plan binding, SoD, visibility, claim, history/RBAC, migration; UI task plan facts/approvals) and live Flowable/UI smoke evidence captured
 
+### [CP-T-123] Report adapter (Grafana dashboards + Metabase questions)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`, `REL-DEPLOYER-DATAPLATFORM-05`, `REL-DEPLOYER-DEPLOYER-06` / `EWP-CONTROL-PLANE-18` / `DEC-CP-022`
+- **Depends on:** CP-T-040, CP-T-121, CP-T-122
+- **Acceptance:**
+  - [x] Planner produces deterministic report desired state for `format=dashboard|export` (Grafana dashboard in Platform folder with governance tags/description/text panel) and `format=question` (Metabase card in Cube semantic layer requiring bounded `configuration.query`), validating semantic model, refresh schedule, audience and query
+  - [x] Report adapter observes and idempotently converges Grafana dashboards and Metabase cards (create/update/delete/restore, format switch cleanup) with Grafana Basic/Bearer auth and Metabase session auth, fail-closed redacted errors and no credential/query leakage
+  - [x] Engine dispatches report assets per kind with `grafana_metabase` adapter metric/audit; worker wires report adapter from Grafana and `METABASE_URL`/credential env settings
+  - [x] Report contract optional `query` field, OpenAPI 0.8.0/d4.contracts, compose/env example and docs updated
+  - [x] Tests red→green (planner report states/validation, adapter dashboard/question create/update/delete/outage, engine mixed report apply/noop/rollback, worker/compose) and live Grafana/Metabase report drill evidence captured
+
 ### [CP-T-122] Logging sink adapter (OTel telemetry topic + Grafana dashboard)
 
 - **Status:** done

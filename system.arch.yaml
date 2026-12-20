@@ -359,7 +359,7 @@ system:
       name: "Deployment Engine"
       description: "Deterministic planner, apply/rollback executor, product service-principal broker and asset adapter runtime for control-plane deployments across governed database and stream assets."
       type: "service"
-      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client", "Kafka Admin client", "Apicurio Registry REST client", "Grafana HTTP API client"]
+      tech_stack: ["Python 3.12", "OIDC client", "Unity Catalog REST client", "Kafka Admin client", "Apicurio Registry REST client", "Grafana HTTP API client", "Metabase HTTP API client"]
       owner: "data-platform-team"
       standards:
         - "OAuth 2.0 Client Credentials"
@@ -368,8 +368,9 @@ system:
         - "Kafka Admin Protocol"
         - "Apicurio Registry REST"
         - "Grafana HTTP API"
+        - "Metabase HTTP API"
       status: active
-      plan_refs: ["CP-T-040", "CP-T-121", "CP-T-122"]
+      plan_refs: ["CP-T-040", "CP-T-121", "CP-T-122", "CP-T-123"]
       code_refs:
         - "src/control_plane/deployer/engine.py"
         - "src/control_plane/deployer/worker.py"
@@ -446,6 +447,16 @@ system:
           plan_refs: ["CP-T-122"]
           code_refs:
             - "src/control_plane/deployer/adapters/logging.py"
+        - id: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+          name: "Report Adapter (Grafana / Metabase)"
+          description: "Plans and provisions governed reports: manages Grafana dashboards for dashboard/export reports and Metabase saved questions for question reports using the semantic model, refresh schedule, audience and governance metadata, with idempotent updates and rollback."
+          type: "module"
+          tech_stack: ["Python 3.12", "Grafana HTTP API", "Metabase HTTP API"]
+          owner: "data-platform-team"
+          status: active
+          plan_refs: ["CP-T-123"]
+          code_refs:
+            - "src/control_plane/deployer/adapters/report.py"
 
     - id: SYS-CONTROL-PLANE.CNT-WORKFLOW
       name: "Workflow Engine"
@@ -922,3 +933,22 @@ system:
       data_classification: "internal: adapter commands"
       status: active
       plan_refs: ["CP-T-122"]
+    - id: REL-DEPLOYER-DATAPLATFORM-05
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+      target: EXT-DATA-PLATFORM
+      label: "Plan and apply report assets as governed Grafana dashboards and Metabase questions"
+      protocol: "Grafana HTTP API / Metabase HTTP API / HTTPS"
+      sync: true
+      data_classification: "confidential: report configuration, semantic queries and dashboard/question metadata"
+      resilience: "Idempotent create/update/delete; fail closed on Grafana/Metabase errors or authorization; credentials from environment or secret broker only"
+      status: active
+      plan_refs: ["CP-T-123"]
+    - id: REL-DEPLOYER-DEPLOYER-06
+      source: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+      target: SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+      label: "Invoke report adapter for approved report asset operations"
+      protocol: "In-process"
+      sync: true
+      data_classification: "internal: adapter commands"
+      status: active
+      plan_refs: ["CP-T-123"]

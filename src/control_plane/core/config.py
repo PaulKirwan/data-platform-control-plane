@@ -63,6 +63,9 @@ class Settings:
     grafana_token: str = ""
     grafana_username: str = ""
     grafana_password: str = ""
+    metabase_url: str = ""
+    metabase_username: str = ""
+    metabase_password: str = ""
     oidc_token_url: str = "http://dex:5556/token"
     deployment_worker_id: str = "control-plane-deployer-worker"
     deployment_worker_subject: str = "control-plane-deployer"
@@ -189,6 +192,9 @@ class Settings:
             grafana_token=env("GRAFANA_TOKEN", ""),
             grafana_username=env("GRAFANA_USERNAME", ""),
             grafana_password=env("GRAFANA_PASSWORD", ""),
+            metabase_url=env("METABASE_URL", ""),
+            metabase_username=env("METABASE_USERNAME", ""),
+            metabase_password=env("METABASE_PASSWORD", ""),
             oidc_token_url=env("OIDC_TOKEN_URL", "http://dex:5556/token"),
             deployment_worker_id=env(
                 "DEPLOYMENT_WORKER_ID", "control-plane-deployer-worker"

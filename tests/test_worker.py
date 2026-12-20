@@ -105,3 +105,27 @@ def test_worker_services_build_logging_adapter_when_configured():
     engine, _workflow, _principal, _worker_id = build_worker_services(settings)
     logging_adapter = engine.adapters.get("logging")
     assert isinstance(logging_adapter, LoggingGrafanaAdapter)
+
+def test_worker_services_build_report_adapter_when_configured():
+    from control_plane.core.config import Settings
+    from control_plane.deployer.adapters.report import ReportBiAdapter
+    from control_plane.deployer.worker import build_worker_services
+
+    settings = Settings(
+        database_url="postgresql://test:test@127.0.0.1:1/test",
+        otel_endpoint="",
+        flowable_process_api_url="",
+        flowable_external_api_url="",
+        unity_catalog_url="http://uc.test",
+        oidc_token_url="http://dex.test/token",
+        kafka_bootstrap_servers="kafka.test:9092",
+        grafana_url="http://grafana.test",
+        grafana_username="admin",
+        grafana_password="secret-grafana-password",
+        metabase_url="http://metabase.test",
+        metabase_username="admin@data-platform.local",
+        metabase_password="secret-metabase-password",
+    )
+    engine, _workflow, _principal, _worker_id = build_worker_services(settings)
+    report_adapter = engine.adapters.get("report")
+    assert isinstance(report_adapter, ReportBiAdapter)

@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=868c916ae6f2484007ab51299427964370664a4d1255f286cb7a033116a59411 sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=8f76242d3a5bc2b26c2648b89916233a6180e0d4cad3cd7787d13fb91a3dd706 sidecar-sha256=89c069455fda0a03b362125c882e7cb2c319f3f5181772609c73af581034ab41 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -27,6 +27,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLO
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS]\n**Durable Deployment Job Worker**\n//Component: job; Python 3.12, PostgreSQL//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER]\n**Logging Sink Adapter (OTel / Grafana)**\n//Component: module; Python 3.12, Kafka Admin Protocol, Grafana HTTP API//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER]\n**Deterministic Plan Engine**\n//Component: module; Python 3.12//", "", $tags="d4_component")
+  Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER]\n**Report Adapter (Grafana / Metabase)**\n//Component: module; Python 3.12, Grafana HTTP API, Metabase HTTP API//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-SPBROKER]\n**Product Service Principal Broker**\n//Component: module; Python 3.12, OAuth 2.0//", "", $tags="d4_component")
   Component(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-STREAMADAPTER]\n**Stream Adapter (Kafka / Apicurio)**\n//Component: module; Python 3.12, Kafka Admin Protocol, Apicurio Registry REST//", "", $tags="d4_component")
 }
@@ -38,12 +39,14 @@ Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, EXT_DATA_PLATFORM, "[REL-DEPLOYER-
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, "[REL-DEPLOYER-DEPLOYER-03]\nInvoke database adapter for approved\ndatabase asset operations (In-proc…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, "[REL-DEPLOYER-DEPLOYER-05]\nInvoke logging sink adapter for\napproved logging asset operations…", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-02]\nConsume approved deterministic plan\nand record rollback checkpoint (In-…", "In-process")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, "[REL-DEPLOYER-DEPLOYER-06]\nInvoke report adapter for approved\nreport asset operations (In-process)", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, "[REL-DEPLOYER-DEPLOYER-04]\nInvoke stream adapter for approved\nstream asset operations (In-process)", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_DBADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-01]\n🔒 Plan and apply database assets\nthrough Unity Catalog and Iceberg…", "HTTPS / JSON", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-01]\nClaim deployment jobs and persist\nprogress (PostgreSQL wire protocol…", "PostgreSQL wire protocol / TLS")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_JOBS, SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, "[REL-DEPLOYER-DEPLOYER-01]\nDispatch queued deployment job to\ndeterministic planner (In-process)", "In-process")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_LOGGINGADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-04]\n🔒 Plan and apply logging sinks\nthrough telemetry Kafka topics and…", "Kafka Admin Protocol / Grafana HTTP API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_PLANNER, SYS_CONTROL_PLANE_CNT_DB, "[REL-DEPLOYER-DB-02]\nRead desired and observed state and\nwrite deterministic plans (PostgreS…", "PostgreSQL wire protocol / TLS")
+Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_REPORTADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-05]\n🔒 Plan and apply report assets as\ngoverned Grafana dashboards and…", "Grafana HTTP API / Metabase HTTP API / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_SPBROKER, EXT_IDP, "[REL-DEPLOYER-IDP-01]\n🔒 Obtain product service-principal\ntokens and validate scopes (OAuth…", "OAuth 2.0 client credentials / HTTPS", $tags="cross_boundary")
 Rel(SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_STREAMADAPTER, EXT_DATA_PLATFORM, "[REL-DEPLOYER-DATAPLATFORM-03]\n🔒 Plan and apply stream assets\nthrough Kafka and Apicurio Registry…", "Kafka Admin Protocol / Apicurio Registry REST / HTTP", $tags="cross_boundary")
 @enduml

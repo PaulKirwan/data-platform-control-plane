@@ -7,13 +7,14 @@ Compiled views live under `docs/architecture/`; start with the generated
 [`L3-api.md`](L3-api.md), [`L3-canvas.md`](L3-canvas.md),
 [`L3-deployer.md`](L3-deployer.md) and [`L3-db.md`](L3-db.md).
 
-> Stage 0 governance and Stages 1–5 are implemented, and Stage 6.1–6.2 add the
-> stream and logging adapters: identity/RBAC/audit/OTLP, PostgreSQL metadata/
+> Stage 0 governance and Stages 1–5 are implemented, and Stage 6.1–6.3 add the
+> stream, logging and report adapters: identity/RBAC/audit/OTLP, PostgreSQL metadata/
 > trust/Git/workflow substrate, kind-specific asset contracts, deterministic
 > deployment engine (durable jobs, leases/retries, trust/separation-of-duty
 > policy, Unity Catalog/Iceberg database adapter, Kafka/Apicurio stream adapter,
-> OTel/Grafana logging sink adapter and rollback) and provider-neutral keyvault
-> broker integration are `active` in the D4 sidecar. Remaining asset adapters
+> OTel/Grafana logging sink adapter, Grafana/Metabase report adapter and
+> rollback) and provider-neutral keyvault broker integration are `active` in
+> the D4 sidecar. Remaining asset adapters
 > and physical targets remain `planned` until their stages land. See
 > [threat model](../security/threat-model.md) and
 > [observability/audit contract](../operations/observability-audit-contract.md).
@@ -28,7 +29,7 @@ and deploys them onto the existing `EXT-DATA-PLATFORM` runtime:
 | :--- | :--- | :--- |
 | `CNT-CANVAS` | `ui` | React/TypeScript SPA: drag-and-drop workspace canvas, deployment preview/audit view, project-profile view, typed API client. |
 | `CNT-API` | `service` | FastAPI service: project/workspace/asset catalog, security-group/project-profile RBAC, policy and approvals, contract validation, deployment API, audit/telemetry. |
-| `CNT-DEPLOYER` | `service` | Durable job worker, deterministic plan engine, apply/rollback executor, product service-principal broker and asset adapters (database, stream and logging active). |
+| `CNT-DEPLOYER` | `service` | Durable job worker, deterministic plan engine, apply/rollback executor, product service-principal broker and asset adapters (database, stream, logging and report active). |
 | `CNT-WORKFLOW` | `service` | Flowable Open Source 8.0.0 BPMN process engine for approvals, asset lifecycle and policy workflows; human tasks via API/React inbox, external tasks via deployer/REST. |
 | `CNT-DB` | `database` | PostgreSQL metadata store: versioned schema for catalog, profiles, principal bindings, deployments, approvals, workflow state and audit index. |
 
@@ -129,9 +130,10 @@ false confidence.
 4. Approved plans are applied idempotently in dependency order under the
    product service principal, with rollback checkpoints.
 5. Active adapters target databases (Unity Catalog / Iceberg REST), streams
-   (Kafka topics and Apicurio Registry JSON schemas) and logging sinks (OTel
-   telemetry topics and Grafana dashboards). Later adapters follow the same
-   plan/apply/rollback pattern.
+   (Kafka topics and Apicurio Registry JSON schemas), logging sinks (OTel
+   telemetry topics and Grafana dashboards) and reports (Grafana dashboards and
+   Metabase questions). Later adapters follow the same plan/apply/rollback
+   pattern.
 
 ## Deployable from GitHub or similar Git providers
 

@@ -561,3 +561,30 @@ the palette.
 - **Traceability:** `CP-T-122`, `EWP-CONTROL-PLANE-17`,
   `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-LOGGINGADAPTER`,
   `REL-DEPLOYER-DATAPLATFORM-04`, `REL-DEPLOYER-DEPLOYER-05`.
+
+## DEC-CP-022 — Report adapter over Grafana dashboards and Metabase questions
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Context:** Stage 6.3 adds governed reports. The report contract declares a
+  semantic model, refresh schedule, optional format (`dashboard`, `question`,
+  `export`) and audience. The reference platform exposes Grafana dashboards and
+  Metabase saved questions through HTTP APIs; Metabase connects to Cube's SQL
+  API for semantic queries.
+- **Decision:** Add a report adapter where `format=dashboard|export` manages a
+  deterministic Grafana dashboard in the configured folder (`Platform`) with a
+  governance text panel and tags, and `format=question` manages a Metabase
+  saved question in the `Cube semantic layer` database using a required native
+  `configuration.query`. Desired report state is deterministic and
+  plan/approval-bound; adapter credentials come from environment/secret-broker
+  references only, are obtained via Grafana Basic/Bearer headers or a Metabase
+  session header, and are never logged/audited. Observe/converge are idempotent
+  and rollback restores prior content or deletes/restores resources. Switching
+  report format deletes the old resource type before creating the new one.
+- **Consequences:** Reports become governed through the same plan/approval/apply
+  and rollback lifecycle, with report metadata visible in Grafana/Metabase.
+  Metabase collections/schedules and Cube model validation remain follow-ups;
+  local Metabase/Grafana credentials are loopback placeholders only.
+- **Traceability:** `CP-T-123`, `EWP-CONTROL-PLANE-18`,
+  `SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER`,
+  `REL-DEPLOYER-DATAPLATFORM-05`, `REL-DEPLOYER-DEPLOYER-06`.

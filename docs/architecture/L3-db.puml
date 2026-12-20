@@ -1,4 +1,4 @@
-' d4-generated: model-sha256=2f3ab5695b751f5160c0caea4b880fb6cdb3a0b9e37d2feafc10b1c354138953 sidecar-sha256=423da91277954b0e3cc26188f871eb94947187f5510d76f630bc3dd4bfa27b5f theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=5b5febcf7956a8198d854df9f0291bc78e95642d20859da6395abbc9a7244b74 sidecar-sha256=89c069455fda0a03b362125c882e7cb2c319f3f5181772609c73af581034ab41 theme-name=anatomy theme-sha256=0307b88e0aca4bb6f9532b849c224f82015e6ca211f8aa60d1182beca5c2a8d1 schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DB target=plantuml generator=d4-compiler/2.11.0
 @startuml
 !include <C4/C4_Component>
 
@@ -25,7 +25,7 @@ Container_Boundary(SYS_CONTROL_PLANE_CNT_DB, "[SYS-CONTROL-PLANE.CNT-DB] Control
   Component(SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA]\n**Versioned Control-Plane Schema**\n//Component: module; PostgreSQL 16//", "", $tags="d4_component")
 }
 Container(SYS_CONTROL_PLANE_CNT_API, "[SYS-CONTROL-PLANE.CNT-API]\n**Control Plane API**\n//Container: service; Python 3.12, FastAPI, Pydantic, PostgreSQL client//\n🏷️ Standards: OpenAPI 3.1, OIDC Core 1.0, OpenTelemetry 1.x", "", $tags="d4_container")
-Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API", "", $tags="d4_container")
+Container(SYS_CONTROL_PLANE_CNT_DEPLOYER, "[SYS-CONTROL-PLANE.CNT-DEPLOYER]\n**Deployment Engine**\n//Container: service; Python 3.12, OIDC client, Unity Catalog REST client, Kafka Admin client, Apicurio Registry REST client, Grafana HTTP API client, Metabase HTTP API client//\n🏷️ Standards: OAuth 2.0 Client Credentials, OpenTelemetry 1.x, Unity Catalog REST / Iceberg REST, Kafka Admin Protocol, Apicurio Registry REST, Grafana HTTP API, Metabase HTTP API", "", $tags="d4_container")
 Container(SYS_CONTROL_PLANE_CNT_WORKFLOW, "[SYS-CONTROL-PLANE.CNT-WORKFLOW]\n**Workflow Engine**\n//Container: service; Flowable Open Source 8.0.0, BPMN 2.0, Spring Boot 4, JDK 17, PostgreSQL 16//\n🏷️ Standards: BPMN 2.0, OAuth 2.0, OpenTelemetry 1.x", "", $tags="d4_container")
 
 Rel(SYS_CONTROL_PLANE_CNT_API, SYS_CONTROL_PLANE_CNT_DB_CMP_SCHEMA, "[REL-API-DB-01,REL-API-DB-02]\n[REL-API-DB-03,REL-API-DB-04]\n[REL-API-DB-05]\nPersist and query projects,…", "PostgreSQL wire protocol / TLS")

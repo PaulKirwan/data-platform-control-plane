@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 0.7.0
+  version: 0.8.0
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project

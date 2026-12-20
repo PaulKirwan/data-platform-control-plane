@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Stage 6.3 report adapter (CP-T-123)
+
+**Status after session:** on-track — database, stream, logging and report assets deploy through the governed lifecycle
+
+### Completed
+
+- [x] `CP-T-123` (D4-first) — Recorded `DEC-CP-022`, added `TM-18`, extended the observability contract, report contract optional `query`, OpenAPI/package 0.8.0, sidecar report adapter component/relationships; opened `EWP-CONTROL-PLANE-18` / `RUN-CONTROL-PLANE-17` and recompiled before implementation.
+- [x] Planner: deterministic report desired state for `dashboard`/`export` (Grafana dashboard UID/tags/description/text panel with semantic model, refresh schedule, audience, governance metadata) and `question` (Metabase card in Cube semantic layer requiring a bounded native query), with semantic model/schedule/audience/query validation.
+- [x] Adapter: `ReportBiAdapter` with Grafana Basic/Bearer and Metabase session auth, Grafana dashboard and Metabase card observe/create/update/delete/restore, legacy and current MBQL stage query parsing, format-switch cleanup and fail-closed redacted errors.
+- [x] Engine/worker: per-kind report dispatch with `grafana_metabase` adapter telemetry; worker wires report adapter from Grafana + Metabase env settings; compose/env example include Metabase URL/credentials placeholders.
+- [x] Verification: 177 pytest tests passed with PostgreSQL 16.9; 133 UI Vitest tests and TypeScript/Vite build passed; compose config valid; D4 gates green; rebuilt stack reports API version 0.8.0 with API/UI/Flowable healthy and deployer running; live `scripts/control-plane-report-e2e.py` verified dashboard + question create/apply/verify/rollback-delete and update/apply/verify/rollback-restore against Grafana and Metabase; logging, stream, database and fail-closed live drills remained green.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None. Follow-ups: remaining Stage 6 adapters (web interface, pipeline, component, agent tool), Flowable/local metadata reconciliation, logging collector config reload/alert rules, Metabase collections/schedules, and Stage 7 physical targets.
+
+### Next Session
+
+1. Stage 6.4 web interface adapter, or another remaining asset adapter.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-25`: report planner/adapter/engine tests, full suites, UI build and compose config.
+- `EVD-CONTROL-PLANE-26`: rebuilt reference stack and live Grafana/Metabase report e2e plus logging/stream/database/fail-closed regression drills.
+- `EVD-CONTROL-PLANE-27`: OpenAPI 0.8.0 and D4 governance gates.
+
 ## 2026-12-20 — Stage 6.2 logging sink adapter (CP-T-122)
 
 **Status after session:** on-track — database, stream and logging assets deploy through the governed lifecycle

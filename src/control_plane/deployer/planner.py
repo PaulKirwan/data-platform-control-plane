@@ -416,6 +416,150 @@ def desired_logging_state(asset: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def desired_report_state(asset: Mapping[str, Any]) -> dict[str, Any]:
+    config = asset.get("configuration") or {}
+    if not isinstance(config, Mapping):
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} configuration must be an object"
+        )
+    semantic_model = config.get("semanticModel")
+    if not isinstance(semantic_model, str) or not semantic_model.strip():
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} is missing configuration.semanticModel",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.semanticModel",
+                    "message": "configuration.semanticModel is required",
+                }
+            ],
+        )
+    semantic_model = semantic_model.strip()
+    refresh_schedule = config.get("refreshSchedule")
+    if not isinstance(refresh_schedule, str) or not refresh_schedule.strip():
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} is missing configuration.refreshSchedule",
+            details=[
+                {
+                    "path": f"assets.{asset.get('id')}.configuration.refreshSchedule",
+                    "message": "configuration.refreshSchedule is required",
+                }
+            ],
+        )
+    refresh_schedule = refresh_schedule.strip()
+    report_format = str(config.get("format", "dashboard"))
+    if report_format not in ("dashboard", "question", "export"):
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} has unsupported format {report_format!r}"
+        )
+    raw_audience = config.get("audience", "platform")
+    if not isinstance(raw_audience, str) or not raw_audience.strip():
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} configuration.audience must be a non-empty string"
+        )
+    audience = raw_audience.strip()
+    if len(audience) > 200:
+        raise ValidationError(
+            f"report asset {asset.get('id')!r} configuration.audience is too long"
+        )
+    if report_format == "question":
+        query = config.get("query")
+        if not isinstance(query, str) or not query.strip():
+            raise ValidationError(
+                f"report asset {asset.get('id')!r} format=question requires "
+                "configuration.query",
+                details=[
+                    {
+                        "path": f"assets.{asset.get('id')}.configuration.query",
+                        "message": "configuration.query is required for question reports",
+                    }
+                ],
+            )
+        query = query.strip()
+        if len(query) > 4000:
+            raise ValidationError(
+                f"report asset {asset.get('id')!r} configuration.query is too long"
+            )
+        name = f"{asset.get('name')} - {semantic_model}"
+        description = (
+            f"Governed report question for {semantic_model} "
+            f"({asset.get('contract')}); refresh {refresh_schedule}; "
+            f"audience {audience}; owner {asset.get('owner')}; "
+            f"classification {asset.get('classification')}; "
+            f"service principal {asset.get('servicePrincipal')}; "
+            f"schema version {asset.get('schemaVersion')}"
+        )
+        return {
+            "format": "question",
+            "resource": "metabase_card",
+            "card": {
+                "name": name,
+                "description": description,
+                "display": "table",
+                "databaseName": "Cube semantic layer",
+                "query": query,
+            },
+        }
+    uid = "cp-report-" + hashlib.sha256(
+        f"{asset.get('id')}:{semantic_model}".encode("utf-8")
+    ).hexdigest()[:16]
+    title = f"{asset.get('name')} - {semantic_model}"
+    description = (
+        f"Governed report for {semantic_model} ({asset.get('contract')}); "
+        f"refresh {refresh_schedule}, format {report_format}, audience {audience}"
+    )
+    tags = sorted(
+        [
+            "control-plane",
+            "report",
+            f"semantic-model:{semantic_model}",
+            f"format:{report_format}",
+            f"audience:{audience}",
+            f"owner:{asset.get('owner')}",
+            f"classification:{asset.get('classification')}",
+            f"contract:{asset.get('contract')}",
+            f"project-profile:{asset.get('projectProfile')}",
+            f"service-principal:{asset.get('servicePrincipal')}",
+        ]
+    )
+    content = "\n".join(
+        [
+            "## Governed report",
+            "",
+            f"- Semantic model: `{semantic_model}`",
+            f"- Refresh schedule: `{refresh_schedule}`",
+            f"- Format: `{report_format}`",
+            f"- Audience: `{audience}`",
+            f"- Owner: `{asset.get('owner')}`",
+            f"- Classification: `{asset.get('classification')}`",
+            f"- Contract: `{asset.get('contract')}`",
+            f"- Schema version: `{asset.get('schemaVersion')}`",
+            f"- Project profile: `{asset.get('projectProfile')}`",
+            f"- Service principal: `{asset.get('servicePrincipal')}`",
+        ]
+    )
+    return {
+        "format": report_format,
+        "resource": "grafana_dashboard",
+        "dashboard": {
+            "uid": uid,
+            "title": title,
+            "description": description,
+            "tags": tags,
+            "folderTitle": "Platform",
+            "schemaVersion": 39,
+            "panels": [
+                {
+                    "id": 1,
+                    "type": "text",
+                    "title": "Governed report",
+                    "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
+                    "options": {"mode": "markdown", "content": content},
+                }
+            ],
+        },
+    }
+
+
 def order_assets(assets: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     by_id = {str(item.get("id")): item for item in assets}
     if not by_id:
@@ -521,6 +665,7 @@ class DeterministicPlanner:
                 "database": desired_database_state,
                 "stream": desired_stream_state,
                 "logging": desired_logging_state,
+                "report": desired_report_state,
             }
             for asset in assets:
                 kind = str(asset.get("kind") or "")
@@ -533,7 +678,7 @@ class DeterministicPlanner:
                                 "path": f"assets.{asset.get('id')}.kind",
                                 "message": (
                                     "supported asset kinds are database, "
-                                    "stream and logging"
+                                    "stream, logging and report"
                                 ),
                             }
                         ],

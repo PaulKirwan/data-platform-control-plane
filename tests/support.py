@@ -197,3 +197,28 @@ def valid_logging_asset(
     if "configuration" in overrides:
         asset["configuration"] = copy.deepcopy(overrides["configuration"])
     return asset
+
+def valid_report_asset(
+    *,
+    asset_id: str = "orders-report",
+    workspace_id: str = "production",
+    **overrides: Any,
+) -> dict[str, Any]:
+    asset = valid_asset(asset_id=asset_id, workspace_id=workspace_id)
+    asset.update(
+        {
+            "name": "Orders Report",
+            "description": "Governed orders report asset",
+            "kind": "report",
+            "contract": "CONTRACT-ORDERS-REPORT",
+            "configuration": {
+                "semanticModel": "orders",
+                "refreshSchedule": "0 6 * * *",
+                "format": "dashboard",
+            },
+        }
+    )
+    asset = _merge(asset, overrides)
+    if "configuration" in overrides:
+        asset["configuration"] = copy.deepcopy(overrides["configuration"])
+    return asset

@@ -111,3 +111,13 @@ def test_stream_contract_accepts_optional_payload_schema_and_rejects_non_object(
     with pytest.raises(ContractValidationError) as exc:
         validator.validate_asset(stream)
     assert any(item["path"].startswith("configuration.schema") for item in exc.value.details)
+
+def test_report_contract_accepts_optional_query_string(validator):
+    report = json.loads((FIXTURES / "report.valid.json").read_text())
+    report["configuration"]["format"] = "question"
+    report["configuration"]["query"] = "SELECT 1 AS probe"
+    validator.validate_asset(report)
+    report["configuration"]["query"] = 123
+    with pytest.raises(ContractValidationError) as exc:
+        validator.validate_asset(report)
+    assert any(item["path"].startswith("configuration.query") for item in exc.value.details)

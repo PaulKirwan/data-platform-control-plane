@@ -1839,3 +1839,114 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T09:30:00Z"
+  - id: EWP-CONTROL-PLANE-18
+    title: "Stage 6.3 report adapter: governed Grafana dashboards and Metabase questions"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Extend governed deployments to report assets: deterministic report
+      desired state, Grafana dashboard or Metabase saved-question convergence,
+      multi-adapter engine dispatch, live reference verification and D4 evidence.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER
+      components:
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-REPORTADAPTER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-PLANNER
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY
+        - SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-JOBS
+      relationships:
+        - REL-DEPLOYER-DATAPLATFORM-05
+        - REL-DEPLOYER-DEPLOYER-06
+    constraints:
+      - "Report desired state is deterministic and plan/approval-bound; question format requires a bounded native query; format changes clean old resource types; Grafana/Metabase credentials are never logged/audited."
+      - "Grafana dashboards and Metabase cards converge idempotently under the product service principal; failures fail closed; rollback restores prior content or removes created resources."
+      - "Unsupported/malformed report config fails closed without writes; strict D4-first updates, red->green TDD and live Grafana/Metabase drill evidence."
+    contracts:
+      - CONTRACT-CONTROL-PLANE-ASSET
+      - CONTRACT-CONTROL-PLANE-ASSET-REPORT
+      - CONTRACT-CONTROL-PLANE-API
+    tasks:
+      - id: T-01
+        title: "Report planner and engine adapter dispatch"
+        status: done
+        acceptance: "Deterministic report desired state for dashboard/export/question, validation of semantic model/schedule/audience/query, mixed workspace planning and per-kind engine apply/noop/rollback."
+      - id: T-02
+        title: "Grafana dashboard and Metabase question adapter"
+        status: done
+        acceptance: "Idempotent Grafana dashboard and Metabase card observe/create/update/delete/restore with session/auth handling, format switch cleanup and fail-closed redacted errors."
+      - id: T-03
+        title: "Worker/compose wiring and live report drill"
+        status: done
+        acceptance: "Worker builds report adapter from Grafana/Metabase settings; compose/env example wires Metabase; live drill creates/verifies/updates/rolls back dashboard and question."
+      - id: T-04
+        title: "Contracts, docs, evidence and D4 gates"
+        status: done
+        acceptance: "Report contract query field, OpenAPI 0.8.0, DEC-CP-022/TM-18/docs/evidence and D4 gates green."
+    acceptance_criteria:
+      - id: AC-01
+        text: "A report asset plans and applies deterministically as a governed Grafana dashboard or Metabase question with semantic/audience/refresh metadata."
+        verification: test
+      - id: AC-02
+        text: "Rollback restores prior report definitions and removes created resources; failures fail closed without leaking credentials or queries."
+        verification: test
+      - id: AC-03
+        text: "Live reference stack provisions, verifies, updates and rolls back a Grafana dashboard and Metabase question."
+        verification: manual
+      - id: AC-04
+        text: "Contracts/OpenAPI 0.8.0 and D4 compile/contracts/EWP/evidence/execution/assurance/conformance/linter gates pass."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Report planner/adapter/engine tests and full pytest/UI/compose suites pass"
+        required: true
+      - id: EVR-02
+        type: manual
+        description: "Live Grafana/Metabase report drill provisions, verifies, updates and rolls back dashboard and question"
+        required: true
+      - id: EVR-03
+        type: ci
+        description: "D4 and contract/OpenAPI 0.8.0 gates pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "contracts/**"
+          - "docs/**"
+          - "iac/**"
+          - "scripts/**"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "pyproject.toml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+          - "**/*.pem"
+          - "**/*.key"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:35:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T09:40:00Z"
