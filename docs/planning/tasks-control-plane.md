@@ -494,12 +494,24 @@
   - [x] Update README/AGENTS/planning/evidence and verify compile/determinism/linter/contracts/EWP/evidence/execution/assurance/conformance plus pytest/UI/build/compose
 - **Notes:** Latest upstream release is v2.14.0; sidecar schema remains 1.0.
 
+### [CP-T-144] P0: OIDC callback login hook-order crash (React #310)
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL` / `DEC-CP-029`
+- **Depends on:** CP-T-143
+- **Acceptance:**
+  - [x] Red-first UI regression test for OIDC callback login → authenticated shell transition
+  - [x] Move all Git/promotion `useCallback` hooks above the authenticated/logged-out early return
+  - [x] Rebuild/redeploy the control-plane stack (API/UI v1.2.3) and run Zava Playwright Test 01 against live UI
+  - [x] Backend/UI tests, build, compose config, D4/assurance/conformance and evidence updated
+- **Notes:** `React #310` occurred on the OIDC callback transition; running UI container was also stale (1.1.0 bundle). Recreated stack serves build 1.2.3.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 34 |
-| Done | 30 |
+| Total tracked tasks | 35 |
+| Done | 31 |
 | In progress | 1 |
 | Todo | 3 |
 | Blocked | 0 |

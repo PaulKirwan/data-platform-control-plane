@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 207 backend tests pass with PostgreSQL and 135 UI Vitest tests pass):
+and skip when unavailable; currently 207 backend tests pass with PostgreSQL and 136 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt

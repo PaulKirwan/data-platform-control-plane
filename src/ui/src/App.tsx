@@ -357,7 +357,7 @@ export default function App() {
   }, [api, selectedProjectId]);
 
   useEffect(() => {
-  if (!sessionToken) {
+    if (!sessionToken) {
       return;
     }
     let active = true;
@@ -748,16 +748,8 @@ export default function App() {
     }
   }
 
-  if (!sessionToken) {
-    return (
-      <LoginScreen
-        error={authError}
-        issuer={config.oidc.issuer}
-        onLogin={() => void handleLogin()}
-      />
-    );
-  }
-
+  // Keep every hook above the authenticated/logged-out early return so
+  // OIDC callback login and logout do not change the hook order (React hooks error).
   const handleBindRepository = useCallback(
     async (body: {
       provider: string;
@@ -887,6 +879,16 @@ export default function App() {
     },
     [api, refreshGit, selectedProjectId],
   );
+
+  if (!sessionToken) {
+    return (
+      <LoginScreen
+        error={authError}
+        issuer={config.oidc.issuer}
+        onLogin={() => void handleLogin()}
+      />
+    );
+  }
 
   const navItems = SECTIONS.map((item) => ({
     id: item.id,
