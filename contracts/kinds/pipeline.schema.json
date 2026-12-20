@@ -19,7 +19,8 @@
           "patternProperties": {
             "^[A-Za-z0-9_]+_ref$": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "^secret://"
             }
           },
           "required": [

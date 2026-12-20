@@ -62,12 +62,49 @@ class ControlPlaneRepository(Protocol):
     def create_project(self, data: Mapping[str, Any]) -> dict[str, Any]: ...
     def get_project(self, project_id: str) -> dict[str, Any] | None: ...
     def list_projects(self) -> list[dict[str, Any]]: ...
+    def update_project(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
 
     def delete_project(self, project_id: str) -> None: ...
     def create_service_principal(
         self, project_id: str, data: Mapping[str, Any]
     ) -> dict[str, Any]: ...
     def list_service_principals(self, project_id: str) -> list[dict[str, Any]]: ...
+
+    def create_source_connection(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def get_source_connection(
+        self, connection_id: str
+    ) -> dict[str, Any] | None: ...
+    def list_source_connections(
+        self, workspace_id: str
+    ) -> list[dict[str, Any]]: ...
+    def update_source_connection_validation(
+        self,
+        connection_id: str,
+        *,
+        status: str,
+        validated_at: str | None = None,
+        last_error: str | None = None,
+    ) -> dict[str, Any]: ...
+    def update_source_connection_tables(
+        self,
+        connection_id: str,
+        discovered_tables: list[dict[str, Any]],
+    ) -> dict[str, Any]: ...
+
+    def create_ingestion_run(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]: ...
+    def update_ingestion_run(
+        self, run_id: str, **fields: Any
+    ) -> dict[str, Any]: ...
+    def get_ingestion_run(self, run_id: str) -> dict[str, Any] | None: ...
+    def list_ingestion_runs(
+        self, workspace_id: str, asset_id: str | None = None
+    ) -> list[dict[str, Any]]: ...
 
     def create_workspace(
         self, project_id: str, data: Mapping[str, Any]
@@ -389,6 +426,35 @@ class PostgresRepository:
                 "SELECT * FROM projects ORDER BY created_at, id"
             ).fetchall()
             return [self._project_record(conn, row) for row in rows]
+
+    def update_project(
+        self, project_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            try:
+                row = conn.execute(
+                    """
+                    UPDATE projects SET
+                        name = %s, owner = %s, description = %s,
+                        project_profile = %s,
+                        version = version + 1, updated_at = now()
+                    WHERE id = %s RETURNING *
+                    """,
+                    (
+                        data["name"],
+                        data["owner"],
+                        data.get("description", ""),
+                        data["projectProfile"],
+                        project_id,
+                    ),
+                ).fetchone()
+            except UniqueViolation as exc:
+                raise ConflictError(
+                    f"project name {data['name']!r} already exists"
+                ) from exc
+            if row is None:
+                raise NotFoundError(f"project {project_id!r} not found")
+            return self._project_record(conn, row)
 
     def delete_project(self, project_id: str) -> None:
         with self._connect() as conn:
@@ -967,6 +1033,7 @@ class PostgresRepository:
             "name": row["name"],
             "description": row.get("description", ""),
             "kind": row["kind"],
+            **({"layer": row["layer"]} if row.get("layer") is not None else {}),
             "workspaceId": row["workspace_id"],
             "projectId": row.get("project_id"),
             "owner": row["owner"],
@@ -1161,13 +1228,13 @@ class PostgresRepository:
                 conn.execute(
                     """
                     INSERT INTO assets (
-                        id, workspace_id, name, kind, description, owner,
+                        id, workspace_id, name, kind, layer, description, owner,
                         classification, freshness_sla, schema_version, contract,
                         project_profile, service_principal, configuration, trust,
                         source_provider, source_repository, source_manifest_path,
                         source_commit_sha, deployment_id, created_at, updated_at
                     ) VALUES (
-                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s, %s, %s, %s
                     )
                     """,
@@ -1176,6 +1243,7 @@ class PostgresRepository:
                         workspace_id,
                         asset["name"],
                         asset["kind"],
+                        asset.get("layer"),
                         asset.get("description", ""),
                         asset["owner"],
                         asset["classification"],
@@ -1270,7 +1338,7 @@ class PostgresRepository:
             conn.execute(
                 """
                 UPDATE assets SET
-                    name = %s, kind = %s, description = %s, owner = %s,
+                    name = %s, kind = %s, layer = %s, description = %s, owner = %s,
                     classification = %s, freshness_sla = %s,
                     schema_version = %s, contract = %s,
                     project_profile = %s, service_principal = %s,
@@ -1281,6 +1349,7 @@ class PostgresRepository:
                 (
                     asset["name"],
                     asset["kind"],
+                    asset.get("layer"),
                     asset.get("description", ""),
                     asset["owner"],
                     asset["classification"],
@@ -1302,6 +1371,240 @@ class PostgresRepository:
             ).fetchone()
             assert row is not None
             return self._asset_record(conn, row)
+
+    # ------------------------------------------------------------------
+    # Source connections and ingestion runs
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _source_connection_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "workspaceId": row["workspace_id"],
+            "name": row["name"],
+            "engine": row["engine"],
+            "host": row["host"],
+            "port": row["port"],
+            "database": row["database_name"],
+            "schema": row["schema_name"],
+            "username": row["username"],
+            "secretRef": row["secret_ref"],
+            "status": row["status"],
+            "validatedAt": _opt_iso(row.get("validated_at")),
+            "lastError": row.get("last_error"),
+            "discoveredTables": list(row.get("discovered_tables") or []),
+            "version": row["version"],
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_source_connection(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        connection_id = new_id("src")
+        now = utc_now()
+        with self._connect() as conn:
+            if conn.execute(
+                "SELECT 1 FROM workspaces WHERE id = %s", (workspace_id,)
+            ).fetchone() is None:
+                raise NotFoundError(f"workspace {workspace_id!r} not found")
+            try:
+                row = conn.execute(
+                    """
+                    INSERT INTO source_connections (
+                        id, workspace_id, name, engine, host, port,
+                        database_name, schema_name, username, secret_ref,
+                        created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    RETURNING *
+                    """,
+                    (
+                        connection_id,
+                        workspace_id,
+                        data["name"],
+                        data["engine"],
+                        data["host"],
+                        data["port"],
+                        data["database"],
+                        data["schema"],
+                        data["username"],
+                        data["secretRef"],
+                        now,
+                        now,
+                    ),
+                ).fetchone()
+            except UniqueViolation as exc:
+                raise ConflictError(
+                    f"source connection {data['name']!r} already exists in workspace"
+                ) from exc
+            assert row is not None
+            return self._source_connection_record(row)
+
+    def get_source_connection(
+        self, connection_id: str
+    ) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM source_connections WHERE id = %s",
+                (connection_id,),
+            ).fetchone()
+            return self._source_connection_record(row) if row is not None else None
+
+    def list_source_connections(
+        self, workspace_id: str
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM source_connections WHERE workspace_id = %s "
+                "ORDER BY created_at, id",
+                (workspace_id,),
+            ).fetchall()
+            return [self._source_connection_record(row) for row in rows]
+
+    def update_source_connection_validation(
+        self,
+        connection_id: str,
+        *,
+        status: str,
+        validated_at: str | None = None,
+        last_error: str | None = None,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE source_connections SET
+                    status = %s, validated_at = %s, last_error = %s,
+                    version = version + 1, updated_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (status, validated_at, last_error, connection_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"source connection {connection_id!r} not found")
+            return self._source_connection_record(row)
+
+    def update_source_connection_tables(
+        self,
+        connection_id: str,
+        discovered_tables: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                UPDATE source_connections SET
+                    discovered_tables = %s,
+                    version = version + 1, updated_at = now()
+                WHERE id = %s RETURNING *
+                """,
+                (_json(discovered_tables), connection_id),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"source connection {connection_id!r} not found")
+            return self._source_connection_record(row)
+
+    @staticmethod
+    def _ingestion_run_record(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "workspaceId": row["workspace_id"],
+            "assetId": row["asset_id"],
+            "job": row["job"],
+            "dagsterRunId": row.get("dagster_run_id"),
+            "status": row["status"],
+            "rationale": row.get("rationale", ""),
+            "error": row.get("error"),
+            "triggeredBy": row["triggered_by"],
+            "version": row.get("version", 1),
+            "createdAt": _iso(row["created_at"]),
+            "updatedAt": _iso(row["updated_at"]),
+        }
+
+    def create_ingestion_run(
+        self, workspace_id: str, data: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        run_id = new_id("ing")
+        now = utc_now()
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO ingestion_runs (
+                    id, workspace_id, asset_id, job, status, rationale,
+                    triggered_by, created_at, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING *
+                """,
+                (
+                    run_id,
+                    workspace_id,
+                    data["assetId"],
+                    data["job"],
+                    data.get("status", "triggered"),
+                    data.get("rationale", ""),
+                    data["triggeredBy"],
+                    now,
+                    now,
+                ),
+            ).fetchone()
+            assert row is not None
+            return self._ingestion_run_record(row)
+
+    def update_ingestion_run(
+        self, run_id: str, **fields: Any
+    ) -> dict[str, Any]:
+        columns = {
+            "dagsterRunId": "dagster_run_id",
+            "status": "status",
+            "error": "error",
+            "rationale": "rationale",
+        }
+        assignments: list[str] = []
+        values: list[Any] = []
+        for key, value in fields.items():
+            column = columns.get(key)
+            if column is None:
+                raise ValidationError(f"unknown ingestion run field {key!r}")
+            assignments.append(f"{column} = %s")
+            values.append(value)
+        if not assignments:
+            current = self.get_ingestion_run(run_id)
+            if current is None:
+                raise NotFoundError(f"ingestion run {run_id!r} not found")
+            return current
+        assignments.extend(["version = version + 1", "updated_at = now()"])
+        values.append(run_id)
+        with self._connect() as conn:
+            row = conn.execute(
+                f"UPDATE ingestion_runs SET {', '.join(assignments)} "
+                "WHERE id = %s RETURNING *",
+                tuple(values),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"ingestion run {run_id!r} not found")
+            return self._ingestion_run_record(row)
+
+    def get_ingestion_run(self, run_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM ingestion_runs WHERE id = %s", (run_id,)
+            ).fetchone()
+            return self._ingestion_run_record(row) if row is not None else None
+
+    def list_ingestion_runs(
+        self, workspace_id: str, asset_id: str | None = None
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if asset_id is None:
+                rows = conn.execute(
+                    "SELECT * FROM ingestion_runs WHERE workspace_id = %s "
+                    "ORDER BY created_at DESC, id DESC",
+                    (workspace_id,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM ingestion_runs WHERE workspace_id = %s "
+                    "AND asset_id = %s ORDER BY created_at DESC, id DESC",
+                    (workspace_id, asset_id),
+                ).fetchall()
+            return [self._ingestion_run_record(row) for row in rows]
 
     # ------------------------------------------------------------------
     # Trust snapshots
@@ -2891,14 +3194,14 @@ class PostgresRepository:
                             conn.execute(
                                 """
                                 INSERT INTO assets (
-                                    id, workspace_id, name, kind, description, owner,
+                                    id, workspace_id, name, kind, layer, description, owner,
                                     classification, freshness_sla, schema_version,
                                     contract, project_profile, service_principal,
                                     configuration, trust, source_provider,
                                     source_repository, source_manifest_path,
                                     source_commit_sha, created_at, updated_at
                                 ) VALUES (
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                                 )
                                 """,
@@ -2907,6 +3210,7 @@ class PostgresRepository:
                                     workspace_id,
                                     asset["name"],
                                     asset["kind"],
+                                    asset.get("layer"),
                                     asset.get("description", ""),
                                     asset["owner"],
                                     asset["classification"],
@@ -2937,7 +3241,7 @@ class PostgresRepository:
                         conn.execute(
                             """
                             UPDATE assets SET
-                                name = %s, kind = %s, description = %s, owner = %s,
+                                name = %s, kind = %s, layer = %s, description = %s, owner = %s,
                                 classification = %s, freshness_sla = %s,
                                 schema_version = %s, contract = %s,
                                 project_profile = %s, service_principal = %s,
@@ -2950,6 +3254,7 @@ class PostgresRepository:
                             (
                                 asset["name"],
                                 asset["kind"],
+                                asset.get("layer"),
                                 asset.get("description", ""),
                                 asset["owner"],
                                 asset["classification"],

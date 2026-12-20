@@ -47,6 +47,17 @@
         "agent_tool"
       ]
     },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "bronze",
+        "silver",
+        "gold",
+        "serving",
+        "platform"
+      ],
+      "description": "Optional medallion/serving layer of the governed asset."
+    },
     "workspaceId": {
       "type": "string",
       "minLength": 1
@@ -58,7 +69,12 @@
     },
     "classification": {
       "type": "string",
-      "enum": ["public", "internal", "confidential", "restricted"]
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
     },
     "freshnessSla": {
       "type": "string",
@@ -105,11 +121,17 @@
     "link": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["role", "targetAssetId"],
+      "required": [
+        "role",
+        "targetAssetId"
+      ],
       "properties": {
         "role": {
           "type": "string",
-          "enum": ["source", "destination"]
+          "enum": [
+            "source",
+            "destination"
+          ]
         },
         "targetAssetId": {
           "type": "string",
@@ -120,7 +142,12 @@
         },
         "dataClassification": {
           "type": "string",
-          "enum": ["public", "internal", "confidential", "restricted"]
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
         },
         "description": {
           "type": "string"

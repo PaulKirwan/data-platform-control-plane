@@ -1,15 +1,17 @@
 // @arch-id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
 // @arch-rel: REL-CANVAS-SHELL-01
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AssetDefinition,
   DeploymentRecord,
+  IngestionRun,
   PermissionSummary,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
+  SourceConnection,
   WorkflowTask,
   WorkspaceSummary,
 } from "../src/types";
@@ -20,6 +22,7 @@ const permissions = [
   "asset.publish",
   "catalog.read",
   "trust.read",
+  "deployment.read",
   "deployment.plan",
   "deployment.apply",
   "deployment.approve",
@@ -39,7 +42,14 @@ const summary: PermissionSummary = {
   permissions,
 };
 
-const project: ProjectSummary = { id: "p1", name: "retail", owner: "team", projectProfile: "builder" };
+const project: ProjectSummary = {
+  id: "p1",
+  name: "retail",
+  owner: "team",
+  description: "Retail analytics platform",
+  projectProfile: "builder",
+  version: 2,
+};
 const workspace: WorkspaceSummary = {
   id: "w1",
   projectId: "p1",
@@ -65,7 +75,7 @@ const asset: AssetDefinition = {
   contract: "CONTRACT-ORDERS-DB",
   projectProfile: "viewer",
   servicePrincipal: "product-orders-runtime",
-  configuration: {},
+  configuration: { catalog: "platform", schema: "orders", table: "orders" },
 };
 const card: ProductTrustCard = {
   assetId: "orders-db",
@@ -111,13 +121,17 @@ let token: string | null = "token";
 let currentSummary: PermissionSummary = summary;
 let currentTasks: WorkflowTask[] = [];
 let currentDeployments: DeploymentRecord[] = deployments;
+let currentAssets: AssetDefinition[] = [asset];
+let currentConnections: SourceConnection[] = [];
+let currentRuns: IngestionRun[] = [];
 
 const api = {
   getPermissions: vi.fn(async () => currentSummary),
   listProjects: vi.fn(async () => [project]),
+  getProject: vi.fn(async () => project),
   listWorkspaces: vi.fn(async () => [workspace]),
   listServicePrincipals: vi.fn(async () => [principal]),
-  listAssets: vi.fn(async () => [asset]),
+  listAssets: vi.fn(async () => currentAssets),
   listCatalogAssets: vi.fn(async () => [card]),
   listWorkspaceDeployments: vi.fn(async () => currentDeployments),
   getDeploymentPlan: vi.fn(async () => {
@@ -126,6 +140,7 @@ const api = {
   listWorkflowTasks: vi.fn(async () => currentTasks),
   listAuditEvents: vi.fn(async () => ({ events: [] })),
   createProject: vi.fn(async () => ({ ...project, id: "p2", name: "new-project" })),
+  updateProject: vi.fn(async () => project),
   createWorkspace: vi.fn(async () => ({ ...workspace, id: "w2", name: "staging" })),
   createServicePrincipal: vi.fn(async () => principal),
   deleteProject: vi.fn(async () => undefined),
@@ -139,6 +154,61 @@ const api = {
   getWorkflowInstance: vi.fn(async () => null),
   claimWorkflowTask: vi.fn(async (taskId: string) => ({ ...approvalTask, taskId })),
   unclaimWorkflowTask: vi.fn(async (taskId: string) => ({ ...approvalTask, taskId })),
+  listSourceConnections: vi.fn(async () => currentConnections),
+  createSourceConnection: vi.fn(async () => {
+    const created: SourceConnection = {
+      id: "src-1",
+      workspaceId: "w1",
+      name: "zava-postgres",
+      engine: "postgresql",
+      host: "127.0.0.1",
+      port: 15433,
+      database: "zava",
+      schema: "retail",
+      username: "postgres",
+      secretRef: "secret://control-plane/zava/postgres",
+      status: "unvalidated",
+      discoveredTables: [],
+    };
+    currentConnections = [created];
+    return created;
+  }),
+  validateSourceConnection: vi.fn(async (id: string) => {
+    currentConnections = currentConnections.map((item) =>
+      item.id === id ? { ...item, status: "validated" as const, validatedAt: "2026-12-20T15:30:00Z" } : item,
+    );
+    return currentConnections[0];
+  }),
+  discoverSourceConnectionTables: vi.fn(async (id: string) => {
+    currentConnections = currentConnections.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            discoveredTables: [
+              { schema: "retail", table: "customers" },
+              { schema: "retail", table: "orders" },
+            ],
+          }
+        : item,
+    );
+    return currentConnections[0];
+  }),
+  listIngestionRuns: vi.fn(async () => currentRuns),
+  triggerIngestionRun: vi.fn(async (_workspaceId: string, assetId: string) => {
+    const run: IngestionRun = {
+      id: "ing-1",
+      workspaceId: "w1",
+      assetId,
+      job: "reconcile_job",
+      dagsterRunId: "dagster-run-1",
+      status: "triggered",
+      rationale: "Load Bronze",
+      triggeredBy: "alice",
+      createdAt: "2026-12-20T15:30:00Z",
+    };
+    currentRuns = [run, ...currentRuns];
+    return run;
+  }),
 };
 
 vi.mock("../src/api/client", () => ({
@@ -163,8 +233,30 @@ vi.mock("../src/auth/oidc", () => ({
 
 vi.mock("@xyflow/react", () => ({
   ReactFlowProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  ReactFlow: ({ nodes }: { nodes: { id: string }[] }) => (
-    <div data-testid="react-flow" data-nodes={nodes.map((node) => node.id).join(",")} />
+  ReactFlow: ({
+    nodes,
+    onNodeClick,
+    onConnect,
+  }: {
+    nodes: { id: string; data?: { asset?: AssetDefinition } }[];
+    onNodeClick?: (event: unknown, node: { id: string }) => void;
+    onConnect?: (connection: { source: string; target: string }) => void;
+  }) => (
+    <div data-testid="react-flow" data-nodes={nodes.map((node) => node.id).join(",")}>
+      {nodes.map((node) => (
+        <button key={node.id} type="button" onClick={() => onNodeClick?.({}, node)}>
+          {node.id}
+        </button>
+      ))}
+      {nodes.length > 1 && onConnect ? (
+        <button
+          type="button"
+          onClick={() => onConnect({ source: nodes[0].id, target: nodes[1].id })}
+        >
+          simulate-connect
+        </button>
+      ) : null}
+    </div>
   ),
   Controls: () => <div data-testid="controls" />,
   Handle: () => <span data-testid="handle" />,
@@ -186,6 +278,9 @@ describe("App shell", () => {
     currentSummary = summary;
     currentTasks = [];
     currentDeployments = deployments;
+    currentAssets = [asset];
+    currentConnections = [];
+    currentRuns = [];
     window.localStorage.clear();
     document.documentElement.setAttribute("data-theme", "optical-prism");
     Object.values(api).forEach((mock) => mock.mockClear());
@@ -262,7 +357,12 @@ describe("App shell", () => {
     fireEvent.change(within(dialog).getByLabelText("Project owner"), { target: { value: "team" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /create project/i }));
     await waitFor(() =>
-      expect(api.createProject).toHaveBeenCalledWith({ name: "new-project", owner: "team", projectProfile: "viewer" }),
+      expect(api.createProject).toHaveBeenCalledWith({
+        name: "new-project",
+        owner: "team",
+        description: "",
+        projectProfile: "viewer",
+      }),
     );
   });
 
@@ -398,5 +498,280 @@ describe("App shell", () => {
     } finally {
       window.history.replaceState({}, "", "/");
     }
+  });
+
+  it("creates and edits a project with a description and profile guidance", async () => {
+    await renderApp();
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    expect(within(rail).getByText("Retail analytics platform")).toBeInTheDocument();
+    fireEvent.click(within(rail).getByRole("button", { name: /edit project/i }));
+    const edit = await screen.findByRole("dialog", { name: "Edit project" });
+    expect(within(edit).getByLabelText("Project description")).toHaveValue("Retail analytics platform");
+    fireEvent.change(within(edit).getByLabelText("Project description"), {
+      target: { value: "Updated description" },
+    });
+    fireEvent.click(within(edit).getByRole("button", { name: /save project/i }));
+    await waitFor(() =>
+      expect(api.updateProject).toHaveBeenCalledWith("p1", {
+        name: "retail",
+        owner: "team",
+        description: "Updated description",
+        projectProfile: "builder",
+      }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /new project/i }));
+    const dialog = await screen.findByRole("dialog", { name: "New project" });
+    expect(within(dialog).getByRole("note")).toHaveTextContent(/access rule/i);
+    fireEvent.change(within(dialog).getByLabelText("Project name"), { target: { value: "new-project" } });
+    fireEvent.change(within(dialog).getByLabelText("Project owner"), { target: { value: "team" } });
+    fireEvent.change(within(dialog).getByLabelText("Project description"), {
+      target: { value: "Retail analytics platform for Zava DIY." },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Project profile"), { target: { value: "builder" } });
+    expect(within(dialog).getByRole("note")).toHaveTextContent(/restrictive/i);
+    fireEvent.click(within(dialog).getByRole("button", { name: /create project/i }));
+    await waitFor(() =>
+      expect(api.createProject).toHaveBeenCalledWith({
+        name: "new-project",
+        owner: "team",
+        description: "Retail analytics platform for Zava DIY.",
+        projectProfile: "builder",
+      }),
+    );
+  });
+
+  it("exposes full asset metadata controls, kind-specific pipeline config and edits assets with clean payloads", async () => {
+    await renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /add asset/i }));
+    const dialog = await screen.findByRole("dialog", { name: /New database asset/i });
+    for (const label of [
+      "Description",
+      "Classification",
+      "Layer",
+      "Source system",
+      "Lifecycle",
+      "Contract",
+      "Schema version",
+      "Freshness SLA",
+      "Trust quality declaration",
+      "Source connection reference",
+    ]) {
+      expect(within(dialog).getByLabelText(label)).toBeInTheDocument();
+    }
+    fireEvent.change(within(dialog).getByLabelText("Asset id"), { target: { value: "zava-bronze" } });
+    fireEvent.change(within(dialog).getByLabelText("Asset name"), { target: { value: "Zava Bronze" } });
+    fireEvent.change(within(dialog).getByLabelText("Description"), {
+      target: { value: "Bronze raw lakehouse asset" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Classification"), { target: { value: "confidential" } });
+    fireEvent.change(within(dialog).getByLabelText("Layer"), { target: { value: "bronze" } });
+    fireEvent.change(within(dialog).getByLabelText("Source system"), { target: { value: "zava-postgres" } });
+    fireEvent.change(within(dialog).getByLabelText("Lifecycle"), { target: { value: "published" } });
+    fireEvent.change(within(dialog).getByLabelText("Contract"), { target: { value: "CONTRACT-ZAVA-BRONZE" } });
+    fireEvent.change(within(dialog).getByLabelText("Schema version"), { target: { value: "1.0.0" } });
+    fireEvent.change(within(dialog).getByLabelText("Freshness SLA"), { target: { value: "30 minutes" } });
+    fireEvent.change(within(dialog).getByLabelText("Trust quality declaration"), {
+      target: { value: "warn-only" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Source connection reference"), {
+      target: { value: "secret://control-plane/zava/postgres" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Asset catalog"), { target: { value: "platform" } });
+    fireEvent.change(within(dialog).getByLabelText("Asset schema"), { target: { value: "zava_bronze" } });
+    fireEvent.change(within(dialog).getByLabelText("Asset table"), { target: { value: "raw" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save asset" }));
+    await waitFor(() => expect(api.createAsset).toHaveBeenCalled());
+    const [, created] = api.createAsset.mock.calls[0] as unknown as [string, AssetDefinition];
+    expect(created).toMatchObject({
+      id: "zava-bronze",
+      name: "Zava Bronze",
+      description: "Bronze raw lakehouse asset",
+      classification: "confidential",
+      layer: "bronze",
+      contract: "CONTRACT-ZAVA-BRONZE",
+      schemaVersion: "1.0.0",
+      freshnessSla: "30 minutes",
+      configuration: {
+        catalog: "platform",
+        schema: "zava_bronze",
+        table: "raw",
+        connection_ref: "secret://control-plane/zava/postgres",
+      },
+      trust: {
+        status: "published",
+        lineage: { sourceSystem: "zava-postgres" },
+        quality: { deploymentGate: "warn-only" },
+      },
+    });
+
+    currentAssets = [
+      {
+        ...asset,
+        description: "Original",
+        layer: "platform",
+        version: 3,
+        projectId: "p1",
+        provenance: { provider: "github" },
+        createdAt: "2026-12-20T10:00:00Z",
+        updatedAt: "2026-12-20T10:00:00Z",
+      } as AssetDefinition,
+    ];
+    cleanup();
+    await renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: "orders-db" }));
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    fireEvent.click(within(rail).getByRole("button", { name: /edit asset/i }));
+    const editDialog = await screen.findByRole("dialog", { name: /Edit database asset/i });
+    fireEvent.change(within(editDialog).getByLabelText("Description"), {
+      target: { value: "Updated description" },
+    });
+    fireEvent.click(within(editDialog).getByRole("button", { name: "Save asset" }));
+    await waitFor(() => expect(api.updateAsset).toHaveBeenCalled());
+    const [id, payload, version] = api.updateAsset.mock.calls[0] as unknown as [
+      string,
+      Record<string, unknown>,
+      number,
+    ];
+    expect(id).toBe("orders-db");
+    expect(version).toBe(3);
+    expect(payload).toMatchObject({
+      id: "orders-db",
+      description: "Updated description",
+      layer: "platform",
+      links: [],
+    });
+    for (const serverField of ["projectId", "provenance", "version", "createdAt", "updatedAt"]) {
+      expect(payload).not.toHaveProperty(serverField);
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Pipeline" }));
+    const pipelineDialog = await screen.findByRole("dialog", { name: /New pipeline asset/i });
+    for (const pattern of [/orchestrator/i, /job/i, /schedule/i, /engine/i, /inputs/i, /outputs/i]) {
+      expect(within(pipelineDialog).getByLabelText(pattern)).toBeInTheDocument();
+    }
+  });
+
+  it("creates canvas links using only schema-allowed asset fields", async () => {
+    const raw = {
+      ...asset,
+      id: "raw-trips-db",
+      name: "Raw Trips DB",
+      version: 4,
+      projectId: "p1",
+      provenance: { provider: "github" },
+      createdAt: "2026-12-20T10:00:00Z",
+      updatedAt: "2026-12-20T10:00:00Z",
+    } as AssetDefinition;
+    currentAssets = [asset, raw];
+    await renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "simulate-connect" }));
+    await waitFor(() => expect(api.updateAsset).toHaveBeenCalled());
+    const [id, payload] = api.updateAsset.mock.calls[0] as unknown as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(id).toBe("raw-trips-db");
+    expect(payload.links).toEqual([
+      {
+        role: "source",
+        targetAssetId: "orders-db",
+        protocol: "iceberg-rest",
+        dataClassification: "internal",
+      },
+    ]);
+    for (const serverField of ["projectId", "provenance", "version", "createdAt", "updatedAt"]) {
+      expect(payload).not.toHaveProperty(serverField);
+    }
+  });
+
+  it("manages governed source connections and triggers governed pipeline ingestion", async () => {
+    const pipelineAsset: AssetDefinition = {
+      ...asset,
+      id: "zava-ingestion",
+      name: "Zava Ingestion",
+      kind: "pipeline",
+      configuration: {
+        orchestrator: "dagster",
+        job: "reconcile_job",
+        schedule: "0 6 * * *",
+        engine: "spark",
+        inputs: ["platform.zava_bronze.raw"],
+        outputs: ["platform.zava_silver.raw"],
+      },
+    };
+    currentAssets = [asset, pipelineAsset];
+    await renderApp();
+    const rail = screen.getByRole("complementary", { name: /insight and actions/i });
+    fireEvent.click(within(rail).getByRole("button", { name: /source connections/i }));
+    const sourceDialog = await screen.findByRole("dialog", { name: "Source connections" });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source connection name"), {
+      target: { value: "zava-postgres" },
+    });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source engine"), {
+      target: { value: "postgresql" },
+    });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source host"), { target: { value: "127.0.0.1" } });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source port"), { target: { value: "15433" } });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source database"), { target: { value: "zava" } });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source schema"), { target: { value: "retail" } });
+    fireEvent.change(within(sourceDialog).getByLabelText("Source username"), { target: { value: "postgres" } });
+    fireEvent.change(within(sourceDialog).getByLabelText("Secret reference"), {
+      target: { value: "secret://control-plane/zava/postgres" },
+    });
+    fireEvent.click(within(sourceDialog).getByRole("button", { name: "Save connection" }));
+    await waitFor(() =>
+      expect(api.createSourceConnection).toHaveBeenCalledWith("w1", {
+        name: "zava-postgres",
+        engine: "postgresql",
+        host: "127.0.0.1",
+        port: 15433,
+        database: "zava",
+        schema: "retail",
+        username: "postgres",
+        secretRef: "secret://control-plane/zava/postgres",
+      }),
+    );
+    fireEvent.click(await within(sourceDialog).findByRole("button", { name: "Validate connection" }));
+    await waitFor(() => expect(api.validateSourceConnection).toHaveBeenCalledWith("src-1"));
+    fireEvent.click(await within(sourceDialog).findByRole("button", { name: "Discover tables" }));
+    await waitFor(() => expect(api.discoverSourceConnectionTables).toHaveBeenCalledWith("src-1"));
+    expect(await within(sourceDialog).findByText(/retail\.orders/)).toBeInTheDocument();
+    fireEvent.click(within(sourceDialog).getByRole("button", { name: "Close" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "zava-ingestion" }));
+    fireEvent.click(within(rail).getByRole("button", { name: /trigger pipeline run/i }));
+    const runDialog = await screen.findByRole("dialog", { name: "Trigger pipeline run" });
+    fireEvent.change(within(runDialog).getByLabelText("Ingestion rationale"), {
+      target: { value: "Load Bronze" },
+    });
+    fireEvent.click(within(runDialog).getByRole("button", { name: "Run pipeline" }));
+    await waitFor(() =>
+      expect(api.triggerIngestionRun).toHaveBeenCalledWith("w1", "zava-ingestion", {
+        rationale: "Load Bronze",
+      }),
+    );
+  });
+
+  it("refreshes tasks automatically while the inbox is open", async () => {
+    currentTasks = [];
+    await renderApp();
+    const nav = screen.getByRole("navigation", { name: /primary/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /tasks/i }));
+    await screen.findByRole("heading", { level: 1, name: /task inbox/i });
+    api.listWorkflowTasks.mockClear();
+    currentTasks = [approvalTask];
+    fireEvent(window, new Event("focus"));
+    await waitFor(() => expect(api.listWorkflowTasks).toHaveBeenCalled());
+    expect(await screen.findByRole("button", { name: /approve deployment/i })).toBeInTheDocument();
+  });
+
+  it("does not fetch deployments for a builder without deployment.read", async () => {
+    currentSummary = {
+      ...summary,
+      permissions: ["asset.read", "catalog.read", "trust.read", "asset.write", "asset.publish"],
+    };
+    await renderApp();
+    expect(api.listWorkspaceDeployments).not.toHaveBeenCalled();
   });
 });

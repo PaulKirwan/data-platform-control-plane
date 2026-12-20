@@ -12,7 +12,6 @@ closed without leaking broker tokens or secret values in errors.
 from __future__ import annotations
 
 from typing import Callable, Protocol
-from pathlib import PurePosixPath
 
 import httpx
 
@@ -30,14 +29,17 @@ def validate_secret_reference(reference: str) -> str:
             details=[{"path": "reference", "message": "invalid secret reference"}],
         )
     path = reference[len("secret://"):]
-    if not path or ".." in path or path.startswith("/") or "\\" in path:
+    if (
+        not path
+        or ".." in path
+        or path.startswith("/")
+        or "\\" in path
+        or any(part in ("", ".", "..") for part in path.split("/"))
+    ):
         raise ValidationError(
             "secret reference path is not safe",
             details=[{"path": "reference", "message": "unsafe secret reference"}],
         )
-    candidate = PurePosixPath(path)
-    if any(part in ("", ".", "..") for part in candidate.parts):
-        raise ValidationError("secret reference path is not safe")
     return reference
 
 

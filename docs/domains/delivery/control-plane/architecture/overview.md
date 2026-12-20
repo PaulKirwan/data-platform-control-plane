@@ -137,6 +137,23 @@ false confidence.
    validation) and components (Portainer-managed containers), all through the
    same plan/apply/rollback pattern.
 
+## Source connections and ingestion runs
+
+Governed PostgreSQL source connectivity is modeled as workspace-scoped
+`source_connections` metadata (migration `0007_zava_feedback`): engine/host/
+port/database/schema/username plus a `secret://` reference only. Validation and
+table discovery resolve the reference through the KeyVault broker, persist
+`validated`/`failed` status, validation timestamp and discovered tables, audit
+every attempt and return redacted fail-closed errors. Asset configuration
+`*_ref` fields likewise accept only `secret://` values, and assets can declare
+an optional medallion/serving `layer`.
+
+Pipeline assets carry their Dagster orchestrator/job/schedule/engine/inputs/
+outputs. `POST /api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs`
+discovers the job in Dagster GraphQL, launches it with `launchRun`, and stores
+a durable `ingestion_runs` record with rationale, initiator, Dagster run id and
+redacted failure status; the UI exposes the trigger dialog and run history.
+
 ## Deployable from GitHub or similar Git providers
 
 A project can be authored on the canvas or as a declarative manifest in Git

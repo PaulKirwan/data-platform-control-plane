@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, createApiClient } from "./api/client";
 import { createOidcClient } from "./auth/oidc";
 import { ActionRail } from "./components/ActionRail";
+import { AssetEditorFields } from "./components/AssetEditorFields";
 import type { RailAction, RailFact } from "./components/ActionRail";
 import { AppShell } from "./components/AppShell";
 import { CommandPalette } from "./components/CommandPalette";
@@ -23,9 +24,11 @@ import {
   describeWorkspace,
 } from "./model/insight";
 import { hasPermission, PERMISSIONS } from "./model/permissions";
+import { statusTone } from "./model/status";
 import { SECTIONS } from "./model/sections";
 import type { SectionId } from "./model/sections";
 import { createAssetDraft } from "./model/workspaceModel";
+import { toAssetWritePayload } from "./model/assetPayload";
 import { ALEMBIC_THEMES, setTheme } from "./theme";
 import { AccessView } from "./views/AccessView";
 import { CatalogView } from "./views/CatalogView";
@@ -42,34 +45,34 @@ import type {
   DeploymentPlan,
   DeploymentRecord,
   GitProposal,
+  IngestionRun,
   PermissionSummary,
   ProjectPromotion,
   ProjectVersion,
   ProductTrustCard,
   ProjectSummary,
   ServicePrincipal,
+  SourceConnection,
   WorkflowTask,
   WorkspaceSummary,
 } from "./types";
 
-type DialogId = "project" | "workspace" | "asset" | "deployment" | "principal" | "teardown" | null;
+type DialogId =
+  | "project"
+  | "workspace"
+  | "asset"
+  | "deployment"
+  | "principal"
+  | "teardown"
+  | "source"
+  | "ingestion"
+  | null;
 type DeploymentAction = "plan" | "apply" | "rollback";
 
 const IN_FLIGHT = ["queued", "planning", "awaiting_approval", "applying"];
 const TASK_DECISION = "workflow.task.completed";
 /** Audit events requested for the decision trail; the API allows at most 200. */
 const AUDIT_WINDOW = 200;
-
-const ASSET_KINDS: AssetKind[] = [
-  "database",
-  "stream",
-  "logging",
-  "report",
-  "web_interface",
-  "pipeline",
-  "component",
-  "agent_tool",
-];
 
 function errorMessage(cause: unknown): string {
   if (cause instanceof ApiError) {
@@ -128,6 +131,18 @@ export default function App() {
   const [plan, setPlan] = useState<DeploymentPlan | null>(null);
   const [approvals, setApprovals] = useState<DeploymentApproval[]>([]);
   const [tasks, setTasks] = useState<WorkflowTask[]>([]);
+  const [tasksRefreshing, setTasksRefreshing] = useState(false);
+  const [sourceConnections, setSourceConnections] = useState<SourceConnection[]>([]);
+  const [ingestionRuns, setIngestionRuns] = useState<IngestionRun[]>([]);
+  const [sourceName, setSourceName] = useState("");
+  const [sourceEngine, setSourceEngine] = useState<"postgresql">("postgresql");
+  const [sourceHost, setSourceHost] = useState("");
+  const [sourcePort, setSourcePort] = useState("5432");
+  const [sourceDatabase, setSourceDatabase] = useState("");
+  const [sourceSchema, setSourceSchema] = useState("public");
+  const [sourceUsername, setSourceUsername] = useState("");
+  const [sourceSecretRef, setSourceSecretRef] = useState("");
+  const [ingestionRationale, setIngestionRationale] = useState("");
   const [proposals, setProposals] = useState<GitProposal[]>([]);
   const [versions, setVersions] = useState<ProjectVersion[]>([]);
   const [promotions, setPromotions] = useState<ProjectPromotion[]>([]);
@@ -145,7 +160,9 @@ export default function App() {
 
   const [projectName, setProjectName] = useState("");
   const [projectOwner, setProjectOwner] = useState("platform-team");
+  const [projectDescription, setProjectDescription] = useState("");
   const [projectProfile, setProjectProfile] = useState("viewer");
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [workspaceName, setWorkspaceName] = useState("");
   const [environment, setEnvironment] = useState("production");
   const [principalName, setPrincipalName] = useState("");
@@ -153,6 +170,7 @@ export default function App() {
   const [principalProfile, setPrincipalProfile] = useState("deployer");
   const [defaultPrincipal, setDefaultPrincipal] = useState("");
   const [pendingDraft, setPendingDraft] = useState<AssetDefinition | null>(null);
+  const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
   const [rationale, setRationale] = useState("");
 
   const permissions = summary?.permissions ?? [];
@@ -162,6 +180,7 @@ export default function App() {
   const canApprove = hasPermission(permissions, PERMISSIONS.approveDeployment);
   const canObserve = hasPermission(permissions, PERMISSIONS.readTrust);
   const canViewAudit = hasPermission(permissions, PERMISSIONS.readAudit);
+  const canViewDeployments = hasPermission(permissions, PERMISSIONS.readDeployment);
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
   const selectedWorkspace = workspaces.find((item) => item.id === selectedWorkspaceId) ?? null;
   const selectedDeployment = deployments.find((item) => item.id === selectedDeploymentId) ?? null;
@@ -260,8 +279,9 @@ export default function App() {
 
   const refreshDeployments = useCallback(
     async (workspaceId: string, selectId?: string, quiet = false) => {
-      if (!workspaceId) {
+      if (!workspaceId || !canViewDeployments) {
         setDeployments([]);
+        setSelectedDeploymentId("");
         return [] as DeploymentRecord[];
       }
       if (!quiet) {
@@ -287,21 +307,49 @@ export default function App() {
         return [] as DeploymentRecord[];
       }
     },
-    [api],
+    [api, canViewDeployments],
   );
 
-  const refreshTasks = useCallback(async () => {
-    if (!canApprove) {
-      setTasks([]);
-      return;
-    }
-    setTaskError(null);
-    try {
-      setTasks(await api.listWorkflowTasks());
-    } catch (cause) {
-      setTaskError(errorMessage(cause));
-    }
-  }, [api, canApprove]);
+  const refreshTasks = useCallback(
+    async (quiet = false) => {
+      if (!canApprove) {
+        setTasks([]);
+        return;
+      }
+      if (quiet) {
+        setTasksRefreshing(true);
+      } else {
+        setTaskError(null);
+      }
+      try {
+        setTasks(await api.listWorkflowTasks());
+      } catch (cause) {
+        if (!quiet) {
+          setTaskError(errorMessage(cause));
+        }
+      } finally {
+        if (quiet) {
+          setTasksRefreshing(false);
+        }
+      }
+    },
+    [api, canApprove],
+  );
+
+  const refreshSourceConnections = useCallback(
+    async (workspaceId: string) => {
+      if (!workspaceId) {
+        setSourceConnections([]);
+        return;
+      }
+      try {
+        setSourceConnections(await api.listSourceConnections(workspaceId));
+      } catch {
+        setSourceConnections([]);
+      }
+    },
+    [api],
+  );
 
   const refreshApprovals = useCallback(
     async (deploymentId: string) => {
@@ -447,6 +495,53 @@ export default function App() {
   }, [canApprove, refreshTasks, sessionToken]);
 
   useEffect(() => {
+    if (!sessionToken || !canApprove || section !== "tasks") {
+      return undefined;
+    }
+    const refresh = () => void refreshTasks(true);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 3000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.clearInterval(timer);
+    };
+  }, [canApprove, refreshTasks, section, sessionToken]);
+
+  useEffect(() => {
+    if (sessionToken && selectedWorkspaceId) {
+      void refreshSourceConnections(selectedWorkspaceId);
+    } else {
+      setSourceConnections([]);
+    }
+  }, [refreshSourceConnections, selectedWorkspaceId, sessionToken]);
+
+  useEffect(() => {
+    if (!sessionToken || !selectedWorkspaceId || !selectedAssetId) {
+      setIngestionRuns([]);
+      return undefined;
+    }
+    const asset = assets.find((item) => item.id === selectedAssetId);
+    if (!asset || asset.kind !== "pipeline") {
+      setIngestionRuns([]);
+      return undefined;
+    }
+    let active = true;
+    api
+      .listIngestionRuns(selectedWorkspaceId, selectedAssetId)
+      .then((list) => {
+        if (active) setIngestionRuns(list);
+      })
+      .catch(() => {
+        if (active) setIngestionRuns([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, assets, selectedAssetId, selectedWorkspaceId, sessionToken]);
+
+  useEffect(() => {
     if (section === "tasks") {
       void refreshTasks();
     }
@@ -540,21 +635,61 @@ export default function App() {
     }
   }
 
-  async function handleCreateProject(event: React.FormEvent) {
+  function handleProjectChange(projectId: string) {
+    setSelectedProjectId(projectId);
+    setWorkspaces([]);
+    setServicePrincipals([]);
+    setSelectedWorkspaceId("");
+    setAssets([]);
+    setDeployments([]);
+    setSelectedDeploymentId("");
+    setWorkspaceError(null);
+    setDeploymentError(null);
+  }
+
+  function openNewProjectDialog() {
+    setEditingProjectId(null);
+    setProjectName("");
+    setProjectOwner("platform-team");
+    setProjectDescription("");
+    setProjectProfile("viewer");
+    setDialog("project");
+  }
+
+  function openEditProjectDialog() {
+    if (!selectedProject) {
+      return;
+    }
+    setEditingProjectId(selectedProject.id);
+    setProjectName(selectedProject.name);
+    setProjectOwner(selectedProject.owner);
+    setProjectDescription(selectedProject.description ?? "");
+    setProjectProfile(selectedProject.projectProfile);
+    setDialog("project");
+  }
+
+  async function handleSaveProject(event: React.FormEvent) {
     event.preventDefault();
-    let created = false;
+    let saved = false;
+    const editingId = editingProjectId;
     await runAction(async () => {
-      const project = await api.createProject({
+      const body = {
         name: projectName.trim(),
         owner: projectOwner.trim(),
+        description: projectDescription.trim(),
         projectProfile,
-      });
-      created = true;
+      };
+      const project = editingId
+        ? await api.updateProject(editingId, body)
+        : await api.createProject(body);
+      saved = true;
+      setEditingProjectId(null);
       setProjectName("");
+      setProjectDescription("");
       await refreshProjects(project.id);
       await loadCatalog();
-    }, "Project created.");
-    if (created) {
+    }, editingId ? "Project updated." : "Project created.");
+    if (saved) {
       setDialog(null);
     }
   }
@@ -628,7 +763,14 @@ export default function App() {
       return;
     }
     const draft = createAssetDraft(kind, selectedWorkspaceId, new Set(assets.map((asset) => asset.id)));
+    setEditingAssetId(null);
     setPendingDraft({ ...draft, servicePrincipal: defaultPrincipal || draft.servicePrincipal });
+    setDialog("asset");
+  }
+
+  function openEditAssetDialog(asset: AssetDefinition) {
+    setEditingAssetId(asset.id);
+    setPendingDraft(JSON.parse(JSON.stringify(asset)) as AssetDefinition);
     setDialog("asset");
   }
 
@@ -637,16 +779,22 @@ export default function App() {
     if (!pendingDraft || !selectedWorkspaceId) {
       return;
     }
-    let created = false;
+    let saved = false;
+    const editingId = editingAssetId;
+    const expectedVersion = pendingDraft.version ?? 1;
+    const payload = toAssetWritePayload(pendingDraft);
     await runAction(async () => {
-      const asset = await api.createAsset(selectedWorkspaceId, pendingDraft);
-      created = true;
+      const asset = editingId
+        ? await api.updateAsset(editingId, payload, expectedVersion)
+        : await api.createAsset(selectedWorkspaceId, payload);
+      saved = true;
+      setEditingAssetId(null);
       setPendingDraft(null);
       await refreshAssets(selectedWorkspaceId);
       await loadCatalog();
-      setNotice(`Asset ${asset.id} created.`);
+      setNotice(`Asset ${asset.id} ${editingId ? "updated" : "created"}.`);
     });
-    if (created) {
+    if (saved) {
       setDialog(null);
     }
   }
@@ -657,14 +805,90 @@ export default function App() {
       setActionError("Cannot create link: target asset is not loaded.");
       return;
     }
+    const payload = toAssetWritePayload(owner);
+    const optimistic = { ...owner, links: [...(owner.links ?? []), link] };
+    setAssets((current) =>
+      current.map((asset) => (asset.id === owner.id ? optimistic : asset)),
+    );
     await runAction(async () => {
-      await api.updateAsset(
-        owner.id,
-        { ...owner, links: [...(owner.links ?? []), link] },
-        owner.version ?? 1,
-      );
-      await refreshAssets(selectedWorkspaceId);
+      try {
+        const updated = await api.updateAsset(
+          owner.id,
+          { ...payload, links: [...(payload.links ?? []), link] },
+          owner.version ?? 1,
+        );
+        setAssets((current) =>
+          current.map((asset) => (asset.id === owner.id ? updated : asset)),
+        );
+        await refreshAssets(selectedWorkspaceId);
+      } catch (cause) {
+        await refreshAssets(selectedWorkspaceId);
+        throw cause;
+      }
     }, "Link added to workspace graph.");
+  }
+
+  async function handleCreateSourceConnection(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selectedWorkspaceId) {
+      return;
+    }
+    await runAction(async () => {
+      await api.createSourceConnection(selectedWorkspaceId, {
+        name: sourceName.trim(),
+        engine: sourceEngine,
+        host: sourceHost.trim(),
+        port: Number(sourcePort),
+        database: sourceDatabase.trim(),
+        schema: sourceSchema.trim(),
+        username: sourceUsername.trim(),
+        secretRef: sourceSecretRef.trim(),
+      });
+      setSourceName("");
+      setSourceHost("");
+      setSourceDatabase("");
+      setSourceUsername("");
+      setSourceSecretRef("");
+      await refreshSourceConnections(selectedWorkspaceId);
+    }, "Source connection saved.");
+  }
+
+  async function handleValidateSourceConnection(connectionId: string) {
+    await runAction(async () => {
+      await api.validateSourceConnection(connectionId);
+      if (selectedWorkspaceId) {
+        await refreshSourceConnections(selectedWorkspaceId);
+      }
+    }, "Source connection validated.");
+  }
+
+  async function handleDiscoverSourceTables(connectionId: string) {
+    await runAction(async () => {
+      await api.discoverSourceConnectionTables(connectionId);
+      if (selectedWorkspaceId) {
+        await refreshSourceConnections(selectedWorkspaceId);
+      }
+    }, "Source tables discovered.");
+  }
+
+  async function handleTriggerIngestion(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selectedWorkspaceId || !selectedAsset || selectedAsset.kind !== "pipeline") {
+      return;
+    }
+    let triggered = false;
+    await runAction(async () => {
+      const run = await api.triggerIngestionRun(selectedWorkspaceId, selectedAsset.id, {
+        rationale: ingestionRationale.trim(),
+      });
+      triggered = true;
+      setIngestionRationale("");
+      await api.listIngestionRuns(selectedWorkspaceId, selectedAsset.id).then(setIngestionRuns).catch(() => undefined);
+      setNotice(`Pipeline run ${run.dagsterRunId ?? run.id} triggered.`);
+    });
+    if (triggered) {
+      setDialog(null);
+    }
   }
 
   async function handleTrustObservation(assetId: string) {
@@ -975,6 +1199,41 @@ export default function App() {
         disabled: loading,
       });
     }
+    if (selectedAsset && canWrite) {
+      railActions.push({
+        id: "edit-asset",
+        label: "Edit asset",
+        kind: "secondary",
+        onClick: () => openEditAssetDialog(selectedAsset),
+        disabled: loading,
+      });
+    }
+    railActions.push(
+      {
+        id: "source-connections",
+        label: "Source connections",
+        kind: "secondary",
+        onClick: () => setDialog("source"),
+        disabled: !selectedWorkspaceId,
+        reason: selectedWorkspaceId ? undefined : "Select a workspace first",
+      },
+      {
+        id: "trigger-pipeline-run",
+        label: "Trigger pipeline run",
+        kind: "secondary",
+        onClick: () => {
+          setIngestionRationale("");
+          setDialog("ingestion");
+        },
+        disabled: !selectedAsset || selectedAsset.kind !== "pipeline" || !canWrite,
+        reason:
+          selectedAsset?.kind === "pipeline"
+            ? canWrite
+              ? undefined
+              : "Requires asset.write"
+            : "Select a pipeline asset to trigger a run",
+      },
+    );
   }
   if (section === "catalog" && selectedCatalogCard && canObserve) {
     railActions.push({
@@ -991,8 +1250,18 @@ export default function App() {
         id: "new-project",
         label: "New project",
         kind: "secondary",
-        onClick: () => setDialog("project"),
+        onClick: openNewProjectDialog,
       },
+      ...(selectedProject
+        ? [
+            {
+              id: "edit-project",
+              label: "Edit project",
+              kind: "secondary" as const,
+              onClick: openEditProjectDialog,
+            },
+          ]
+        : []),
       {
         id: "new-workspace",
         label: "New workspace",
@@ -1076,6 +1345,7 @@ export default function App() {
 
   const railFacts: RailFact[] = [
     { label: "Project", value: selectedProject ? `${selectedProject.name} · ${selectedProject.owner}` : "—" },
+    { label: "Description", value: selectedProject?.description || "—" },
     { label: "Profile", value: selectedProject?.projectProfile ?? "—" },
     { label: "Workspace", value: selectedWorkspace ? `${selectedWorkspace.name} · ${selectedWorkspace.environment}` : "—" },
     { label: "Principals", value: String(servicePrincipals.length) },
@@ -1129,7 +1399,7 @@ export default function App() {
             label: "New project",
             onSelect: () => {
               setPaletteOpen(false);
-              setDialog("project");
+              openNewProjectDialog();
             },
           },
           {
@@ -1209,7 +1479,7 @@ export default function App() {
             workspaces={workspaces}
             selectedProjectId={selectedProjectId}
             selectedWorkspaceId={selectedWorkspaceId}
-            onProjectChange={setSelectedProjectId}
+            onProjectChange={handleProjectChange}
             onWorkspaceChange={setSelectedWorkspaceId}
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenTasks={() => setSection("tasks")}
@@ -1251,6 +1521,7 @@ export default function App() {
             error={workspaceError}
             onAddAsset={openAssetDialog}
             onCreateLink={(ownerAssetId, link) => void handleCreateLink(ownerAssetId, link)}
+            ingestionRuns={ingestionRuns}
           />
         ) : null}
 
@@ -1322,6 +1593,7 @@ export default function App() {
               auditEvents={auditEvents}
               canDecide={canApprove}
               loading={loading}
+              refreshing={tasksRefreshing}
               error={taskError}
               onDecision={(taskId, decision, decisionRationale) =>
                 handleTaskDecision(taskId, decision, decisionRationale)
@@ -1356,8 +1628,12 @@ export default function App() {
 
       <CommandPalette open={paletteOpen} items={paletteItems} onClose={() => setPaletteOpen(false)} />
 
-      <Dialog open={dialog === "project"} title="New project" onClose={() => setDialog(null)}>
-        <form className="cp-form-grid" onSubmit={(event) => void handleCreateProject(event)}>
+      <Dialog
+        open={dialog === "project"}
+        title={editingProjectId ? "Edit project" : "New project"}
+        onClose={() => setDialog(null)}
+      >
+        <form className="cp-form-grid" onSubmit={(event) => void handleSaveProject(event)}>
           <label className="cp-field">
             <span>Project name</span>
             <input
@@ -1379,9 +1655,20 @@ export default function App() {
             />
           </label>
           <label className="cp-field">
+            <span>Project description</span>
+            <textarea
+              aria-label="Project description"
+              rows={3}
+              placeholder="Retail analytics platform for Zava DIY."
+              value={projectDescription}
+              onChange={(event) => setProjectDescription(event.target.value)}
+            />
+          </label>
+          <label className="cp-field">
             <span>Project profile</span>
             <select
               aria-label="Project profile"
+              aria-describedby="project-profile-guidance"
               value={projectProfile}
               onChange={(event) => setProjectProfile(event.target.value)}
             >
@@ -1392,9 +1679,17 @@ export default function App() {
               ))}
             </select>
           </label>
+          <p id="project-profile-guidance" role="note" className="cp-hint">
+            Access rule: a principal can see this project only when their granted profile includes
+            every permission of the selected project profile. viewer (default) is visible to all
+            profiles.{" "}
+            {projectProfile === "viewer"
+              ? "Choose viewer for shared multi-persona workflows."
+              : `Restrictive choice: ${projectProfile} hides this project from profiles with fewer permissions (for example deployer, approver or viewer); only ${projectProfile} and platform-admin principals can open it.`}
+          </p>
           <div className="cp-actions">
             <button type="submit" className="cp-button cp-button-primary" disabled={loading}>
-              Create project
+              {editingProjectId ? "Save project" : "Create project"}
             </button>
             <button type="button" className="cp-button" onClick={() => setDialog(null)}>
               Cancel
@@ -1562,114 +1857,24 @@ export default function App() {
 
       <Dialog
         open={dialog === "asset" && pendingDraft !== null}
-        title={pendingDraft ? `New ${pendingDraft.kind} asset` : "New asset"}
+        title={
+          pendingDraft
+            ? `${editingAssetId ? "Edit" : "New"} ${pendingDraft.kind} asset`
+            : "Asset"
+        }
         onClose={() => {
           setDialog(null);
           setPendingDraft(null);
+          setEditingAssetId(null);
         }}
       >
         {pendingDraft ? (
           <form className="cp-form-grid" onSubmit={(event) => void handleSaveAsset(event)}>
-            <label className="cp-field">
-              <span>Kind</span>
-              <select
-                aria-label="Asset kind"
-                value={pendingDraft.kind}
-                onChange={(event) =>
-                  setPendingDraft({ ...pendingDraft, kind: event.target.value as AssetKind })
-                }
-              >
-                {ASSET_KINDS.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {kind}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="cp-field">
-              <span>Asset id</span>
-              <input
-                aria-label="Asset id"
-                value={pendingDraft.id}
-                onChange={(event) => setPendingDraft({ ...pendingDraft, id: event.target.value })}
-                required
-              />
-            </label>
-            <label className="cp-field">
-              <span>Name</span>
-              <input
-                aria-label="Asset name"
-                value={pendingDraft.name}
-                onChange={(event) => setPendingDraft({ ...pendingDraft, name: event.target.value })}
-                required
-              />
-            </label>
-            <label className="cp-field">
-              <span>Owner</span>
-              <input
-                aria-label="Asset owner"
-                value={pendingDraft.owner}
-                onChange={(event) => setPendingDraft({ ...pendingDraft, owner: event.target.value })}
-                required
-              />
-            </label>
-            <label className="cp-field">
-              <span>Service principal</span>
-              <select
-                aria-label="Asset service principal"
-                value={pendingDraft.servicePrincipal}
-                onChange={(event) =>
-                  setPendingDraft({ ...pendingDraft, servicePrincipal: event.target.value })
-                }
-                required
-              >
-                <option value="">Select a service principal</option>
-                {servicePrincipals.map((principal) => (
-                  <option key={principal.name} value={principal.name}>
-                    {principal.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="cp-field">
-              <span>Catalog</span>
-              <input
-                aria-label="Asset catalog"
-                value={String(pendingDraft.configuration.catalog ?? "unity")}
-                onChange={(event) =>
-                  setPendingDraft({
-                    ...pendingDraft,
-                    configuration: { ...pendingDraft.configuration, catalog: event.target.value },
-                  })
-                }
-              />
-            </label>
-            <label className="cp-field">
-              <span>Schema</span>
-              <input
-                aria-label="Asset schema"
-                value={String(pendingDraft.configuration.schema ?? "draft")}
-                onChange={(event) =>
-                  setPendingDraft({
-                    ...pendingDraft,
-                    configuration: { ...pendingDraft.configuration, schema: event.target.value },
-                  })
-                }
-              />
-            </label>
-            <label className="cp-field">
-              <span>Table</span>
-              <input
-                aria-label="Asset table"
-                value={String(pendingDraft.configuration.table ?? "draft")}
-                onChange={(event) =>
-                  setPendingDraft({
-                    ...pendingDraft,
-                    configuration: { ...pendingDraft.configuration, table: event.target.value },
-                  })
-                }
-              />
-            </label>
+            <AssetEditorFields
+              draft={pendingDraft}
+              servicePrincipals={servicePrincipals}
+              onChange={setPendingDraft}
+            />
             <div className="cp-actions">
               <button type="submit" className="cp-button cp-button-primary" disabled={loading}>
                 Save asset
@@ -1680,6 +1885,7 @@ export default function App() {
                 onClick={() => {
                   setDialog(null);
                   setPendingDraft(null);
+                  setEditingAssetId(null);
                 }}
               >
                 Cancel
@@ -1687,6 +1893,196 @@ export default function App() {
             </div>
           </form>
         ) : null}
+      </Dialog>
+
+      <Dialog open={dialog === "source"} title="Source connections" onClose={() => setDialog(null)}>
+        <div className="cp-form-grid">
+          <p className="cp-muted">
+            Register governed source connectivity using a <code>secret://</code> reference resolved
+            through the KeyVault broker. No credentials are stored in metadata or returned to the
+            browser. Validate the connection, then discover source tables.
+          </p>
+          {canWrite ? (
+            <form className="cp-form-grid" onSubmit={(event) => void handleCreateSourceConnection(event)}>
+              <label className="cp-field">
+                <span>Source connection name</span>
+                <input
+                  aria-label="Source connection name"
+                  placeholder="zava-postgres"
+                  value={sourceName}
+                  onChange={(event) => setSourceName(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Source engine</span>
+                <select
+                  aria-label="Source engine"
+                  value={sourceEngine}
+                  onChange={(event) => setSourceEngine(event.target.value as "postgresql")}
+                >
+                  <option value="postgresql">PostgreSQL</option>
+                </select>
+              </label>
+              <label className="cp-field">
+                <span>Source host</span>
+                <input
+                  aria-label="Source host"
+                  placeholder="127.0.0.1"
+                  value={sourceHost}
+                  onChange={(event) => setSourceHost(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Source port</span>
+                <input
+                  aria-label="Source port"
+                  type="number"
+                  value={sourcePort}
+                  onChange={(event) => setSourcePort(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Source database</span>
+                <input
+                  aria-label="Source database"
+                  placeholder="zava"
+                  value={sourceDatabase}
+                  onChange={(event) => setSourceDatabase(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Source schema</span>
+                <input
+                  aria-label="Source schema"
+                  placeholder="retail"
+                  value={sourceSchema}
+                  onChange={(event) => setSourceSchema(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Source username</span>
+                <input
+                  aria-label="Source username"
+                  placeholder="postgres"
+                  value={sourceUsername}
+                  onChange={(event) => setSourceUsername(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="cp-field">
+                <span>Secret reference</span>
+                <input
+                  aria-label="Secret reference"
+                  placeholder="secret://control-plane/zava/postgres"
+                  value={sourceSecretRef}
+                  onChange={(event) => setSourceSecretRef(event.target.value)}
+                  required
+                />
+              </label>
+              <div className="cp-actions">
+                <button type="submit" className="cp-button cp-button-primary" disabled={loading}>
+                  Save connection
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="cp-muted">Requires asset.write to register or validate source connections.</p>
+          )}
+
+          <section className="cp-panel" aria-label="Registered source connections">
+            <h2>Registered source connections</h2>
+            {sourceConnections.length === 0 ? (
+              <p className="cp-empty">No source connections registered for this workspace.</p>
+            ) : (
+              <ul className="cp-list">
+                {sourceConnections.map((connection) => (
+                  <li key={connection.id}>
+                    <strong>{connection.name}</strong>{" "}
+                    <span className="cp-muted">
+                      {connection.engine} · {connection.host}:{connection.port}/
+                      {connection.database}.{connection.schema}
+                    </span>{" "}
+                    <span className={`pill pill-${statusTone(connection.status)}`}>
+                      <span className="pill-dot" aria-hidden="true" />
+                      {connection.status}
+                    </span>
+                    <div className="cp-actions">
+                      <button
+                        type="button"
+                        className="cp-button"
+                        disabled={!canWrite || loading}
+                        onClick={() => void handleValidateSourceConnection(connection.id)}
+                      >
+                        Validate connection
+                      </button>
+                      <button
+                        type="button"
+                        className="cp-button"
+                        disabled={!canWrite || loading || connection.status !== "validated"}
+                        onClick={() => void handleDiscoverSourceTables(connection.id)}
+                      >
+                        Discover tables
+                      </button>
+                    </div>
+                    {connection.discoveredTables.length > 0 ? (
+                      <p className="cp-muted">
+                        Tables: {connection.discoveredTables
+                          .map((table) => `${table.schema}.${table.table}`)
+                          .join(", ")}
+                      </p>
+                    ) : null}
+                    {connection.lastError ? (
+                      <p role="alert" className="cp-alert">
+                        {connection.lastError}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={dialog === "ingestion"}
+        title="Trigger pipeline run"
+        onClose={() => setDialog(null)}
+      >
+        {selectedAsset && selectedAsset.kind === "pipeline" ? (
+          <form className="cp-form-grid" onSubmit={(event) => void handleTriggerIngestion(event)}>
+            <p className="cp-muted">
+              Pipeline <strong>{selectedAsset.name}</strong> job{" "}
+              <code>{String(selectedAsset.configuration?.job ?? "")}</code> will be launched through
+              Dagster with audit attribution to your identity.
+            </p>
+            <label className="cp-field">
+              <span>Ingestion rationale</span>
+              <textarea
+                aria-label="Ingestion rationale"
+                rows={3}
+                placeholder="Why this ingestion run is requested"
+                value={ingestionRationale}
+                onChange={(event) => setIngestionRationale(event.target.value)}
+              />
+            </label>
+            <div className="cp-actions">
+              <button type="submit" className="cp-button cp-button-primary" disabled={loading}>
+                Run pipeline
+              </button>
+              <button type="button" className="cp-button" onClick={() => setDialog(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="cp-empty">Select a pipeline asset to trigger a governed ingestion run.</p>
+        )}
       </Dialog>
     </>
   );

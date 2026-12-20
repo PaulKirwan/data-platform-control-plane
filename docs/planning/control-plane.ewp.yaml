@@ -2678,3 +2678,109 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T15:00:00Z"
+  - id: EWP-CONTROL-PLANE-26
+    title: "Zava acceptance feedback fixes v1.2.4"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Resolve Zava acceptance feedback 004-011: project description/edit and
+      profile guidance, full asset metadata/kind-specific editor/edit/link
+      payload, governed source connectivity via secret references and
+      discovery, governed pipeline ingestion triggers with history, task inbox
+      auto-refresh and builder deployment fetch gating.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+        - SYS-CONTROL-PLANE.CNT-DB
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CATALOG
+        - SYS-CONTROL-PLANE.CNT-API.CMP-CONTRACTS
+        - SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-SHELL
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CATALOGVIEW
+        - SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA
+    tasks:
+      - id: T-01
+        title: "Project description, edit route and profile guidance"
+        status: done
+        acceptance: "New/Edit project dialog and PUT route persist description/profile; visibility tests pass."
+      - id: T-02
+        title: "Asset metadata, kind configs, edit path and clean link payload"
+        status: done
+        acceptance: "Layer persisted, all metadata/kind fields exposed, edit/link PUT schema-only, card facts updated."
+      - id: T-03
+        title: "Governed source connections with secret refs and discovery"
+        status: done
+        acceptance: "Source connection API/UI validates/discover with broker, redacted fail-closed and audited."
+      - id: T-04
+        title: "Governed pipeline ingestion triggers and history"
+        status: done
+        acceptance: "Dagster launchRun trigger persisted/audited with UI dialog and run history."
+      - id: T-05
+        title: "Task inbox auto-refresh and builder deployment fetch gating"
+        status: done
+        acceptance: "Inbox refreshes on interval/focus; builder does not request forbidden deployments."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Zava feedback 004-011 behaviours are implemented and covered by red-first backend/UI tests."
+        verification: test
+      - id: AC-02
+        text: "Contracts, migrations, OpenAPI and D4 gates pass at v1.2.4."
+        verification: ci
+      - id: AC-03
+        text: "Control-plane stack is rebuilt/redeployed at v1.2.4 and Zava acceptance tests pass live."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest, Vitest, build, compose config and Zava tests"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 doctor/compile/determinism/contracts/policy/EWP/evidence/execution/linter/assurance/conformance"
+        required: true
+      - id: EVR-03
+        type: manual
+        description: "Live stack rebuild/redeploy at v1.2.4 and UI verification"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "docs/**"
+          - "contracts/**"
+          - "iac/**"
+          - "scripts/**"
+          - "pyproject.toml"
+          - "system.arch.yaml"
+          - "d4.contracts.yaml"
+          - "README.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T15:15:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T16:00:00Z"

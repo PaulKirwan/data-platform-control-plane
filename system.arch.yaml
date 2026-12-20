@@ -172,11 +172,13 @@ system:
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-108"]
+          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148"]
           code_refs:
             - "src/ui/src/components/WorkspaceCanvas.tsx"
+            - "src/ui/src/components/AssetEditorFields.tsx"
             - "src/ui/src/views/WorkspaceView.tsx"
             - "src/ui/src/model/workspaceModel.ts"
+            - "src/ui/src/model/assetPayload.ts"
         - id: SYS-CONTROL-PLANE.CNT-CANVAS.CMP-DEPLOYVIEW
           name: "Deployment Lifecycle and Task Decision Views"
           description: "Shows the deployment lifecycle rail, the compact deployment history with row selection, the deterministic plan with steps and gate verdict, waiting and decided approvals, and the workflow task inbox with the recent decision trail for a workspace."
@@ -184,7 +186,7 @@ system:
           tech_stack: ["React", "TypeScript"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-109", "CP-T-120"]
+          plan_refs: ["CP-T-050", "CP-T-109", "CP-T-120", "CP-T-149"]
           code_refs:
             - "src/ui/src/views/DeploymentsView.tsx"
             - "src/ui/src/views/TasksView.tsx"
@@ -282,9 +284,10 @@ system:
           tech_stack: ["Python 3.12", "Pydantic"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-020", "CP-T-021"]
+          plan_refs: ["CP-T-020", "CP-T-021", "CP-T-145", "CP-T-147"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
+            - "src/control_plane/delivery/platform/source_connections.py"
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-RBAC
           name: "Security Group and Project Profile Engine"
@@ -316,9 +319,10 @@ system:
           tech_stack: ["Python 3.12", "JSON Schema 2020-12"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-021", "CP-T-030"]
+          plan_refs: ["CP-T-021", "CP-T-030", "CP-T-146"]
           code_refs:
             - "src/control_plane/governance/contracts/validator.py"
+            - "contracts/asset.schema.json"
             - "contracts/kinds/database.schema.json"
             - "contracts/kinds/agent_tool.schema.json"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TRUST
@@ -350,9 +354,10 @@ system:
           tech_stack: ["Python 3.12", "FastAPI"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-042", "CP-T-120"]
+          plan_refs: ["CP-T-042", "CP-T-120", "CP-T-148"]
           code_refs:
             - "src/control_plane/interfaces/api/app.py"
+            - "src/control_plane/delivery/platform/ingestion.py"
             - "src/control_plane/governance/workflow/service.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-TARGETS
           name: "Deployment Target and Cross-Workspace Link API"

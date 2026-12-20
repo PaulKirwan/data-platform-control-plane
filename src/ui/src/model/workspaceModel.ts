@@ -34,13 +34,20 @@ export const ASSET_KINDS: AssetKind[] = [
   "agent_tool",
 ];
 
-const DEFAULT_CONFIGURATIONS: Record<AssetKind, Record<string, unknown>> = {
+export const DEFAULT_CONFIGURATIONS: Record<AssetKind, Record<string, unknown>> = {
   database: { catalog: "unity", schema: "draft", table: "draft", format: "iceberg" },
   stream: { topic: "draft-topic", retention: "7 days", partitions: 1, cleanupPolicy: "delete" },
   logging: { dataset: "platform.draft", retention: "30 days", redactionPolicy: "standard" },
   report: { semanticModel: "draft", refreshSchedule: "0 6 * * *", format: "dashboard" },
   web_interface: { route: "/draft", authProfile: "oidc-pkce", framework: "react" },
-  pipeline: { orchestrator: "dagster", job: "draft_job", schedule: "0 6 * * *", engine: "spark" },
+  pipeline: {
+    orchestrator: "dagster",
+    job: "draft_job",
+    schedule: "0 6 * * *",
+    engine: "spark",
+    inputs: [],
+    outputs: [],
+  },
   component: { runtime: "python", entrypoint: "draft.app:app", replicas: 1 },
   agent_tool: { toolName: "draft-tool", readOnly: true, maxRows: 1000, timeoutSeconds: 30 },
 };
@@ -55,6 +62,10 @@ const KIND_LABELS: Record<AssetKind, string> = {
   component: "Component",
   agent_tool: "Agent Tool",
 };
+
+export function defaultConfiguration(kind: AssetKind): Record<string, unknown> {
+  return { ...DEFAULT_CONFIGURATIONS[kind] };
+}
 
 export function draftTrust(): AssetTrustDeclaration {
   return {
@@ -97,6 +108,7 @@ export function createAssetDraft(
     name: `New ${label} ${counter}`,
     description: `Draft ${label.toLowerCase()} asset created on the workspace canvas`,
     kind,
+    layer: "platform",
     workspaceId,
     owner: "platform-team",
     classification: "internal",

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Alembic Control Plane API
-  version: 1.2.3
+  version: 1.2.4
   description: Contract for the multi-product control plane. Human users authenticate
     with OIDC user tokens; system tasks execute under product-aligned service principals.
     Authorisation is derived from OIDC security groups mapped to versioned project
@@ -997,6 +997,200 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/v1/workspaces/{workspaceId}/source-connections:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [catalog]
+      operationId: listSourceConnections
+      summary: List governed source connections in a workspace
+      responses:
+        '200':
+          description: Source connections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SourceConnection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [catalog]
+      operationId: createSourceConnection
+      summary: Register a governed source connection using a secret:// reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceConnectionCreate'
+      responses:
+        '201':
+          description: Source connection registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceConnection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/source-connections/{connectionId}/validate:
+    parameters:
+    - name: connectionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [catalog]
+      operationId: validateSourceConnection
+      summary: Resolve the secret reference and validate the source connection
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceConnection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Source connection validation failed closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Secret broker unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/source-connections/{connectionId}/discover:
+    parameters:
+    - name: connectionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    post:
+      tags: [catalog]
+      operationId: discoverSourceConnectionTables
+      summary: Discover base tables in the validated source schema
+      responses:
+        '200':
+          description: Discovered tables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceConnection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          description: Secret broker or source unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workspaces/{workspaceId}/assets/{assetId}/ingestion-runs:
+    parameters:
+    - name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: assetId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    get:
+      tags: [deployments]
+      operationId: listIngestionRuns
+      summary: List governed pipeline ingestion runs for a pipeline asset
+      responses:
+        '200':
+          description: Ingestion runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IngestionRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [deployments]
+      operationId: triggerIngestionRun
+      summary: Trigger a governed Dagster job run for a pipeline asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestionRunTrigger'
+      responses:
+        '201':
+          description: Ingestion run triggered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          description: Pipeline orchestration rejected or failed the trigger
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Pipeline orchestration unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/projects:
     get:
       tags:
@@ -1059,6 +1253,34 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - projects
+      operationId: updateProject
+      summary: Update project name, owner, description and access profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+      responses:
+        '200':
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
     delete:
       tags:
       - projects
@@ -2556,6 +2778,14 @@ components:
           - pipeline
           - component
           - agent_tool
+        layer:
+          type: string
+          enum:
+          - bronze
+          - silver
+          - gold
+          - serving
+          - platform
         workspaceId:
           type: string
         owner:
@@ -2779,6 +3009,34 @@ components:
           - pipeline
           - component
           - agent_tool
+        layer:
+          type: string
+          enum:
+          - bronze
+          - silver
+          - gold
+          - serving
+          - platform
+        quality:
+          type: object
+          additionalProperties: false
+          properties:
+            deploymentGate:
+              type: string
+            quarantineTarget:
+              type: string
+            checks:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  id:
+                    type: string
+                  description:
+                    type: string
+                  severity:
+                    type: string
         owner:
           type: string
         lifecycleStatus:
@@ -2854,6 +3112,10 @@ components:
               type: array
               items:
                 type: string
+            sourceSystem:
+              type: string
+            mode:
+              type: string
         provenance:
           type: object
           additionalProperties: false
@@ -2886,6 +3148,136 @@ components:
               type: string
             breakingChangeApproval:
               type: string
+    SourceConnectionCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - engine
+      - host
+      - port
+      - database
+      - schema
+      - username
+      - secretRef
+      properties:
+        name:
+          type: string
+        engine:
+          type: string
+          enum: [postgresql]
+        host:
+          type: string
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+        database:
+          type: string
+        schema:
+          type: string
+        username:
+          type: string
+        secretRef:
+          type: string
+          pattern: '^secret://'
+    SourceConnection:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        workspaceId:
+          type: string
+        name:
+          type: string
+        engine:
+          type: string
+          enum: [postgresql]
+        host:
+          type: string
+        port:
+          type: integer
+        database:
+          type: string
+        schema:
+          type: string
+        username:
+          type: string
+        secretRef:
+          type: string
+        status:
+          type: string
+          enum: [unvalidated, validated, failed]
+        validatedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lastError:
+          type:
+          - string
+          - 'null'
+        discoveredTables:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              schema:
+                type: string
+              table:
+                type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    IngestionRunTrigger:
+      type: object
+      additionalProperties: false
+      properties:
+        rationale:
+          type: string
+          maxLength: 1000
+    IngestionRun:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        workspaceId:
+          type: string
+        assetId:
+          type: string
+        job:
+          type: string
+        dagsterRunId:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum: [triggered, failed]
+        rationale:
+          type: string
+        error:
+          type:
+          - string
+          - 'null'
+        triggeredBy:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     DeploymentRequest:
       type: object
       additionalProperties: false

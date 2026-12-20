@@ -16,6 +16,8 @@ export interface AssetLink {
   description?: string;
 }
 
+export type AssetLayer = "bronze" | "silver" | "gold" | "serving" | "platform";
+
 export interface AssetTrustDeclaration {
   status: "draft" | "published" | "deprecated" | "retired";
   discoverability: "catalog" | "project" | "private";
@@ -35,6 +37,7 @@ export interface AssetDefinition {
   name: string;
   description?: string;
   kind: AssetKind;
+  layer?: AssetLayer;
   workspaceId: string;
   owner: string;
   classification: "public" | "internal" | "confidential" | "restricted";
@@ -92,7 +95,19 @@ export interface ProductTrustCard {
   qualityStatus: "passing" | "failing" | "unknown";
   healthStatus: "healthy" | "degraded" | "unhealthy" | "unknown";
   trustStatus: "trusted" | "trusted-with-warnings" | "untrusted" | "draft";
-  lineage: { declaredLinks?: string[]; runtimeUpstream?: string[]; provenanceFields?: string[] };
+  lineage: {
+    declaredLinks?: string[];
+    runtimeUpstream?: string[];
+    provenanceFields?: string[];
+    sourceSystem?: string | null;
+    mode?: string | null;
+  };
+  layer?: AssetLayer;
+  quality?: {
+    deploymentGate?: string | null;
+    quarantineTarget?: string | null;
+    checks?: Array<{ id?: string; description?: string; severity?: string }>;
+  };
   provenance: { provider?: string; repository?: string; manifestPath?: string; commitSha?: string; deploymentId?: string };
   access: { projectProfile?: string; discoverability?: string };
   compatibility: { schemaCompatibility?: string; deprecationPolicy?: string; breakingChangeApproval?: string };
@@ -299,4 +314,40 @@ export interface ProjectPromotion {
   result?: Record<string, unknown>;
   createdAt: string;
   updatedAt?: string;
+}
+
+
+export interface SourceConnection {
+  id: string;
+  workspaceId: string;
+  name: string;
+  engine: "postgresql";
+  host: string;
+  port: number;
+  database: string;
+  schema: string;
+  username: string;
+  secretRef: string;
+  status: "unvalidated" | "validated" | "failed";
+  validatedAt?: string | null;
+  lastError?: string | null;
+  discoveredTables: Array<{ schema: string; table: string }>;
+  version?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface IngestionRun {
+  id: string;
+  workspaceId: string;
+  assetId: string;
+  job: string;
+  dagsterRunId?: string | null;
+  status: "triggered" | "failed";
+  rationale?: string;
+  error?: string | null;
+  triggeredBy: string;
+  createdAt: string;
+  updatedAt?: string;
+  version?: number;
 }

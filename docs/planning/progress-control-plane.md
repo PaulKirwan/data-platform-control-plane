@@ -8,6 +8,36 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — Zava acceptance feedback fixes (delivered, CP-T-145–149 / v1.2.4)
+
+**Status after session:** delivered — Zava feedback 004–011 fixed, v1.2.4 redeployed and live acceptance re-tested
+
+### Completed
+
+- [x] `CP-T-145`: Project description in create/edit dialog, `PUT /api/v1/projects/{projectId}` update route with RBAC/visibility tests, profile access-rule guidance and restrictive-profile warning; description shown in rail.
+- [x] `CP-T-146`: Asset `layer` contract + migration 0007; full metadata/contract/trust and kind-specific configuration fields in shared create/edit form; Edit asset action; clean write payload stripping server fields for edits and canvas links (fixes HTTP 422); trust cards/asset details expose layer, source/quality/connection declarations; kind `*_ref` values require `secret://`.
+- [x] `CP-T-147`: Governed source connections resource + migration 0007 with `secret://` reference only; validate/discover routes through KeyVault broker with redacted fail-closed errors and audit; UI Source connections dialog register/validate/discover tables.
+- [x] `CP-T-148`: Pipeline ingestion triggers through Dagster GraphQL `launchRun` persisted in `ingestion_runs` with RBAC/audit/redaction; UI trigger dialog and run history; API compose receives Dagster GraphQL URL; pipeline form exposes orchestrator/job/schedule/engine/inputs/outputs.
+- [x] `CP-T-149`: Task inbox auto-refresh (3s interval + focus/visibility) with visible refreshing state; deployment fetches gated by `deployment.read` eliminating builder 403 noise.
+- [x] Bumped version/OpenAPI/contract to **1.2.4**, refreshed README, D4 decisions/tasks/plan/EWP/execution/evidence and data-platform version matrix.
+- [x] Rebuilt/redeployed control-plane stack at v1.2.4 (`/health` 1.2.4, UI bundle `index-DJrjVdZu.js`) and verified live with Zava unit tests + Playwright Tests 01, 04, 05, 07, 08; noted harness issues in Zava Tests 02/03 and trust-gate block in Test 06 from pre-existing unobserved `zava-silver`.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Continue Zava acceptance tests (Test 09 onward) against v1.2.4; add Dagster run-status polling if needed.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-45`: red-first backend/UI tests, full pytest/Vitest/build/compose, D4 gates, live v1.2.4 deploy and Zava re-tests.
+
 ## 2026-12-20 — P0 OIDC callback login hook-order fix (delivered, CP-T-144 / v1.2.3)
 
 **Status after session:** delivered — callback login transitions to the authenticated shell; live stack rebuilt at v1.2.3 and Zava Test 01 passes

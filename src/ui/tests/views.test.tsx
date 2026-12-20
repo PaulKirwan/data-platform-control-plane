@@ -78,7 +78,19 @@ const card: ProductTrustCard = {
   qualityStatus: "passing",
   healthStatus: "healthy",
   trustStatus: "trusted",
-  lineage: { declaredLinks: ["source:raw-trips-db"], runtimeUpstream: ["raw-trips-db"], provenanceFields: ["trip_id"] },
+  layer: "silver",
+  lineage: {
+    declaredLinks: ["source:raw-trips-db"],
+    runtimeUpstream: ["raw-trips-db"],
+    provenanceFields: ["trip_id"],
+    sourceSystem: "zava-postgres",
+    mode: "both",
+  },
+  quality: {
+    deploymentGate: "block-deploy",
+    quarantineTarget: "platform.quarantine.orders",
+    checks: [{ id: "not-null", description: "keys populated", severity: "error" }],
+  },
   provenance: { provider: "github", repository: "org/repo", manifestPath: "projects/orders.yaml", commitSha: "abc123", deploymentId: "dep-1" },
   access: { projectProfile: "viewer", discoverability: "catalog" },
   compatibility: { schemaCompatibility: "backward", deprecationPolicy: "90 days notice", breakingChangeApproval: "project-owner" },
@@ -171,10 +183,13 @@ describe("CatalogView", () => {
     expect(within(matrix).getByText("healthy")).toBeInTheDocument();
     const fields = screen.getByRole("table", { name: /product facts/i });
     expect(within(fields).getByText("internal")).toBeInTheDocument();
+    expect(within(fields).getByText("silver")).toBeInTheDocument();
+    expect(within(fields).getByText("block-deploy")).toBeInTheDocument();
     expect(within(fields).getByText("CONTRACT-ORDERS-DB · 1.0.0")).toBeInTheDocument();
     expect(within(fields).getByText("2026-12-19T19:06:53Z")).toBeInTheDocument();
     const lineage = screen.getByRole("table", { name: /lineage/i });
     expect(within(lineage).getByText("source:raw-trips-db")).toBeInTheDocument();
+    expect(within(lineage).getByText("zava-postgres")).toBeInTheDocument();
     const provenance = screen.getByRole("table", { name: /git and deployment provenance/i });
     expect(within(provenance).getByText("org/repo")).toBeInTheDocument();
     const access = screen.getByRole("table", { name: /access and compatibility/i });

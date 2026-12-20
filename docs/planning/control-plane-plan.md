@@ -771,3 +771,14 @@ relationship, external and person; filter by stage when filing.
   hooks above the authenticated/logged-out early return, add a callback-login
   regression test, redeploy v1.2.3, and confirm the live OIDC login flow with
   Zava Playwright Test 01.
+
+
+## 11. Zava acceptance feedback release (delivered, v1.2.4)
+
+- Execute `CP-T-145`–`CP-T-149` / `DEC-CP-030` from Zava feedback 004–011:
+  project description/edit/profile guidance, full asset metadata and
+  kind-specific config + edit path + clean link payloads, governed source
+  connections with `secret://` validation/discovery, governed pipeline
+  ingestion triggers with history, task inbox auto-refresh and builder
+  deployment fetch gating. Bump to v1.2.4, regenerate contracts/D4 artifacts,
+  rebuild/redeploy the stack and re-run Zava acceptance tests live.

@@ -39,6 +39,8 @@ def make_client(
     target_validator=None,
     readiness_probe=None,
     platform_deployment_client=None,
+    source_probe=None,
+    ingestion_runner=None,
 ):
     settings = Settings(
         service_name="control-plane-api",
@@ -84,6 +86,8 @@ def make_client(
         target_validator=target_validator,
         readiness_probe=readiness_probe,
         platform_deployment_client=platform_deployment_client,
+        source_probe=source_probe,
+        ingestion_runner=ingestion_runner,
     )
     return TestClient(app), store
 
