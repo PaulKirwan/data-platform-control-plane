@@ -140,7 +140,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Validate D4 agent profiles (v1.6)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-agents/2.11.0")
+                        version="d4-agents/2.14.0")
     sub = parser.add_subparsers(dest="command")
     validate = sub.add_parser("validate", help="validate a d4.agents.yaml")
     validate.add_argument("--agents", required=True)

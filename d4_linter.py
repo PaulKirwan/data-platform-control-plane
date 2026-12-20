@@ -53,7 +53,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-VERSION = "2.11.0"
+VERSION = "2.14.0"
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 
@@ -65,6 +65,7 @@ from d4_model import (  # noqa: E402
     ModelError,
     apply_defaults,
     check_schema_version,
+    label_padding,
     collect_entities,
     load_sidecar_file,
     load_sidecar_text,
@@ -244,7 +245,11 @@ def scan_annotations(src_roots: List[str], iac_roots: List[str]) -> Dict[str, st
 
 def scan_rel_annotations(src_roots: List[str], test_roots: List[str],
                         declared_rels: Set[str]) -> Dict[str, str]:
-    """Relationship ID -> first source path annotated via @arch-rel or tests."""
+    """Relationship ID -> first path annotated via @arch-rel or tests.
+
+    v2.13: callers pass source and IaC roots together, so @arch-rel in
+    Terraform/Kubernetes/compose files is honoured as well.
+    """
     found: Dict[str, str] = {}
     for path in walk_files(src_roots):
         if is_documentation(path):
@@ -663,7 +668,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         root for roots in sidecar_roots.values() for root in roots["iac"]
     ))
     raw_nodes = scan_annotations(all_src, all_iac)
-    raw_rels = scan_rel_annotations(all_src, [], declared_rels)
+    all_rel_roots = list(dict.fromkeys(all_src + all_iac))
+    raw_rels = scan_rel_annotations(all_rel_roots, [], declared_rels)
 
     annotated_nodes: Dict[str, Set[str]] = {
         system_id: set() for system_id in declared_nodes_by_system
@@ -945,13 +951,20 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
                 "body_size", 12) or 12)
             effective = body * scale
             if effective < 9:
+                body = float((theme.get("typography") or {}).get(
+                    "body_size", 12) or 12)
+                if body >= 14:
+                    hint = ("split the view so it fits the column "
+                            "(see D4-L057)")
+                else:
+                    hint = ("tighten the layout wrap or use a reader "
+                            "profile so text stays >= 9px")
                 add("D4-L062", "warning",
                     f"{out_path}: effective body font size is "
                     f"{effective:.1f}px at display width {display_width} "
                     f"(natural {canvas_width:.0f}px including edge labels, "
-                    f"scale {scale:.2f}; geometry-based estimate); tighten "
-                    "the layout wrap or use a reader profile so text stays "
-                    ">= 9px", path)
+                    f"scale {scale:.2f}; geometry-based estimate); {hint}",
+                    path)
     for severity, message in density_findings(
         int(level) if level in (1, 2, 3) else 2,
         len(expected_nodes), len(expected_rels),
@@ -979,7 +992,8 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
         body_size = float((theme.get("typography") or {}).get(
             "body_size", 12) or 12)
         for code, severity, message in geometry_findings(
-                artifact_path, body_size=body_size):
+                artifact_path, body_size=body_size,
+                label_padding=label_padding(theme)):
             add(code, severity, f"{out_path}: {message}", artifact_path)
 
     if fmt == "structurizr":

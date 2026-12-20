@@ -39,7 +39,7 @@ contracts:
   - id: CONTRACT-CONTROL-PLANE-API
     kind: openapi
     path: contracts/control-plane.openapi.yaml
-    version: "1.2.1"
+    version: "1.2.2"
     owner: data-platform-team
     description: "Control-plane HTTP API for projects/workspaces/service principals, assets, catalog/trust cards, deployments/plans/rollback, Git sync, workflow tasks and health, secured by OIDC bearer tokens."
     applies_to:

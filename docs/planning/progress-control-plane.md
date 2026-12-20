@@ -8,6 +8,33 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-20 — D4 v2.14.0 tooling adoption (delivered, CP-T-143)
+
+**Status after session:** delivered — control plane vendors D4 v2.14.0
+
+### Completed
+
+- [x] Refreshed vendored tools, schemas, skills and harness wrappers from upstream D4 v2.14.0; vendored `themes/anatomy.yaml` from the v2.12+ candidate with project `node_width: 340`.
+- [x] Regenerated all L1/L2/L3 architecture outputs, SVG tabs and tickets; updated README/AGENTS/planning/evidence for v2.14.0.
+- [x] Verification: D4 doctor/compile/determinism/tickets/contracts/policy/EWP/evidence/execution/linter, assurance/conformance, backend pytest, UI tests/build and compose config green; evidence hashes refreshed.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Next Session
+
+1. Track future D4 releases via upstream manifest/`d4_init.py --update`.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-42`: tooling/theme refresh and backend/UI/compose verification.
+- `EVD-CONTROL-PLANE-43`: D4 gates and assurance/conformance on v2.14.0.
+
 ## 2026-12-20 — Domain-aligned control-plane package and documentation layout (delivered, CP-T-141 / v1.2.0)
 
 **Status after session:** delivered — packages, imports, docs, generated architecture outputs and v1.2.0 release metadata updated

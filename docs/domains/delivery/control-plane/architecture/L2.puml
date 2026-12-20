@@ -1,17 +1,17 @@
-' d4-generated: model-sha256=15f31e4418e1fd29621b5168ef177daaca213f97d0f20eedf63207386c11b495 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.11.0
+' d4-generated: model-sha256=15f31e4418e1fd29621b5168ef177daaca213f97d0f20eedf63207386c11b495 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=83cf27e0cdbe0914257c1d01b34717b728d395bf0d9da9314b069f7213da3aba schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.14.0 display-width=688
 @startuml
 !include <C4/C4_Container>
 
-AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#64748B", $fontColor="#0F172A")
-AddElementTag("d4_container", $bgColor="#FFFFFF", $borderColor="#2563EB", $fontColor="#0F172A")
-AddElementTag("d4_db", $bgColor="#FFFFFF", $borderColor="#4F46E5", $fontColor="#0F172A", $shape=Cylinder())
-AddElementTag("d4_queue", $bgColor="#FFFFFF", $borderColor="#DB2777", $fontColor="#0F172A", $shape=Queue())
-AddElementTag("d4_cache", $bgColor="#FFFFFF", $borderColor="#0D9488", $fontColor="#0F172A", $shape=Cylinder())
-AddElementTag("d4_component", $bgColor="#FFFFFF", $borderColor="#0284C7", $fontColor="#0F172A")
-AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#64748B", $fontColor="#334155")
-AddElementTag("d4_person_internal", $bgColor="#FFFFFF", $borderColor="#60A5FA", $fontColor="#1E3A8A")
-AddElementTag("d4_person_external", $bgColor="#FFFBEB", $borderColor="#F59E0B", $fontColor="#78350F")
-AddElementTag("d4_deprecated", $bgColor="#F8FAFC", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
+AddElementTag("d4_system", $bgColor="#FFFFFF", $borderColor="#64748B", $fontColor="#0F172A")
+AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#2563EB", $fontColor="#0F172A")
+AddElementTag("d4_db", $bgColor="#C7D2FE", $borderColor="#4F46E5", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FFE4E6", $borderColor="#DB2777", $fontColor="#0F172A", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#99F6E4", $borderColor="#0D9488", $fontColor="#0F172A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#BAE6FD", $borderColor="#0284C7", $fontColor="#0F172A")
+AddElementTag("d4_ext", $bgColor="#CBD5E1", $borderColor="#64748B", $fontColor="#334155")
+AddElementTag("d4_person_internal", $bgColor="#EDE9FE", $borderColor="#60A5FA", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FDE68A", $borderColor="#F59E0B", $fontColor="#78350F")
+AddElementTag("d4_deprecated", $bgColor="#E8EEF6", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
 AddRelTag("async", $lineStyle=DashedLine())
 AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=2)
 AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=DashedLine())

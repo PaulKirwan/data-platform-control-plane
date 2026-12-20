@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=6caa2b657c03861dfe6d8a0e7c8fd41261e1cad3e1536c2130d238fbf4b4fea3 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=ce832862131f2fc6a5ed64f4e982938d4e28f28e6545786412efba76b413990e schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.11.0 -->
+<!-- d4-generated: model-sha256=6caa2b657c03861dfe6d8a0e7c8fd41261e1cad3e1536c2130d238fbf4b4fea3 sidecar-sha256=923c1dfbc943e4f1d4f11bc1745361aacdff7b9948ddfc153673eb160877ee37 theme-name=anatomy theme-sha256=83cf27e0cdbe0914257c1d01b34717b728d395bf0d9da9314b069f7213da3aba schema_version=1.0 level=3 focus=SYS-CONTROL-PLANE.CNT-DEPLOYER target=markdown generator=d4-compiler/2.14.0 display-width=688 -->
 # Deployment Engine — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-CONTROL-PLANE.CNT-DEPLOYER` · **Traceability:** `SYS-CONTROL-PLANE.CNT-DEPLOYER`
@@ -20,16 +20,16 @@ This component view focuses on **Deployment Engine**. It shows the container's c
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef container fill:#FFFFFF,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef datastore fill:#FFFFFF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef queue fill:#FFFFFF,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef cache fill:#FFFFFF,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef component fill:#FFFFFF,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef external fill:#E2E8F0,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personInternal fill:#FFFFFF,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef personExternal fill:#FFFBEB,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
-  classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef sysBoundary fill:#FFFFFF,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 4 4,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#DBEAFE,stroke:#2563EB,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#C7D2FE,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFE4E6,stroke:#DB2777,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#99F6E4,stroke:#0D9488,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#BAE6FD,stroke:#0284C7,stroke-width:1.5px,color:#0F172A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#CBD5E1,stroke:#64748B,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#EDE9FE,stroke:#60A5FA,stroke-width:1.5px,color:#1E3A8A,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FDE68A,stroke:#F59E0B,stroke-width:1.5px,color:#78350F,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef deprecated fill:#E8EEF6,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_CONTROL_PLANE_CNT_DEPLOYER["[SYS-CONTROL-PLANE.CNT-DEPLOYER] Deployment Engine"]
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-AGENTTOOLADAPTER]</code><br/><b>Agent Tool Adapter (Supabase Storage)</b><br/><i>[Component: module; Python 3.12, Supabase Storage REST]</i>"]:::component
     SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY["<code>[SYS-CONTROL-PLANE.CNT-DEPLOYER.CMP-APPLY]</code><br/><b>Apply and Rollback Executor</b><br/><i>[Component: module; Python 3.12]</i>"]:::component
@@ -48,7 +48,7 @@ flowchart TD
   EXT_IDP["<code>[EXT-IDP]</code><br/><b>Platform OIDC Identity Provider</b><br/><i>[External System]</i><br/>🏷️ Standards: OIDC Core 1.0, OAuth 2.0 Client Credentials"]:::external
   SYS_CONTROL_PLANE_CNT_DB["<code>[SYS-CONTROL-PLANE.CNT-DB]</code><br/><b>Control-Plane Metadata Store</b><br/><i>[Container: database; PostgreSQL 16, SQL migrations]</i><br/>🏷️ Standards: PostgreSQL 16, ACID"]:::datastore
   class SYS_CONTROL_PLANE_CNT_DEPLOYER sysBoundary
-  style SYS_CONTROL_PLANE_CNT_DEPLOYER fill:#F8FAFC,stroke:#64748B,stroke-dasharray:4 4
+  style SYS_CONTROL_PLANE_CNT_DEPLOYER fill:#FFFFFF,stroke:#64748B,stroke-dasharray:4 4
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_AGENTTOOLADAPTER -->|"[REL-DEPLOYER-DATAPLATFORM-09]<br/>🔒 Plan and apply read-only agent<br/>tool contracts in platform storage…"| EXT_DATA_PLATFORM
   linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
   SYS_CONTROL_PLANE_CNT_DEPLOYER_CMP_APPLY -.->|"[REL-DEPLOYER-DATAPLATFORM-02]<br/>🔒 Emit OTLP logs, metrics, traces<br/>and audit events (OTLP/HTTP)"| EXT_DATA_PLATFORM
@@ -85,11 +85,11 @@ flowchart TD
 
 ## Legend
 
-<span class="d4-chip" style="background:#F8FAFC; border:1.5px solid #64748B; color:#0F172A">System boundary</span>
-<span class="d4-chip" style="background:#E2E8F0; border:1.5px solid #64748B; color:#334155">External system</span>
-<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #4F46E5; color:#0F172A">Datastore</span>
-<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #2563EB; color:#0F172A">Container</span>
-<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #0284C7; color:#0F172A">Component</span>
+<span class="d4-chip" style="background:#FFFFFF; border:1.5px solid #64748B; color:#0F172A">System boundary</span>
+<span class="d4-chip" style="background:#CBD5E1; border:1.5px solid #64748B; color:#334155">External system</span>
+<span class="d4-chip" style="background:#C7D2FE; border:1.5px solid #4F46E5; color:#0F172A">Datastore</span>
+<span class="d4-chip" style="background:#DBEAFE; border:1.5px solid #2563EB; color:#0F172A">Container</span>
+<span class="d4-chip" style="background:#BAE6FD; border:1.5px solid #0284C7; color:#0F172A">Component</span>
 <span class="d4-chip" style="border:1.5px solid #DC2626; color:#DC2626">🔒 Cross-boundary</span> — requires security review.
 Dashed connectors are asynchronous (open arrowhead).
 

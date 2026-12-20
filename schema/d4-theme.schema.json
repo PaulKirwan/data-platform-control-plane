@@ -106,6 +106,8 @@
       "properties": {
         "node_width": {"type": "number", "minimum": 1},
         "node_height": {"type": "number", "minimum": 1},
+        "auto_node_height": {"type": "boolean"},
+        "max_node_height": {"type": "number", "minimum": 1},
         "gap_x": {"type": "number", "minimum": 0},
         "gap_y": {"type": "number", "minimum": 0},
         "boundary_padding": {"type": "number", "minimum": 0},
@@ -114,7 +116,7 @@
         "max_layer_width": {"type": "number", "minimum": 1},
         "outer_max_height": {"type": "number", "minimum": 1},
         "outer_max_width": {"type": "number", "minimum": 0},
-        "display_width": {"type": "number", "minimum": 0},
+        "display_width": {"type": "number", "minimum": 1},
         "label_max_chars": {"type": "integer", "minimum": 8},
         "label_max_lines": {"type": "integer", "minimum": 1},
         "label_max_action_chars": {"type": "integer", "minimum": 8},

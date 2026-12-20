@@ -175,7 +175,7 @@ foundation must make the safe path the default path.
 
 **Changes:**
 
-- D4 project scaffold (initially v2.6, upgraded to v2.11.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
+- D4 project scaffold (initially v2.6, upgraded through v2.11.0 to v2.14.0), own `SYS-CONTROL-PLANE` sidecar and diagrams.
 - Baseline contracts (`CONTRACT-CONTROL-PLANE-ASSET`,
   `CONTRACT-CONTROL-PLANE-PRODUCT-TRUST`, `CONTRACT-CONTROL-PLANE-PROJECT-MANIFEST`,
   `CONTRACT-CONTROL-PLANE-API`), policy (`d4.policy.yaml`), agent profile
@@ -720,7 +720,7 @@ relationship, external and person; filter by stage when filing.
 
 ## 12. Stage 0 checklist and next actions
 
-- [x] D4 tooling scaffolded and upgraded to v2.11.0 and vendored in repo.
+- [x] D4 tooling scaffolded and upgraded to v2.14.0 and vendored in repo.
 - [x] Product display names renamed to Alembic (traceability IDs, repository names and
       infrastructure identifiers unchanged) and the D4 v2.11 anatomy candidate adopted
       as the project theme (`themes/anatomy.yaml`).
@@ -756,3 +756,11 @@ relationship, external and person; filter by stage when filing.
 - [x] Backend pytest (207 passed with PostgreSQL 16.9), UI Vitest (135 passed)/build and Compose config updated for new imports.
 - [x] D4 doctor/compile/tickets/contracts/EWP/evidence/execution/linter green; docs links and central snapshot sync check pass.
 - [x] Docs links and central snapshot sync check pass; evidence refreshed (`EVD-CONTROL-PLANE-40`, `EVD-CONTROL-PLANE-41`).
+
+## 9. D4 v2.14.0 tooling adoption (delivered)
+
+- Execute `CP-T-143`: refresh vendored tools/schema/skills/harnesses to D4
+  v2.14.0, adopt the v2.12+ anatomy candidate tokens (`auto_node_height`,
+  `display_width`, monochrome tints) and v2.13/v2.14 shared label metrics,
+  regenerate architecture artifacts/SVGs/tickets, and keep D4/assurance/
+  conformance plus backend/UI/compose gates green.

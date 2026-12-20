@@ -17,7 +17,7 @@ The sidecar schema is versioned independently of the specification via
 
 | Version | Status | Notes |
 | :--- | :--- | :--- |
-| 1.0 | frozen (v1.0.0, 2026-12-05); used by v2.11.0; `{docs}/` output support is additive | Initial schema: SYS/CNT/CMP/EXT/PER/REL entities, lifecycle status on CNT/CMP/REL only, `type` enums per §2.5, conditional `focus` rules for `zoom_level`, render-target formats `mermaid`/`drawio`/`plantuml`/`structurizr`/`markdown`/`architecture-index`. v1.1 allows an optional `{docs}/` prefix in `render_targets.output`; existing paths are unchanged and no schema_version bump is required. |
+| 1.0 | frozen (v1.0.0, 2026-12-05); used by v2.14.0; `{docs}/` output support is additive | Initial schema: SYS/CNT/CMP/EXT/PER/REL entities, lifecycle status on CNT/CMP/REL only, `type` enums per §2.5, conditional `focus` rules for `zoom_level`, render-target formats `mermaid`/`drawio`/`plantuml`/`structurizr`/`markdown`/`architecture-index`. v1.1 allows an optional `{docs}/` prefix in `render_targets.output`; existing paths are unchanged and no schema_version bump is required. |
 
 ## Separate governance schemas
 

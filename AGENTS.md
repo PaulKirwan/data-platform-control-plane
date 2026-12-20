@@ -1,6 +1,6 @@
 # Project Agent Instructions
 
-This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.11.0).
+This project uses **D4 — Decomposable Diagram-Driven Documentation** (v2.14.0).
 
 ## Read first
 

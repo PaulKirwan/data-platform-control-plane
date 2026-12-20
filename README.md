@@ -105,7 +105,7 @@ first API call.
 | `src/`, `tests/`, `iac/` | Implementation (`src/control_plane/` bounded-context packages and `src/ui/`), tests and reference compose infrastructure |
 | `templates/documents/` | D4 document/EWP/evidence/plan templates |
 
-## D4 tooling (v2.11.0)
+## D4 tooling (v2.14.0)
 
 The D4 compiler, linter, schema and scripts are vendored in `tools/`,
 `schema/` and `scripts/`. Run from the repository root:

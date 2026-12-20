@@ -7,10 +7,10 @@ system:
   name: "Demo System"
   render_targets:
     - format: mermaid
-      output: docs/domains/delivery/control-plane/architecture/L1.mmd
+      output: docs/architecture/L1.mmd
       zoom_level: 1
     - format: mermaid
-      output: docs/domains/delivery/control-plane/architecture/L2.mmd
+      output: docs/architecture/L2.mmd
       zoom_level: 2
   containers:
     - id: SYS-DEMO.CNT-API

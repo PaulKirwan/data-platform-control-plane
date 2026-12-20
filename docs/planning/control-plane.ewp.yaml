@@ -2527,3 +2527,75 @@ packages:
         to: completed
         actor: AGENT-CONTROL-PLANE-BUILDER
         at: "2026-12-20T12:50:00Z"
+  - id: EWP-CONTROL-PLANE-24
+    title: "D4 v2.14.0 tooling and anatomy theme adoption"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-20"
+    updated: "2026-12-20"
+    intent: |
+      Adopt the latest upstream D4 release (v2.14.0) in the control plane:
+      refresh vendored tools/schemas/skills/harnesses, adopt the v2.12+
+      anatomy candidate theme tokens and regenerate architecture artifacts and
+      evidence while keeping all D4/assurance/conformance and app gates green.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+    tasks:
+      - id: T-01
+        title: "Vendor D4 v2.14.0 tooling and refresh theme"
+        status: done
+        acceptance: "tools/schema/skills/harnesses match v2.14.0; themes/anatomy.yaml uses v2.12+ candidate tokens with node_width 340."
+      - id: T-02
+        title: "Regenerate artifacts and verify"
+        status: done
+        acceptance: "compile/determinism/linter/contracts/EWP/evidence/execution/assurance/conformance, pytest, UI tests/build and compose config pass; docs/evidence updated."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Vendored D4 tooling is v2.14.0 and views are fresh/deterministic."
+        verification: ci
+      - id: AC-02
+        text: "All D4, backend, UI and compose gates pass with refreshed evidence."
+        verification: ci
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "Backend/UI tests and build pass"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates, assurance/conformance and compose pass"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "tools/**"
+          - "schema/**"
+          - "skills/**"
+          - "themes/**"
+          - "scripts/**"
+          - "docs/**"
+          - "system.arch.yaml"
+          - "README.md"
+          - "AGENTS.md"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+    transitions:
+      - from: approved
+        to: in-progress
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T13:30:00Z"
+      - from: in-progress
+        to: completed
+        actor: AGENT-CONTROL-PLANE-BUILDER
+        at: "2026-12-20T13:45:00Z"

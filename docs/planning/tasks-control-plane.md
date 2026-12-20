@@ -483,12 +483,23 @@
   - [x] All backend/UI tests, build, compose config, D4 gates and evidence updated
 - **Notes:** Central site snapshot is generated/checked by data-platform sync tooling; control plane remains the source of truth for its D4 sidecar.
 
+### [CP-T-143] Adopt D4 v2.14.0 tooling and anatomy theme
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE` / `docs/planning/control-plane-plan.md`
+- **Depends on:** CP-T-141
+- **Acceptance:**
+  - [x] Refresh vendored D4 tools/schema/skills/harness wrappers to v2.14.0
+  - [x] Refresh `themes/anatomy.yaml` to the v2.14 anatomy candidate (tinted classes, `auto_node_height`, `display_width: 688`, `node_width: 340`) and regenerate all architecture artifacts/SVGs/tickets
+  - [x] Update README/AGENTS/planning/evidence and verify compile/determinism/linter/contracts/EWP/evidence/execution/assurance/conformance plus pytest/UI/build/compose
+- **Notes:** Latest upstream release is v2.14.0; sidecar schema remains 1.0.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 33 |
-| Done | 29 |
+| Total tracked tasks | 34 |
+| Done | 30 |
 | In progress | 1 |
 | Todo | 3 |
 | Blocked | 0 |

@@ -14,7 +14,7 @@ import json
 import os
 import re
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # ---------------------------------------------------------------- diagnostics
 
@@ -93,7 +93,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.11.0"
+VERSION = "2.14.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")
@@ -690,6 +690,116 @@ def node_parts(entity: Dict[str, Any]) -> List[Tuple[str, str]]:
     if standards:
         parts.append(("standards", f"Standards: {', '.join(standards)}"))
     return parts
+
+
+# v2.14 (feedback 058): width advances are expressed in em so per-line font
+# sizes and monospace spans are measured accurately. Sans-serif average is
+# 6.5 px at 12 px (0.542 em); monospace faces (DejaVu Sans Mono /
+# Liberation Mono) are about 0.602 em, rounded to 0.6 em. Line height stays
+# at 16 px per 12 px (1.333 em) — deliberately conservative against the
+# renderer's 1.2 line-height.
+SANS_CHAR_EM = 6.5 / 12.0
+MONO_CHAR_EM = 0.6
+LABEL_CHAR_WIDTH = 6.5   # px per char at 12 px body (sans)
+LABEL_LINE_HEIGHT = 16.0  # px per line at 12 px body
+
+
+def label_padding(theme: Optional[Dict[str, Any]]) -> float:
+    """Per-side node label inset the Draw.io adapter applies (px).
+
+    ``layout.label_align: left`` uses ``layout.node_padding`` (default 8 px,
+    matching the adapter's fallback); other themes leave Draw.io's default
+    inset (8 px per side). D4-L058 allows ``2 x label_padding`` inner width.
+    """
+    layout = (theme or {}).get("layout") or {}
+    if layout.get("label_align") == "left":
+        pad = layout.get("node_padding")
+        return float(8 if pad is None else pad)
+    return 8.0
+
+
+def label_char_width(size: float, monospace: bool = False) -> float:
+    """Advance width in px for one character at ``size`` px."""
+    return float(size) * (MONO_CHAR_EM if monospace else SANS_CHAR_EM)
+
+
+def anatomy_active(theme: Optional[Dict[str, Any]]) -> bool:
+    """True when the theme sets the v2.11 anatomy tokens (id_size, id_text
+    or left alignment) that switch Draw.io node labels to styled spans."""
+    if not theme:
+        return False
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    layout = theme.get("layout") or {}
+    return bool(typo.get("id_size") is not None
+                or palette.get("id_text") is not None
+                or layout.get("label_align") == "left")
+
+
+def label_text_lines(entity: Dict[str, Any],
+                     theme: Optional[Dict[str, Any]] = None
+                     ) -> List[Tuple[str, float, bool]]:
+    """Rendered label lines as ``(text, font_size_px, monospace)`` (v2.14).
+
+    Mirrors the Draw.io adapter's plain text and styling — the stereotype is
+    bracketed, the standards line is emoji-prefixed, and on anatomy themes
+    the boundary/ID lines are rendered in monospace at ``id_size`` (the
+    standards line is sans-serif at ``id_size``, the title at ``title_size``,
+    the stereotype at body-1). Without anatomy tokens every line is rendered
+    in the sans-serif face at body_size.
+    """
+    typo = (theme or {}).get("typography") or {}
+    body = float(typo.get("body_size", 12) or 12)
+    anatomy = anatomy_active(theme)
+    id_size = float(typo.get("id_size") or typo.get("code_size", 11) or 11)
+    title_size = float(typo.get("title_size", body) or body)
+    stereotype_size = max(9.0, body - 1.0)
+    out: List[Tuple[str, float, bool]] = []
+    for role, text in node_parts(entity):
+        if role in ("boundary", "id"):
+            out.append((text, id_size if anatomy else body, anatomy))
+        elif role == "title":
+            out.append((text, title_size if anatomy else body, False))
+        elif role == "stereotype":
+            out.append((f"[{text}]", stereotype_size if anatomy else body,
+                        False))
+        else:  # standards
+            out.append((f"🏷️ {text}", id_size if anatomy else body, False))
+    return out
+
+
+def estimate_label_height(lines: Sequence[Tuple[str, float, bool]],
+                          available_width: float) -> Tuple[int, float]:
+    """Greedy wrap estimate shared by layout auto-height and D4-L058.
+
+    Each line wraps at its own font size and face (sans-serif 0.542 em,
+    monospace 0.6 em per character; line height 16 px per 12 px, i.e.
+    1.333 em). Returns ``(wrapped_lines, height)``. A token wider than the
+    box counts as one line, matching the renderer.
+    """
+    total_lines = 0
+    total_height = 0.0
+    for text, size, monospace in lines:
+        scale = float(size) / 12.0
+        char_width = label_char_width(size, monospace)
+        words = text.split()
+        if not words:
+            total_lines += 1
+            total_height += LABEL_LINE_HEIGHT * scale
+            continue
+        current = 0.0
+        wrapped = 1
+        for word in words:
+            width = len(word) * char_width
+            if current and current + char_width + width <= available_width:
+                current += char_width + width
+            else:
+                if current:
+                    wrapped += 1
+                current = width
+        total_lines += wrapped
+        total_height += wrapped * LABEL_LINE_HEIGHT * scale
+    return total_lines, total_height
 
 
 def node_label(entity: Dict[str, Any]) -> str:
