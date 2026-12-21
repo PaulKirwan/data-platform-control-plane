@@ -60,6 +60,9 @@ export function GitView({
   const [repository, setRepository] = useState(source.repository ?? "");
   const [manifestPath, setManifestPath] = useState(source.manifestPath ?? "project.yaml");
   const [defaultBranch, setDefaultBranch] = useState(source.defaultBranch ?? "main");
+  const [credentialsRef, setCredentialsRef] = useState(
+    source.credentialsRef ?? `secret://control-plane/git/${provider}/token`,
+  );
   const [deliveryMode, setDeliveryMode] = useState<"git-managed" | "ui-managed">(
     project?.deliveryMode ?? "git-managed",
   );
@@ -121,6 +124,16 @@ export function GitView({
                 <input aria-label="Default branch" value={defaultBranch} onChange={(event) => setDefaultBranch(event.target.value)} disabled={!canWrite} />
               </label>
               <label>
+                Credentials reference
+                <input
+                  aria-label="Credentials reference"
+                  value={credentialsRef}
+                  placeholder={`secret://control-plane/git/${provider}/token`}
+                  onChange={(event) => setCredentialsRef(event.target.value)}
+                  disabled={!canWrite}
+                />
+              </label>
+              <label>
                 Delivery mode
                 <select aria-label="Delivery mode" value={deliveryMode} onChange={(event) => setDeliveryMode(event.target.value as "git-managed" | "ui-managed")} disabled={!canWrite}>
                   <option value="git-managed">git-managed</option>
@@ -133,7 +146,7 @@ export function GitView({
               className="cp-button"
               disabled={!canWrite || !repository.trim()}
               onClick={() =>
-                onBindRepository?.({ provider, repository, manifestPath, defaultBranch, deliveryMode })
+                onBindRepository?.({ provider, repository, manifestPath, defaultBranch, credentialsRef, deliveryMode })
               }
             >
               Bind repository

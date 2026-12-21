@@ -8,6 +8,29 @@ the top. Never delete entries; corrections are new entries referencing the old o
 
 ---
 
+## 2026-12-21 — Zava feedback 021 Git provider credentialsRef and local token seeding (delivered, CP-T-154 / v1.2.9)
+
+**Status after session:** delivered — Git proposals work from configured broker credentials
+
+### Completed
+
+- [x] Exposed/persisted `credentialsRef` in project repository source/binding and GitView UI with default `secret://control-plane/git/forgejo/token`.
+- [x] Validated secret references and passed project `credentialsRef` through proposal, drift, canvas-PR and status provider calls to broker resolution with fail-closed errors.
+- [x] Updated `control-plane-up.sh` to seed configured Forgejo provider token into OpenBao; documented local path.
+- [x] Bumped version/OpenAPI/contract to **1.2.9**, tests/D4/planning/evidence updated, stack redeployed and live proposal flow verified.
+
+### In Progress
+
+- None.
+
+### Blocked / Decisions Needed
+
+- None.
+
+### Evidence Added
+
+- `EVD-CONTROL-PLANE-50`: credentialsRef API/provider/UI tests, gates, v1.2.9 deploy and live seeded-broker proposal verification.
+
 ## 2026-12-20 — Zava feedback 018 run status reconciliation (delivered, CP-T-153 / v1.2.8)
 
 **Status after session:** delivered — API/UI run histories converge to Dagster outcomes

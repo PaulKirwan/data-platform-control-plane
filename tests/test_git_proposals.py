@@ -65,6 +65,17 @@ def test_repository_binding_proposal_base_conflict_status_drift_and_rbac(
         },
     )
     assert inline.status_code == 422
+    traversal = client.put(
+        f"/api/v1/projects/{project['id']}/repository",
+        headers=auth(tokens["builder"]),
+        json={
+            "provider": "forgejo",
+            "repository": "gitci-admin/orders-project",
+            "manifestPath": "project.yaml",
+            "credentialsRef": "secret://../escape",
+        },
+    )
+    assert traversal.status_code == 422
     bound = client.put(
         f"/api/v1/projects/{project['id']}/repository",
         headers=auth(tokens["builder"]),
@@ -84,6 +95,7 @@ def test_repository_binding_proposal_base_conflict_status_drift_and_rbac(
     assert project["source"]["repository"] == "gitci-admin/orders-project"
     assert project["source"]["manifestPath"] == "project.yaml"
     assert project["source"]["defaultBranch"] == "main"
+    assert project["source"]["credentialsRef"] == "secret://control-plane/git/forgejo/token"
     assert store.list_recent()[-1]["action"] == "git.repository.bound"
     # Repository connection is stored with the secret reference only.
     connection = repo.get_git_connection("forgejo", "gitci-admin/orders-project")
@@ -153,6 +165,11 @@ def test_repository_binding_proposal_base_conflict_status_drift_and_rbac(
 
     # Simulate the committed remote manifest matching local state and CI success.
     proposal_call = [c for c in provider.calls if c["action"] == "create_proposal"][-1]
+    assert proposal_call["credentialsRef"] == "secret://control-plane/git/forgejo/token"
+    assert all(
+        call.get("credentialsRef") == "secret://control-plane/git/forgejo/token"
+        for call in provider.calls
+    )
     provider.set_manifest(
         "forgejo",
         "gitci-admin/orders-project",
@@ -207,3 +224,12 @@ def test_repository_binding_proposal_base_conflict_status_drift_and_rbac(
     )
     assert promotion.status_code == 409
     assert promotion.json()["error"]["code"] == "git_managed_project"
+
+
+def test_control_plane_up_seeds_forgejo_provider_secret_reference():
+    from pathlib import Path
+
+    script = (Path(__file__).resolve().parents[1] / "scripts" / "control-plane-up.sh").read_text()
+    assert "GIT_FORGEJO_TOKEN" in script
+    assert "control-plane/git/forgejo/token" in script
+    assert "bao kv put" in script

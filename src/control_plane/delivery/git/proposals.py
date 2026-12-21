@@ -28,6 +28,7 @@ from ..git.export import (
     export_project_manifest,
 )
 from ..git.provider import validate_commit_sha, validate_manifest_path
+from ...secrets.broker import validate_secret_reference
 from ...identity.oidc import Principal
 from ...identity.rbac import Authorizer
 from ...observability.audit import AuditRecorder
@@ -103,14 +104,13 @@ class GitProposalService:
         manifest_path = validate_manifest_path(payload.get("manifestPath"))
         credentials_ref = payload.get("credentialsRef")
         if credentials_ref is not None:
-            if (
-                not isinstance(credentials_ref, str)
-                or not credentials_ref.startswith("secret://")
-                or any(char.isspace() for char in credentials_ref)
+            if not isinstance(credentials_ref, str) or any(
+                char.isspace() for char in credentials_ref
             ):
                 raise ValidationError(
                     "credentialsRef must be a secret:// reference"
                 )
+            credentials_ref = validate_secret_reference(credentials_ref)
         default_branch = payload.get("defaultBranch") or "main"
         if not isinstance(default_branch, str) or not default_branch.strip():
             raise ValidationError("defaultBranch is invalid")
@@ -155,6 +155,8 @@ class GitProposalService:
         provider = str(source.get("provider") or "")
         repository = str(source.get("repository") or "")
         manifest_path = str(source.get("manifestPath") or "")
+        credentials_ref = source.get("credentialsRef")
+        credentials_ref = str(credentials_ref) if credentials_ref else None
         local_hash = canonical_hash(local_manifest)
         drift: dict[str, Any] = {
             "status": "unknown",
@@ -167,10 +169,17 @@ class GitProposalService:
         try:
             base_branch = str(source.get("defaultBranch") or "main")
             remote_commit = self.provider_client.resolve_ref(
-                provider, repository, base_branch
+                provider,
+                repository,
+                base_branch,
+                credentials_ref=credentials_ref,
             )
             remote_text = self.provider_client.fetch_manifest(
-                provider, repository, remote_commit, manifest_path
+                provider,
+                repository,
+                remote_commit,
+                manifest_path,
+                credentials_ref=credentials_ref,
             )
             if manifest_path.lower().endswith(".json"):
                 remote_manifest = json.loads(remote_text)
@@ -206,6 +215,8 @@ class GitProposalService:
         provider = source.get("provider")
         repository = source.get("repository")
         manifest_path = source.get("manifestPath")
+        credentials_ref = source.get("credentialsRef")
+        credentials_ref = str(credentials_ref) if credentials_ref else None
         if not provider or not repository or not manifest_path:
             raise ValidationError(
                 "project has no Git source configured; bind a repository first"
@@ -235,7 +246,12 @@ class GitProposalService:
         content = dump_manifest_yaml(manifest)
         try:
             resolved_base = validate_commit_sha(
-                self.provider_client.resolve_ref(provider, repository, base),
+                self.provider_client.resolve_ref(
+                    provider,
+                    repository,
+                    base,
+                    credentials_ref=credentials_ref,
+                ),
                 field="base",
             )
             if requested_base is not None and requested_base != resolved_base:
@@ -258,6 +274,7 @@ class GitProposalService:
                 content=content,
                 title=title.strip(),
                 body=body,
+                credentials_ref=credentials_ref,
             )
             commit_sha = validate_commit_sha(
                 result.get("commitSha"), field="commitSha"
@@ -266,7 +283,10 @@ class GitProposalService:
             try:
                 pipeline_status = str(
                     self.provider_client.get_commit_status(
-                        provider, repository, commit_sha
+                        provider,
+                        repository,
+                        commit_sha,
+                        credentials_ref=credentials_ref,
                     )
                 )
             except Exception:  # noqa: BLE001 - status unknown fails safe
@@ -350,12 +370,16 @@ class GitProposalService:
         if project is None:
             raise NotFoundError(f"project {project_id!r} not found")
         pipeline_status = proposal.get("pipelineStatus") or "unknown"
+        source = project.get("source") or {}
+        credentials_ref = source.get("credentialsRef")
+        credentials_ref = str(credentials_ref) if credentials_ref else None
         try:
             pipeline_status = str(
                 self.provider_client.get_commit_status(
                     proposal["provider"],
                     proposal["repository"],
                     proposal["commitSha"],
+                    credentials_ref=credentials_ref,
                 )
             )
         except Exception:  # noqa: BLE001

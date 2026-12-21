@@ -938,3 +938,33 @@ the palette.
 - **Traceability:** `CP-T-153`, `EWP-CONTROL-PLANE-30`,
   `SYS-CONTROL-PLANE.CNT-API.CMP-DEPLOYAPI`,
   `SYS-CONTROL-PLANE.CNT-DB.CMP-SCHEMA`, `DEC-CP-030`, `DEC-CP-032`.
+
+
+## DEC-CP-035 — Git provider credential references in binding and provider resolution
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+- **Context:** Zava feedback `from-zava/021` (ZAVA-DEF-014) found Git-integrated
+  proposals returned 503 `secret_unavailable` until the Forgejo token was
+  manually seeded at OpenBao `control-plane/git/forgejo/token`. The API already
+  accepted optional `credentialsRef` on repository binding, but the UI had no
+  field and `HttpGitProviderClient` always resolved the default broker path,
+  ignoring the configured reference.
+- **Decision:** Expose `credentialsRef` in project repository binding responses
+  and the Git & Promote UI (default `secret://control-plane/git/forgejo/token`,
+  editable). Store the reference only (never token values) with the Git
+  connection and project source. Pass the binding's `credentialsRef` through
+  proposal, drift, canvas-PR and status operations to the provider client;
+  resolve that exact reference through the authenticated KeyVault broker. Reject
+  unsafe references at the API and fail closed with `secret_unavailable` when a
+  configured reference cannot be resolved or no broker is configured. Local
+  bootstrap (`control-plane-up.sh` and platform git-provider secret init) seeds
+  the Forgejo provider token into OpenBao from environment configuration.
+- **Consequences:** An operator can bind a repository with an explicit provider
+  credential reference and local setup seeds the documented path without manual
+  OpenBao commands. Tokens remain backend-only and redacted; explicit references
+  fail closed rather than falling back to an unmanaged credential.
+- **Traceability:** `CP-T-154`, `EWP-CONTROL-PLANE-31`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`,
+  `SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS`,
+  `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS`, `DEC-CP-026`, `DEC-DP-038`.

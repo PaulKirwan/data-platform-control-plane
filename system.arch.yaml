@@ -172,7 +172,7 @@ system:
           tech_stack: ["React", "TypeScript", "React Flow"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148", "CP-T-151", "CP-T-152"]
+          plan_refs: ["CP-T-050", "CP-T-108", "CP-T-146", "CP-T-147", "CP-T-148", "CP-T-151", "CP-T-152", "CP-T-154"]
           code_refs:
             - "src/ui/src/components/WorkspaceCanvas.tsx"
             - "src/ui/src/components/AssetEditorFields.tsx"
@@ -338,12 +338,12 @@ system:
             - "src/control_plane/interfaces/api/app.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
           name: "Git Project Manifest Sync"
-          description: "Connects GitHub or similar Git providers: verifies signed webhooks, polls repositories when configured, imports declarative project manifests at a pinned commit, and opens reviewable pull requests for canvas-authored changes."
+          description: "Connects GitHub or similar Git providers: verifies signed webhooks, polls repositories when configured, imports declarative project manifests at a pinned commit, and opens reviewable pull requests for canvas-authored changes; resolves the binding credentialsRef through the KeyVault broker (default secret://control-plane/git/<provider>/token) and fails closed without exposing tokens."
           type: "module"
           tech_stack: ["Python 3.12", "Git provider REST API", "HMAC webhook verification"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["CP-T-022"]
+          plan_refs: ["CP-T-022", "CP-T-154"]
           code_refs:
             - "src/control_plane/delivery/git/sync.py"
             - "src/control_plane/delivery/git/provider.py"
@@ -373,12 +373,12 @@ system:
             - "src/control_plane/persistence/repository.py"
         - id: SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
           name: "Project Repository and Proposal Client"
-          description: "Binds projects to their own Git repositories (Forgejo/Gitea/GitHub/GitLab), exports the governed manifest, creates real branches/commits/pull requests with base-commit optimistic concurrency checks, and reports PR/pipeline/drift status without executing project deployment."
+          description: "Binds projects to their own Git repositories (Forgejo/Gitea/GitHub/GitLab), exports the governed manifest, creates real branches/commits/pull requests with base-commit optimistic concurrency checks, and reports PR/pipeline/drift status without executing project deployment; persists secret-reference-only credentialsRef and exposes it in binding/UI."
           type: "module"
           tech_stack: ["Python 3.12", "Git provider REST APIs", "Forgejo/Gitea API"]
           owner: "data-platform-team"
           status: active
-          plan_refs: ["DP-T-013"]
+          plan_refs: ["DP-T-013", "CP-T-154"]
           code_refs:
             - "src/control_plane/delivery/git/provider.py"
             - "src/control_plane/delivery/git/proposals.py"

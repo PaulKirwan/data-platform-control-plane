@@ -172,3 +172,61 @@ def test_oidc_client_credentials_token_source_fails_closed_without_secret():
         provider.token()
     assert exc.value.code == "secret_broker_auth_unavailable"
     assert "secret" not in exc.value.detail.lower() or "authentication" in exc.value.detail.lower()
+
+
+def test_git_provider_uses_configured_credentials_ref_and_fails_closed():
+    from control_plane.delivery.git.provider import HttpGitProviderClient
+    from control_plane.core.errors import ServiceUnavailableError, ValidationError
+
+    class Broker:
+        def __init__(self) -> None:
+            self.references: list[str] = []
+
+        def resolve(self, reference: str) -> str:
+            self.references.append(reference)
+            if reference == "secret://control-plane/git/forgejo/custom-token":
+                return "custom-provider-token"
+            raise AssertionError(f"unexpected reference {reference}")
+
+    broker = Broker()
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("authorization", ""))
+        return httpx.Response(200, json={"sha": "a" * 40}, request=request)
+
+    client = HttpGitProviderClient(
+        forgejo_api_url="http://forgejo.test/api/v1",
+        transport=httpx.MockTransport(handler),
+        secret_broker=broker,
+    )
+    assert (
+        client.resolve_ref(
+            "forgejo",
+            "owner/repo",
+            "main",
+            credentials_ref="secret://control-plane/git/forgejo/custom-token",
+        )
+        == "a" * 40
+    )
+    assert broker.references == ["secret://control-plane/git/forgejo/custom-token"]
+    assert seen == ["Bearer custom-provider-token"]
+    assert "custom-provider-token" not in repr(broker.references)
+
+    with pytest.raises(ValidationError):
+        client.resolve_ref(
+            "forgejo", "owner/repo", "main", credentials_ref="secret://../escape"
+        )
+    no_broker = HttpGitProviderClient(
+        forgejo_api_url="http://forgejo.test/api/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(ServiceUnavailableError) as exc:
+        no_broker.resolve_ref(
+            "forgejo",
+            "owner/repo",
+            "main",
+            credentials_ref="secret://control-plane/git/forgejo/token",
+        )
+    assert exc.value.code == "secret_unavailable"
+    assert "secret://" not in exc.value.detail

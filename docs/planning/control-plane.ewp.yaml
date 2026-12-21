@@ -3096,3 +3096,80 @@ packages:
       - "docs/planning/control-plane-plan.md"
       - "docs/planning/tasks-control-plane.md"
       - "docs/decisions.md"
+  - id: EWP-CONTROL-PLANE-31
+    title: "Zava feedback 021 Git provider credentialsRef and broker resolution v1.2.9"
+    status: completed
+    owner: "data-platform-team"
+    created: "2026-12-21"
+    updated: "2026-12-21"
+    intent: |
+      Make Git provider credentials configurable per repository binding,
+      resolved through the KeyVault broker and seeded during local bootstrap.
+    architecture:
+      systems:
+        - SYS-CONTROL-PLANE
+      containers:
+        - SYS-CONTROL-PLANE.CNT-API
+        - SYS-CONTROL-PLANE.CNT-CANVAS
+      components:
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC
+        - SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS
+        - SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS
+    tasks:
+      - id: T-01
+        title: "Expose credentialsRef in binding/UI and provider calls"
+        status: done
+        acceptance: "Bound project returns credentialsRef; GitView edits/sends it; all provider ops use it."
+      - id: T-02
+        title: "Broker resolution validation/fail-closed and local seeding"
+        status: done
+        acceptance: "Provider resolves configured ref; unsafe/missing refs fail closed; bootstrap seeds Forgejo token."
+      - id: T-03
+        title: "Tests, v1.2.9 deploy and live proposal verification"
+        status: done
+        acceptance: "Backend/UI/D4 green; live Forgejo proposal succeeds with seeded broker token."
+    acceptance_criteria:
+      - id: AC-01
+        text: "Git proposal operations resolve the configured credentialsRef through the broker and never expose tokens."
+        verification: test
+      - id: AC-02
+        text: "GitView exposes credentialsRef and fails clearly when secret is unseeded."
+        verification: test
+      - id: AC-03
+        text: "Local bootstrap seeds control-plane/git/forgejo/token and live proposal flow succeeds."
+        verification: manual
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: "pytest/UI/build/compose and live Git proposal"
+        required: true
+      - id: EVR-02
+        type: ci
+        description: "D4 gates green"
+        required: true
+    permissions:
+      enforcement: declarative
+      repositories:
+        - "data-platform-control-plane"
+      paths:
+        allow:
+          - "src/**"
+          - "tests/**"
+          - "scripts/**"
+          - "docs/**"
+          - "contracts/**"
+          - "iac/**"
+          - "pyproject.toml"
+          - "d4.contracts.yaml"
+          - "README.md"
+          - "system.arch.yaml"
+        deny:
+          - "**/secrets/**"
+          - "**/.env"
+      actions:
+        allow: [read, write, run-tests, run-lint]
+        deny: [deploy, delete, network]
+    plan_refs:
+      - "docs/planning/control-plane-plan.md"
+      - "docs/planning/tasks-control-plane.md"
+      - "docs/decisions.md"

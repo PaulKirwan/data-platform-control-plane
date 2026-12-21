@@ -173,7 +173,7 @@ remain at their governance paths under `docs/`.
 
 Run tests (PostgreSQL integration tests use
 `CONTROL_PLANE_TEST_DATABASE_URL`; if unset they try the local test database
-and skip when unavailable; currently 222 backend tests pass with PostgreSQL and 145 UI Vitest tests pass):
+and skip when unavailable; currently 224 backend tests pass with PostgreSQL and 145 UI Vitest tests pass):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -308,6 +308,14 @@ and `panels` in addition to `semanticModel`, `refreshSchedule`, `format`,
 before deployment, rejects Bronze/Silver datasets, and deploys real Grafana
 data panels/filter variables or Metabase questions against the registered Cube
 semantic model.
+
+## Git provider credentials
+
+Repository bindings store an optional `credentialsRef` (UI **Credentials
+reference**, default `secret://control-plane/git/forgejo/token`) and resolve it
+only through the authenticated KeyVault broker. Local `control-plane-up.sh`
+seeds `control-plane/git/forgejo/token` from `GIT_FORGEJO_TOKEN`; proposals fail
+closed with `secret_unavailable` if the reference is missing.
 
 ## Run history reconciliation
 

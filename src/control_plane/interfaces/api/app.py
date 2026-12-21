@@ -875,17 +875,21 @@ def _validate_repository_payload(payload: Any) -> dict[str, Any]:
     ):
         errors.append({"path": "defaultBranch", "message": "defaultBranch is invalid"})
     credentials_ref = body.get("credentialsRef")
-    if credentials_ref is not None and (
-        not isinstance(credentials_ref, str)
-        or not credentials_ref.startswith("secret://")
-        or any(char.isspace() for char in credentials_ref)
-    ):
-        errors.append(
-            {
-                "path": "credentialsRef",
-                "message": "credentialsRef must be a secret:// reference",
-            }
-        )
+    if credentials_ref is not None:
+        if not isinstance(credentials_ref, str) or any(
+            char.isspace() for char in credentials_ref
+        ):
+            errors.append(
+                {
+                    "path": "credentialsRef",
+                    "message": "credentialsRef must be a secret:// reference",
+                }
+            )
+        else:
+            try:
+                validate_secret_reference(credentials_ref)
+            except ValidationError as exc:
+                errors.extend(exc.details or [])
     if body.get("deliveryMode") is not None and body.get("deliveryMode") not in DELIVERY_MODES:
         errors.append(
             {"path": "deliveryMode", "message": "deliveryMode must be git-managed or ui-managed"}
