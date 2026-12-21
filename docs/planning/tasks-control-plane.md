@@ -610,12 +610,24 @@
   - [x] Dagster `runOrError` status lookup and fail-open list reconciliation for ingestion/transformation runs with versioned updates/redacted errors
   - [x] Backend tests red→green; live v1.2.8 deploy and existing run history converged to success
 - **Notes:** Resolves the minor observation in `from-zava/018`; trigger-time response still reports initial `triggered`.
+### [CP-T-154] Zava feedback 021: Git provider credentialsRef UI/API and broker resolution
+
+- **Status:** done
+- **Traceability:** `SYS-CONTROL-PLANE.CNT-API.CMP-GITSYNC`, `SYS-CONTROL-PLANE.CNT-API.CMP-GITPROPOSALS`, `SYS-CONTROL-PLANE.CNT-CANVAS.CMP-CANVAS` / `DEC-CP-035` / `EWP-CONTROL-PLANE-31`
+- **Depends on:** CP-T-153
+- **Acceptance:**
+  - [x] Project source/binding returns `credentialsRef`; GitView exposes editable Credentials reference and sends it on bind
+  - [x] `HttpGitProviderClient` resolves the configured reference through broker (default path when omitted), validates references and fails closed when unavailable
+  - [x] Proposal/drift/canvas-PR/status operations pass project credentialsRef to provider; local `control-plane-up.sh` seeds Forgejo token into OpenBao
+  - [x] Backend/UI tests red→green; live seeded-broker proposal flow verified
+- **Notes:** Platform-side `git-provider-secret-init` seeds `control-plane/git/forgejo/token` from `GIT_FORGEJO_TOKEN`; no token values are logged or committed.
+
 ## Summary
 
 | Metric | Count |
 | :--- | :--- |
-| Total tracked tasks | 52 |
-| Done | 51 |
+| Total tracked tasks | 53 |
+| Done | 52 |
 | In progress | 0 |
 | Todo | 1 |
 | Blocked | 0 |

@@ -271,11 +271,19 @@ class GitSyncService:
             }
         )
         try:
+            connection = self.repository.get_git_connection(
+                request["provider"], request["repository"]
+            )
+            credentials_ref = (
+                connection.get("credentialsRef") if connection else None
+            )
+            credentials_ref = str(credentials_ref) if credentials_ref else None
             commit_sha = validate_commit_sha(
                 self.provider_client.resolve_ref(
                     request["provider"],
                     request["repository"],
                     request["ref"],
+                    credentials_ref=credentials_ref,
                 ),
                 field="ref",
             )
@@ -287,6 +295,7 @@ class GitSyncService:
                 request["repository"],
                 commit_sha,
                 request["manifestPath"],
+                credentials_ref=credentials_ref,
             )
             if not isinstance(manifest_text, str):
                 raise ValidationError("manifest content must be text")
@@ -641,6 +650,8 @@ class GitSyncService:
                 "project has no Git source configured for pull requests"
             )
         base_branch = base or source.get("defaultBranch") or "main"
+        credentials_ref = source.get("credentialsRef")
+        credentials_ref = str(credentials_ref) if credentials_ref else None
         manifest = self._export_manifest(project)
         self.validator.validate_project_manifest(manifest)
         content = yaml.safe_dump(manifest, sort_keys=False)
@@ -654,6 +665,7 @@ class GitSyncService:
                 content=content,
                 title=title,
                 body=body,
+                credentials_ref=credentials_ref,
             )
         except Exception as exc:
             self.audit.record(

@@ -25,15 +25,23 @@ class GitProviderFake:
     ) -> None:
         self.manifests[(provider, repository, commit, manifest_path)] = content
 
-    def resolve_ref(self, provider: str, repository: str, ref: str) -> str:
-        self.calls.append(
-            {
-                "action": "resolve_ref",
-                "provider": provider,
-                "repository": repository,
-                "ref": ref,
-            }
-        )
+    def resolve_ref(
+        self,
+        provider: str,
+        repository: str,
+        ref: str,
+        *,
+        credentials_ref: str | None = None,
+    ) -> str:
+        call = {
+            "action": "resolve_ref",
+            "provider": provider,
+            "repository": repository,
+            "ref": ref,
+        }
+        if credentials_ref is not None:
+            call["credentialsRef"] = credentials_ref
+        self.calls.append(call)
         if self.fail_next is not None:
             exc = self.fail_next
             self.fail_next = None
@@ -46,16 +54,19 @@ class GitProviderFake:
         repository: str,
         commit_sha: str,
         manifest_path: str,
+        *,
+        credentials_ref: str | None = None,
     ) -> str:
-        self.calls.append(
-            {
-                "action": "fetch_manifest",
-                "provider": provider,
-                "repository": repository,
-                "commitSha": commit_sha,
-                "manifestPath": manifest_path,
-            }
-        )
+        call = {
+            "action": "fetch_manifest",
+            "provider": provider,
+            "repository": repository,
+            "commitSha": commit_sha,
+            "manifestPath": manifest_path,
+        }
+        if credentials_ref is not None:
+            call["credentialsRef"] = credentials_ref
+        self.calls.append(call)
         return self.manifests[(provider, repository, commit_sha, manifest_path)]
 
     def open_pull_request(
@@ -69,9 +80,9 @@ class GitProviderFake:
         content: str,
         title: str,
         body: str,
+        credentials_ref: str | None = None,
     ) -> dict[str, Any]:
-        self.calls.append(
-            {
+        record = {
                 "action": "open_pull_request",
                 "provider": provider,
                 "repository": repository,
@@ -82,7 +93,9 @@ class GitProviderFake:
                 "title": title,
                 "body": body,
             }
-        )
+        if credentials_ref is not None:
+            record["credentialsRef"] = credentials_ref
+        self.calls.append(record)
         result = {
             "provider": provider,
             "repository": repository,
@@ -119,9 +132,9 @@ class GitProviderFake:
         content: str,
         title: str,
         body: str,
+        credentials_ref: str | None = None,
     ) -> dict[str, Any]:
-        self.calls.append(
-            {
+        record = {
                 "action": "create_proposal",
                 "provider": provider,
                 "repository": repository,
@@ -133,7 +146,9 @@ class GitProviderFake:
                 "title": title,
                 "body": body,
             }
-        )
+        if credentials_ref is not None:
+            record["credentialsRef"] = credentials_ref
+        self.calls.append(record)
         if self.fail_next is not None:
             exc = self.fail_next
             self.fail_next = None
@@ -152,16 +167,22 @@ class GitProviderFake:
         }
 
     def get_commit_status(
-        self, provider: str, repository: str, commit_sha: str
+        self,
+        provider: str,
+        repository: str,
+        commit_sha: str,
+        *,
+        credentials_ref: str | None = None,
     ) -> str:
-        self.calls.append(
-            {
-                "action": "get_commit_status",
-                "provider": provider,
-                "repository": repository,
-                "commitSha": commit_sha,
-            }
-        )
+        call = {
+            "action": "get_commit_status",
+            "provider": provider,
+            "repository": repository,
+            "commitSha": commit_sha,
+        }
+        if credentials_ref is not None:
+            call["credentialsRef"] = credentials_ref
+        self.calls.append(call)
         statuses = getattr(self, "commit_statuses", {})
         return str(
             statuses.get((provider, repository, commit_sha), "pending")

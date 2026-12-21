@@ -25,6 +25,7 @@ from ...core.errors import (
     ServiceUnavailableError,
     ValidationError,
 )
+from ...secrets.broker import validate_secret_reference
 
 COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 MAX_MANIFEST_BYTES = 1_000_000
@@ -74,13 +75,22 @@ def validate_commit_sha(value: Any, *, field: str = "commitSha") -> str:
 
 
 class GitProviderClient(Protocol):
-    def resolve_ref(self, provider: str, repository: str, ref: str) -> str: ...
+    def resolve_ref(
+        self,
+        provider: str,
+        repository: str,
+        ref: str,
+        *,
+        credentials_ref: str | None = None,
+    ) -> str: ...
     def fetch_manifest(
         self,
         provider: str,
         repository: str,
         commit_sha: str,
         manifest_path: str,
+        *,
+        credentials_ref: str | None = None,
     ) -> str: ...
     def open_pull_request(
         self,
@@ -93,6 +103,7 @@ class GitProviderClient(Protocol):
         content: str,
         title: str,
         body: str,
+        credentials_ref: str | None = None,
     ) -> dict[str, Any]: ...
 
 
@@ -120,11 +131,19 @@ class HttpGitProviderClient:
         self.timeout = timeout
         self.secret_broker = secret_broker
 
-    def _token(self, provider: str) -> str:
-        if self.secret_broker is not None:
-            return self.secret_broker.resolve(
-                f"secret://control-plane/git/{provider}/token"
-            )
+    def _token(self, provider: str, credentials_ref: str | None = None) -> str:
+        ref = None
+        if credentials_ref is not None:
+            ref = validate_secret_reference(credentials_ref)
+        elif self.secret_broker is not None:
+            ref = f"secret://control-plane/git/{provider}/token"
+        if ref is not None:
+            if self.secret_broker is None:
+                raise ServiceUnavailableError(
+                    "git provider credentials require a secret broker",
+                    code="secret_unavailable",
+                )
+            return self.secret_broker.resolve(ref)
         return os.environ.get(f"GIT_{provider.upper()}_TOKEN", "")
 
     def _base_url(self, provider: str) -> str:
@@ -145,9 +164,10 @@ class HttpGitProviderClient:
         params: Mapping[str, Any] | None = None,
         json_body: Mapping[str, Any] | None = None,
         accept: str | None = None,
+        credentials_ref: str | None = None,
     ) -> httpx.Response:
         headers: dict[str, str] = {"Accept": accept or "application/json"}
-        token = self._token(provider)
+        token = self._token(provider, credentials_ref)
         if token:
             headers["Authorization"] = f"Bearer {token}"
         try:
@@ -183,7 +203,14 @@ class HttpGitProviderClient:
             )
         return response
 
-    def resolve_ref(self, provider: str, repository: str, ref: str) -> str:
+    def resolve_ref(
+        self,
+        provider: str,
+        repository: str,
+        ref: str,
+        *,
+        credentials_ref: str | None = None,
+    ) -> str:
         if not repository or not ref:
             raise ValidationError("repository and ref are required")
         if provider == "gitlab":
@@ -193,6 +220,7 @@ class HttpGitProviderClient:
                 provider,
                 "GET",
                 f"/projects/{project}/repository/commits/{ref_quoted}",
+                    credentials_ref=credentials_ref,
             )
         elif provider in ("forgejo", "gitea"):
             repo_quoted = urllib.parse.quote(repository, safe="/")
@@ -201,6 +229,7 @@ class HttpGitProviderClient:
                     provider,
                     "GET",
                     f"/repos/{repo_quoted}/git/commits/{ref.strip().lower()}",
+                    credentials_ref=credentials_ref,
                 )
             else:
                 ref_quoted = urllib.parse.quote(ref, safe="/")
@@ -209,12 +238,14 @@ class HttpGitProviderClient:
                         provider,
                         "GET",
                         f"/repos/{repo_quoted}/branches/{ref_quoted}",
+                    credentials_ref=credentials_ref,
                     )
                 except NotFoundError:
                     response = self._request(
                         provider,
                         "GET",
                         f"/repos/{repo_quoted}/tags/{ref_quoted}",
+                    credentials_ref=credentials_ref,
                     )
         else:
             repo_quoted = urllib.parse.quote(repository, safe="/")
@@ -223,6 +254,7 @@ class HttpGitProviderClient:
                 provider,
                 "GET",
                 f"/repos/{repo_quoted}/commits/{ref_quoted}",
+                    credentials_ref=credentials_ref,
             )
         try:
             payload = response.json()
@@ -244,6 +276,8 @@ class HttpGitProviderClient:
         repository: str,
         commit_sha: str,
         manifest_path: str,
+        *,
+        credentials_ref: str | None = None,
     ) -> str:
         path = validate_manifest_path(manifest_path)
         commit = validate_commit_sha(commit_sha)
@@ -256,6 +290,7 @@ class HttpGitProviderClient:
                 f"/projects/{project}/repository/files/{file_path}/raw",
                 params={"ref": commit},
                 accept="text/plain",
+                    credentials_ref=credentials_ref,
             )
         elif provider in ("forgejo", "gitea"):
             repo_quoted = urllib.parse.quote(repository, safe="/")
@@ -266,6 +301,7 @@ class HttpGitProviderClient:
                 f"/repos/{repo_quoted}/raw/{file_path}",
                 params={"ref": commit},
                 accept="text/plain",
+                    credentials_ref=credentials_ref,
             )
         else:
             repo_quoted = urllib.parse.quote(repository, safe="/")
@@ -276,6 +312,7 @@ class HttpGitProviderClient:
                 f"/repos/{repo_quoted}/contents/{file_path}",
                 params={"ref": commit},
                 accept="application/vnd.github.raw+json",
+                    credentials_ref=credentials_ref,
             )
         if len(response.content) > MAX_MANIFEST_BYTES:
             raise ValidationError("manifest exceeds maximum allowed size")
@@ -295,6 +332,7 @@ class HttpGitProviderClient:
         content: str,
         title: str,
         body: str,
+        credentials_ref: str | None = None,
     ) -> dict[str, Any]:
         path = validate_manifest_path(manifest_path)
         if not branch or not base or not title:
@@ -311,6 +349,7 @@ class HttpGitProviderClient:
                     "title": title,
                     "description": body,
                 },
+                    credentials_ref=credentials_ref,
             )
             number_key = "iid"
             url_key = "web_url"
@@ -326,6 +365,7 @@ class HttpGitProviderClient:
                     "head": branch,
                     "base": base,
                 },
+                    credentials_ref=credentials_ref,
             )
             number_key = "number"
             url_key = "html_url"
@@ -368,6 +408,7 @@ class HttpGitProviderClient:
         content: str,
         title: str,
         body: str,
+        credentials_ref: str | None = None,
     ) -> dict[str, Any]:
         path = validate_manifest_path(manifest_path)
         base_sha = validate_commit_sha(base_commit_sha, field="baseCommitSha")
@@ -379,7 +420,8 @@ class HttpGitProviderClient:
             branch_quoted = urllib.parse.quote(branch, safe="")
             try:
                 self._request(
-                    provider, "GET", f"/repos/{repo_quoted}/branches/{branch_quoted}"
+                    provider, "GET", f"/repos/{repo_quoted}/branches/{branch_quoted}",
+                    credentials_ref=credentials_ref,
                 )
             except NotFoundError:
                 pass
@@ -398,6 +440,7 @@ class HttpGitProviderClient:
                         "new_branch_name": branch,
                         "old_branch_name": base,
                     },
+                    credentials_ref=credentials_ref,
                 )
             except DomainError as exc:
                 if exc.status_code == 409 or exc.code == "git_provider_error":
@@ -415,6 +458,7 @@ class HttpGitProviderClient:
                     "GET",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     params={"ref": base},
+                    credentials_ref=credentials_ref,
                 )
                 existing_payload = existing.json()
                 if isinstance(existing_payload, Mapping):
@@ -433,6 +477,7 @@ class HttpGitProviderClient:
                     "PUT",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     json_body=body_json,
+                    credentials_ref=credentials_ref,
                 )
             else:
                 contents_response = self._request(
@@ -440,6 +485,7 @@ class HttpGitProviderClient:
                     "POST",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     json_body=body_json,
+                    credentials_ref=credentials_ref,
                 )
             try:
                 contents_payload = contents_response.json()
@@ -470,6 +516,7 @@ class HttpGitProviderClient:
                     "head": branch,
                     "base": base,
                 },
+                    credentials_ref=credentials_ref,
             )
             try:
                 pr_payload = pr_response.json()
@@ -498,7 +545,8 @@ class HttpGitProviderClient:
             branch_quoted = urllib.parse.quote(branch, safe="")
             try:
                 self._request(
-                    provider, "GET", f"/repos/{repo_quoted}/branches/{branch_quoted}"
+                    provider, "GET", f"/repos/{repo_quoted}/branches/{branch_quoted}",
+                    credentials_ref=credentials_ref,
                 )
             except NotFoundError:
                 pass
@@ -509,6 +557,7 @@ class HttpGitProviderClient:
                 "POST",
                 f"/repos/{repo_quoted}/git/refs",
                 json_body={"ref": f"refs/heads/{branch}", "sha": base_sha},
+                    credentials_ref=credentials_ref,
             )
             file_quoted = urllib.parse.quote(path, safe="/")
             existing_sha = None
@@ -518,6 +567,7 @@ class HttpGitProviderClient:
                     "GET",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     params={"ref": base},
+                    credentials_ref=credentials_ref,
                 )
                 payload = existing.json()
                 if isinstance(payload, Mapping):
@@ -532,6 +582,7 @@ class HttpGitProviderClient:
                     "PUT",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     json_body=body_json,
+                    credentials_ref=credentials_ref,
                 )
             else:
                 response = self._request(
@@ -539,6 +590,7 @@ class HttpGitProviderClient:
                     "POST",
                     f"/repos/{repo_quoted}/contents/{file_quoted}",
                     json_body=body_json,
+                    credentials_ref=credentials_ref,
                 )
             payload = response.json()
             commit_sha = (
@@ -553,6 +605,7 @@ class HttpGitProviderClient:
                 "POST",
                 f"/repos/{repo_quoted}/pulls",
                 json_body={"title": title, "body": body, "head": branch, "base": base},
+                    credentials_ref=credentials_ref,
             ).json()
             return {
                 "provider": provider,
@@ -584,6 +637,7 @@ class HttpGitProviderClient:
                         }
                     ],
                 },
+                    credentials_ref=credentials_ref,
             ).json()
             commit_sha = commits_payload.get("id") or commits_payload.get("short_id")
             if not isinstance(commit_sha, str) or not COMMIT_SHA_RE.fullmatch(commit_sha.lower()):
@@ -600,6 +654,7 @@ class HttpGitProviderClient:
                     "title": title,
                     "description": body,
                 },
+                    credentials_ref=credentials_ref,
             ).json()
             return {
                 "provider": provider,
@@ -618,7 +673,12 @@ class HttpGitProviderClient:
         )
 
     def get_commit_status(
-        self, provider: str, repository: str, commit_sha: str
+        self,
+        provider: str,
+        repository: str,
+        commit_sha: str,
+        *,
+        credentials_ref: str | None = None,
     ) -> str:
         commit = validate_commit_sha(commit_sha)
         if not repository:
@@ -630,6 +690,7 @@ class HttpGitProviderClient:
                     provider,
                     "GET",
                     f"/projects/{project}/repository/commits/{commit}/statuses",
+                    credentials_ref=credentials_ref,
                 ).json()
                 states = [
                     str(item.get("status", "")).lower()
@@ -648,6 +709,7 @@ class HttpGitProviderClient:
                 provider,
                 "GET",
                 f"/repos/{repo_quoted}/commits/{commit}/status",
+                    credentials_ref=credentials_ref,
             ).json()
             if not isinstance(payload, Mapping):
                 return "unknown"

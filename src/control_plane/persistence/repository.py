@@ -365,11 +365,21 @@ class PostgresRepository:
             "ORDER BY created_at, id",
             (row["id"],),
         ).fetchall()
+        credentials_ref = None
+        if row.get("source_provider") and row.get("source_repository"):
+            connection = conn.execute(
+                "SELECT credentials_ref FROM git_connections "
+                "WHERE provider = %s AND repository = %s",
+                (row["source_provider"], row["source_repository"]),
+            ).fetchone()
+            if connection is not None:
+                credentials_ref = connection.get("credentials_ref")
         source_fields = {
             "provider": row.get("source_provider"),
             "repository": row.get("source_repository"),
             "manifestPath": row.get("source_manifest_path"),
             "defaultBranch": row.get("source_default_branch"),
+            "credentialsRef": credentials_ref,
             "lastSyncedCommit": row.get("last_synced_commit"),
         }
         source = (

@@ -14,6 +14,7 @@ const project: ProjectSummary = {
     repository: "gitci-admin/demo-project",
     manifestPath: "project.yaml",
     defaultBranch: "main",
+    credentialsRef: "secret://control-plane/git/forgejo/token",
   },
 };
 
@@ -93,10 +94,21 @@ describe("GitView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save and propose change" }));
     expect(onCreateProposal).toHaveBeenCalledWith({ title: "Update manifest", body: "" });
 
+    expect(screen.getByLabelText("Credentials reference")).toHaveValue(
+      "secret://control-plane/git/forgejo/token",
+    );
     fireEvent.change(screen.getByLabelText("Repository"), { target: { value: "gitci-admin/new-repo" } });
+    fireEvent.change(screen.getByLabelText("Credentials reference"), {
+      target: { value: "secret://control-plane/git/forgejo/custom-token" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Bind repository" }));
     expect(onBindRepository).toHaveBeenCalledWith(
-      expect.objectContaining({ provider: "forgejo", repository: "gitci-admin/new-repo", deliveryMode: "git-managed" }),
+      expect.objectContaining({
+        provider: "forgejo",
+        repository: "gitci-admin/new-repo",
+        credentialsRef: "secret://control-plane/git/forgejo/custom-token",
+        deliveryMode: "git-managed",
+      }),
     );
     expect(screen.getByText(/git-managed: promotion and deployment run in its Git pipeline/i)).toBeInTheDocument();
   });

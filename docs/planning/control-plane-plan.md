@@ -812,3 +812,11 @@ relationship, external and person; filter by stage when filing.
 - Execute `CP-T-153` / `DEC-CP-034`: add migration 0009 status enums, Dagster
   `runOrError` lookup and fail-open status reconciliation for ingestion and
   transformation run history; bump to v1.2.8 and verify live convergence.
+
+
+## 16. Zava feedback 021: Git provider credentialsRef binding and local seeding (delivered, v1.2.9)
+
+- Execute `CP-T-154` / `DEC-CP-035`: expose and persist credentialsRef in
+  repository binding/UI, resolve configured provider references through the
+  broker, seed the local Forgejo token into OpenBao at setup, bump to v1.2.9
+  and verify proposal creation live without manual secret commands.
